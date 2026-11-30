@@ -95,7 +95,9 @@ class _Gtex2dPitchState extends State<Gtex2dPitch> {
             builder: (context, constraints) {
               final double pitchWidth = constraints.maxWidth;
               final double pitchHeight = constraints.maxHeight;
-              const double markerWidth = 28.0;
+              const double markerSize = 36.0;
+              final double selectedMarkerWidth = compact ? 108.0 : 100.0;
+              const double selectedMarkerHeight = 60.0;
 
               // Compute ball position
               final GtexPitchPlayer? ballOwner = widget.match.pitchPlayers
@@ -172,21 +174,37 @@ class _Gtex2dPitchState extends State<Gtex2dPitch> {
                           key: ValueKey<String>(player.playerId),
                           duration: Duration(milliseconds: markerDurationMs),
                           curve: Curves.easeInOutCubic,
-                          width: widget.match.selectedPlayerId == player.playerId ? 96.0 : markerWidth,
-                          height: widget.match.selectedPlayerId == player.playerId ? 54.0 : 28.0,
+                          width: widget.match.selectedPlayerId == player.playerId
+                              ? selectedMarkerWidth
+                              : markerSize,
+                          height: widget.match.selectedPlayerId == player.playerId
+                              ? selectedMarkerHeight
+                              : markerSize,
                           left: (player.x * pitchWidth -
-                                  (widget.match.selectedPlayerId == player.playerId ? 48.0 : markerWidth / 2))
+                                  (widget.match.selectedPlayerId == player.playerId
+                                      ? selectedMarkerWidth / 2
+                                      : markerSize / 2))
                               .clamp(
                                 0.0,
-                                (pitchWidth - (widget.match.selectedPlayerId == player.playerId ? 96.0 : markerWidth))
-                                    .clamp(0.0, double.infinity),
+                                math.max(
+                                  0.0,
+                                  pitchWidth -
+                                      (widget.match.selectedPlayerId == player.playerId
+                                          ? selectedMarkerWidth
+                                          : markerSize),
+                                ),
                               )
                               .toDouble(),
-                          top: (player.y * pitchHeight - 14)
+                          top: (player.y * pitchHeight - markerSize / 2)
                               .clamp(
                                 0.0,
-                                (pitchHeight - (widget.match.selectedPlayerId == player.playerId ? 54.0 : 28.0))
-                                    .clamp(0.0, double.infinity),
+                                math.max(
+                                  0.0,
+                                  pitchHeight -
+                                      (widget.match.selectedPlayerId == player.playerId
+                                          ? selectedMarkerHeight
+                                          : markerSize),
+                                ),
                               )
                               .toDouble(),
                           child: _PitchPlayerMarker(
@@ -247,7 +265,7 @@ class _Gtex2dPitchState extends State<Gtex2dPitch> {
                         ),
 
                       // Header Toolbar: feed tag + tactical toggles
-                      if (pitchWidth >= 320)
+                      if (pitchWidth >= 320 && pitchHeight >= 72)
                         Positioned(
                         left: 10,
                         top: 10,
@@ -334,9 +352,14 @@ class _DynamicBallLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (pitchWidth <= 0 || pitchHeight <= 0) {
+      return const SizedBox.shrink();
+    }
     final int ballDurationMs = isPaused || playbackSpeed <= 0 ? 9999999 : durationMs;
-    final double groundPixelX = (ballX * pitchWidth).clamp(8.0, pitchWidth - 8.0);
-    final double groundPixelY = (ballY * pitchHeight).clamp(8.0, pitchHeight - 8.0);
+    final double xInset = math.min(8.0, pitchWidth / 2);
+    final double yInset = math.min(8.0, pitchHeight / 2);
+    final double groundPixelX = (ballX * pitchWidth).clamp(xInset, pitchWidth - xInset);
+    final double groundPixelY = (ballY * pitchHeight).clamp(yInset, pitchHeight - yInset);
     final double elevationOffset = (ballZ * 48.0).clamp(0.0, 36.0);
     final double ballPixelY = groundPixelY - elevationOffset;
 
@@ -836,67 +859,78 @@ class _PitchPlayerMarker extends StatelessWidget {
       message: '${player.name} #${player.shirtNumber} (${player.role ?? 'Player'}) · ${player.staminaPct.toInt()}% STA',
       child: GestureDetector(
         onTap: onTap,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            marker,
-            if (nameplateVisible) ...[
-              const SizedBox(height: 2),
-              Container(
-                constraints: BoxConstraints(maxWidth: compact ? 104 : 92),
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1.5),
-                decoration: BoxDecoration(
-                  color: player.hasBall
-                      ? const Color(0xF507111D)
-                      : (isPressing ? const Color(0xEE2A0808) : const Color(0xDD0A0C0F)),
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(
+        child: OverflowBox(
+          alignment: Alignment.topCenter,
+          minWidth: 0,
+          maxWidth: selected ? (compact ? 108.0 : 100.0) : 36.0,
+          minHeight: 0,
+          maxHeight: selected ? 64.0 : 36.0,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 36,
+                height: 36,
+                child: marker,
+              ),
+              if (nameplateVisible) ...[
+                const SizedBox(height: 2),
+                Container(
+                  constraints: BoxConstraints(maxWidth: compact ? 104 : 92),
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1.5),
+                  decoration: BoxDecoration(
                     color: player.hasBall
-                        ? GtexMatchVisualTokens.amber
-                        : (isPressing
-                            ? const Color(0xFFFF4D4D)
-                            : (selected
-                                ? const Color(0xFF00E87A)
-                                : Colors.white.withOpacity(.12))),
-                    width: 0.8,
+                        ? const Color(0xF507111D)
+                        : (isPressing ? const Color(0xEE2A0808) : const Color(0xDD0A0C0F)),
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(
+                      color: player.hasBall
+                          ? GtexMatchVisualTokens.amber
+                          : (isPressing
+                              ? const Color(0xFFFF4D4D)
+                              : (selected
+                                  ? const Color(0xFF00E87A)
+                                  : Colors.white.withOpacity(.12))),
+                      width: 0.8,
+                    ),
                   ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (isPressing) ...[
-                      const Icon(Icons.bolt, size: 8, color: Color(0xFFFF4D4D)),
-                      const SizedBox(width: 2),
-                    ] else if (isSprint) ...[
-                      const Icon(Icons.speed, size: 8, color: Color(0xFF00E87A)),
-                      const SizedBox(width: 2),
-                    ],
-                    Flexible(
-                      child: Text(
-                        selected
-                            ? '${nameplate.toUpperCase()}${rating == null ? '' : ' · ${rating!.toStringAsFixed(1)}'} · ${player.staminaPct.toInt()}%'
-                            : nameplate.toUpperCase(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: player.hasBall
-                              ? GtexMatchVisualTokens.amber
-                              : (isPressing
-                                  ? const Color(0xFFFF4D4D)
-                                  : GtexMatchVisualTokens.textPrimary),
-                          fontSize: 8.5,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: .2,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (isPressing) ...[
+                        const Icon(Icons.bolt, size: 8, color: Color(0xFFFF4D4D)),
+                        const SizedBox(width: 2),
+                      ] else if (isSprint) ...[
+                        const Icon(Icons.speed, size: 8, color: Color(0xFF00E87A)),
+                        const SizedBox(width: 2),
+                      ],
+                      Flexible(
+                        child: Text(
+                          selected
+                              ? '${nameplate.toUpperCase()}${rating == null ? '' : ' · ${rating!.toStringAsFixed(1)}'} · ${player.staminaPct.toInt()}%'
+                              : nameplate.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: player.hasBall
+                                ? GtexMatchVisualTokens.amber
+                                : (isPressing
+                                    ? const Color(0xFFFF4D4D)
+                                    : GtexMatchVisualTokens.textPrimary),
+                            fontSize: 8.5,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: .2,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

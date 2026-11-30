@@ -97,33 +97,108 @@ class _GtexLiveMatchStageState extends State<GtexLiveMatchStage> {
         holding: _reveal.holding,
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: Gtex2dPitch(
-            match: _pitchMatch,
-            onPlayerSelected: widget.onPlayerSelected,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          caption,
-          key: const Key('classic-caption'),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: GtexMatchVisualTokens.textPrimary, fontSize: 13),
-        ),
-        if (_reveal.holding)
-          const Padding(
-            padding: EdgeInsets.only(top: 4),
-            child: Text(
-              'Highlight',
-              key: Key('commentary-hold'),
-              style: TextStyle(color: GtexMatchVisualTokens.amber, fontSize: 11, fontWeight: FontWeight.w800),
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        if (constraints.maxHeight < 140) {
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              Center(
+                child: Gtex2dPitch(
+                  match: _pitchMatch,
+                  onPlayerSelected: widget.onPlayerSelected,
+                ),
+              ),
+              Positioned(
+                left: 6,
+                right: 6,
+                bottom: 4,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: const Color(0xCC0A0C0F),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      child: Row(
+                        children: [
+                          if (_reveal.holding && constraints.maxWidth >= 100) ...[
+                            const Text(
+                              'Highlight',
+                              key: Key('commentary-hold'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: GtexMatchVisualTokens.amber,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          Expanded(
+                            child: Text(
+                              caption,
+                              key: const Key('classic-caption'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: GtexMatchVisualTokens.textPrimary,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Center(
+                child: Gtex2dPitch(
+                  match: _pitchMatch,
+                  onPlayerSelected: widget.onPlayerSelected,
+                ),
+              ),
             ),
-          ),
-      ],
+            const SizedBox(height: 6),
+            Text(
+              caption,
+              key: const Key('classic-caption'),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: GtexMatchVisualTokens.textPrimary,
+                fontSize: 13,
+              ),
+            ),
+            if (_reveal.holding)
+              const Padding(
+                padding: EdgeInsets.only(top: 4),
+                child: Text(
+                  'Highlight',
+                  key: Key('commentary-hold'),
+                  style: TextStyle(
+                    color: GtexMatchVisualTokens.amber,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
