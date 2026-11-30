@@ -7,7 +7,7 @@ from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from app.admin_godmode.service import AdminGodModeService, PermissionDeniedError
 from app.auth.dependencies import get_current_user, get_session
@@ -252,7 +252,8 @@ def _require_regen_permissions(request: Request, actor: User, *permissions: str)
         wallet_service=WalletService(cache_backend=getattr(request.app.state, "cache_backend", None))
     )
     try:
-        state = service._load_state(request.app)
+        active_session = object_session(actor) or getattr(request.state, "db_session", None)
+        state = service._load_state(request.app, session=active_session)
         profile = service.resolve_profile(actor, state)
         for permission in permissions:
             service._assert_has_permission(profile, permission)

@@ -26,8 +26,29 @@ class IdentityContext:
     device_id: str
 
 
-def get_session() -> Iterator[Session]:
-    yield from get_database_session()
+def get_session(request: Request) -> Iterator[Session]:
+    existing = getattr(request.state, "db_session", None)
+    if existing is not None:
+        yield existing
+        return
+    session_factory = getattr(request.app.state, "session_factory", None)
+    if session_factory is not None:
+        session = session_factory()
+        request.state.db_session = session
+        try:
+            yield session
+        finally:
+            if getattr(request.state, "db_session", None) is session:
+                request.state.db_session = None
+            session.close()
+        return
+    for session in get_database_session():
+        request.state.db_session = session
+        try:
+            yield session
+        finally:
+            if getattr(request.state, "db_session", None) is session:
+                request.state.db_session = None
 
 
 def _resolve_authenticated_user(
@@ -36,6 +57,7 @@ def _resolve_authenticated_user(
     session: Session,
     allow_missing_credentials: bool,
     request: Request | None = None,
+    bind_request_session: bool = False,
 ) -> User | None:
     if credentials is None:
         if allow_missing_credentials:
@@ -114,6 +136,8 @@ def _resolve_authenticated_user(
 
     AccessControlService(session).bind_user_access_context(user)
     if request is not None:
+        if bind_request_session:
+            request.state.db_session = session
         request.state.auth_token_payload = payload
         request.state.auth_session = auth_session
         request.state.authenticated_user_id = user.id
@@ -159,6 +183,7 @@ def get_current_user(
         session=session,
         allow_missing_credentials=False,
         request=request,
+        bind_request_session=True,
     )
     assert resolved_user is not None
     return resolved_user
@@ -169,11 +194,14 @@ def get_optional_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     session: Session = Depends(get_session),
 ) -> User | None:
+    if request is not None:
+        request.state.db_session = session
     return _resolve_authenticated_user(
         credentials=credentials,
         session=session,
         allow_missing_credentials=True,
         request=request,
+        bind_request_session=True,
     )
 
 

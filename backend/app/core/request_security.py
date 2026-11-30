@@ -8,6 +8,7 @@ from typing import Any
 from urllib.parse import parse_qsl, urlencode
 
 from fastapi import Request
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import ClientDisconnect
 from starlette.responses import Response
@@ -178,7 +179,7 @@ class RequestHardeningMiddleware(BaseHTTPMiddleware):
         except ClientDisconnect:
             return Response(status_code=499)
         except SuspiciousInputError as exc:
-            self._audit_blocked_request(request, exc)
+            await run_in_threadpool(self._audit_blocked_request, request, exc)
             return error_response(
                 422,
                 message=exc.detail(),

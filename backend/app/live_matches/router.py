@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import nullcontext
 from hashlib import md5
 import logging
 import os
@@ -10,9 +11,15 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, Web
 from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel, Field
 from sqlalchemy import select
+from sqlalchemy.orm import Session, object_session
 
 from app.auth.security import TokenError
-from app.auth.dependencies import get_current_match_user, get_current_social_user, get_optional_current_user
+from app.auth.dependencies import (
+    get_current_match_user,
+    get_current_social_user,
+    get_optional_current_user,
+    get_session,
+)
 from app.broadcast_network.commentary_service import CommentaryOrchestratorService
 from app.broadcast_rights.service import BroadcastRightsError, BroadcastRightsService
 from app.commentary.schemas import CommentaryStreamResponse
@@ -2511,6 +2518,7 @@ def submit_match_fan_prediction(
     match_id: str,
     request: Request,
     payload: MatchPredictionVoteRequest,
+    session: Session = Depends(get_session),
     current_user: User = Depends(get_current_match_user),
 ) -> dict[str, object]:
     choice = payload.choice.strip().lower()
@@ -2526,49 +2534,48 @@ def submit_match_fan_prediction(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Fan prediction storage is not configured."
         )
 
-    with session_factory() as session:
-        comp_match = session.get(CompetitionMatch, match_id)
-        if comp_match is None:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Match '{match_id}' was not found.")
+    comp_match = session.get(CompetitionMatch, match_id)
+    if comp_match is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Match '{match_id}' was not found.")
 
-        meta = dict(comp_match.metadata_json or {})
-        predictions = dict(meta.get("fan_predictions") or {})
-        user_votes = dict(predictions.get("user_votes") or {})
+    meta = dict(comp_match.metadata_json or {})
+    predictions = dict(meta.get("fan_predictions") or {})
+    user_votes = dict(predictions.get("user_votes") or {})
 
-        if current_user.id in user_votes:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail="You have already submitted a prediction vote for this fixture.",
-            )
+    if current_user.id in user_votes:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="You have already submitted a prediction vote for this fixture.",
+        )
 
-        user_votes[current_user.id] = choice
-        home_count = sum(1 for c in user_votes.values() if c == "home")
-        draw_count = sum(1 for c in user_votes.values() if c == "draw")
-        away_count = sum(1 for c in user_votes.values() if c == "away")
-        total = home_count + draw_count + away_count
+    user_votes[current_user.id] = choice
+    home_count = sum(1 for c in user_votes.values() if c == "home")
+    draw_count = sum(1 for c in user_votes.values() if c == "draw")
+    away_count = sum(1 for c in user_votes.values() if c == "away")
+    total = home_count + draw_count + away_count
 
-        predictions["user_votes"] = user_votes
-        predictions["home"] = home_count
-        predictions["draw"] = draw_count
-        predictions["away"] = away_count
-        predictions["total"] = total
-        meta["fan_predictions"] = predictions
-        comp_match.metadata_json = meta
-        session.commit()
+    predictions["user_votes"] = user_votes
+    predictions["home"] = home_count
+    predictions["draw"] = draw_count
+    predictions["away"] = away_count
+    predictions["total"] = total
+    meta["fan_predictions"] = predictions
+    comp_match.metadata_json = meta
+    session.commit()
 
-        return {
-            "status": "recorded",
-            "match_id": match_id,
-            "choice": choice,
-            "home_votes": home_count,
-            "draw_votes": draw_count,
-            "away_votes": away_count,
-            "total_votes": total,
-            "home_win_pct": round((home_count / total) * 100) if total else 0,
-            "draw_pct": round((draw_count / total) * 100) if total else 0,
-            "away_win_pct": round((away_count / total) * 100) if total else 0,
-            "message": f"Fan prediction '{choice}' successfully registered.",
-        }
+    return {
+        "status": "recorded",
+        "match_id": match_id,
+        "choice": choice,
+        "home_votes": home_count,
+        "draw_votes": draw_count,
+        "away_votes": away_count,
+        "total_votes": total,
+        "home_win_pct": round((home_count / total) * 100) if total else 0,
+        "draw_pct": round((draw_count / total) * 100) if total else 0,
+        "away_win_pct": round((away_count / total) * 100) if total else 0,
+        "message": f"Fan prediction '{choice}' successfully registered.",
+    }
 
 
 @api_router.get("/{match_id}/predictions")
@@ -2610,6 +2617,7 @@ def read_match_fan_predictions(
 def claim_match_rewards(
     match_id: str,
     request: Request,
+    session: Session = Depends(get_session),
     current_user: User = Depends(get_current_match_user),
 ) -> dict[str, object]:
     session_factory = getattr(request.app.state, "session_factory", None)
@@ -2618,72 +2626,71 @@ def claim_match_rewards(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Reward settlement storage is not configured."
         )
 
-    with session_factory() as session:
-        comp_match = session.get(CompetitionMatch, match_id)
-        if comp_match is None:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Match '{match_id}' was not found.")
+    comp_match = session.get(CompetitionMatch, match_id)
+    if comp_match is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Match '{match_id}' was not found.")
 
-        hub = ensure_live_match_hub(request.app)
-        runtime = hub._matches.get(match_id)
-        if runtime is not None and runtime.live:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Match is currently in progress; post-match rewards unlock after full time.",
-            )
-
-        from decimal import Decimal
-        from app.models.reward_settlement import RewardSettlement
-        from app.reward_engine.service import RewardEngineService
-
-        competition_key = f"match_completion:{match_id}"
-        reward_source = "gtex_match_rewards"
-
-        existing = session.scalar(
-            select(RewardSettlement).where(
-                RewardSettlement.competition_key == competition_key,
-                RewardSettlement.user_id == current_user.id,
-                RewardSettlement.reward_source == reward_source,
-            )
+    hub = ensure_live_match_hub(request.app)
+    runtime = hub._matches.get(match_id)
+    if runtime is not None and runtime.live:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Match is currently in progress; post-match rewards unlock after full time.",
         )
-        if existing is not None:
-            return {
-                "status": "already_claimed",
-                "claimed": True,
-                "match_id": match_id,
-                "settlement_id": existing.id,
-                "talent_coin": str(existing.net_amount),
-                "net_amount": str(existing.net_amount),
-                "message": "Match rewards have already been settled for your account.",
-            }
 
-        try:
-            engine = RewardEngineService(session=session)
-            settlement = engine.settle_reward(
-                actor=current_user,
-                user_id=current_user.id,
-                competition_key=competition_key,
-                title=f"Matchday Reward ({match_id})",
-                gross_amount=Decimal("25.0000"),
-                reward_source=reward_source,
-                note=f"Reward settlement for completed match {match_id}",
-            )
-            session.commit()
-        except Exception as exc:
-            session.rollback()
-            logger.exception("Match reward settlement failed for match %s", match_id)
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Reward settlement failed. No successful claim has been recorded.",
-            ) from exc
+    from decimal import Decimal
+    from app.models.reward_settlement import RewardSettlement
+    from app.reward_engine.service import RewardEngineService
+
+    competition_key = f"match_completion:{match_id}"
+    reward_source = "gtex_match_rewards"
+
+    existing = session.scalar(
+        select(RewardSettlement).where(
+            RewardSettlement.competition_key == competition_key,
+            RewardSettlement.user_id == current_user.id,
+            RewardSettlement.reward_source == reward_source,
+        )
+    )
+    if existing is not None:
         return {
-            "status": "claimed",
+            "status": "already_claimed",
             "claimed": True,
             "match_id": match_id,
-            "settlement_id": settlement.id,
-            "talent_coin": str(settlement.net_amount),
-            "net_amount": str(settlement.net_amount),
-            "message": "Matchday rewards deposited to your wallet.",
+            "settlement_id": existing.id,
+            "talent_coin": str(existing.net_amount),
+            "net_amount": str(existing.net_amount),
+            "message": "Match rewards have already been settled for your account.",
         }
+
+    try:
+        engine = RewardEngineService(session=session)
+        settlement = engine.settle_reward(
+            actor=current_user,
+            user_id=current_user.id,
+            competition_key=competition_key,
+            title=f"Matchday Reward ({match_id})",
+            gross_amount=Decimal("25.0000"),
+            reward_source=reward_source,
+            note=f"Reward settlement for completed match {match_id}",
+        )
+        session.commit()
+    except Exception as exc:
+        session.rollback()
+        logger.exception("Match reward settlement failed for match %s", match_id)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Reward settlement failed. No successful claim has been recorded.",
+        ) from exc
+    return {
+        "status": "claimed",
+        "claimed": True,
+        "match_id": match_id,
+        "settlement_id": settlement.id,
+        "talent_coin": str(settlement.net_amount),
+        "net_amount": str(settlement.net_amount),
+        "message": "Matchday rewards deposited to your wallet.",
+    }
 
 
 @api_router.get("/{match_id}/stats")
@@ -2808,7 +2815,9 @@ def _join_spectate_session(
         )
 
     if session_factory is not None:
-        with session_factory() as session:
+        active_session = object_session(current_user) or getattr(getattr(request, "state", None), "db_session", None)
+        session_cm = nullcontext(active_session) if active_session is not None else session_factory()
+        with session_cm as session:
             if not is_generated_match:
                 try:
                     service = BroadcastRightsService(session)

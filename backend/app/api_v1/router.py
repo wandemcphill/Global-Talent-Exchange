@@ -5,6 +5,7 @@ import logging
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, WebSocket, WebSocketDisconnect, status
+from fastapi.concurrency import run_in_threadpool
 from fastapi.encoders import jsonable_encoder
 from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
@@ -535,7 +536,7 @@ async def stream_match_commentary(websocket: WebSocket, match_id: str) -> None:
         await _stream_unity_live_match(websocket, match_id)
         return
 
-    user = _resolve_websocket_user(websocket)
+    user = await run_in_threadpool(_resolve_websocket_user, websocket)
     if user is None:
         await websocket.close(code=4401, reason="unauthorized")
         return
@@ -691,7 +692,7 @@ def _unity_payload_signature(payload: dict[str, Any]) -> tuple[object, ...]:
 
 @router.websocket("/ws/market/{listing_id}")
 async def stream_market_bids(websocket: WebSocket, listing_id: str) -> None:
-    user = _resolve_websocket_user(websocket)
+    user = await run_in_threadpool(_resolve_websocket_user, websocket)
     if user is None:
         await websocket.close(code=4401, reason="unauthorized")
         return
@@ -712,7 +713,7 @@ async def stream_market_bids(websocket: WebSocket, listing_id: str) -> None:
 
 @router.websocket("/ws/notifications")
 async def stream_notifications(websocket: WebSocket) -> None:
-    user = _resolve_websocket_user(websocket)
+    user = await run_in_threadpool(_resolve_websocket_user, websocket)
     if user is None:
         await websocket.close(code=4401, reason="unauthorized")
         return

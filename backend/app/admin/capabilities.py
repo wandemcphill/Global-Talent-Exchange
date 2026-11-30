@@ -7,8 +7,9 @@ import logging
 from typing import TYPE_CHECKING, Any
 
 from fastapi import Depends, HTTPException, Request, status
+from sqlalchemy.orm import Session, object_session
 
-from app.auth.dependencies import get_current_admin
+from app.auth.dependencies import get_current_admin, get_session
 from app.models.user import User, UserRole
 from app.wallets.service import WalletService
 
@@ -59,15 +60,25 @@ class AdminAuditContext:
 
 
 def require_admin_capability(capability: AdminCapability) -> Callable[..., User]:
-    def dependency(request: Request, actor: User = Depends(get_current_admin)) -> User:
-        assert_admin_capability(request, actor, capability)
+    def dependency(
+        request: Request,
+        actor: User = Depends(get_current_admin),
+        session: Session = Depends(get_session),
+    ) -> User:
+        assert_admin_capability(request, actor, capability, session=session)
         request.state.admin_audit_context = build_admin_audit_context(request, actor, capability)
         return actor
 
     return dependency
 
 
-def assert_admin_capability(request: Request, actor: User, capability: AdminCapability | str) -> None:
+def assert_admin_capability(
+    request: Request,
+    actor: User,
+    capability: AdminCapability | str,
+    *,
+    session: Session | None = None,
+) -> None:
     # Imported locally to avoid an import cycle (admin_godmode.service ->
     # admin_godmode.router -> admin.capabilities) at module load time.
     from app.admin_godmode.service import PermissionDeniedError
@@ -82,8 +93,14 @@ def assert_admin_capability(request: Request, actor: User, capability: AdminCapa
     service = _admin_godmode_service(request)
     state: dict[str, Any] = {}
     if actor.role != UserRole.SUPER_ADMIN:
+        resolved_session = session or object_session(actor) or getattr(request.state, "db_session", None)
+        cached_state = getattr(request.state, "_admin_godmode_state", None)
         try:
-            state = service._load_state(request.app)
+            if isinstance(cached_state, dict):
+                state = dict(cached_state)
+            else:
+                state = service._load_state(request.app, session=resolved_session)
+                request.state._admin_godmode_state = dict(state)
         except Exception as exc:
             logger.warning(
                 "admin.capability.denied actor_user_id=%s capability=%s reason=state_unavailable",

@@ -11,6 +11,7 @@ from typing import Any, Protocol
 from fastapi import FastAPI, Request
 from redis import Redis
 from redis.exceptions import RedisError
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.core.config import Settings, get_settings
@@ -354,7 +355,7 @@ class ApiRateLimiter:
 class RateLimitMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         limiter = ensure_api_rate_limiter(request.app)
-        decision = limiter.check_request(request)
+        decision = await run_in_threadpool(limiter.check_request, request)
         if decision is None:
             return await call_next(request)
         if not decision.allowed:

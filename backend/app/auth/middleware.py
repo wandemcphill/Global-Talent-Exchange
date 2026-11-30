@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from fastapi import Request, status
 from fastapi.security import HTTPAuthorizationCredentials
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.responses import Response
 
 from app.auth.dependencies import _resolve_authenticated_user
 from app.core.api_contract import build_versioned_path
@@ -82,6 +84,16 @@ class AuthEnforcementMiddleware(BaseHTTPMiddleware):
                 headers={"WWW-Authenticate": "Bearer"},
             )
         credentials = HTTPAuthorizationCredentials(scheme=scheme, credentials=token.strip())
+        error = await run_in_threadpool(self._authenticate_request, request, credentials)
+        if error is not None:
+            return error
+        return await call_next(request)
+
+    @staticmethod
+    def _authenticate_request(
+        request: Request,
+        credentials: HTTPAuthorizationCredentials,
+    ) -> Response | None:
         with request.app.state.session_factory() as session:
             try:
                 _resolve_authenticated_user(
@@ -100,7 +112,7 @@ class AuthEnforcementMiddleware(BaseHTTPMiddleware):
                     code="unauthorized" if status_code == status.HTTP_401_UNAUTHORIZED else f"http_{status_code}",
                     headers=headers,
                 )
-        return await call_next(request)
+        return None
 
     @staticmethod
     def _requires_auth(path: str) -> bool:

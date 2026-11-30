@@ -8,7 +8,7 @@ from typing import Any
 
 from fastapi import FastAPI
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from app.models.base import generate_uuid, utcnow
 from app.models.admin_runtime_state import AdminRuntimeState
@@ -315,7 +315,7 @@ class AdminGodModeService:
         return normalized
 
     def load_bootstrap(self, app: FastAPI, session: Session, actor: User) -> GodModeBootstrapView:
-        state = self._load_state(app)
+        state = self._load_state(app, session=session)
         profile = self.resolve_profile(actor, state)
         self._assert_has_permission(profile, "view_audit_log")
         return GodModeBootstrapView(
@@ -331,7 +331,7 @@ class AdminGodModeService:
             treasury=self.get_treasury_summary(app, session),
             withdrawals=self.list_withdrawals(session),
             withdrawal_summary=self.get_withdrawal_summary(app, session),
-            payment_rail_health=self.get_payment_rail_health(app),
+            payment_rail_health=self.get_payment_rail_health(app, session=session),
             treasury_dashboard=self.get_treasury_dashboard(app, session),
             high_risk_actions=self.list_high_risk_actions(app),
             audit_query=AuditQueryView(
@@ -341,16 +341,24 @@ class AdminGodModeService:
             audit_events=self.list_audit_events(app),
         )
 
-    def get_role_catalog(self, app: FastAPI) -> AdminRoleCatalogView:
-        state = self._load_state(app)
+    def get_role_catalog(self, app: FastAPI, *, session: Session | None = None) -> AdminRoleCatalogView:
+        state = self._load_state(app, session=session)
         return AdminRoleCatalogView.model_validate(state["roles"])
 
-    def update_role_catalog(self, app: FastAPI, actor: User, payload: AdminRoleCatalogUpdate) -> AdminRoleCatalogView:
-        state = self._load_state(app)
+    def update_role_catalog(
+        self,
+        app: FastAPI,
+        actor: User,
+        payload: AdminRoleCatalogUpdate,
+        *,
+        session: Session | None = None,
+    ) -> AdminRoleCatalogView:
+        resolved_session = session or object_session(actor)
+        state = self._load_state(app, session=resolved_session)
         profile = self.resolve_profile(actor, state)
         self._assert_has_permission(profile, "manage_admin_roles")
         state["roles"] = self._normalize_roles_block(payload.model_dump(mode="json"))
-        self._save_state(app, state)
+        self._save_state(app, state, session=resolved_session)
         self._append_audit(
             app,
             event_type="admin.roles.updated",
@@ -360,21 +368,27 @@ class AdminGodModeService:
         )
         return AdminRoleCatalogView.model_validate(state["roles"])
 
-    def get_commissions(self, app: FastAPI) -> CommissionSettingsView:
-        state = self._load_state(app)
+    def get_commissions(self, app: FastAPI, *, session: Session | None = None) -> CommissionSettingsView:
+        state = self._load_state(app, session=session)
         return CommissionSettingsView.model_validate(state["commissions"])
 
     def update_commissions(
-        self, app: FastAPI, actor: User, payload: CommissionSettingsUpdate
+        self,
+        app: FastAPI,
+        actor: User,
+        payload: CommissionSettingsUpdate,
+        *,
+        session: Session | None = None,
     ) -> CommissionSettingsView:
-        state = self._load_state(app)
+        resolved_session = session or object_session(actor)
+        state = self._load_state(app, session=resolved_session)
         profile = self.resolve_profile(actor, state)
         self._assert_has_permission(profile, "manage_commissions")
         updated = payload.model_dump(mode="json")
         updated["updated_at"] = utcnow().isoformat()
         updated["updated_by"] = actor.id
         state["commissions"] = updated
-        self._save_state(app, state)
+        self._save_state(app, state, session=resolved_session)
         self._append_audit(
             app,
             event_type="admin.commissions.updated",
@@ -382,24 +396,32 @@ class AdminGodModeService:
             summary="Updated bounded commission settings.",
             payload=updated,
         )
-        with app.state.session_factory() as audit_session:
-            self._log_admin_override(
-                session=audit_session,
-                actor=actor,
-                action_key="admin.commissions.updated",
-                detail="Commission settings override applied.",
-                metadata={"reason": payload.reason},
-            )
+        self._record_override_audit(
+            app,
+            session=resolved_session,
+            actor=actor,
+            action_key="admin.commissions.updated",
+            detail="Commission settings override applied.",
+            metadata={"reason": payload.reason},
+        )
         return CommissionSettingsView.model_validate(updated)
 
-    def get_payment_rails(self, app: FastAPI) -> PaymentRailsPayload:
-        state = self._load_state(app)
+    def get_payment_rails(self, app: FastAPI, *, session: Session | None = None) -> PaymentRailsPayload:
+        state = self._load_state(app, session=session)
         return PaymentRailsPayload(
             rails=[PaymentRailView.model_validate(item) for item in state["payment_rails"]],
         )
 
-    def update_payment_rails(self, app: FastAPI, actor: User, payload: PaymentRailsUpdate) -> PaymentRailsPayload:
-        state = self._load_state(app)
+    def update_payment_rails(
+        self,
+        app: FastAPI,
+        actor: User,
+        payload: PaymentRailsUpdate,
+        *,
+        session: Session | None = None,
+    ) -> PaymentRailsPayload:
+        resolved_session = session or object_session(actor)
+        state = self._load_state(app, session=resolved_session)
         profile = self.resolve_profile(actor, state)
         self._assert_has_permission(profile, "manage_payment_rails")
         now = utcnow().isoformat()
@@ -421,7 +443,7 @@ class AdminGodModeService:
             existing_rails[provider] = self._normalize_payment_rail_record(record, defaults=existing_rails[provider])
         updated_rails = [existing_rails[provider] for provider in SUPPORTED_ADMIN_PAYMENT_RAILS]
         state["payment_rails"] = updated_rails
-        self._save_state(app, state)
+        self._save_state(app, state, session=resolved_session)
         self._append_audit(
             app,
             event_type="admin.payment_rails.updated",
@@ -429,32 +451,38 @@ class AdminGodModeService:
             summary="Updated payment rail switches and maintenance messages.",
             payload={"rails": updated_rails, "reason": payload.reason},
         )
-        with app.state.session_factory() as audit_session:
-            self._log_admin_override(
-                session=audit_session,
-                actor=actor,
-                action_key="admin.payment_rails.updated",
-                detail="Payment rail switches updated.",
-                metadata={"reason": payload.reason},
-            )
+        self._record_override_audit(
+            app,
+            session=resolved_session,
+            actor=actor,
+            action_key="admin.payment_rails.updated",
+            detail="Payment rail switches updated.",
+            metadata={"reason": payload.reason},
+        )
         return PaymentRailsPayload(
             rails=[PaymentRailView.model_validate(item) for item in updated_rails],
             reason=payload.reason,
         )
 
-    def get_withdrawal_controls(self, app: FastAPI) -> WithdrawalControlView:
-        state = self._load_state(app)
+    def get_withdrawal_controls(self, app: FastAPI, *, session: Session | None = None) -> WithdrawalControlView:
+        state = self._load_state(app, session=session)
         return WithdrawalControlView.model_validate(state.get("withdrawal_controls") or DEFAULT_WITHDRAWAL_CONTROLS)
 
     def update_withdrawal_controls(
-        self, app: FastAPI, actor: User, payload: WithdrawalControlUpdate
+        self,
+        app: FastAPI,
+        actor: User,
+        payload: WithdrawalControlUpdate,
+        *,
+        session: Session | None = None,
     ) -> WithdrawalControlView:
-        state = self._load_state(app)
+        resolved_session = session or object_session(actor)
+        state = self._load_state(app, session=resolved_session)
         updated = payload.model_dump(mode="json")
         updated["updated_at"] = utcnow().isoformat()
         updated["updated_by"] = actor.id
         state["withdrawal_controls"] = updated
-        self._save_state(app, state)
+        self._save_state(app, state, session=resolved_session)
         self._append_audit(
             app,
             event_type="admin.withdrawal_controls.updated",
@@ -462,29 +490,35 @@ class AdminGodModeService:
             summary="Updated withdrawal processor and e-game cash-out controls.",
             payload=updated,
         )
-        with app.state.session_factory() as audit_session:
-            self._log_admin_override(
-                session=audit_session,
-                actor=actor,
-                action_key="admin.withdrawal_controls.updated",
-                detail="Withdrawal controls updated.",
-                metadata={"reason": payload.reason},
-            )
+        self._record_override_audit(
+            app,
+            session=resolved_session,
+            actor=actor,
+            action_key="admin.withdrawal_controls.updated",
+            detail="Withdrawal controls updated.",
+            metadata={"reason": payload.reason},
+        )
         return WithdrawalControlView.model_validate(updated)
 
-    def get_competition_controls(self, app: FastAPI) -> CompetitionControlView:
-        state = self._load_state(app)
+    def get_competition_controls(self, app: FastAPI, *, session: Session | None = None) -> CompetitionControlView:
+        state = self._load_state(app, session=session)
         return CompetitionControlView.model_validate(state.get("competition_controls") or DEFAULT_COMPETITION_CONTROLS)
 
     def update_competition_controls(
-        self, app: FastAPI, actor: User, payload: CompetitionControlUpdate
+        self,
+        app: FastAPI,
+        actor: User,
+        payload: CompetitionControlUpdate,
+        *,
+        session: Session | None = None,
     ) -> CompetitionControlView:
-        state = self._load_state(app)
+        resolved_session = session or object_session(actor)
+        state = self._load_state(app, session=resolved_session)
         updated = payload.model_dump(mode="json")
         updated["updated_at"] = utcnow().isoformat()
         updated["updated_by"] = actor.id
         state["competition_controls"] = updated
-        self._save_state(app, state)
+        self._save_state(app, state, session=resolved_session)
         self._append_audit(
             app,
             event_type="admin.competition_controls.updated",
@@ -535,7 +569,7 @@ class AdminGodModeService:
             pending_payout_count=pending_payout_count,
             processing_payout_count=processing_payout_count,
             verified_payment_count=verified_payment_count,
-            recent_interventions=self._recent_interventions(app),
+            recent_interventions=self._recent_interventions(app, session=session),
         )
 
     def get_withdrawal_summary(self, app: FastAPI, session: Session) -> WithdrawalSummaryView:
@@ -567,8 +601,8 @@ class AdminGodModeService:
             manager_trade_immediate_eligible_amount=immediate,
         )
 
-    def get_payment_rail_health(self, app: FastAPI) -> PaymentRailHealthView:
-        state = self._load_state(app)
+    def get_payment_rail_health(self, app: FastAPI, *, session: Session | None = None) -> PaymentRailHealthView:
+        state = self._load_state(app, session=session)
         rails = list(state.get("payment_rails") or [])
         return PaymentRailHealthView(
             live_count=sum(1 for rail in rails if rail.get("is_live")),
@@ -684,7 +718,7 @@ class AdminGodModeService:
         actor: User,
         payload: LiquidityInterventionRequest,
     ) -> LiquidityInterventionView:
-        state = self._load_state(app)
+        state = self._load_state(app, session=session)
         profile = self.resolve_profile(actor, state)
         self._assert_has_permission(profile, "manage_liquidity_desk")
 
@@ -771,7 +805,7 @@ class AdminGodModeService:
         }
         state.setdefault("liquidity_interventions", []).insert(0, action)
         state["liquidity_interventions"] = state["liquidity_interventions"][:100]
-        self._save_state(app, state)
+        self._save_state(app, state, session=session)
         self._append_audit(
             app,
             event_type="admin.liquidity.executed",
@@ -779,14 +813,14 @@ class AdminGodModeService:
             summary=f"Executed bounded liquidity intervention for player {payload.player_id}.",
             payload=action,
         )
-        with app.state.session_factory() as audit_session:
-            self._log_admin_override(
-                session=audit_session,
-                actor=actor,
-                action_key="admin.liquidity.executed",
-                detail="Liquidity intervention executed.",
-                metadata=action,
-            )
+        self._record_override_audit(
+            app,
+            session=session,
+            actor=actor,
+            action_key="admin.liquidity.executed",
+            detail="Liquidity intervention executed.",
+            metadata=action,
+        )
         return LiquidityInterventionView.model_validate(action)
 
     def list_withdrawals(self, session: Session) -> list[WithdrawalAdminView]:
@@ -852,7 +886,7 @@ class AdminGodModeService:
         payout_request_id: str,
         payload: WithdrawalStatusUpdate,
     ) -> WithdrawalAdminView:
-        state = self._load_state(app)
+        state = self._load_state(app, session=session)
         profile = self.resolve_profile(actor, state)
         self._assert_has_permission(profile, "manage_withdrawals")
         request = session.get(PayoutRequest, payout_request_id)
@@ -895,14 +929,14 @@ class AdminGodModeService:
             summary=f"Moved payout request {payout_request_id} to {payload.status}.",
             payload={"payout_request_id": payout_request_id, "status": payload.status, "notes": payload.notes},
         )
-        with app.state.session_factory() as audit_session:
-            self._log_admin_override(
-                session=audit_session,
-                actor=actor,
-                action_key="admin.withdrawal.updated",
-                detail="Withdrawal status updated.",
-                metadata={"payout_request_id": payout_request_id, "status": payload.status},
-            )
+        self._record_override_audit(
+            app,
+            session=session,
+            actor=actor,
+            action_key="admin.withdrawal.updated",
+            detail="Withdrawal status updated.",
+            metadata={"payout_request_id": payout_request_id, "status": payload.status},
+        )
         user = session.get(User, request.user_id)
         return self._withdrawal_view(request, user)
 
@@ -913,7 +947,7 @@ class AdminGodModeService:
         actor: User,
         payload: TreasuryWithdrawalRequest,
     ) -> TreasuryWithdrawalView:
-        state = self._load_state(app)
+        state = self._load_state(app, session=session)
         profile = self.resolve_profile(actor, state)
         self._assert_has_permission(profile, "manage_treasury_withdrawals")
         confirmation = str(getattr(payload, "confirmation_text", "") or "").strip().lower()
@@ -947,7 +981,7 @@ class AdminGodModeService:
         }
         state.setdefault("treasury_withdrawals", []).insert(0, record)
         state["treasury_withdrawals"] = state["treasury_withdrawals"][:100]
-        self._save_state(app, state)
+        self._save_state(app, state, session=session)
         self._append_audit(
             app,
             event_type="admin.treasury.withdrawal",
@@ -1038,8 +1072,14 @@ class AdminGodModeService:
         if permission not in profile.permissions:
             raise PermissionDeniedError(f"Permission {permission} is required for this action.")
 
-    def _recent_interventions(self, app: FastAPI, limit: int = 10) -> list[LiquidityInterventionView]:
-        state = self._load_state(app)
+    def _recent_interventions(
+        self,
+        app: FastAPI,
+        limit: int = 10,
+        *,
+        session: Session | None = None,
+    ) -> list[LiquidityInterventionView]:
+        state = self._load_state(app, session=session)
         return [
             LiquidityInterventionView.model_validate(item)
             for item in (state.get("liquidity_interventions") or [])[:limit]
@@ -1070,13 +1110,48 @@ class AdminGodModeService:
             metadata=metadata,
         )
 
-    def _load_state(self, app: FastAPI) -> dict[str, Any]:
+    def _record_override_audit(
+        self,
+        app: FastAPI,
+        *,
+        session: Session | None,
+        actor: User,
+        action_key: str,
+        detail: str,
+        metadata: dict[str, Any],
+    ) -> None:
         session_factory = self._session_factory(app)
+        if session_factory is None:
+            return
+        if session is not None:
+            self._log_admin_override(
+                session=session,
+                actor=actor,
+                action_key=action_key,
+                detail=detail,
+                metadata=metadata,
+            )
+            return
+        with session_factory() as audit_session:
+            self._log_admin_override(
+                session=audit_session,
+                actor=actor,
+                action_key=action_key,
+                detail=detail,
+                metadata=metadata,
+            )
+            audit_session.commit()
+
+    def _load_state(self, app: FastAPI, session: Session | None = None) -> dict[str, Any]:
+        session_factory = self._session_factory(app)
+        if session is not None and session_factory is not None:
+            state, _ = self._load_state_in_session(app, session)
+            return state
         if session_factory is not None:
-            with session_factory() as session:
-                state, changed = self._load_state_in_session(app, session)
+            with session_factory() as managed_session:
+                state, changed = self._load_state_in_session(app, managed_session)
                 if changed:
-                    session.commit()
+                    managed_session.commit()
                 return state
         seeded = self._load_file_state(app)
         if seeded is None:
@@ -1094,12 +1169,20 @@ class AdminGodModeService:
             return None
         return json.loads(path.read_text(encoding="utf-8"))
 
-    def _save_state(self, app: FastAPI, state: dict[str, Any]) -> None:
+    def _save_state(
+        self,
+        app: FastAPI,
+        state: dict[str, Any],
+        session: Session | None = None,
+    ) -> None:
         session_factory = self._session_factory(app)
+        if session is not None and session_factory is not None:
+            self._save_state_record(session, state)
+            return
         if session_factory is not None:
-            with session_factory() as session:
-                self._save_state_record(session, state)
-                session.commit()
+            with session_factory() as managed_session:
+                self._save_state_record(managed_session, state)
+                managed_session.commit()
             return
         self._save_file_state(app, state)
 
@@ -1367,8 +1450,16 @@ class AdminGodModeService:
             session.flush()
         return account
 
-    def _authorize_action(self, app: FastAPI, actor: User, permission: str) -> None:
-        state = self._load_state(app)
+    def _authorize_action(
+        self,
+        app: FastAPI,
+        actor: User,
+        permission: str,
+        *,
+        session: Session | None = None,
+    ) -> None:
+        resolved_session = session or object_session(actor)
+        state = self._load_state(app, session=resolved_session)
         profile = self.resolve_profile(actor, state)
         self._assert_has_permission(profile, permission)
 
@@ -1418,7 +1509,7 @@ class AdminGodModeService:
         actor: User,
         payload: AdminWalletCreditRequest,
     ) -> AdminWalletCreditView:
-        self._authorize_action(app, actor, "manage_payment_rails")
+        self._authorize_action(app, actor, "manage_payment_rails", session=session)
         amount = self._quantize_positive_amount(payload.amount)
         reason = payload.reason.strip()
         if len(reason) < 4:
@@ -1549,7 +1640,7 @@ class AdminGodModeService:
         actor: User,
         payload: AdminWalletTransferRequest,
     ) -> AdminWalletTransferView:
-        self._authorize_action(app, actor, "manage_payment_rails")
+        self._authorize_action(app, actor, "manage_payment_rails", session=session)
         amount = self._quantize_positive_amount(payload.amount)
         reason = payload.reason.strip()
         if len(reason) < 4:
@@ -1699,7 +1790,7 @@ class AdminGodModeService:
         actor: User,
         payload: AdminPointGrantRequest,
     ) -> AdminPointGrantView:
-        self._authorize_action(app, actor, "manage_payment_rails")
+        self._authorize_action(app, actor, "manage_payment_rails", session=session)
         amount = self._quantize_positive_amount(payload.amount)
         reason = payload.reason.strip()
         if len(reason) < 4:
@@ -1828,7 +1919,7 @@ class AdminGodModeService:
         *,
         limit: int = 20,
     ) -> UserPointBalanceView:
-        self._authorize_action(app, actor, "view_audit_log")
+        self._authorize_action(app, actor, "view_audit_log", session=session)
         target_user = session.get(User, user_id)
         if target_user is None:
             raise ResourceNotFoundError(f"User {user_id} was not found.")

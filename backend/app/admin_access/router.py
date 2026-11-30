@@ -78,8 +78,10 @@ def list_admins(
     request: Request, session: Session = Depends(get_session), _: User = Depends(get_current_super_admin)
 ) -> list[AdminAccountView]:
     service = _godmode_service(request)
-    state = service._load_state(request.app)
+    state = service._load_state(request.app, session=session)
     admins = session.query(User).filter(User.role.in_([UserRole.ADMIN, UserRole.SUPER_ADMIN])).all()
+    if session.in_transaction():
+        session.commit()
     return [_admin_account_view(service, state, admin) for admin in admins]
 
 

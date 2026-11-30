@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from app.admin_godmode.service import AdminGodModeService, PermissionDeniedError
 from app.auth.dependencies import get_current_admin, get_session
@@ -26,9 +26,20 @@ from app.ingestion.real_player_import_ops_service import (
     RealPlayerImportOpsError,
     RealPlayerImportOpsService,
 )
-from app.ingestion.real_player_import_schemas import RealPlayerImportExecutionSummary, RealPlayerImportStatusRead, RealPlayerImportTriggerRequest
+from app.ingestion.real_player_import_schemas import (
+    RealPlayerImportExecutionSummary,
+    RealPlayerImportStatusRead,
+    RealPlayerImportTriggerRequest,
+)
 from app.ingestion.real_player_import_service import RealPlayerImportError, RealPlayerImportService
-from app.ingestion.schemas import CursorRead, ProviderHealthSnapshot, SyncExecutionSummary, SyncRunRead, SyncStatusRead, SyncTriggerRequest
+from app.ingestion.schemas import (
+    CursorRead,
+    ProviderHealthSnapshot,
+    SyncExecutionSummary,
+    SyncRunRead,
+    SyncStatusRead,
+    SyncTriggerRequest,
+)
 from app.ingestion.service import IngestionService
 from app.models.user import User
 from app.providers import ProviderConfigurationError
@@ -80,12 +91,11 @@ def get_real_player_bulk_publish_job_registry(
 
 def _require_manager_catalog_permission(request: Request, actor: User) -> None:
     service = AdminGodModeService(
-        wallet_service=WalletService(
-            cache_backend=getattr(request.app.state, "cache_backend", None)
-        )
+        wallet_service=WalletService(cache_backend=getattr(request.app.state, "cache_backend", None))
     )
     try:
-        state = service._load_state(request.app)
+        active_session = object_session(actor) or getattr(request.state, "db_session", None)
+        state = service._load_state(request.app, session=active_session)
         profile = service.resolve_profile(actor, state)
         service._assert_has_permission(profile, "manage_manager_catalog")
     except PermissionDeniedError as exc:
@@ -144,7 +154,11 @@ def trigger_incremental_sync(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
 
-@router.post("/competitions/{competition_external_id}/refresh", response_model=SyncExecutionSummary, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/competitions/{competition_external_id}/refresh",
+    response_model=SyncExecutionSummary,
+    status_code=status.HTTP_202_ACCEPTED,
+)
 def refresh_competition(
     competition_external_id: str,
     payload: SyncTriggerRequest,
@@ -166,7 +180,9 @@ def refresh_competition(
     return summary
 
 
-@router.post("/clubs/{club_external_id}/refresh", response_model=SyncExecutionSummary, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/clubs/{club_external_id}/refresh", response_model=SyncExecutionSummary, status_code=status.HTTP_202_ACCEPTED
+)
 def refresh_club(
     club_external_id: str,
     payload: SyncTriggerRequest,
@@ -189,7 +205,9 @@ def refresh_club(
     return summary
 
 
-@router.post("/players/{player_external_id}/refresh", response_model=SyncExecutionSummary, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/players/{player_external_id}/refresh", response_model=SyncExecutionSummary, status_code=status.HTTP_202_ACCEPTED
+)
 def refresh_player(
     player_external_id: str,
     payload: SyncTriggerRequest,
@@ -256,7 +274,9 @@ def inspect_last_cursor(
     return service.get_last_cursor(provider_name=provider_name, cursor_key=cursor_key)
 
 
-@router.post("/real-players/import", response_model=RealPlayerImportExecutionSummary, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/real-players/import", response_model=RealPlayerImportExecutionSummary, status_code=status.HTTP_202_ACCEPTED
+)
 def trigger_real_player_import(
     payload: RealPlayerImportTriggerRequest,
     request: Request,
@@ -294,7 +314,9 @@ def get_real_player_import_status(
     return service.get_status(provider_name=provider_name, cursor_key=cursor_key)
 
 
-@router.post("/real-players/publish-jobs", response_model=RealPlayerBulkPublishJobView, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/real-players/publish-jobs", response_model=RealPlayerBulkPublishJobView, status_code=status.HTTP_202_ACCEPTED
+)
 def trigger_real_player_publish_job(
     payload: RealPlayerBulkPublishJobTriggerRequest,
     request: Request,
@@ -357,7 +379,9 @@ def list_real_player_import_batches(
     )
 
 
-@router.post("/real-players/batches", response_model=RealPlayerImportBatchDetailView, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/real-players/batches", response_model=RealPlayerImportBatchDetailView, status_code=status.HTTP_202_ACCEPTED
+)
 def run_real_player_import_batch(
     payload: RealPlayerImportBatchRunRequest,
     admin: User = Depends(get_current_admin),

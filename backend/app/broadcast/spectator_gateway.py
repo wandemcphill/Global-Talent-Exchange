@@ -23,6 +23,7 @@ from fastapi import (
 )
 import redis.asyncio as redis_asyncio
 from redis.exceptions import RedisError
+from starlette.concurrency import run_in_threadpool
 
 from app.auth.dependencies import get_current_user
 from app.auth.security import TokenError, decode_access_token
@@ -1179,12 +1180,16 @@ async def _authenticate_spectator_websocket(
         token_name = str(payload.get("display_name") or payload.get("username") or "").strip()
         resolved_name = token_name or _fallback_display_name(websocket, is_authenticated=True)
         return (True, ResolvedViewer(user_id=subject, display_name=resolved_name), None)
-    with session_factory() as session:
-        user = session.get(User, subject)
-        if user is None or not user.is_active:
-            return (True, ResolvedViewer(user_id=None, display_name=guest_display_name), None)
-        resolved_name = (user.display_name or user.username or "").strip() or None
-        return (True, ResolvedViewer(user_id=user.id, display_name=resolved_name), None)
+
+    def _load_spectator_viewer() -> tuple[bool, ResolvedViewer, str | None]:
+        with session_factory() as session:
+            user = session.get(User, subject)
+            if user is None or not user.is_active:
+                return (True, ResolvedViewer(user_id=None, display_name=guest_display_name), None)
+            resolved_name = (user.display_name or user.username or "").strip() or None
+            return (True, ResolvedViewer(user_id=user.id, display_name=resolved_name), None)
+
+    return await run_in_threadpool(_load_spectator_viewer)
 
 
 def _fallback_display_name(websocket: WebSocket, *, is_authenticated: bool = False) -> str | None:

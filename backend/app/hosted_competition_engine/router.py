@@ -1,11 +1,10 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from app.admin_godmode.service import AdminGodModeService, PermissionDeniedError
 from app.auth.dependencies import get_current_admin, get_current_user, get_optional_current_user, get_session
-from app.models.user import User
 from app.hosted_competition_engine.coin_aware_service import (
     CoinAwareHostedCompetitionService as HostedCompetitionService,
 )
@@ -101,7 +100,8 @@ def _require_manage_competitions_permission(request: Request, actor: User) -> No
         wallet_service=WalletService(cache_backend=getattr(request.app.state, "cache_backend", None))
     )
     try:
-        state = service._load_state(request.app)
+        active_session = object_session(actor) or getattr(request.state, "db_session", None)
+        state = service._load_state(request.app, session=active_session)
         profile = service.resolve_profile(actor, state)
         service._assert_has_permission(profile, "manage_competitions")
     except PermissionDeniedError as exc:
@@ -126,9 +126,7 @@ def list_public_competitions(
     return HostedCompetitionListResponse(
         competitions=[
             _competition_view(item)
-            for item in service.list_public_competitions(
-                q=q, club=club, status=status_filter, viewer=viewer
-            )
+            for item in service.list_public_competitions(q=q, club=club, status=status_filter, viewer=viewer)
         ]
     )
 

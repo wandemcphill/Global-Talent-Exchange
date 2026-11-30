@@ -4,8 +4,10 @@ import json
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, WebSocket, WebSocketDisconnect, status
+from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
-from app.auth.dependencies import get_current_user
+from app.auth.dependencies import get_current_user, get_session
 from app.auth.security import TokenError, decode_access_token
 from app.models.user import User
 from app.models.wallet import LedgerUnit
@@ -35,9 +37,10 @@ def get_realtime_status(request: Request) -> RealtimeStatusView:
 @realtime_router.get("/wallet/gateway", response_model=WalletGatewayView)
 def get_wallet_gateway(
     request: Request,
+    session: Session = Depends(get_session),
     current_user: User = Depends(get_current_user),
 ) -> WalletGatewayView:
-    snapshot = _build_wallet_gateway_snapshot(request.app, current_user.id)
+    snapshot = _build_wallet_gateway_snapshot(request.app, current_user.id, session=session)
     return WalletGatewayView(
         channel=snapshot.channel,
         websocket_path="/realtime/wallet/stream",
@@ -61,7 +64,7 @@ def get_match_gateway(
 
 @realtime_router.websocket("/stream")
 async def realtime_stream(websocket: WebSocket) -> None:
-    user_id, token_provided = _resolve_websocket_user_id(websocket)
+    user_id, token_provided = await run_in_threadpool(_resolve_websocket_user_id, websocket)
     requested_topics = _requested_topics(websocket)
     if token_provided and user_id is None:
         await websocket.close(code=4401)
@@ -78,7 +81,7 @@ async def realtime_stream(websocket: WebSocket) -> None:
 
 @realtime_router.websocket("/wallet/stream")
 async def stream_wallet_updates(websocket: WebSocket) -> None:
-    user_id, _token_provided = _resolve_websocket_user_id(websocket)
+    user_id, _token_provided = await run_in_threadpool(_resolve_websocket_user_id, websocket)
     if user_id is None:
         await websocket.close(code=4401)
         return
@@ -87,7 +90,7 @@ async def stream_wallet_updates(websocket: WebSocket) -> None:
 
 @realtime_router.websocket("/matches/{match_id}/stream")
 async def stream_match_updates(websocket: WebSocket, match_id: str) -> None:
-    user_id, token_provided = _resolve_websocket_user_id(websocket)
+    user_id, token_provided = await run_in_threadpool(_resolve_websocket_user_id, websocket)
     if token_provided and user_id is None:
         await websocket.close(code=4401)
         return
@@ -100,7 +103,7 @@ async def stream_match_updates(websocket: WebSocket, match_id: str) -> None:
 
 @router.websocket("/ws/match/{match_id}")
 async def stream_live_match_events(websocket: WebSocket, match_id: str) -> None:
-    user_id, token_provided = _resolve_websocket_user_id(websocket)
+    user_id, token_provided = await run_in_threadpool(_resolve_websocket_user_id, websocket)
     if token_provided and user_id is None:
         await websocket.close(code=4401)
         return
@@ -229,21 +232,27 @@ def _resolve_websocket_user_id(websocket: WebSocket) -> tuple[str | None, bool]:
         return user.id, True
 
 
-def _build_wallet_gateway_snapshot(app, user_id: str) -> WalletGatewaySnapshotView:
+def _build_wallet_gateway_snapshot(
+    app,
+    user_id: str,
+    *,
+    session: Session | None = None,
+) -> WalletGatewaySnapshotView:
     session_factory = getattr(app.state, "session_factory", None)
-    if session_factory is None:
+    if session is None and session_factory is None:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Wallet gateway is unavailable.")
 
     realtime = app.state.realtime
     wallet_service = WalletService(event_publisher=getattr(app.state, "event_publisher", None))
-    with session_factory() as session:
-        user = session.get(User, user_id)
+
+    def _populate(active_session: Session) -> WalletGatewaySnapshotView:
+        user = active_session.get(User, user_id)
         if user is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User was not found.")
 
         balances: list[WalletRealtimeBalanceView] = []
         for unit in (LedgerUnit.CREDIT, LedgerUnit.COIN):
-            summary = wallet_service.get_wallet_summary(session, user, currency=unit)
+            summary = wallet_service.get_wallet_summary(active_session, user, currency=unit)
             balances.append(
                 WalletRealtimeBalanceView(
                     unit=unit.value,
@@ -253,7 +262,7 @@ def _build_wallet_gateway_snapshot(app, user_id: str) -> WalletGatewaySnapshotVi
                 )
             )
 
-        ledger_page = wallet_service.list_ledger_entries_for_user(session, user, page=1, page_size=8)
+        ledger_page = wallet_service.list_ledger_entries_for_user(active_session, user, page=1, page_size=8)
         recent_ledger = [
             WalletRealtimeLedgerEntryView(
                 entry_id=entry.id,
@@ -269,7 +278,7 @@ def _build_wallet_gateway_snapshot(app, user_id: str) -> WalletGatewaySnapshotVi
             for entry in ledger_page.items
         ]
 
-        risk_service = RiskOpsService(session)
+        risk_service = RiskOpsService(active_session)
         fraud_cases = [
             WalletRealtimeFraudCaseView(
                 id=item.id,
@@ -293,6 +302,12 @@ def _build_wallet_gateway_snapshot(app, user_id: str) -> WalletGatewaySnapshotVi
             websocket_connections=metrics.active_wallet_connections,
             delivered_messages=metrics.delivered_messages,
         )
+
+    if session is not None:
+        return _populate(session)
+    assert session_factory is not None
+    with session_factory() as managed_session:
+        return _populate(managed_session)
 
 
 def _build_match_gateway_snapshot(app, match_id: str) -> MatchGatewaySnapshotView:

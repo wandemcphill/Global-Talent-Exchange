@@ -7,7 +7,7 @@ from typing import Literal, Never
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response, status
 from fastapi.responses import RedirectResponse
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from app.admin_godmode.service import AdminGodModeService, PermissionDeniedError
 from app.auth.dependencies import (
@@ -167,7 +167,8 @@ def _require_manager_supply_permission(request: Request, actor: User) -> None:
         wallet_service=WalletService(cache_backend=getattr(request.app.state, "cache_backend", None))
     )
     try:
-        state = service._load_state(request.app)
+        active_session = object_session(actor) or getattr(request.state, "db_session", None)
+        state = service._load_state(request.app, session=active_session)
         profile = service.resolve_profile(actor, state)
         service._assert_has_permission(profile, "manage_manager_supply")
     except PermissionDeniedError as exc:

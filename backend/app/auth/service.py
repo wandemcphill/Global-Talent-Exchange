@@ -11,7 +11,7 @@ import secrets
 from uuid import uuid4
 
 from sqlalchemy import column, select, table, update
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from app.access_control.service import AccessControlService, MembershipAccessContext
 from app.admin_godmode.service import AdminGodModeService, SUPER_ADMIN_EXTRA_PERMISSIONS
@@ -426,7 +426,11 @@ class AuthService:
         if user.role == UserRole.USER and not membership_permissions:
             return []
         try:
-            state = AdminGodModeService(wallet_service=self.wallet_service)._load_state(app)
+            resolved_session = session or object_session(user)
+            state = AdminGodModeService(wallet_service=self.wallet_service)._load_state(
+                app,
+                session=resolved_session,
+            )
             profile = AdminGodModeService(wallet_service=self.wallet_service).resolve_profile(user, state)
             return list(self._dedupe_permissions(membership_permissions, profile.permissions))
         except Exception:

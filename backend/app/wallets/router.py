@@ -379,7 +379,8 @@ def _load_admin_god_mode_state(request: Request | None) -> dict[str, object]:
         return dict(cached)
     try:
         service = AdminGodModeService(wallet_service=_build_wallet_service(request))
-        state = service._load_state(request.app)
+        active_session = None if request_state is None else getattr(request_state, "db_session", None)
+        state = service._load_state(request.app, session=active_session)
     except Exception:
         config_root = getattr(request.app.state.settings, "config_root", None)
         if config_root is None:

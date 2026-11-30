@@ -70,31 +70,44 @@ def read_bootstrap(
 ) -> GodModeBootstrapView:
     try:
         note_admin_read(request, "admin.godmode.bootstrap.read")
-        return service.load_bootstrap(request.app, session, actor)
+        view = service.load_bootstrap(request.app, session, actor)
+        if session.in_transaction():
+            session.commit()
+        return view
     except PermissionDeniedError as exc:
+        session.rollback()
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
 
 
 @router.get("/roles", response_model=AdminRoleCatalogView)
 def read_roles(
     request: Request,
+    session: Session = Depends(get_session),
     _: User = Depends(require_admin_capability(AdminCapability.MANAGE_ADMIN_ROLES)),
     service: AdminGodModeService = Depends(get_service),
 ) -> AdminRoleCatalogView:
     note_admin_read(request, "admin.godmode.roles.read")
-    return service.get_role_catalog(request.app)
+    view = service.get_role_catalog(request.app, session=session)
+    if session.in_transaction():
+        session.commit()
+    return view
 
 
 @router.put("/roles", response_model=AdminRoleCatalogView)
 def update_roles(
     payload: AdminRoleCatalogUpdate,
     request: Request,
+    session: Session = Depends(get_session),
     actor: User = Depends(require_admin_capability(AdminCapability.MANAGE_ADMIN_ROLES)),
     service: AdminGodModeService = Depends(get_service),
 ) -> AdminRoleCatalogView:
     try:
-        return service.update_role_catalog(request.app, actor, payload)
+        view = service.update_role_catalog(request.app, actor, payload, session=session)
+        session.commit()
+        request.state._admin_godmode_state = None
+        return view
     except PermissionDeniedError as exc:
+        session.rollback()
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
 
 
@@ -119,17 +132,24 @@ def read_withdrawal_summary(
     service: AdminGodModeService = Depends(get_service),
 ) -> WithdrawalSummaryView:
     note_admin_read(request, "admin.godmode.withdrawal_summary.read")
-    return service.get_withdrawal_summary(request.app, session)
+    view = service.get_withdrawal_summary(request.app, session)
+    if session.in_transaction():
+        session.commit()
+    return view
 
 
 @router.get("/payment-rails/health", response_model=PaymentRailHealthView)
 def read_payment_rail_health(
     request: Request,
+    session: Session = Depends(get_session),
     _: User = Depends(require_admin_capability(AdminCapability.MANAGE_PAYMENT_RAILS)),
     service: AdminGodModeService = Depends(get_service),
 ) -> PaymentRailHealthView:
     note_admin_read(request, "admin.godmode.payment_rail_health.read")
-    return service.get_payment_rail_health(request.app)
+    view = service.get_payment_rail_health(request.app, session=session)
+    if session.in_transaction():
+        session.commit()
+    return view
 
 
 @router.get("/treasury/dashboard", response_model=TreasuryDashboardView)
@@ -140,7 +160,10 @@ def read_treasury_dashboard(
     service: AdminGodModeService = Depends(get_service),
 ) -> TreasuryDashboardView:
     note_admin_read(request, "admin.godmode.treasury_dashboard.read")
-    return service.get_treasury_dashboard(request.app, session)
+    view = service.get_treasury_dashboard(request.app, session)
+    if session.in_transaction():
+        session.commit()
+    return view
 
 
 @router.get("/high-risk-actions", response_model=list[HighRiskActionView])
@@ -156,94 +179,131 @@ def read_high_risk_actions(
 @router.get("/commissions", response_model=CommissionSettingsView)
 def read_commissions(
     request: Request,
+    session: Session = Depends(get_session),
     _: User = Depends(require_admin_capability(AdminCapability.MANAGE_COMMISSIONS)),
     service: AdminGodModeService = Depends(get_service),
 ) -> CommissionSettingsView:
     note_admin_read(request, "admin.godmode.commissions.read")
-    return service.get_commissions(request.app)
+    view = service.get_commissions(request.app, session=session)
+    if session.in_transaction():
+        session.commit()
+    return view
 
 
 @router.put("/commissions", response_model=CommissionSettingsView)
 def update_commissions(
     payload: CommissionSettingsUpdate,
     request: Request,
+    session: Session = Depends(get_session),
     actor: User = Depends(require_admin_capability(AdminCapability.MANAGE_COMMISSIONS)),
     service: AdminGodModeService = Depends(get_service),
 ) -> CommissionSettingsView:
     try:
-        return service.update_commissions(request.app, actor, payload)
+        view = service.update_commissions(request.app, actor, payload, session=session)
+        session.commit()
+        request.state._admin_godmode_state = None
+        return view
     except PermissionDeniedError as exc:
+        session.rollback()
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
 
 
 @router.get("/payment-rails", response_model=PaymentRailsPayload)
 def read_payment_rails(
     request: Request,
+    session: Session = Depends(get_session),
     _: User = Depends(require_admin_capability(AdminCapability.MANAGE_PAYMENT_RAILS)),
     service: AdminGodModeService = Depends(get_service),
 ) -> PaymentRailsPayload:
     note_admin_read(request, "admin.godmode.payment_rails.read")
-    return service.get_payment_rails(request.app)
+    view = service.get_payment_rails(request.app, session=session)
+    if session.in_transaction():
+        session.commit()
+    return view
 
 
 @router.put("/payment-rails", response_model=PaymentRailsPayload)
 def update_payment_rails(
     payload: PaymentRailsUpdate,
     request: Request,
+    session: Session = Depends(get_session),
     actor: User = Depends(require_admin_capability(AdminCapability.MANAGE_PAYMENT_RAILS)),
     service: AdminGodModeService = Depends(get_service),
 ) -> PaymentRailsPayload:
     try:
-        return service.update_payment_rails(request.app, actor, payload)
+        view = service.update_payment_rails(request.app, actor, payload, session=session)
+        session.commit()
+        request.state._admin_godmode_state = None
+        return view
     except PermissionDeniedError as exc:
+        session.rollback()
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     except GodModeError as exc:
+        session.rollback()
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
 
 @router.get("/withdrawal-controls", response_model=WithdrawalControlView)
 def read_withdrawal_controls(
     request: Request,
+    session: Session = Depends(get_session),
     _: User = Depends(require_admin_capability(AdminCapability.MANAGE_WITHDRAWALS)),
     service: AdminGodModeService = Depends(get_service),
 ) -> WithdrawalControlView:
     note_admin_read(request, "admin.godmode.withdrawal_controls.read")
-    return service.get_withdrawal_controls(request.app)
+    view = service.get_withdrawal_controls(request.app, session=session)
+    if session.in_transaction():
+        session.commit()
+    return view
 
 
 @router.put("/withdrawal-controls", response_model=WithdrawalControlView)
 def update_withdrawal_controls(
     payload: WithdrawalControlUpdate,
     request: Request,
+    session: Session = Depends(get_session),
     actor: User = Depends(require_admin_capability(AdminCapability.MANAGE_WITHDRAWALS)),
     service: AdminGodModeService = Depends(get_service),
 ) -> WithdrawalControlView:
     try:
-        return service.update_withdrawal_controls(request.app, actor, payload)
+        view = service.update_withdrawal_controls(request.app, actor, payload, session=session)
+        session.commit()
+        request.state._admin_godmode_state = None
+        return view
     except PermissionDeniedError as exc:
+        session.rollback()
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
 
 
 @router.get("/competition-controls", response_model=CompetitionControlView)
 def read_competition_controls(
     request: Request,
+    session: Session = Depends(get_session),
     _: User = Depends(require_admin_capability(AdminCapability.MANAGE_COMPETITIONS)),
     service: AdminGodModeService = Depends(get_service),
 ) -> CompetitionControlView:
     note_admin_read(request, "admin.godmode.competition_controls.read")
-    return service.get_competition_controls(request.app)
+    view = service.get_competition_controls(request.app, session=session)
+    if session.in_transaction():
+        session.commit()
+    return view
 
 
 @router.put("/competition-controls", response_model=CompetitionControlView)
 def update_competition_controls(
     payload: CompetitionControlUpdate,
     request: Request,
+    session: Session = Depends(get_session),
     actor: User = Depends(require_admin_capability(AdminCapability.MANAGE_COMPETITIONS)),
     service: AdminGodModeService = Depends(get_service),
 ) -> CompetitionControlView:
     try:
-        return service.update_competition_controls(request.app, actor, payload)
+        view = service.update_competition_controls(request.app, actor, payload, session=session)
+        session.commit()
+        request.state._admin_godmode_state = None
+        return view
     except PermissionDeniedError as exc:
+        session.rollback()
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
 
 
@@ -255,7 +315,10 @@ def read_treasury(
     service: AdminGodModeService = Depends(get_service),
 ) -> TreasurySummaryView:
     note_admin_read(request, "admin.godmode.treasury.read")
-    return service.get_treasury_summary(request.app, session)
+    view = service.get_treasury_summary(request.app, session)
+    if session.in_transaction():
+        session.commit()
+    return view
 
 
 @router.post("/liquidity/interventions", response_model=LiquidityInterventionView, status_code=status.HTTP_201_CREATED)
