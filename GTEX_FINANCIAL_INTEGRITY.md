@@ -21,6 +21,10 @@ No wallet balance was changed in this session. No payment was sent.
 - Its idempotency key is `payment-event:{id}:verify`.
 - This method is not the owner-console deposit path. Demo bootstrap calls it. The owner checkout path is `money.py`.
 
+## Owner ledger retry
+
+`ledger.record` now returns the original owner-console event when the wallet idempotency key was already posted. A retry does not insert a second event, and the wallet balance stays on the first credit. Evidence: `backend/tests/test_owner_ledger_idempotency.py`, 1 passed.
+
 ## Prize split rounding
 
 First, second, and third still take 50%, 30%, and 20%. Each share is rounded to cents, then reduced so the cents paid cannot exceed the escrowed pot. A single placed club still receives half, and the rest stays in the pot. Evidence: `backend/tests/test_prize_amounts.py`, 3 passed.

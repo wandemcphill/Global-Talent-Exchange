@@ -75,6 +75,10 @@ Creating a user-hosted competition with a prize moves that amount from the host'
 
 Competition prize shares no longer round above the escrowed pot. Evidence: 3 passed in `backend/tests/test_prize_amounts.py`.
 
+## Owner ledger retry
+
+A repeated owner-console wallet key returns the original credit instead of inserting another event. Evidence: 1 passed in `backend/tests/test_owner_ledger_idempotency.py`.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.

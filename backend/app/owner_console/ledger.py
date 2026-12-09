@@ -225,6 +225,31 @@ def spendable_club_balance(session: Session, club_id: str) -> Decimal:
     return max(Decimal("0"), balance(session, acct, GTEX) - _net_squad_grant(session, acct))
 
 
+def existing_wallet_idempotent_event(session: Session, wallet_idempotency_key: str | None) -> LedgerEvent | None:
+    """Return the owner-console event already posted for this wallet key.
+
+    The wallet refuses a second movement, but ``record`` used to insert another
+    owner-console event anyway. Callers that retry then see two credits.
+    """
+
+    key = (wallet_idempotency_key or "").strip()
+    if not key:
+        return None
+    from app.models.wallet import LedgerTransaction
+
+    transaction = session.scalar(select(LedgerTransaction).where(LedgerTransaction.idempotency_key == key))
+    if transaction is None:
+        return None
+    meta = transaction.metadata_json if isinstance(transaction.metadata_json, dict) else {}
+    event_id = meta.get("owner_ledger_event_id")
+    if not event_id:
+        raise LedgerError("idempotent_replay_missing_event")
+    event = session.get(LedgerEvent, str(event_id))
+    if event is None:
+        raise LedgerError("idempotent_replay_missing_event")
+    return event
+
+
 def record(
     session: Session,
     *,
@@ -247,6 +272,9 @@ def record(
     gross_amount = D(gross)
     if gross_amount <= 0:
         raise LedgerError("amount_must_be_positive")
+    replayed = existing_wallet_idempotent_event(session, wallet_idempotency_key)
+    if replayed is not None:
+        return replayed
     if check_funds and not source.startswith(("platform:", "world:", "external:")):
         available_balance = balance(session, source, currency)
         # Preserve the first-500 allocation unless this debit is explicitly tagged to an eligible player signing.

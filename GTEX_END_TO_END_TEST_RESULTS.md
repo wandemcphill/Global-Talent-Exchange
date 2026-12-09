@@ -169,6 +169,18 @@ Result: 3 passed in 23.43s.
 
 A 0.03 pot split three ways pays 0.02, 0.01, and 0.00, which sums to 0.03. A 250 pot pays 125, 75, and 50. One placed club receives 125 from that pot.
 
+## Owner ledger retry
+
+Command:
+
+```text
+python -m pytest backend/tests/test_owner_ledger_idempotency.py -q
+```
+
+Result: 1 passed in 29.82s.
+
+Two `ledger.record` calls with wallet key `owner-ledger:once` returned the same event. One owner-console event was stored. The balance stayed 100.00.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.
