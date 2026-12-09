@@ -63,6 +63,10 @@ Missing campus metrics are labeled "Not filed" instead of a fixed stadium size o
 
 Instant sales, listings, and loan fees are capped by the filed squad value. A missing value is rejected. Evidence: 3 passed in `backend/tests/test_squad_sale_price.py`.
 
+## Academy contract price
+
+The inbox action and the academy button name the Fan Coin amount the contract will charge. A restless player is labeled 1,250, not 1,000. Evidence: 2 passed in `backend/tests/test_academy_contract_label.py` and 3 passed in `filedMetric.test.ts`.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.

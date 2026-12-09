@@ -132,6 +132,19 @@ Result: 3 passed in 13.02s.
 
 A filed value of 240 stays 240. A value of 10 is floored at 50. A missing value is rejected. A listing ask of 10,000 against a value of 200 is capped at 300. A loan fee of 9,999 against 200 is capped at 30.
 
+## Academy contract label
+
+Commands:
+
+```text
+python -m pytest backend/tests/test_academy_contract_label.py -q
+npx craco test --watchAll=false --testPathPattern=filedMetric.test.ts
+```
+
+Results: 2 passed in 6.16s, and 3 passed in the React file.
+
+A restless player at morale 50 is labeled 1,250 Fan Coin. A content player at morale 70 is labeled 1,000. A missing cost on the academy screen stays "Offer Youth Contract" instead of inventing 1,000.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.

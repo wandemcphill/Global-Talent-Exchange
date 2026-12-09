@@ -1,4 +1,4 @@
-import { displayFiledNumber, filedWithUnit } from "./filedMetric";
+import { displayFiledNumber, filedWithUnit, youthContractOfferLabel } from "./filedMetric";
 
 describe("filed campus metrics", () => {
   test("a missing stadium capacity is not replaced with 30000", () => {
@@ -10,5 +10,12 @@ describe("filed campus metrics", () => {
   test("a filed capacity keeps its own number, including zero", () => {
     expect(displayFiledNumber(18500)).toBe("18,500");
     expect(filedWithUnit(0, " seats")).toBe("0 seats");
+  });
+});
+
+describe("youth contract offer label", () => {
+  test("does not invent a 1000 Fan Coin price", () => {
+    expect(youthContractOfferLabel(undefined)).toBe("Offer Youth Contract");
+    expect(youthContractOfferLabel(1250)).toBe("Offer Youth Contract (1,250 Fan Coin)");
   });
 });

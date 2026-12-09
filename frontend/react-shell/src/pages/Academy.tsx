@@ -14,6 +14,7 @@ import {
   Dna,
 } from "lucide-react";
 import { api, errMsg } from "@/lib/api";
+import { youthContractOfferLabel } from "@/lib/filedMetric";
 import { fmt, label, useActiveClub, useClub, useRefreshOwner } from "@/lib/owner";
 import { Btn, Chip, Coin, Empty, Loading, PageHeader, Panel, TraitBar } from "@/components/gtex/ui";
 import { PlayerCard } from "@/components/gtex/PlayerCard";
@@ -680,7 +681,6 @@ function AcademyProspectCard({
   const originBackstory = p.origin_backstory || t.origin_backstory;
   const superAgent = p.super_agent || t.super_agent;
   const dramaArc = p.drama_arc || t.drama_arc;
-  const contractCost = Number(p.contract_cost_fan_coin || 1000);
   const contractSigned = (p.contract_tier || t.contract_tier) === "improved_youth";
   const contractWilling = p.contract_willing !== false;
 
@@ -909,7 +909,7 @@ function AcademyProspectCard({
                 ? "Improved Youth Contract Active"
                 : !contractWilling
                   ? "Unsettled — Refuses New Contract"
-                  : `Offer Youth Contract (${fmt(contractCost)} Fan Coin)`}
+                  : youthContractOfferLabel(p.contract_cost_fan_coin)}
           </span>
         </button>
 

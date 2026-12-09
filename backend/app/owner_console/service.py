@@ -2968,7 +2968,7 @@ def tick_club(
                         actions=[
                             {
                                 "key": "new_contract",
-                                "label": "Offer improved academy contract (1,000)",
+                                "label": academy_contract_action_label(p),
                                 "style": "primary",
                             },
                             {"key": "acknowledge", "label": "Acknowledge", "style": "ghost"},
@@ -4575,6 +4575,26 @@ def hire_manager(
         role="first_team_manager",
         marquee_wage_premium=force_marquee_premium,
     )
+
+
+def academy_contract_action_label(player) -> str:
+    """The inbox label must name the Fan Coin amount the contract will actually charge."""
+
+    pers = dict(getattr(player, "personality_json", None) or {})
+    mood_info = engine.player_mood_profile(
+        getattr(player, "morale", None),
+        rating=getattr(player, "rating", None),
+        potential=getattr(player, "potential", None),
+        age=getattr(player, "age", None),
+        minutes=getattr(player, "minutes", 0),
+        loyalty=pers.get("loyalty"),
+        ambition=pers.get("ambition"),
+        contract_tier=pers.get("contract_tier"),
+        promised_minutes=bool(pers.get("promised_minutes")),
+        promoted=bool(pers.get("promoted_to_senior") or pers.get("promoted_to_first_team")),
+    )
+    cost = int(mood_info["contract_cost_fan_coin"])
+    return f"Offer improved academy contract ({cost:,})"
 
 
 def academy_contract(session: Session, user_id: str, club_id: str, player_id: str) -> dict[str, Any]:

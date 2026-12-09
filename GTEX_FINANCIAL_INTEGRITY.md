@@ -21,6 +21,10 @@ No wallet balance was changed in this session. No payment was sent.
 - Its idempotency key is `payment-event:{id}:verify`.
 - This method is not the owner-console deposit path. Demo bootstrap calls it. The owner checkout path is `money.py`.
 
+## Academy contract label
+
+A restless academy player is charged 1,250 Fan Coin. The breakthrough inbox used to say 1,000. The label now uses the same mood profile as the charge. The academy screen no longer substitutes 1,000 when the cost is missing. Evidence: `backend/tests/test_academy_contract_label.py`, 2 passed, and the youth-contract case in `filedMetric.test.ts`.
+
 ## Squad sale price
 
 An instant squad sale uses the filed `value_coin`, with a floor of 50. A client asking price does not raise it. A transfer listing cannot exceed 150% of that filed value. A loan fee cannot exceed 15% of it. A player with no filed value cannot be sold or loaned for an invented price. Evidence: `backend/tests/test_squad_sale_price.py`, 3 passed.
