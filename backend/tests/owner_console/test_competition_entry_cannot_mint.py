@@ -96,6 +96,49 @@ def test_hosting_with_entry_fee_stores_zero(app_session_factory, auth_user_facto
         session.rollback()
 
 
+def test_a_hosted_prize_is_escrowed_and_not_displayed_before_it_is_funded(
+    app_session_factory, auth_user_factory
+) -> None:
+    user = auth_user_factory(suffix=f"host-prize-{uuid4().hex[:8]}")
+    with app_session_factory() as session:
+        account = ledger.user_account(user["user_id"])
+        before = ledger.balance(session, account, ledger.GTEX)
+        with pytest.raises(OwnerError) as missing:
+            comps.host_competition(
+                session,
+                user["user_id"],
+                {"name": "Unfunded Cup", "winner_prize": before + 1, "max_clubs": 4},
+            )
+        assert missing.value.code == "insufficient_prize_funds"
+        session.rollback()
+
+        before = ledger.balance(session, account, ledger.GTEX)
+        ledger.record(
+            session,
+            event_type="test_grant",
+            source="platform:test",
+            destination=account,
+            currency=ledger.GTEX,
+            gross=Decimal("250"),
+            user_id=user["user_id"],
+            check_funds=False,
+            memo="Test GTEX Coin for a hosted prize",
+        )
+        hosted = comps.host_competition(
+            session,
+            user["user_id"],
+            {"name": "Funded Cup", "winner_prize": 250, "max_clubs": 4},
+        )
+        assert ledger.balance(session, account, ledger.GTEX) == before
+        assert ledger.balance(session, comps.comp_account(hosted.id), ledger.GTEX) == Decimal("250")
+        hosted.sponsored_pool = Decimal("999999")
+        session.flush()
+        view = comps.comp_dict(session, hosted, user["user_id"])
+        assert Decimal(view["prize_pool"]) == Decimal("250")
+        assert Decimal(view["prize_declared"]) == Decimal("999999")
+        session.rollback()
+
+
 def test_entering_does_not_create_competition_entry_fee_or_grant(app_session_factory, auth_user_factory) -> None:
     user = auth_user_factory(suffix=f"enter-free-{uuid4().hex[:8]}")
     with app_session_factory() as session:

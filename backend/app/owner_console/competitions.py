@@ -225,7 +225,9 @@ def comp_dict(session: Session, comp: OwnerCompetition, user_id: str | None = No
         data["entry_fee"] = "0"
         declared = Decimal(comp.sponsored_pool or 0)
         funded = Decimal(str(data.get("prize_pool") or 0))
-        data["prize_pool"] = str(max(declared, funded))
+        data["prize_pool"] = str(funded)
+        data["prize_declared"] = str(declared)
+        data["prize_funded_by"] = "host" if funded > 0 else "unfunded"
         data["contribution"] = "0"
         data["allow_same_owner"] = False
     return data
@@ -673,6 +675,27 @@ def host_competition(session: Session, user_id: str, payload: dict[str, Any]) ->
     )
     session.add(comp)
     session.flush()
+    if prize > 0:
+        try:
+            ledger.record(
+                session,
+                event_type="competition_prize_escrow",
+                source=ledger.user_account(user_id),
+                destination=comp_account(comp.id),
+                currency=ledger.GTEX,
+                gross=prize,
+                user_id=user_id,
+                related_type="competition",
+                related_id=comp.id,
+                memo="Host escrowed the competition prize in GTEX Coin. Entry stays free.",
+                wallet_idempotency_key=f"host-prize:{comp.id}",
+            )
+        except ledger.LedgerError as exc:
+            raise OwnerError(
+                "insufficient_prize_funds",
+                402,
+                "The prize has to be escrowed from GTEX Coin before the competition opens.",
+            ) from exc
     host_club_id = str(payload.get("club_id") or "").strip()
     if host_club_id:
         try:

@@ -145,6 +145,18 @@ Results: 2 passed in 6.16s, and 3 passed in the React file.
 
 A restless player at morale 50 is labeled 1,250 Fan Coin. A content player at morale 70 is labeled 1,000. A missing cost on the academy screen stays "Offer Youth Contract" instead of inventing 1,000.
 
+## Hosted competition prize
+
+Command:
+
+```text
+python -m pytest backend/tests/owner_console/test_competition_entry_cannot_mint.py::test_a_hosted_prize_is_escrowed_and_not_displayed_before_it_is_funded -q
+```
+
+Result: 1 passed in 120.22s.
+
+A prize larger than the host's GTEX Coin balance was rejected. After a 250 GTEX Coin grant, hosting a 250 prize returned the wallet to its previous balance and put 250 in the competition pot. Raising the stored declaration to 999,999 left the displayed prize at 250.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.

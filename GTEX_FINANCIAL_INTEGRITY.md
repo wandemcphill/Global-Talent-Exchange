@@ -21,6 +21,10 @@ No wallet balance was changed in this session. No payment was sent.
 - Its idempotency key is `payment-event:{id}:verify`.
 - This method is not the owner-console deposit path. Demo bootstrap calls it. The owner checkout path is `money.py`.
 
+## Hosted competition prize
+
+A user-hosted prize is escrowed from the host's GTEX Coin when the competition is created. Entry stays free. If the host cannot cover the prize, creation fails and no coin is minted. The public prize figure is the escrowed balance. A larger number written onto the competition record does not increase what is shown. Evidence: `test_a_hosted_prize_is_escrowed_and_not_displayed_before_it_is_funded`, 1 passed.
+
 ## Academy contract label
 
 A restless academy player is charged 1,250 Fan Coin. The breakthrough inbox used to say 1,000. The label now uses the same mood profile as the charge. The academy screen no longer substitutes 1,000 when the cost is missing. Evidence: `backend/tests/test_academy_contract_label.py`, 2 passed, and the youth-contract case in `filedMetric.test.ts`.
