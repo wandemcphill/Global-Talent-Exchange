@@ -26,7 +26,11 @@
 - **Live Browser Verification:** Navigating unauthenticated to `http://127.0.0.1:4175/admin/advertising` displayed `"Verifying GTEX Admin Access..."` and redirected immediately to `/login`. **Status: Browser-Verified (Production Build).**
 
 ## 4. `CeremonyScene` (`world_gala`, `competition_final`, `trophy_podium`), `TunnelWalkoutScene` (`signing_walkout`), `StadiumCampusScene` (`facility_upgrade`) & `SponsorshipBowlScene` (`stadium_sponsor`)
-- **Status: Browser-Verified (Production Build, 1440×900).** All 4 scenes verified live in headless Chrome against the compiled production build via `/visual-review?scene=walkout`, `?scene=ceremony`, `?scene=facility`, and `?scene=sponsor` (`canvas=true`, 0 page errors).
+- **Correction:** the first captures at 4.5 s were taken before the 11 MB stadium GLB finished streaming, so they showed placeholder geometry. Re-captures with a 14 s wait (`tmp/gtex_scene_recapture.mjs`) show the stadium loaded in all four scenes.
+- **Ceremony (upgraded):** `trophy_plinth.glb` contains only a plinth, so the "trophy" was a brown block. A procedural gold championship cup (lathed profile, physical gold material, club-coloured band, twin handles, scale 1.45) now sits on the loaded plinth and rotates with it. Verified in a four-frame sequence (`seq_ceremony_*.png`). Stage and plinth are still simple geometry.
+- **Walkout (upgraded):** the tunnel walls use a procedural board-formed concrete texture with panel joints, and the roof fittings are warm white instead of neon. Club colours remain on the side ribs. Verified at 1440 px (`v2_walkout_1440.png`).
+- **Facility and Sponsorship:** rendered correctly after the longer wait. Not changed in this pass. Facility is dim, and the sponsorship bowl is clean but simple.
+- **Status:** 18/18 scene unit tests pass. Production build compiles. The walkout and ceremony scenes are browser-verified, but the visual quality is still below the FM23 bar.
 
 ## 5. Redesigned 2D Executive Pages & `AppShell.tsx` 360px Overflow Fix
 - **Browser Sweep:** All 13 redesigned 2D routes (`/app`, `/app/my-clubs`, `/app/market`, `/app/transfers`, `/app/finance`, `/app/coin-traders`, `/app/squad`, `/app/lineup`, `/app/staff`, `/app/academy`, `/app/competitions`, `/app/community`, `/club/harbour-athletic`) verified across `1440px`, `1366px`, `768px`, `390px`, and `360px`.

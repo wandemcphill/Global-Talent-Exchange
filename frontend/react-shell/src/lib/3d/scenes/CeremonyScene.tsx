@@ -119,12 +119,78 @@ function fitCeremonyShadow(light: THREE.DirectionalLight): void {
   cam.updateProjectionMatrix();
 }
 
+/**
+ * Procedural gold championship cup. The GLB supplied for the honours plinth is a
+ * bare plinth with no trophy geometry, so the cup is built here, lathed from a
+ * single profile with a physical gold material and a club-coloured band.
+ */
+function buildGoldTrophyCup(
+  bandHex: number,
+  track: <T extends { dispose: () => void }>(item: T) => T
+): THREE.Group {
+  const group = new THREE.Group();
+  const goldMat = track(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xd9a441,
+      metalness: 1,
+      roughness: 0.24,
+      clearcoat: 0.55,
+      clearcoatRoughness: 0.18,
+    })
+  );
+  const bandMat = track(
+    new THREE.MeshStandardMaterial({
+      color: bandHex,
+      emissive: bandHex,
+      emissiveIntensity: 0.5,
+      roughness: 0.35,
+      metalness: 0.3,
+    })
+  );
+
+  const profile = [
+    new THREE.Vector2(0.0, 0.0),
+    new THREE.Vector2(0.34, 0.0),
+    new THREE.Vector2(0.36, 0.05),
+    new THREE.Vector2(0.3, 0.1),
+    new THREE.Vector2(0.1, 0.16),
+    new THREE.Vector2(0.08, 0.22),
+    new THREE.Vector2(0.08, 0.52),
+    new THREE.Vector2(0.16, 0.58),
+    new THREE.Vector2(0.3, 0.7),
+    new THREE.Vector2(0.46, 0.98),
+    new THREE.Vector2(0.5, 1.2),
+    new THREE.Vector2(0.5, 1.32),
+    new THREE.Vector2(0.44, 1.4),
+    new THREE.Vector2(0.0, 1.4),
+  ];
+  const bodyGeo = track(new THREE.LatheGeometry(profile, 64));
+  group.add(new THREE.Mesh(bodyGeo, goldMat));
+
+  const bandGeo = track(new THREE.TorusGeometry(0.49, 0.025, 12, 72));
+  const band = new THREE.Mesh(bandGeo, bandMat);
+  band.rotation.x = Math.PI / 2;
+  band.position.y = 1.0;
+  group.add(band);
+
+  const handleGeo = track(new THREE.TorusGeometry(0.2, 0.034, 14, 36));
+  for (const side of [-1, 1]) {
+    const handle = new THREE.Mesh(handleGeo, goldMat);
+    handle.position.set(side * 0.5, 0.98, 0);
+    handle.rotation.y = Math.PI / 2;
+    group.add(handle);
+  }
+
+  return group;
+}
+
 export function createCeremonyController(identity: CeremonyIdentity): GtexSceneController {
   const isGala = identity.kind === "gala" || identity.sceneId === "world_gala";
   const keys = isGala ? GALA_CAMERA_KEYS : CEREMONY_CAMERA_KEYS;
   let camera: THREE.PerspectiveCamera | null = null;
   let lighting: StadiumEnvironmentLighting | null = null;
   let trophyGroup: THREE.Object3D | null = null;
+  let trophyCup: THREE.Object3D | null = null;
   const disposables: Array<{ dispose: () => void }> = [];
   const beamMaterials: THREE.MeshBasicMaterial[] = [];
 
@@ -476,6 +542,16 @@ export function createCeremonyController(identity: CeremonyIdentity): GtexSceneC
         trophyGroup = trophyRes.value;
         trophyGroup.position.set(0, 1.76, 0);
         ctx.scene.add(trophyGroup);
+
+        // Seat the gold cup on top of the loaded plinth, centred on its footprint.
+        trophyGroup.updateMatrixWorld(true);
+        const plinthBox = new THREE.Box3().setFromObject(trophyGroup);
+        const cup = buildGoldTrophyCup(isGala ? 0xd4a24c : primary.getHex(), track);
+        const centre = plinthBox.getCenter(new THREE.Vector3());
+        cup.position.set(centre.x, plinthBox.max.y, centre.z);
+        cup.scale.setScalar(1.45);
+        ctx.scene.add(cup);
+        trophyCup = cup;
       }
 
       if (stadiumRes.status === "fulfilled") {
@@ -502,6 +578,9 @@ export function createCeremonyController(identity: CeremonyIdentity): GtexSceneC
       if (trophyGroup) {
         trophyGroup.rotation.y += dt * 0.28;
       }
+      if (trophyCup) {
+        trophyCup.rotation.y += dt * 0.28;
+      }
       beamMaterials.forEach((mat, idx) => {
         const base = idx === 0 ? 0.044 : 0.035;
         mat.opacity = base + Math.sin(elapsed * 1.15 + idx * 1.8) * 0.006;
@@ -512,6 +591,7 @@ export function createCeremonyController(identity: CeremonyIdentity): GtexSceneC
       lighting?.dispose();
       lighting = null;
       trophyGroup = null;
+      trophyCup = null;
       for (const item of disposables) {
         try {
           item.dispose();

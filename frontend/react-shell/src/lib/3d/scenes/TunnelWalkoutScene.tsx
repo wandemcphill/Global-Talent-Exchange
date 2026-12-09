@@ -82,6 +82,37 @@ function sampleWalkoutCamera(elapsed: number, camera: THREE.PerspectiveCamera): 
   );
 }
 
+/** Procedural board-formed concrete: grey noise with vertical panel joints. */
+function paintConcreteCanvas(): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+  if (isJsdomEnvironment()) return canvas;
+  const g = canvas.getContext("2d");
+  if (!g) return canvas;
+
+  g.fillStyle = "#6a727d";
+  g.fillRect(0, 0, 256, 256);
+  const pixels = g.getImageData(0, 0, 256, 256);
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    const n = (Math.random() - 0.5) * 30;
+    pixels.data[i] += n;
+    pixels.data[i + 1] += n;
+    pixels.data[i + 2] += n;
+  }
+  g.putImageData(pixels, 0, 0);
+
+  g.strokeStyle = "rgba(20, 24, 30, 0.85)";
+  g.lineWidth = 3;
+  g.beginPath();
+  g.moveTo(0, 0);
+  g.lineTo(0, 256);
+  g.moveTo(128, 0);
+  g.lineTo(128, 256);
+  g.stroke();
+  return canvas;
+}
+
 function paintTurfStripeCanvas(): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
@@ -311,12 +342,29 @@ export function createTunnelWalkoutController(
           metalness: 0.68,
         })
       );
+      // Board-formed concrete walls so the tunnel reads as architecture rather than neon boxes
+      const concreteTex = track(new THREE.CanvasTexture(paintConcreteCanvas()));
+      concreteTex.colorSpace = THREE.SRGBColorSpace;
+      concreteTex.wrapS = THREE.RepeatWrapping;
+      concreteTex.wrapT = THREE.RepeatWrapping;
+      concreteTex.repeat.set(3, 2);
+      concreteTex.anisotropy = 4;
       const tunnelInteriorMat = track(
         new THREE.MeshStandardMaterial({
-          color: 0x060b12,
-          roughness: 0.85,
-          metalness: 0.2,
+          color: 0xffffff,
+          map: concreteTex,
+          roughness: 0.92,
+          metalness: 0.04,
           side: THREE.DoubleSide,
+        })
+      );
+      // Warm white ceiling light fittings; club colours stay on the side ribs
+      const ceilingLightMat = track(
+        new THREE.MeshStandardMaterial({
+          color: 0xfff6e0,
+          emissive: 0xfff1d6,
+          emissiveIntensity: 1.7,
+          roughness: 0.3,
         })
       );
 
@@ -363,7 +411,7 @@ export function createTunnelWalkoutController(
       const ribDepths = [-2.2, -4.4, -6.6, -8.8];
       ribDepths.forEach((zPos, idx) => {
         const stripMat = idx % 2 === 0 ? primaryLedMat : secondaryLedMat;
-        const topRib = new THREE.Mesh(ribTopGeo, stripMat);
+        const topRib = new THREE.Mesh(ribTopGeo, ceilingLightMat);
         topRib.position.set(0, 4.32, zPos);
         tunnelGroup.add(topRib);
 
