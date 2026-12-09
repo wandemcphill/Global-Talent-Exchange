@@ -6,7 +6,7 @@ This is the slice that was read while repairing matchday tactics. It is not a fu
 
 ## Tables and documents involved
 
-- `club_match_plans` via `ClubMatchPlan`: formation, starter ids, bench ids. Written by `PUT /clubs/{club_id}/lineup`.
+- `club_match_plans` via `ClubMatchPlan`: formation, starter ids, bench ids. Written by `PUT /clubs/{club_id}/lineup` and, when the manager sheet is a complete eleven, by `POST /owner/clubs/{club_id}/lineup-preference`.
 - `owner_club_states.facilities_json`: `_owner_lineup_preference`, `_tactical_setup`, `_tactical_config`, `_last_manager_matchday_selection`.
 - `owner_club_states.mentality`: the owner's requested mentality.
 - `competition_matches.metadata_json.kickoff_team_sheet`: frozen XI, formation, roles, and tactics.

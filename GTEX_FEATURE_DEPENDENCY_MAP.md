@@ -14,7 +14,7 @@ Only the matchday tactical chain was traced from the screen to the simulation re
 | Flutter call | `PUT /api/clubs/{club_id}/lineup` |
 | Mentality call | `PUT /owner/clubs/{club_id}/mentality` |
 | Service | `save_owner_lineup_preference`, `ClubMatchPlanService.save_plan`, `select_manager_matchday_lineup`, `resolve_manager_mentality_decision` |
-| Stored state | `OwnerClubState.facilities_json` keys `_owner_lineup_preference`, `_tactical_setup`, `_last_manager_matchday_selection`; `OwnerClubState.mentality`; `ClubMatchPlan` on the Flutter route |
+| Stored state | `OwnerClubState.facilities_json` keys `_owner_lineup_preference`, `_tactical_setup`, `_last_manager_matchday_selection`; `OwnerClubState.mentality`; `ClubMatchPlan` on both the Flutter lineup route and a complete React manager sheet |
 | Match build | `SyntheticSquadFactory._manager_profile_for_team`, `merge_ratified_matchday_profile`, `_build_tactics`, `_kickoff_formation` |
 | Freeze | `kickoff_team_sheet_entry`, `CompetitionMatchExecution.simulation_request_json` |
 | Engine consumption | `filed_shift` in `MatchEventGenerator._live_attack_rating` and `_live_defense_rating`; `TacticalStyle` in `strength.py` |

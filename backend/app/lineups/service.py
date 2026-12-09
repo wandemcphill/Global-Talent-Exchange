@@ -89,30 +89,49 @@ class ClubMatchPlanService:
         formation = validate_formation(formation)
         if len(starter_player_ids) > 11:
             raise ClubMatchPlanError("A starting lineup can name at most 11 players.")
-        plan = self._plan_for(club_id)
-        if plan is None:
-            plan = ClubMatchPlan(
-                club_id=club_id,
-                formation=formation,
-                starter_player_ids_json=list(starter_player_ids),
-                bench_player_ids_json=list(bench_player_ids),
-                updated_by_user_id=actor_user_id,
-            )
-            self.session.add(plan)
-        else:
-            plan.formation = formation
-            plan.starter_player_ids_json = list(starter_player_ids)
-            plan.bench_player_ids_json = list(bench_player_ids)
-            plan.updated_by_user_id = actor_user_id
-        self.session.flush()
+        plan = self._upsert_plan(
+            club_id=club_id,
+            formation=formation,
+            starter_player_ids=list(starter_player_ids),
+            bench_player_ids=list(bench_player_ids),
+            actor_user_id=actor_user_id,
+        )
         self._file_with_manager(
             club_id=club_id,
             formation=formation,
             starter_player_ids=list(starter_player_ids),
             bench_player_ids=list(bench_player_ids),
         )
+        synced = self.sync_from_manager_sheet(club_id=club_id, actor_user_id=actor_user_id)
+        if synced is not None:
+            return synced
+        return self._view(self._plan_for(club_id) or plan)
+
+    def sync_from_manager_sheet(
+        self,
+        *,
+        club_id: str,
+        actor_user_id: str | None = None,
+    ) -> ClubMatchPlanView | None:
+        """Copy the manager's filed sheet into ClubMatchPlan.
+
+        React saves a lineup through the owner preference route and never
+        writes this table. Flutter reads GET /clubs/{id}/lineup, which falls
+        back to the table when the sheet is missing. After a React save the
+        table must hold the same eleven the lineup GET returns.
+        """
+
         filed = self._filed_sheet(club_id)
-        return filed or self._view(plan)
+        if filed is None:
+            return None
+        self._upsert_plan(
+            club_id=club_id,
+            formation=filed.formation,
+            starter_player_ids=list(filed.starter_player_ids),
+            bench_player_ids=list(filed.bench_player_ids),
+            actor_user_id=actor_user_id,
+        )
+        return filed
 
     def _filed_sheet(self, club_id: str) -> ClubMatchPlanView | None:
         from app.owner_console.models import OwnerClubState, OwnerSquadPlayer
@@ -161,6 +180,33 @@ class ClubMatchPlanService:
             select_manager_matchday_lineup(self.session, state)
         except Exception:
             return
+
+    def _upsert_plan(
+        self,
+        *,
+        club_id: str,
+        formation: str,
+        starter_player_ids: list[str],
+        bench_player_ids: list[str],
+        actor_user_id: str | None,
+    ) -> ClubMatchPlan:
+        plan = self._plan_for(club_id)
+        if plan is None:
+            plan = ClubMatchPlan(
+                club_id=club_id,
+                formation=formation,
+                starter_player_ids_json=list(starter_player_ids),
+                bench_player_ids_json=list(bench_player_ids),
+                updated_by_user_id=actor_user_id,
+            )
+            self.session.add(plan)
+        else:
+            plan.formation = formation
+            plan.starter_player_ids_json = list(starter_player_ids)
+            plan.bench_player_ids_json = list(bench_player_ids)
+            plan.updated_by_user_id = actor_user_id
+        self.session.flush()
+        return plan
 
     def _plan_for(self, club_id: str) -> ClubMatchPlan | None:
         return self.session.scalar(

@@ -11,7 +11,7 @@ Squad, lineup, team sheet, tactics, and match configuration are one chain. This 
    - Flutter: `PUT /api/clubs/{club_id}/lineup` in `frontend/lib/data/club_lineup_repository.dart`, which `ClubMatchPlanService.save_plan` turns into the same owner preference and then calls the manager.
 2. `select_manager_matchday_lineup` in `backend/app/owner_console/autonomous_staff_engine.py` is the sporting authority. The owner's eleven is a non-binding preference. The manager accepts it, declines players, or relines the shape.
 3. The result is stored on `OwnerClubState.facilities_json._last_manager_matchday_selection`.
-4. `ClubMatchPlan` is written by the Flutter/API lineup route. The React preference route does not write that table. `ClubMatchPlanService.get_plan` prefers the filed manager sheet when it is a complete eleven.
+4. `ClubMatchPlan` is written by both lineup routes. Flutter writes it from `PUT /clubs/{id}/lineup`. React's preference route copies the manager sheet into the same row through `sync_from_manager_sheet`. `get_plan` still prefers the filed sheet, and that sheet is what the row stores once it is complete.
 5. Mentality is `PUT /owner/clubs/{club_id}/mentality`. The manager may reject it. The effective value is now stored on `_tactical_setup.mentality` and on the existing sheet.
 6. At kickoff, `SyntheticSquadFactory._lineup_from_manager_decision` reads that sheet. `merge_ratified_matchday_profile` supplies formation and numeric tactics. `resolve_manager_mentality_decision` supplies the mentality the engine will play.
 7. `CanonicalLiveExecutionService.start_live_execution` stores `simulation_request_json` and a kickoff team sheet that includes formation, roles, and tactics. Later changes to the club default do not rewrite that request.
@@ -28,4 +28,4 @@ Squad, lineup, team sheet, tactics, and match configuration are one chain. This 
 - Live in-match tactical changes are a separate revision path (`apply_live_tactical_revision`). This slice did not add a new live-control test.
 - Player roles and individual instructions are not a full instruction set on the kickoff snapshot. The snapshot stores line roles (`GK`, `DF`, `MF`, `FW`) from the formation, not a richer per-player duty.
 - Competition standings, player ratings, and spectator payloads were not re-played end to end in this session.
-- Two clients can file a lineup through two routes. Both reach the manager sheet. Only the Flutter route also writes `ClubMatchPlan`.
+- A manager sheet with fewer than 11 players does not overwrite `ClubMatchPlan`. Flutter's lineup GET then keeps the previous plan.

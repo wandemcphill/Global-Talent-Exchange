@@ -728,6 +728,9 @@ def save_owner_lineup_preference(
         state.facilities_json = fac
         flag_modified(state, "facilities_json")
         selection = autonomous_staff_engine.select_manager_matchday_lineup(session, state)
+        from app.lineups.service import ClubMatchPlanService
+
+        ClubMatchPlanService(session).sync_from_manager_sheet(club_id=club_id, actor_user_id=user.id)
         return {
             "status": "preference_recorded",
             "authority_model": "first_team_manager_authoritative",

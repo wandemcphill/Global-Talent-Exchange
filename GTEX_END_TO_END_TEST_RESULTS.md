@@ -24,6 +24,18 @@ Covered:
 
 Earlier in the same session, `backend/tests/test_classic_match_shape.py` passed together with the marketplace formation test (16 passed). That run was before the mentality-authority overlay. Those tests do not call the new overlay.
 
+## Lineup parity
+
+Command:
+
+```text
+python -m pytest backend/tests/test_lineup_plan_parity.py -q
+```
+
+Result: 1 passed in 6.88s.
+
+A stored 4-4-2 plan with `old-starter` was replaced by the manager's filed 5-3-2. The lineup GET and the `club_match_plans` row returned the same ids, with the goalkeeper's squad id shown as `canonical-gk`.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.

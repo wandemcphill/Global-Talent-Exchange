@@ -21,6 +21,10 @@ No wallet balance was changed in this session. No payment was sent.
 - Its idempotency key is `payment-event:{id}:verify`.
 - This method is not the owner-console deposit path. Demo bootstrap calls it. The owner checkout path is `money.py`.
 
+## Re-check on 2026-12-09
+
+`_credit_deposit` was read again while fixing lineup parity. A credited intent with a ledger event returns that event. A concurrent caller must update the intent from `pending` to `crediting`, so the second request does not insert another deposit. No code change was made.
+
 ## What was not done
 
 - No sandbox Paystack or Korapay payment.

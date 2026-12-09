@@ -16,7 +16,9 @@ React and Flutter do not have to share a layout. They do have to file the same l
 
 Both saves call `select_manager_matchday_lineup` when the club has owner state. The match factory reads that sheet. The tactical numbers fixed in this checkpoint apply to both clients once the setup is stored.
 
-The gap that remains: a client that only reads `GET /clubs/{id}/lineup` sees `ClubMatchPlan` when no manager sheet is filed. React does not write `ClubMatchPlan`. After a React save, `get_plan` prefers the manager sheet, so the next read should agree. Before the manager has filed a complete eleven, the two stores can differ.
+After a React save, `save_owner_lineup_preference` copies the manager's filed sheet into `ClubMatchPlan`. `GET /clubs/{id}/lineup` and the stored plan then name the same formation and the same player ids. A squad row id is shown as its `player_ref` on that read, which is the id Flutter's lineup screen already uses.
+
+The copy happens only when the manager's sheet is a complete, valid eleven. A partial sheet does not replace an older plan.
 
 ## Mentality
 

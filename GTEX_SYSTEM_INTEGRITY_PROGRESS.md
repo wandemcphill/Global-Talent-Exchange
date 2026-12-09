@@ -25,6 +25,12 @@ Detail is in `GTEX_MATCH_AND_TACTICAL_INTEGRITY.md`.
 
 Browser journeys, Flutter on a device, sandbox payments, club sale, player transfer settlement, jackpot draws, advertising delivery, direct messages, and admin actions were not played in this session.
 
+## Lineup store
+
+React `POST /owner/clubs/{club_id}/lineup-preference` now copies a complete manager sheet into `club_match_plans`. Flutter `GET /clubs/{club_id}/lineup` and that row return the same formation and player ids. Evidence: `backend/tests/test_lineup_plan_parity.py` passed.
+
+Deposit crediting was read again. `_credit_deposit` returns the existing ledger event for a credited intent, and a second caller has to win the `pending` to `crediting` update. No second credit path was found, so that code was not changed.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.
