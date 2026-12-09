@@ -16,7 +16,7 @@ export const PRODUCT_SCENE_LOADERS: Record<string, SceneLoader> = {
   club_takeover: () => component(() => import("./scenes/ClubTakeoverScene"), (m) => m.ClubTakeoverScene),
   facility_upgrade: () => component(() => import("./scenes/PresentationStage"), (m) => m.StadiumCampusScene),
   stadium_sponsor: () => component(() => import("./scenes/PresentationStage"), (m) => m.SponsorshipBowlScene),
-  signing_walkout: () => component(() => import("./scenes/PresentationStage"), (m) => m.TunnelWalkoutScene),
+  signing_walkout: () => component(() => import("./scenes/TunnelWalkoutScene"), (m) => m.TunnelWalkoutScene),
   academy_upgrade: () => component(() => import("./scenes/PresentationStage"), (m) => m.AcademyGroundScene),
   academy_training_pitch: () => component(() => import("./scenes/PresentationStage"), (m) => m.AcademyGroundScene),
   wonderkid_emergence: () => component(() => import("./scenes/PresentationStage"), (m) => m.AcademyGroundScene),

@@ -33,16 +33,16 @@ interface CameraKeyframe {
 }
 
 const TAKEOVER_CAMERA_KEYS: CameraKeyframe[] = [
-  // Shot 1: Hero architectural approach past floodlights & Club HQ
-  { t: 0, position: [122, 34, 118], target: [8, 12, 0] },
-  // Shot 2: Glide over south stand into the illuminated bowl & center-circle crest
-  { t: 6.5, position: [44, 46, 84], target: [0, 8, -10] },
-  // Shot 3: Executive box panorama framing north-stand fascia & LED boards
-  { t: 13, position: [-38, 32, 62], target: [0, 14, -28] },
-  // Shot 4: Elevated three-quarter establishing vista of stadium + Club HQ
-  { t: 19, position: [74, 62, 134], target: [12, 10, 4] },
-  // Seamless loop back to hero approach
-  { t: 24, position: [122, 34, 118], target: [8, 12, 0] },
+  // Shot 1: Elevated architectural arrival framing illuminated stadium bowl, pitch crest & Club HQ
+  { t: 0, position: [76, 86, 128], target: [0, 6, -6] },
+  // Shot 2: Smooth glide into the stadium bowl showcasing center-circle crest & north-stand fascia
+  { t: 6.5, position: [24, 44, 68], target: [0, 5, -18] },
+  // Shot 3: Executive tier panorama sweeping across the illuminated pitch & LED perimeter boards
+  { t: 13, position: [-46, 52, 74], target: [0, 6, -12] },
+  // Shot 4: Majestic three-quarter establishing vista of stadium bowl, floodlights & Club HQ
+  { t: 19, position: [92, 92, 138], target: [10, 8, 2] },
+  // Seamless loop back to elevated arrival
+  { t: 24, position: [76, 86, 128], target: [0, 6, -6] },
 ];
 
 function sampleCamera(elapsed: number, camera: THREE.PerspectiveCamera): void {
@@ -165,16 +165,16 @@ export function createClubTakeoverController(identity: {
       const primary = new THREE.Color(primaryHex);
       const secondary = new THREE.Color(secondaryHex);
 
-      // Night-match atmosphere with architectural depth
-      ctx.scene.background = new THREE.Color(0x060d17);
-      ctx.scene.fog = new THREE.FogExp2(0x060d17, 0.0014);
+      // Night-match atmosphere with balanced cinematic exposure (no blown-out highlights)
+      ctx.scene.background = new THREE.Color(0x050b14);
+      ctx.scene.fog = new THREE.FogExp2(0x050b14, 0.0012);
       ctx.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      ctx.renderer.toneMappingExposure = 1.18;
+      ctx.renderer.toneMappingExposure = 0.78;
 
-      // Base architectural lighting rig
-      ctx.scene.add(new THREE.HemisphereLight(0xb8cde0, 0x0b1a14, 0.55));
-      const keyLight = new THREE.DirectionalLight(0xfff4e4, 1.45);
-      keyLight.position.set(48, 88, 36);
+      // Calibrated architectural lighting rig preserving concrete shading & pitch contrast
+      ctx.scene.add(new THREE.HemisphereLight(0x7fa2c8, 0x0a1612, 0.35));
+      const keyLight = new THREE.DirectionalLight(0xfff2e0, 0.95);
+      keyLight.position.set(52, 96, 44);
       keyLight.castShadow = ctx.quality.shadowsEnabled;
       if (ctx.quality.shadowsEnabled) {
         keyLight.shadow.mapSize.set(1024, 1024);
@@ -182,22 +182,22 @@ export function createClubTakeoverController(identity: {
       }
       ctx.scene.add(keyLight);
 
-      // Club-colored exterior architectural uplights
-      const primaryWash = new THREE.PointLight(primary.getHex(), 10, 120);
-      primaryWash.position.set(-42, 18, 48);
+      // Subtle club-colored architectural uplights
+      const primaryWash = new THREE.PointLight(primary.getHex(), 3.2, 140, 1.8);
+      primaryWash.position.set(-48, 26, 44);
       ctx.scene.add(primaryWash);
 
-      const secondaryWash = new THREE.PointLight(secondary.getHex(), 9, 120);
-      secondaryWash.position.set(54, 18, 42);
+      const secondaryWash = new THREE.PointLight(secondary.getHex(), 2.8, 140, 1.8);
+      secondaryWash.position.set(54, 24, 42);
       ctx.scene.add(secondaryWash);
 
-      // PolyHaven night HDRI for realistic specular reflections on stadium roof & HQ glass
+      // PolyHaven night HDRI at balanced intensity for crisp specular reflections
       if (ctx.quality.tier !== "low") {
         lighting = new StadiumEnvironmentLighting(ctx.renderer, ctx.scene, ctx.quality.tier);
         void lighting.loadPolyHaven("/textures/env/modern_buildings_night_2k.hdr", {
           background: false,
         });
-        lighting.setIntensity(1.1);
+        lighting.setIntensity(0.55);
       }
 
       // 1. Immediate First-Frame Architecture: Stadium Plaza, Integrated Fascia, LED Boards, Center Crest & Floodlight Beams
@@ -259,7 +259,7 @@ export function createClubTakeoverController(identity: {
         gantryGroup.add(strut);
       }
 
-      gantryGroup.position.set(0, 31, -48);
+      gantryGroup.position.set(0, 20, -45);
       ctx.scene.add(gantryGroup);
       drawCrestOnBoard(fasciaCanvas, identity.crestUrl, fasciaTex);
 
@@ -322,19 +322,19 @@ export function createClubTakeoverController(identity: {
       centerDisc.position.y = 0.14;
       ctx.scene.add(centerDisc);
 
-      // Four Corner Floodlights + Atmospheric Light Cones
+      // Four Corner Floodlights outside the stadium perimeter (clean sightlines into the bowl)
       const towerPositions: Array<[number, number, number]> = [
-        [-78, 0, -54],
-        [78, 0, -54],
-        [-78, 0, 54],
-        [78, 0, 54],
+        [-98, 0, -76],
+        [98, 0, -76],
+        [-98, 0, 76],
+        [98, 0, 76],
       ];
-      const coneGeo = track(new THREE.ConeGeometry(14, 72, 20, 1, true));
+      const coneGeo = track(new THREE.ConeGeometry(14, 76, 20, 1, true));
       const coneMat = track(
         new THREE.MeshBasicMaterial({
-          color: 0xe6f0ff,
+          color: 0xdce8ff,
           transparent: true,
-          opacity: 0.045,
+          opacity: 0.035,
           depthWrite: false,
           blending: THREE.AdditiveBlending,
           side: THREE.DoubleSide,
@@ -342,17 +342,24 @@ export function createClubTakeoverController(identity: {
       );
 
       for (const [tx, , tz] of towerPositions) {
-        const floodPoint = new THREE.PointLight(0xf3f7ff, 14, 150, 1.5);
-        floodPoint.position.set(tx * 0.85, 42, tz * 0.85);
+        const floodPoint = new THREE.PointLight(0xeef4ff, 3.6, 150, 1.8);
+        floodPoint.position.set(tx * 0.72, 46, tz * 0.72);
         ctx.scene.add(floodPoint);
 
         const beam = new THREE.Mesh(coneGeo, coneMat);
-        beam.position.set(tx * 0.45, 22, tz * 0.45);
+        beam.position.set(tx * 0.48, 26, tz * 0.48);
         beam.lookAt(0, 0, 0);
         beam.rotateX(Math.PI / 2);
         ctx.scene.add(beam);
       }
 
+      // Responsive portrait FOV so the stadium bowl & fascia stay framed on 360px–390px mobile screens
+      const applyResponsiveFov = (w: number, h: number) => {
+        const aspect = w / Math.max(h, 1);
+        camera!.fov = aspect < 0.85 ? 58 : aspect < 1.15 ? 48 : 40;
+        camera!.updateProjectionMatrix();
+      };
+      applyResponsiveFov(ctx.width, ctx.height);
       sampleCamera(0, ctx.camera);
 
       // 2. Concurrent GLB Streaming: Stadium Bowl + Club HQ + Corner Floodlight Towers
@@ -384,6 +391,14 @@ export function createClubTakeoverController(identity: {
         tower.lookAt(0, 0, 0);
         ctx.scene.add(tower);
       });
+    },
+
+    resize(width, height) {
+      if (!camera) return;
+      const aspect = width / Math.max(height, 1);
+      camera.fov = aspect < 0.85 ? 58 : aspect < 1.15 ? 48 : 40;
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
     },
 
     update(dt, elapsed) {
