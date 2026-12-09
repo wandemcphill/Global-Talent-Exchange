@@ -108,6 +108,18 @@ Result: 1 passed in 8.03s.
 
 Two open disputes belonged to different users. The platform count was 2. Each user's count was 1. A closed dispute for the first user was not included.
 
+## Campus dashboard numbers
+
+Command:
+
+```text
+npx craco test --watchAll=false --testPathPattern=filedMetric.test.ts
+```
+
+Result: 2 passed.
+
+A missing capacity stays "Not filed" rather than 30,000 seats. A filed capacity of 18,500 stays 18,500. Zero stays 0 seats.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.

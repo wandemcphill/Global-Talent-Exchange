@@ -20,6 +20,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { displayFiledNumber, filedWithUnit } from "@/lib/filedMetric";
 import { useActiveClub, useClubCampus, useRefreshOwner, fmt } from "@/lib/owner";
 import { publicAssetPath } from "@/lib/publicPath";
 import { CampusBuilder3D, CampusModuleInstance } from "@/components/gtex/CampusBuilder3D";
@@ -329,10 +330,11 @@ export default function ClubCampus() {
               <Building2 className="h-3.5 w-3.5 text-[#D4AF37]" /> Stadium Capacity
             </div>
             <div className="gx-mono mt-0.5 text-base font-black tabular-nums text-[#F2F5FA]">
-              {fmt(metrics.stadium_capacity || 30000)} seats
+              {filedWithUnit(metrics.stadium_capacity, " seats")}
             </div>
             <div className="mt-0.5 text-[10px] text-[#6B7E9B]">
-              Home Adv +{metrics.home_advantage_bonus || 3} · Travel +{metrics.away_travel_readiness_pct || 10}%
+              Home Adv {displayFiledNumber(metrics.home_advantage_bonus)} · Travel{" "}
+              {filedWithUnit(metrics.away_travel_readiness_pct, "%")}
             </div>
           </div>
           <div className="p-3">
@@ -340,10 +342,11 @@ export default function ClubCampus() {
               <TrendingUp className="h-3.5 w-3.5 text-[#22C58B]" /> Matchday Revenue
             </div>
             <div className="gx-mono mt-0.5 text-base font-black tabular-nums text-[#22C58B]">
-              +{metrics.matchday_revenue_bonus_pct || 15}%
+              {filedWithUnit(metrics.matchday_revenue_bonus_pct, "%")}
             </div>
             <div className="mt-0.5 text-[10px] text-[#6B7E9B]">
-              VIP +{fmt(metrics.vip_hospitality_flat_gtex || 0)} GTX · TV +{metrics.broadcast_revenue_bonus_pct || 4}%
+              VIP {filedWithUnit(metrics.vip_hospitality_flat_gtex, " GTX")} · TV{" "}
+              {filedWithUnit(metrics.broadcast_revenue_bonus_pct, "%")}
             </div>
           </div>
           <div className="p-3">
@@ -351,10 +354,11 @@ export default function ClubCampus() {
               <Sparkles className="h-3.5 w-3.5 text-[#4E8DF5]" /> Training Velocity
             </div>
             <div className="gx-mono mt-0.5 text-base font-black tabular-nums text-[#4E8DF5]">
-              +{metrics.training_efficiency_bonus_pct || 20}%
+              {filedWithUnit(metrics.training_efficiency_bonus_pct, "%")}
             </div>
             <div className="mt-0.5 text-[10px] text-[#6B7E9B]">
-              Cohesion +{metrics.tactical_cohesion_pct || 8}% · Regen Dev +{metrics.regen_development_speed_pct || 14}%
+              Cohesion {filedWithUnit(metrics.tactical_cohesion_pct, "%")} · Regen Dev{" "}
+              {filedWithUnit(metrics.regen_development_speed_pct, "%")}
             </div>
           </div>
           <div className="p-3">
@@ -362,10 +366,11 @@ export default function ClubCampus() {
               <HeartPulse className="h-3.5 w-3.5 text-[#22C58B]" /> Injury &amp; Recovery
             </div>
             <div className="gx-mono mt-0.5 text-base font-black tabular-nums text-[#F2F5FA]">
-              -{metrics.injury_reduction_pct || 22}% Risk
+              {filedWithUnit(metrics.injury_reduction_pct, "% Risk")}
             </div>
             <div className="mt-0.5 text-[10px] text-[#6B7E9B]">
-              Rehab +{metrics.rehab_daily_bonus_days || 2}d/tick · Fit +{metrics.daily_fitness_recovery || 10}/d
+              Rehab {filedWithUnit(metrics.rehab_daily_bonus_days, "d/tick")} · Fit{" "}
+              {filedWithUnit(metrics.daily_fitness_recovery, "/d")}
             </div>
           </div>
           <div className="p-3">
@@ -373,10 +378,11 @@ export default function ClubCampus() {
               <GraduationCap className="h-3.5 w-3.5 text-[#D4AF37]" /> Academy Ceiling
             </div>
             <div className="gx-mono mt-0.5 text-base font-black tabular-nums text-[#E8C766]">
-              +{metrics.academy_ceiling_bonus || 6} OVR
+              {filedWithUnit(metrics.academy_ceiling_bonus, " OVR")}
             </div>
             <div className="mt-0.5 text-[10px] text-[#6B7E9B]">
-              Intake Quality +{metrics.regen_intake_quality_pct || 18}% · +{metrics.academy_intake_bonus_count || 0} slots
+              Intake Quality {filedWithUnit(metrics.regen_intake_quality_pct, "%")} ·{" "}
+              {filedWithUnit(metrics.academy_intake_bonus_count, " slots")}
             </div>
           </div>
         </div>
@@ -1018,18 +1024,16 @@ export default function ClubCampus() {
               <div className="grid grid-cols-3 gap-3 pt-2">
                 <div className="p-3 rounded-xl bg-slate-950 border border-white/10">
                   <div className="text-xs text-slate-400">Current Capacity</div>
-                  <div className="text-lg font-black text-white">{fmt(metrics.stadium_capacity)}</div>
+                  <div className="text-lg font-black text-white">{displayFiledNumber(metrics.stadium_capacity)}</div>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-950 border border-white/10">
                   <div className="text-xs text-slate-400">After Next Tier</div>
-                  <div className="text-lg font-black text-emerald-400">
-                    {fmt((metrics.stadium_capacity || 30000) + 8500)}
-                  </div>
+                  <div className="text-lg font-black text-emerald-400">Not filed</div>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-950 border border-white/10">
                   <div className="text-xs text-slate-400">Gate Revenue Lift</div>
                   <div className="text-lg font-black text-amber-300">
-                    +{metrics.matchday_revenue_bonus_pct || 18}%
+                    {filedWithUnit(metrics.matchday_revenue_bonus_pct, "%")}
                   </div>
                 </div>
               </div>
@@ -1084,7 +1088,7 @@ export default function ClubCampus() {
                 </h2>
                 <p className="text-sm text-slate-300">
                   Connected directly to the GTEX Academy Regen Engine. Upgrading your Academy HQ and Floodlit Show
-                  Pitches raises the potential ceiling (+{metrics.academy_ceiling_bonus || 6} OVR) and intake quality of
+                  Pitches raises the potential ceiling ({filedWithUnit(metrics.academy_ceiling_bonus, " OVR")}) and intake quality of
                   newly generated club regens.
                 </p>
               </div>

@@ -55,6 +55,10 @@ A repeated `idempotency_key` or `event_id` does not increase a sponsored clip's 
 
 A signed-in user's dispute list no longer includes the number of disputes other people have open. Evidence: 1 passed in `backend/tests/dispute_engine/test_user_open_count.py`.
 
+## Campus dashboard
+
+Missing campus metrics are labeled "Not filed" instead of a fixed stadium size or bonus. Evidence: 2 passed in `frontend/react-shell/src/lib/filedMetric.test.ts`.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.
