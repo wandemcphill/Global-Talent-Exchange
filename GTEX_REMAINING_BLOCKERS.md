@@ -15,7 +15,7 @@ The product is not one finished ecosystem yet. The items below are the next real
 ## Product gaps still open
 
 1. Marketplace manager profiles and owner-console tactical setups are two sources. If a club has an active marketplace contract, `build_match_manager_profile` wins and the owner-console setup is not merged.
-2. A complete manager sheet is now copied into `ClubMatchPlan` after a React lineup save. `backend/tests/test_lineup_plan_parity.py` covers a stale 4-4-2 plan being replaced by the filed 5-3-2. A sheet with fewer than 11 players still leaves the old plan in place.
+2. A filed manager sheet, including one with fewer than 11 players, replaces the previous `ClubMatchPlan`. `backend/tests/test_lineup_plan_parity.py` covers both the full 5-3-2 sheet and a two-player sheet. An empty selection still leaves the stored plan alone.
 3. Coin purchase, trader inventory, club sale, player transfer, jackpot draw, advertising delivery, direct messages, and admin actions were not re-verified as full user journeys in this session.
 4. Dashboards were not checked for hardcoded balances.
 5. End-to-end browser and Flutter integration tests for the tactical snapshot do not exist yet. The regression is a Python unit test.

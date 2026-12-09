@@ -27,7 +27,7 @@ Browser journeys, Flutter on a device, sandbox payments, club sale, player trans
 
 ## Lineup store
 
-React `POST /owner/clubs/{club_id}/lineup-preference` now copies a complete manager sheet into `club_match_plans`. Flutter `GET /clubs/{club_id}/lineup` and that row return the same formation and player ids. Evidence: `backend/tests/test_lineup_plan_parity.py` passed.
+React `POST /owner/clubs/{club_id}/lineup-preference` copies the manager sheet into `club_match_plans`. A shorter filed sheet also replaces the previous eleven on the lineup GET. Evidence: `backend/tests/test_lineup_plan_parity.py` (2 tests) and `test_the_lineup_screen_reads_the_saved_sheet` passed together, 3 passed.
 
 Deposit crediting was read again. `_credit_deposit` returns the existing ledger event for a credited intent, and a second caller has to win the `pending` to `crediting` update. No second credit path was found, so that code was not changed.
 

@@ -32,9 +32,9 @@ Command:
 python -m pytest backend/tests/test_lineup_plan_parity.py -q
 ```
 
-Result: 1 passed in 6.88s.
+Result: 3 passed in 8.90s, together with `test_the_lineup_screen_reads_the_saved_sheet`.
 
-A stored 4-4-2 plan with `old-starter` was replaced by the manager's filed 5-3-2. The lineup GET and the `club_match_plans` row returned the same ids, with the goalkeeper's squad id shown as `canonical-gk`.
+A stored 4-4-2 plan with `old-starter` was replaced by the manager's filed 5-3-2. The lineup GET and the `club_match_plans` row returned the same ids, with the goalkeeper's squad id shown as `canonical-gk`. A later case with only two filed players replaced an old eleven of 11; the read returned `canonical-gk` and `squad-cb`, not `old-0`. A one-player selection still does not count as a full match XI for `filed_sheet_view`.
 
 ## Not run
 

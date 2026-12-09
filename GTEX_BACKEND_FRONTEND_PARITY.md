@@ -18,7 +18,7 @@ Both saves call `select_manager_matchday_lineup` when the club has owner state. 
 
 After a React save, `save_owner_lineup_preference` copies the manager's filed sheet into `ClubMatchPlan`. `GET /clubs/{id}/lineup` and the stored plan then name the same formation and the same player ids. A squad row id is shown as its `player_ref` on that read, which is the id Flutter's lineup screen already uses.
 
-The copy happens only when the manager's sheet is a complete, valid eleven. A partial sheet does not replace an older plan.
+A filed sheet with a valid formation and at least one player replaces the older plan, even when it is shorter than 11. The lineup GET and `club_match_plans` then show that shorter sheet instead of the previous eleven. An empty selection does not replace a stored plan. `filed_sheet_view` still requires 11 players when a caller asks for a full match XI.
 
 ## Mentality
 

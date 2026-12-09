@@ -64,3 +64,58 @@ def test_a_react_manager_sheet_replaces_the_stale_plan_flutter_reads() -> None:
     assert visible.bench_player_ids == ["squad-bench"]
     assert "old-starter" not in visible.starter_player_ids
     session.close()
+
+
+def test_a_short_manager_sheet_hides_the_previous_eleven() -> None:
+    engine = create_engine("sqlite:///:memory:")
+    OwnerClubState.__table__.create(engine)
+    OwnerSquadPlayer.__table__.create(engine)
+    ClubMatchPlan.__table__.create(engine)
+    session = sessionmaker(bind=engine)()
+    club_id = "club-short"
+    session.add(
+        OwnerClubState(
+            club_id=club_id,
+            owner_user_id="owner-1",
+            club_name="Short Sheet FC",
+            facilities_json={
+                "_last_manager_matchday_selection": {
+                    "formation": "5-3-2",
+                    "starting_xi_ids": ["squad-gk", "squad-cb"],
+                    "bench_ids": [],
+                    "verdict_reason": "Only two fit players were available.",
+                }
+            },
+        )
+    )
+    session.add(
+        OwnerSquadPlayer(
+            id="squad-gk",
+            club_id=club_id,
+            player_ref="canonical-gk",
+            name="Keeper",
+            position="GK",
+        )
+    )
+    session.add(
+        ClubMatchPlan(
+            club_id=club_id,
+            formation="4-4-2",
+            starter_player_ids_json=[f"old-{index}" for index in range(11)],
+            bench_player_ids_json=["old-bench"],
+        )
+    )
+    session.commit()
+
+    service = ClubMatchPlanService(session)
+    synced = service.sync_from_manager_sheet(club_id=club_id, actor_user_id="owner-1")
+    visible = service.get_plan(club_id)
+    stored = session.scalar(select(ClubMatchPlan).where(ClubMatchPlan.club_id == club_id))
+
+    assert synced is not None
+    assert visible.formation == "5-3-2"
+    assert visible.starter_player_ids == ["canonical-gk", "squad-cb"]
+    assert list(stored.starter_player_ids_json) == visible.starter_player_ids
+    assert stored.formation == "5-3-2"
+    assert "old-0" not in visible.starter_player_ids
+    session.close()

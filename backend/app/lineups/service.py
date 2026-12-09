@@ -36,14 +36,21 @@ def filed_sheet_view(
     selection: object,
     *,
     canonical_ids: dict[str, str] | None = None,
+    require_full_xi: bool = True,
 ) -> ClubMatchPlanView | None:
-    """The lineup screen shows the saved matchday sheet, in the ids that screen already uses."""
+    """The lineup screen shows the saved matchday sheet, in the ids that screen already uses.
+
+    A full match XI needs 11 players. The lineup read uses a shorter sheet when
+    one is filed, so an older ClubMatchPlan cannot stay on screen after the
+    manager has already named a different eleven.
+    """
 
     if not isinstance(selection, dict):
         return None
     starter_ids = [str(pid) for pid in (selection.get("starting_xi_ids") or []) if str(pid or "").strip()]
     formation = str(selection.get("formation") or "").strip()
-    if len(starter_ids) < 11 or not formation:
+    minimum = 11 if require_full_xi else 1
+    if len(starter_ids) < minimum or not formation:
         return None
     try:
         formation = validate_formation(formation)
@@ -69,7 +76,7 @@ class ClubMatchPlanService:
         self.session = session
 
     def get_plan(self, club_id: str) -> ClubMatchPlanView:
-        filed = self._filed_sheet(club_id)
+        filed = self._filed_sheet(club_id, require_full_xi=False)
         if filed is not None:
             return filed
         plan = self._plan_for(club_id)
@@ -121,7 +128,7 @@ class ClubMatchPlanService:
         table must hold the same eleven the lineup GET returns.
         """
 
-        filed = self._filed_sheet(club_id)
+        filed = self._filed_sheet(club_id, require_full_xi=False)
         if filed is None:
             return None
         self._upsert_plan(
@@ -133,7 +140,7 @@ class ClubMatchPlanService:
         )
         return filed
 
-    def _filed_sheet(self, club_id: str) -> ClubMatchPlanView | None:
+    def _filed_sheet(self, club_id: str, *, require_full_xi: bool = True) -> ClubMatchPlanView | None:
         from app.owner_console.models import OwnerClubState, OwnerSquadPlayer
 
         state = self.session.scalar(select(OwnerClubState).where(OwnerClubState.club_id == club_id))
@@ -148,7 +155,12 @@ class ClubMatchPlanService:
             for row in rows
             if row.player_ref
         }
-        return filed_sheet_view(club_id, selection, canonical_ids=canonical)
+        return filed_sheet_view(
+            club_id,
+            selection,
+            canonical_ids=canonical,
+            require_full_xi=require_full_xi,
+        )
 
     def _file_with_manager(
         self,
