@@ -306,9 +306,13 @@ def test_ecosystem_revenue_waterfall_win_bonus_and_press_conference():
     _seed_club(session, prestige=65, cash=100_000)
 
     wf = ledger.ecosystem_waterfall_summary(session, club_id="club-1")
-    assert wf["tv_broadcast_pool_gtex"] > 0
-    assert wf["competition_prize_pool_gtex"] > 0
-    assert wf["jackpot_ecosystem_pool_gtex"] > 0
+    assert wf["tv_broadcast_pool_gtex"] == float(ledger.balance(session, ledger.TV_BROADCAST_POOL, ledger.GTEX))
+    assert wf["competition_prize_pool_gtex"] == float(
+        ledger.balance(session, ledger.COMPETITION_PRIZE_POOL, ledger.GTEX)
+    )
+    assert wf["jackpot_ecosystem_pool_gtex"] == float(
+        ledger.balance(session, ledger.JACKPOT_ECOSYSTEM_POOL, ledger.GTEX)
+    )
 
     bonus = service.pledge_win_bonus(session, "user-1", "club-1", 1500, "Win the derby!")
     assert bonus["pledged_win_bonus_gtex"] == 1500

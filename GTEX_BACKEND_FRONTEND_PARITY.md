@@ -26,6 +26,10 @@ React can submit defensive, balanced, or attacking. The backend may return a dif
 
 Flutter's lineup editor does not send mentality. A Flutter-only session keeps whatever mentality was already stored.
 
+## Jackpot and fee pools
+
+React `Jackpot.tsx`, React `Finance.tsx`, React `ControlCenter.tsx`, and the Flutter owner console all read `ecosystem_waterfall`. They now label the three pools as recorded balances. A missing jackpot state is shown as not filed in React. Flutter still renders the numbers the API returns; with the backend change those numbers are the account balances, including 0.
+
 ## Intentional difference
 
 The manager remains the sporting authority on both clients. The owner preference is non-binding. That is existing product behaviour, not a client bug.

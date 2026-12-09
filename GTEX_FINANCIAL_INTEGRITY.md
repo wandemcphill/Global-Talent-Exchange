@@ -41,6 +41,10 @@ A restless academy player is charged 1,250 Fan Coin. The breakthrough inbox used
 
 An instant squad sale uses the filed `value_coin`, with a floor of 50. A client asking price does not raise it. A transfer listing cannot exceed 150% of that filed value. A loan fee cannot exceed 15% of it. A player with no filed value cannot be sold or loaned for an invented price. Evidence: `backend/tests/test_squad_sale_price.py`, 3 passed.
 
+## Ecosystem pool balances
+
+`ecosystem_waterfall_summary` used to add 50,000, 45,000, and 30,000 to 40%, 35%, and 25% of collected fees. Those opening amounts were not ledger balances. The summary now reads `platform:tv_pool`, `platform:competition_pool`, and `platform:jackpot_pool` and returns 0 when the account does not exist. A read does not create the account. Evidence: `backend/tests/test_waterfall_real_pools.py`, 2 passed. The jackpot screen uses the filed contribution rate and shows "Not filed" when the state or a pool amount is missing. Evidence: `jackpotDisplay.test.ts`, 3 passed.
+
 ## Jackpot source retry
 
 `contribute_from_wallet` now passes a stable idempotency key when a source id is present. A repeated call for that source returns the existing contribution. If the contribution row is missing but the wallet posting already exists, the retry does not debit the wallet again. Evidence: `test_the_same_jackpot_source_debits_the_wallet_once`, 1 passed. A contribution with no source id can still be recorded more than once.

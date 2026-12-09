@@ -1178,15 +1178,15 @@ export default function Finance() {
           >
             <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
               <Stat
-                label="40% TV Broadcast Pool"
+                label="TV Broadcast Pool"
                 value={<Coin amount={data.ecosystem_waterfall.tv_broadcast_pool_gtex ?? 0} />}
               />
               <Stat
-                label="35% Competition Prize Pool"
+                label="Competition Prize Pool"
                 value={<Coin amount={data.ecosystem_waterfall.competition_prize_pool_gtex ?? 0} />}
               />
               <Stat
-                label="25% Global Jackpot Pool"
+                label="Global Jackpot Pool"
                 value={<Coin amount={data.ecosystem_waterfall.jackpot_ecosystem_pool_gtex ?? 0} />}
               />
               <Stat

@@ -1218,9 +1218,7 @@ export function ControlCenter() {
               <div className="flex items-center gap-2">
                 <Sparkles size={14} className="shrink-0 text-[#D4AF37]" />
                 <span>
-                  Ecosystem Fee Recycling: <b className="text-[#F2F5FA]">40% TV Broadcast</b> ·{" "}
-                  <b className="text-[#F2F5FA]">35% Competition Prizes</b> ·{" "}
-                  <b className="text-[#F2F5FA]">25% Global Jackpot</b>
+                  Recorded club receipts. Pool balances are the amounts on the platform accounts.
                 </span>
               </div>
               <Link

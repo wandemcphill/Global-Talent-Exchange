@@ -181,6 +181,19 @@ Result: 1 passed in 29.82s.
 
 Two `ledger.record` calls with wallet key `owner-ledger:once` returned the same event. One owner-console event was stored. The balance stayed 100.00.
 
+## Ecosystem pool display
+
+Commands:
+
+```text
+python -m pytest backend/tests/test_waterfall_real_pools.py -q
+npx craco test --watchAll=false --testPathPattern=jackpotDisplay
+```
+
+Result: 2 passed in 27.67s. React: 3 passed.
+
+An empty database reports TV, competition, and jackpot pools as 0, with no invented 40/35/25 share. A 10 GTEX credit to the TV pool is what the summary returns, and the other two pools stay 0. A missing jackpot status does not become round 1, threshold 500, or a 25% share. A filed rate of 0.1000 displays as 10%, and a balance of 40 against a threshold of 500 is 8% progress.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.

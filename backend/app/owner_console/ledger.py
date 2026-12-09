@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.user import User
-from app.models.wallet import LedgerEntryReason, LedgerUnit
+from app.models.wallet import LedgerAccount, LedgerEntryReason, LedgerUnit
 from app.owner_console.models import LedgerEvent, OwnerWithdrawal
 from app.wallets.service import LedgerError as WalletLedgerError
 from app.wallets.service import LedgerPosting, WalletService
@@ -529,6 +529,16 @@ def balance(session: Session, account: str, currency: str) -> Decimal:
     return D(_wallet.get_balance(session, wallet_account(session, account, currency)))
 
 
+def recorded_pool_balance(session: Session, account: str, currency: str) -> float:
+    """Read a platform pool without creating the account on a dashboard load."""
+    unit = UNITS[currency]
+    code = f"owner_console:{account.replace(':', '_')}:{unit.value}"
+    row = session.scalar(select(LedgerAccount).where(LedgerAccount.code == code))
+    if row is None:
+        return 0.0
+    return float(D(_wallet.get_balance(session, row)))
+
+
 def _sum(session: Session, *conditions, column=LedgerEvent.net_amount) -> Decimal:
     return D(session.scalar(select(func.coalesce(func.sum(column), 0)).where(*conditions)) or 0)
 
@@ -688,9 +698,9 @@ def ecosystem_waterfall_summary(session: Session, club_id: str | None = None) ->
     ) or Decimal("0")
     total_fees = float(total_fees_dec)
 
-    tv_pool = round(50_000.0 + total_fees * 0.40, 2)
-    comp_pool = round(45_000.0 + total_fees * 0.35, 2)
-    jackpot_pool = round(30_000.0 + total_fees * 0.25, 2)
+    tv_pool = recorded_pool_balance(session, TV_BROADCAST_POOL, GTEX)
+    comp_pool = recorded_pool_balance(session, COMPETITION_PRIZE_POOL, GTEX)
+    jackpot_pool = recorded_pool_balance(session, JACKPOT_ECOSYSTEM_POOL, GTEX)
 
     club_tv_rev = 0.0
     club_grants = 0.0
@@ -746,9 +756,7 @@ def ecosystem_waterfall_summary(session: Session, club_id: str | None = None) ->
         "competition_prize_pool_gtex": comp_pool,
         "jackpot_ecosystem_pool_gtex": jackpot_pool,
         "allocation_breakdown": {
-            "tv_broadcast_share_pct": 40.0,
-            "competition_prize_share_pct": 35.0,
-            "jackpot_ecosystem_share_pct": 25.0,
+            "basis": "recorded_pool_balances",
         },
         "club_tv_revenue_gtex": club_tv_rev,
         "club_competition_grants_gtex": club_grants,

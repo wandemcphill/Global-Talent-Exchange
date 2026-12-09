@@ -2,6 +2,7 @@ import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Coins, Flame, ShieldCheck, Sparkles, Trophy, Tv } from "lucide-react";
 import { api } from "@/lib/api";
+import { filedJackpotFigures, filedWaterfallAmount } from "@/lib/jackpotDisplay";
 import { fmt, label } from "@/lib/owner";
 import { Chip, Coin, Empty, Loading, PageHeader, Panel } from "@/components/gtex/ui";
 
@@ -44,25 +45,34 @@ export default function Jackpot() {
     return <Loading label="Loading GTEX Global Jackpot & Ecosystem Pool" />;
   }
 
-  const jackpotBalance = Number(
-    (status?.balance ?? status?.current_balance) ?? waterfall?.jackpot_ecosystem_pool_gtex ?? 0
-  );
-  const thresholdAmount = Number(status?.threshold_amount ?? 500);
-  const progressPct = Math.min(100, Math.round((jackpotBalance / Math.max(1, thresholdAmount)) * 100));
-  const roundNumber = status?.round_number ?? 1;
-  const distributionMode = status?.distribution_mode ?? "single_winner";
-  const contributionRatePct = Math.round(Number(status?.contribution_rate ?? 0.25) * 100);
+  const figures = filedJackpotFigures(status);
+  const jackpotBalance = figures.balance;
+  const thresholdAmount = figures.threshold;
+  const progressPct = figures.progressPct;
+  const roundNumber = figures.roundNumber;
+  const distributionMode = figures.distributionMode;
+  const contributionRatePct = figures.contributionRatePct;
+  const recycledPool = filedWaterfallAmount(waterfall, "jackpot_ecosystem_pool_gtex");
+  const tvPool = filedWaterfallAmount(waterfall, "tv_broadcast_pool_gtex");
+  const competitionPool = filedWaterfallAmount(waterfall, "competition_prize_pool_gtex");
+  const collectedFees = filedWaterfallAmount(waterfall, "total_platform_fees_gtex");
 
   return (
     <div className="space-y-6" data-testid="jackpot-page">
       <PageHeader
         title="Global Jackpot & Ecosystem Hub"
-        sub="Platform fees from player sales, regen transfers, and gifting rakes are recycled directly back into the GTEX hub: 40% TV Broadcast Rights, 35% Competition Prize Pools, and 25% into the Global Jackpot."
+        sub="Platform fees from player sales, regen transfers, and gifting rakes are recycled into TV broadcast, competition prizes, and the global jackpot. The figures below are the recorded pool balances."
       />
 
       <div className="grid gap-6 lg:grid-cols-12">
         <Panel
-          title={`Live GTEX Jackpot Pool · Round #${roundNumber} (${label(distributionMode)})`}
+          title={
+            roundNumber == null
+              ? "Live GTEX Jackpot Pool"
+              : `Live GTEX Jackpot Pool · Round #${roundNumber}${
+                  distributionMode ? ` (${label(distributionMode)})` : ""
+                }`
+          }
           testid="jackpot-live-pool-panel"
           className="lg:col-span-8"
         >
@@ -70,21 +80,19 @@ export default function Jackpot() {
             <div className="min-w-0 px-4 py-3.5" data-testid="jackpot-current-balance">
               <span className="block text-[11px] font-medium text-[#6B7E9B]">Current Jackpot Pool</span>
               <div className="mt-1 text-lg font-bold text-[#22C58B]">
-                <Coin amount={jackpotBalance} />
+                {jackpotBalance == null ? "Not filed" : <Coin amount={jackpotBalance} />}
               </div>
             </div>
             <div className="min-w-0 px-4 py-3.5" data-testid="jackpot-threshold">
               <span className="block text-[11px] font-medium text-[#6B7E9B]">Trigger Threshold</span>
               <div className="mt-1 text-lg font-bold text-[#F2F5FA]">
-                <Coin amount={thresholdAmount} />
+                {thresholdAmount == null ? "Not filed" : <Coin amount={thresholdAmount} />}
               </div>
             </div>
             <div className="min-w-0 px-4 py-3.5" data-testid="jackpot-recycled-share">
-              <span className="block text-[11px] font-medium text-[#6B7E9B]">
-                Recycled from Platform Fees (25%)
-              </span>
+              <span className="block text-[11px] font-medium text-[#6B7E9B]">Recorded Jackpot Pool</span>
               <div className="mt-1 text-lg font-bold text-[#E8C766]">
-                <Coin amount={waterfall?.jackpot_ecosystem_pool_gtex ?? jackpotBalance} />
+                {recycledPool == null ? "Not filed" : <Coin amount={recycledPool} />}
               </div>
             </div>
           </div>
@@ -94,12 +102,14 @@ export default function Jackpot() {
               <span className="flex items-center gap-1.5 font-semibold text-[#D4AF37]">
                 <Flame size={14} /> Progress to Next Jackpot Trigger
               </span>
-              <span className="gx-mono font-bold tabular-nums text-[#F2F5FA]">{progressPct}%</span>
+              <span className="gx-mono font-bold tabular-nums text-[#F2F5FA]">
+                {progressPct == null ? "Not filed" : `${progressPct}%`}
+              </span>
             </div>
             <div className="h-2.5 w-full overflow-hidden rounded-full border border-[#1E3250] bg-[#050B14]">
               <div
                 className="h-full bg-[#D4AF37] transition-all duration-500"
-                style={{ width: `${progressPct}%` }}
+                style={{ width: `${progressPct ?? 0}%` }}
               />
             </div>
             <p className="mt-2 text-xs text-[#9BAAC2]">
@@ -118,7 +128,8 @@ export default function Jackpot() {
               <ShieldCheck size={15} /> Zero Direct User Contributions
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-[#9BAAC2]">
-              Users and club owners cannot manually deposit or contribute into the Global Jackpot. The pool is funded exclusively by automated platform fee recycling ({contributionRatePct}% jackpot share).
+              Users and club owners cannot manually deposit or contribute into the Global Jackpot. The pool is funded by automated platform fee recycling
+              {contributionRatePct == null ? "." : ` (${contributionRatePct}% jackpot share).`}
             </p>
           </div>
           <div className="space-y-2 text-xs text-[#9BAAC2]">
@@ -142,7 +153,7 @@ export default function Jackpot() {
                 <Coins size={14} className="text-[#9BAAC2]" /> Total Fees Collected
               </div>
               <p className="gx-mono mt-2 text-2xl font-black tabular-nums text-[#F2F5FA]">
-                {fmt(waterfall?.total_platform_fees_gtex ?? 0)}{" "}
+                {collectedFees == null ? "Not filed" : fmt(collectedFees)}{" "}
                 <span className="text-xs font-bold text-[#22C58B]">GTX</span>
               </p>
               <p className="mt-1 text-xs text-[#6B7E9B]">From transfers, regen sales &amp; gifting rakes</p>
@@ -150,10 +161,10 @@ export default function Jackpot() {
 
             <div className="px-4 py-4">
               <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#4E8DF5]">
-                <Tv size={14} /> 40% TV &amp; Broadcast Pool
+                <Tv size={14} /> TV &amp; Broadcast Pool
               </div>
               <p className="gx-mono mt-2 text-2xl font-black tabular-nums text-[#F2F5FA]">
-                {fmt(waterfall?.tv_broadcast_pool_gtex ?? 0)}{" "}
+                {tvPool == null ? "Not filed" : fmt(tvPool)}{" "}
                 <span className="text-xs font-bold text-[#22C58B]">GTX</span>
               </p>
               <p className="mt-1 text-xs text-[#6B7E9B]">Paid to clubs on every completed matchday</p>
@@ -161,10 +172,10 @@ export default function Jackpot() {
 
             <div className="px-4 py-4">
               <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#22C58B]">
-                <Trophy size={14} /> 35% Competition Prize Pool
+                <Trophy size={14} /> Competition Prize Pool
               </div>
               <p className="gx-mono mt-2 text-2xl font-black tabular-nums text-[#22C58B]">
-                {fmt(waterfall?.competition_prize_pool_gtex ?? 0)}{" "}
+                {competitionPool == null ? "Not filed" : fmt(competitionPool)}{" "}
                 <span className="text-xs font-bold">GTX</span>
               </p>
               <p className="mt-1 text-xs text-[#6B7E9B]">GTEX-funded matchday win &amp; placement prizes</p>
@@ -172,10 +183,10 @@ export default function Jackpot() {
 
             <div className="px-4 py-4">
               <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#D4AF37]">
-                <Sparkles size={14} /> 25% Global Jackpot Pool
+                <Sparkles size={14} /> Global Jackpot Pool
               </div>
               <p className="gx-mono mt-2 text-2xl font-black tabular-nums text-[#E8C766]">
-                {fmt(waterfall?.jackpot_ecosystem_pool_gtex ?? jackpotBalance)}{" "}
+                {recycledPool == null ? "Not filed" : fmt(recycledPool)}{" "}
                 <span className="text-xs font-bold text-[#22C58B]">GTX</span>
               </p>
               <p className="mt-1 text-xs text-[#6B7E9B]">Triggered when pool crosses threshold</p>
@@ -190,8 +201,8 @@ export default function Jackpot() {
         >
           {history.length === 0 ? (
             <Empty
-              title="Round #1 is currently building"
-              body="Once the jackpot pool crosses the trigger threshold, verified winner payouts appear here."
+              title="No settled rounds are on file"
+              body="Verified winner payouts appear here after a round is settled."
             />
           ) : (
             <div className="divide-y divide-[#1E3250] rounded-[10px] border border-[#1E3250] bg-[#050B14]">

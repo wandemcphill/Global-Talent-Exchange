@@ -639,7 +639,7 @@ class ControlCenterSection extends StatelessWidget {
             GtexPanel(
               key: const Key('owner-console-ecosystem-waterfall'),
               title: 'Ecosystem Revenue & Broadcast Waterfall',
-              subtitle: '40% TV Broadcast · 35% Competition Grants · 25% Global Jackpot',
+              subtitle: 'Recorded TV, competition, and jackpot pool balances',
               accent: GtexColors.gold,
               child: Wrap(
                 spacing: GtexSpacing.sm,

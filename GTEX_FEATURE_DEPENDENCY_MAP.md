@@ -31,7 +31,7 @@ Only the matchday tactical chain was traced from the screen to the simulation re
 | Club lifecycle | `backend/app/owner_console/service.py`, `backend/app/club_lifecycle/` | `MyClubs.tsx`, Flutter club screens |
 | Player market | `backend/app/market/service.py`, `backend/app/players/` | `Market.tsx`, `TransferHub.tsx` |
 | Competitions | `backend/app/owner_console/competitions.py`, competition engine | `Competitions.tsx`, Flutter competition tests |
-| Jackpot | admin jackpot panel and treasury routes | `Jackpot.tsx` |
+| Jackpot | admin jackpot panel, treasury routes, and `ecosystem_waterfall_summary` | `Jackpot.tsx`, `Finance.tsx`, Flutter owner console |
 | Advertising | `backend/app/ads_engine/` | `AdminAdvertising.tsx`, advertiser portal |
 | Messages | `backend/app/owner_console/comms_persistence.py` | `Inbox.tsx` |
 | Admin | `backend/app/admin_godmode/`, `backend/app/admin/` | `Admin.tsx`, `AdminControls.tsx` |

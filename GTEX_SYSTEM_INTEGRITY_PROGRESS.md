@@ -79,6 +79,10 @@ Competition prize shares no longer round above the escrowed pot. Evidence: 3 pas
 
 A repeated owner-console wallet key returns the original credit instead of inserting another event. Evidence: 1 passed in `backend/tests/test_owner_ledger_idempotency.py`.
 
+## Ecosystem pool display
+
+The finance waterfall no longer opens TV, competition, and jackpot pools at 50,000, 45,000, and 30,000. Those figures are the recorded platform-account balances, and a dashboard read does not create the accounts. The jackpot page no longer substitutes round 1, a 500 threshold, or a 25% fee share when `/jackpot/state` is missing. A filed 10% contribution rate is shown as 10%. Evidence: 2 passed in `backend/tests/test_waterfall_real_pools.py`; 3 passed in `frontend/react-shell/src/lib/jackpotDisplay.test.ts`.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.
