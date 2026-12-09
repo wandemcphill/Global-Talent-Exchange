@@ -24,22 +24,22 @@ const questions = [
 
 export default function NigeriaPlay() {
   return (
-    <div className="min-h-screen bg-[#0B1626] text-[#F2F4F8]" data-testid="nigeria-play-page">
+    <div className="min-h-screen bg-[#08111E] text-[#F2F5FA]" data-testid="nigeria-play-page">
       <DocumentHead
         title="Play GTEX in Nigeria | Clubs, naira coin desks, national teams"
-        description="Create a GTEX football club in Nigeria, buy and sell coins in naira, run the 3D club operations centre, develop academy regens, and enter national team competitions for free."
+        description="Create a GTEX football club in Nigeria, hire a head coach and staff, buy and sell coins in naira, run the 3D club operations centre, develop academy regens, and enter national team competitions for free."
         path="/nigeria"
       />
-      <header className="border-b border-[#22385A] px-6 py-5 sm:px-12">
+      <header className="border-b border-[#1E3250] bg-[#08111E] px-6 py-5 sm:px-12">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4">
-          <Link to="/" className="font-['Barlow_Condensed'] text-2xl font-black tracking-widest">
+          <Link to="/" className="font-['Barlow_Condensed'] text-2xl font-black tracking-widest text-[#F2F5FA]">
             GTEX
           </Link>
           <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-wider">
-            <Link to="/login" className="text-[#9AA7BD] hover:text-white">
+            <Link to="/login" className="text-[#9BAAC2] hover:text-[#F2F5FA]">
               Sign in
             </Link>
-            <Link to="/signup" className="rounded-md bg-[#D4AF37] px-3 py-2 text-[#0B1626]">
+            <Link to="/signup" className="rounded-md bg-[#D4AF37] px-3 py-2 text-[#08111E] hover:bg-[#E8C766]">
               Create account
             </Link>
           </div>
@@ -48,18 +48,21 @@ export default function NigeriaPlay() {
       <NigeriaPlaySection id="play" />
       <section className="px-6 pb-20 sm:px-12">
         <div className="mx-auto max-w-[1440px]">
-          <h2 className="font-['Barlow_Condensed'] text-3xl font-black uppercase text-[#F2F4F8]">
-            Questions from Nigerian clubs
+          <h2 className="font-['Barlow_Condensed'] text-3xl font-black uppercase text-[#F2F5FA]">
+            Questions from Nigerian club owners
           </h2>
-          <dl className="mt-6 grid gap-4 md:grid-cols-2">
-            {questions.map((item) => (
-              <div key={item.q} className="rounded-2xl border border-[#22385A] bg-[#13233A]/70 p-5">
-                <dt className="font-semibold text-white">{item.q}</dt>
-                <dd className="mt-2 text-sm leading-relaxed text-[#9AA7BD]">{item.a}</dd>
+          <dl className="mt-6 grid divide-y divide-[#1E3250] overflow-hidden rounded-xl border border-[#1E3250] bg-[#0F1C30] md:grid-cols-2 md:divide-x md:divide-y-0">
+            {questions.map((item, idx) => (
+              <div
+                key={item.q}
+                className={`p-5 ${idx >= 2 ? "md:border-t md:border-[#1E3250]" : ""}`}
+              >
+                <dt className="font-semibold text-[#F2F5FA]">{item.q}</dt>
+                <dd className="mt-2 text-sm leading-relaxed text-[#9BAAC2]">{item.a}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-8 text-xs leading-relaxed text-[#6B7A93]">
+          <p className="mt-8 text-xs leading-relaxed text-[#6B7E9B]">
             GTEX is a simulated football universe operated from Lagos, Nigeria. In-game coins, player shares,
             and club values are game mechanics. They are not securities. Contact omotundeoni@playgtex.app or
             +234 806 993 8718.

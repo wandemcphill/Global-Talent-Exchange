@@ -103,7 +103,6 @@ export default function AppearanceStudio() {
     <div className="space-y-6" data-testid="appearance-studio-page">
       {/* Studio Header */}
       <PageHeader
-        eyebrow="Profile & Settings"
         title="Appearance Studio"
         sub="Personalise how GTEX looks and how football modules are presented without altering underlying game rules or economic balances."
         action={
@@ -141,7 +140,7 @@ export default function AppearanceStudio() {
       />
 
       {/* Studio Navigation Tabs */}
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-white/10 pb-3">
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-[#1E3250] pb-3">
         <button
           type="button"
           onClick={() => setActiveTab("my-skins")}
@@ -249,12 +248,12 @@ export default function AppearanceStudio() {
                 <div
                   key={s.id}
                   data-testid={`skin-card-${s.id}`}
-                  className={`flex flex-col justify-between rounded-2xl border p-5 transition-all duration-300 ${
+                  className={`flex flex-col justify-between rounded-[10px] border p-5 transition-colors duration-200 ${
                     isActive
-                      ? "border-emerald-500/80 bg-slate-900/90 shadow-[0_0_28px_rgba(16,185,129,0.25)] ring-1 ring-emerald-500/50"
+                      ? "border-[#22C58B] bg-[#0F1C30] ring-1 ring-[#22C58B]/40"
                       : isPreviewing
-                      ? "border-amber-400 bg-slate-900/90 shadow-[0_0_24px_rgba(245,158,11,0.25)] ring-1 ring-amber-400/50"
-                      : "border-white/10 bg-slate-950/60 hover:border-white/20"
+                      ? "border-[#D4AF37] bg-[#0F1C30] ring-1 ring-[#D4AF37]/40"
+                      : "border-[#1E3250] bg-[#050B14] hover:border-[#2E4A73]"
                   }`}
                 >
                   {/* Top Swatch & Badges */}
@@ -423,24 +422,24 @@ export default function AppearanceStudio() {
                 </div>
               </div>
 
-              {/* Manager Dense */}
+              {/* Executive Dense (internal preset key: manager_dense) */}
               <div
                 onClick={() => setLayoutPreset("manager_dense")}
                 data-testid="preset-manager-dense"
-                className={`cursor-pointer rounded-xl border p-4 transition-all ${
+                className={`cursor-pointer rounded-[10px] border p-4 transition-colors ${
                   layoutPreset === "manager_dense"
-                    ? "border-emerald-500 bg-emerald-500/10 shadow-lg"
-                    : "border-white/10 bg-slate-900/60 hover:border-white/20"
+                    ? "border-[#D4AF37] bg-[#D4AF37]/10"
+                    : "border-[#1E3250] bg-[#050B14] hover:border-[#2E4A73]"
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className="font-bold text-white text-sm">Manager Dense</h4>
+                  <h4 className="font-bold text-[#F2F5FA] text-sm">Executive Dense</h4>
                   {layoutPreset === "manager_dense" && (
-                    <span className="rounded-full bg-emerald-500 size-2" />
+                    <span className="rounded-full bg-[#D4AF37] size-2" />
                   )}
                 </div>
-                <p className="text-xs text-slate-400">
-                  Football Manager-level high density. Tight table rows, compact headers, and maximum
+                <p className="text-xs text-[#9BAAC2]">
+                  High-density executive command view. Tight table rows, compact headers, and maximum
                   tabular metrics.
                 </p>
                 <div className="mt-3 flex gap-0.5">

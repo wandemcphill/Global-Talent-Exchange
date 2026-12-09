@@ -104,12 +104,12 @@ function SisterTransfer({ clubs, club }: any) {
       </div>
       {check && (
         <div
-          className="md:col-span-4 rounded-lg border border-[#162638] bg-[#050c15] p-3.5 text-sm"
+          className="md:col-span-4 rounded-[10px] border border-[#1E3250] bg-[#050B14] p-3.5 text-sm"
           data-testid="sister-check-result"
         >
-          <p className="mb-2 text-slate-200 gx-mono tabular-nums text-xs">
-            Fair value <span className="text-[#d4a24c] font-semibold">{fmt(check.fair_value)}</span> · allowed band{" "}
-            <span className="text-white font-semibold">
+          <p className="mb-2 text-[#9BAAC2] gx-mono tabular-nums text-xs">
+            Fair value <span className="text-[#D4AF37] font-semibold">{fmt(check.fair_value)}</span> · allowed band{" "}
+            <span className="text-[#F2F5FA] font-semibold">
               {fmt(check.band[0])}–{fmt(check.band[1])}
             </span>
           </p>
@@ -121,8 +121,8 @@ function SisterTransfer({ clubs, club }: any) {
             ))}
           </div>
           {check.shuffle_flag_risk && (
-            <p className="mt-2 text-xs text-[#d4a24c]">
-              Warning: this would be a repeated related-party move. It will be flagged and the player's morale will drop.
+            <p className="mt-2 text-xs text-[#D4AF37]">
+              Warning: this would be a repeated related-party move. It will be flagged and the player&apos;s morale will drop.
             </p>
           )}
         </div>
@@ -144,9 +144,8 @@ export default function Market() {
   return (
     <div data-testid="market-page" className="space-y-5 overflow-x-hidden min-w-0">
       <PageHeader
-        eyebrow="Marketplace & Player Transfers"
         title="Squad Signings & Share Trading"
-        sub={`Managing acquisitions for ${active?.club_name || "GTEX Universe"}. Direct signings register players onto your team sheet; Player Shares represent fractional investment stakes.`}
+        sub={`Club acquisitions for ${active?.club_name || "GTEX Universe"}. Direct signings register players onto your team sheet; Player Shares represent fractional investment stakes.`}
         action={
           <div className="flex items-center gap-2">
             <Link
@@ -160,24 +159,24 @@ export default function Market() {
       />
 
       {/* Executive Market Ledger & Distinction Strip */}
-      <div className="rounded-lg border border-[#162638] bg-[#07111c] px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div className="rounded-[10px] border border-[#1E3250] bg-[#0F1C30] px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-start sm:items-center gap-3 min-w-0">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-[#050c15] border border-[#1d3345] text-[#d4a24c]">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-[#050B14] border border-[#2E4A73] text-[#D4AF37]">
             <Info size={16} />
           </div>
           <div className="text-xs min-w-0">
-            <span className="font-semibold text-white uppercase tracking-wider">
+            <span className="font-semibold text-[#F2F5FA]">
               Direct Player Signings vs Investment Shares
             </span>
-            <p className="text-slate-400 mt-0.5 leading-relaxed">
+            <p className="text-[#9BAAC2] mt-0.5 leading-relaxed">
               Direct transfers register the athlete to your club roster using club cash. Player Shares are tradable liquid shares that pay dividends.
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2.5 shrink-0 border-t sm:border-t-0 sm:border-l border-[#162638] pt-2 sm:pt-0 sm:pl-4 w-full sm:w-auto justify-between sm:justify-end">
-          <span className="text-[11px] uppercase tracking-wider text-slate-400">Club Cash</span>
-          <span className="gx-mono tabular-nums text-sm font-bold text-[#34d399]">
-            {fmt(club?.economy?.cash_gtex)} <span className="text-[11px] font-semibold text-[#34d399]/80">GTX</span>
+        <div className="flex items-center gap-2.5 shrink-0 border-t sm:border-t-0 sm:border-l border-[#1E3250] pt-2 sm:pt-0 sm:pl-4 w-full sm:w-auto justify-between sm:justify-end">
+          <span className="text-[11px] font-semibold text-[#6B7E9B]">Club Cash</span>
+          <span className="gx-mono tabular-nums text-sm font-bold text-[#22C58B]">
+            {fmt(club?.economy?.cash_gtex)} <span className="text-[11px] font-semibold text-[#22C58B]/80">GTX</span>
           </span>
         </div>
       </div>
@@ -185,7 +184,7 @@ export default function Market() {
       {position && <Chip tone="cyan" testid="manager-request-filter">Manager request: {position}</Chip>}
 
       {/* Segmented Workspace Navigation */}
-      <div className="rounded-lg border border-[#162638] bg-[#050c15] p-1 flex flex-wrap gap-1">
+      <div className="rounded-[10px] border border-[#1E3250] bg-[#050B14] p-1 flex flex-wrap gap-1">
         {[
           { id: "transfers", label: "Buy Players", icon: ArrowLeftRight },
           { id: "shares", label: "Player Shares", icon: ShoppingBag },
@@ -199,13 +198,13 @@ export default function Market() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition-colors ${
+              className={`flex items-center gap-2 rounded-[8px] px-3.5 py-2 text-xs font-semibold transition-colors ${
                 isActive
-                  ? "bg-[#07111c] text-[#34d399] border border-[#34d399]/40"
-                  : "border border-transparent text-slate-400 hover:bg-[#07111c]/70 hover:text-slate-200"
+                  ? "bg-[#162742] text-[#D4AF37] border border-[#D4AF37]/45"
+                  : "border border-transparent text-[#9BAAC2] hover:bg-[#0F1C30] hover:text-[#F2F5FA]"
               }`}
             >
-              <Icon size={14} className={isActive ? "text-[#34d399]" : "text-slate-500"} />
+              <Icon size={14} className={isActive ? "text-[#D4AF37]" : "text-[#6B7E9B]"} />
               {tab.label}
             </button>
           );
@@ -214,7 +213,7 @@ export default function Market() {
 
       {/* Panel 1: World Market / Direct Player Acquisition */}
       <div className={activeTab === "transfers" ? "block" : "hidden"}>
-        <Panel eyebrow="World market · live player universe" title="Available players" testid="world-market-panel">
+        <Panel title="Available players" testid="world-market-panel">
           <MarketTable
             clubId={active?.club_id}
             initialPosition={position}
@@ -227,21 +226,21 @@ export default function Market() {
 
       {/* Panel 2: Player Shares */}
       <div className={activeTab === "shares" ? "block" : "hidden"}>
-        <Panel eyebrow="Player catalogue · live" title="Available players" testid="share-market-panel">
+        <Panel title="Available players" testid="share-market-panel">
           <ShareMarket />
         </Panel>
       </div>
 
       {/* Panel 3: Sister-Club Transfers */}
       <div className={activeTab === "sister" ? "block" : "hidden"}>
-        <Panel eyebrow="Related-party · anti-collusion" title="Sister-club transfer" testid="sister-transfer-panel">
+        <Panel title="Sister-club transfer" testid="sister-transfer-panel">
           <SisterTransfer clubs={clubs} club={club} />
         </Panel>
       </div>
 
       {/* Panel 4: Club Sale & Acquisition Market */}
       <div className={activeTab === "club-sales" ? "block" : "hidden"}>
-        <Panel eyebrow="Club equity market · verified ownership" title="Club Sale & Acquisition Market" testid="club-sale-market-panel">
+        <Panel title="Club Sale & Acquisition Market" testid="club-sale-market-panel">
           <ClubSaleMarket />
         </Panel>
       </div>

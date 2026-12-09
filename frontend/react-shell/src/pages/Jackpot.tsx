@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Coins, Flame, ShieldCheck, Sparkles, Trophy, Tv } from "lucide-react";
 import { api } from "@/lib/api";
 import { fmt, label } from "@/lib/owner";
-import { Chip, Coin, Empty, Loading, PageHeader, Panel, Stat } from "@/components/gtex/ui";
+import { Chip, Coin, Empty, Loading, PageHeader, Panel } from "@/components/gtex/ui";
 
 export default function Jackpot() {
   const { data: status, isLoading: statusLoading } = useQuery({
@@ -56,131 +56,134 @@ export default function Jackpot() {
   return (
     <div className="space-y-6" data-testid="jackpot-page">
       <PageHeader
-        eyebrow="GTEX Real Economy · Revenue Recycling"
         title="Global Jackpot & Ecosystem Hub"
-        sub="Platform fees from player sales, regen transfers, and gifting rakes are poured directly back into the GTEX hub: 40% TV Broadcast Rights, 35% Competition Prize Pools, and 25% into the Global Jackpot."
+        sub="Platform fees from player sales, regen transfers, and gifting rakes are recycled directly back into the GTEX hub: 40% TV Broadcast Rights, 35% Competition Prize Pools, and 25% into the Global Jackpot."
       />
 
       <div className="grid gap-6 lg:grid-cols-12">
         <Panel
-          eyebrow={`Round #${roundNumber} · ${label(distributionMode)}`}
-          title="Live GTEX Jackpot Pool"
+          title={`Live GTEX Jackpot Pool · Round #${roundNumber} (${label(distributionMode)})`}
           testid="jackpot-live-pool-panel"
           className="lg:col-span-8"
         >
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Stat
-              label="Current Jackpot Pool"
-              value={<Coin amount={jackpotBalance} />}
-              tone="good"
-              testid="jackpot-current-balance"
-            />
-            <Stat
-              label="Trigger Threshold"
-              value={<Coin amount={thresholdAmount} />}
-              testid="jackpot-threshold"
-            />
-            <Stat
-              label="Recycled from Platform Fees (25%)"
-              value={<Coin amount={waterfall?.jackpot_ecosystem_pool_gtex ?? jackpotBalance} />}
-              testid="jackpot-recycled-share"
-            />
+          <div className="grid divide-y divide-[#1E3250] rounded-[10px] border border-[#1E3250] bg-[#050B14] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="min-w-0 px-4 py-3.5" data-testid="jackpot-current-balance">
+              <span className="block text-[11px] font-medium text-[#6B7E9B]">Current Jackpot Pool</span>
+              <div className="mt-1 text-lg font-bold text-[#22C58B]">
+                <Coin amount={jackpotBalance} />
+              </div>
+            </div>
+            <div className="min-w-0 px-4 py-3.5" data-testid="jackpot-threshold">
+              <span className="block text-[11px] font-medium text-[#6B7E9B]">Trigger Threshold</span>
+              <div className="mt-1 text-lg font-bold text-[#F2F5FA]">
+                <Coin amount={thresholdAmount} />
+              </div>
+            </div>
+            <div className="min-w-0 px-4 py-3.5" data-testid="jackpot-recycled-share">
+              <span className="block text-[11px] font-medium text-[#6B7E9B]">
+                Recycled from Platform Fees (25%)
+              </span>
+              <div className="mt-1 text-lg font-bold text-[#E8C766]">
+                <Coin amount={waterfall?.jackpot_ecosystem_pool_gtex ?? jackpotBalance} />
+              </div>
+            </div>
           </div>
 
           <div className="mt-6">
-            <div className="flex items-center justify-between text-xs text-slate-300 mb-2">
-              <span className="flex items-center gap-1.5 font-semibold text-amber-300">
+            <div className="mb-2 flex items-center justify-between text-xs text-[#9BAAC2]">
+              <span className="flex items-center gap-1.5 font-semibold text-[#D4AF37]">
                 <Flame size={14} /> Progress to Next Jackpot Trigger
               </span>
-              <span className="gx-mono font-bold">{progressPct}%</span>
+              <span className="gx-mono font-bold tabular-nums text-[#F2F5FA]">{progressPct}%</span>
             </div>
-            <div className="h-3 w-full overflow-hidden rounded-full bg-slate-800 border border-white/10">
+            <div className="h-2.5 w-full overflow-hidden rounded-full border border-[#1E3250] bg-[#050B14]">
               <div
-                className="h-full bg-gradient-to-r from-amber-500 via-emerald-400 to-cyan-400 transition-all duration-500"
+                className="h-full bg-[#D4AF37] transition-all duration-500"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
-            <p className="mt-2 text-xs text-slate-400">
-              Every transfer, regen sale, competition entry, and fan gift feeds the global jackpot automatically.
+            <p className="mt-2 text-xs text-[#9BAAC2]">
+              Every player transfer, regen sale, and fan gift feeds the global jackpot automatically. Competitions remain free to enter.
             </p>
           </div>
         </Panel>
 
         <Panel
-          eyebrow="Platform-Funded Only"
           title="Automatic Fee Recycling"
           testid="jackpot-funding-policy-panel"
           className="lg:col-span-4"
         >
-          <div className="rounded-xl border border-emerald-500/25 bg-emerald-950/20 p-3.5 mb-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-300">
+          <div className="mb-3 rounded-[10px] border border-[#22C58B]/30 bg-[#050B14] p-3.5">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#22C58B]">
               <ShieldCheck size={15} /> Zero Direct User Contributions
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+            <p className="mt-1.5 text-xs leading-relaxed text-[#9BAAC2]">
               Users and club owners cannot manually deposit or contribute into the Global Jackpot. The pool is funded exclusively by automated platform fee recycling ({contributionRatePct}% jackpot share).
             </p>
           </div>
-          <div className="space-y-2 text-xs text-slate-400">
+          <div className="space-y-2 text-xs text-[#9BAAC2]">
             <p>
-              <span className="font-semibold text-white">Automatic Eligibility:</span> Active matchdays, transfers, player-share trades, and sanctioned competitions register participation weight automatically.
+              <span className="font-semibold text-[#F2F5FA]">Automatic Eligibility:</span> Active matchdays, transfers, player-share trades, and sanctioned competitions register participation weight automatically.
             </p>
             <p>
-              <span className="font-semibold text-white">Scheduled Settlement:</span> Payouts trigger automatically on threshold crossing, dynamic probability roll, or the 6-hour scheduled failsafe drop.
+              <span className="font-semibold text-[#F2F5FA]">Scheduled Settlement:</span> Payouts trigger automatically on threshold crossing, dynamic probability roll, or the 6-hour scheduled failsafe drop.
             </p>
           </div>
         </Panel>
 
         <Panel
-          eyebrow="Ecosystem Waterfall · Giving Back to Club Owners"
           title="Where Platform Revenue Goes"
           testid="jackpot-ecosystem-waterfall-panel"
           className="lg:col-span-12"
         >
-          <div className="grid gap-4 md:grid-cols-4">
-            <div className="rounded-xl border border-white/10 bg-black/40 p-4">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase text-slate-400">
-                <Coins size={14} className="text-slate-300" /> Total Fees Collected
+          <div className="grid divide-y divide-[#1E3250] rounded-[10px] border border-[#1E3250] bg-[#050B14] md:grid-cols-4 md:divide-x md:divide-y-0">
+            <div className="px-4 py-4">
+              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#9BAAC2]">
+                <Coins size={14} className="text-[#9BAAC2]" /> Total Fees Collected
               </div>
-              <p className="gx-mono text-2xl font-black text-white mt-2">
-                {fmt(waterfall?.total_platform_fees_gtex ?? 0)} <span className="text-xs text-blue-400">GTX</span>
+              <p className="gx-mono mt-2 text-2xl font-black tabular-nums text-[#F2F5FA]">
+                {fmt(waterfall?.total_platform_fees_gtex ?? 0)}{" "}
+                <span className="text-xs font-bold text-[#22C58B]">GTX</span>
               </p>
-              <p className="text-xs text-slate-500 mt-1">From transfers, regen sales & gifting rakes</p>
+              <p className="mt-1 text-xs text-[#6B7E9B]">From transfers, regen sales &amp; gifting rakes</p>
             </div>
 
-            <div className="rounded-xl border border-cyan-500/20 bg-cyan-950/15 p-4">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase text-cyan-300">
-                <Tv size={14} /> 40% TV & Broadcast Pool
+            <div className="px-4 py-4">
+              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#4E8DF5]">
+                <Tv size={14} /> 40% TV &amp; Broadcast Pool
               </div>
-              <p className="gx-mono text-2xl font-black text-cyan-200 mt-2">
-                {fmt(waterfall?.tv_broadcast_pool_gtex ?? 0)} <span className="text-xs">GTX</span>
+              <p className="gx-mono mt-2 text-2xl font-black tabular-nums text-[#F2F5FA]">
+                {fmt(waterfall?.tv_broadcast_pool_gtex ?? 0)}{" "}
+                <span className="text-xs font-bold text-[#22C58B]">GTX</span>
               </p>
-              <p className="text-xs text-slate-400 mt-1">Paid to clubs on every completed matchday</p>
+              <p className="mt-1 text-xs text-[#6B7E9B]">Paid to clubs on every completed matchday</p>
             </div>
 
-            <div className="rounded-xl border border-emerald-500/20 bg-emerald-950/15 p-4">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase text-emerald-300">
-                <Trophy size={14} /> 35% Competition Grants & Prizes
+            <div className="px-4 py-4">
+              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#22C58B]">
+                <Trophy size={14} /> 35% Competition Prize Pool
               </div>
-              <p className="gx-mono text-2xl font-black text-emerald-200 mt-2">
-                {fmt(waterfall?.competition_prize_pool_gtex ?? 0)} <span className="text-xs">GTX</span>
+              <p className="gx-mono mt-2 text-2xl font-black tabular-nums text-[#22C58B]">
+                {fmt(waterfall?.competition_prize_pool_gtex ?? 0)}{" "}
+                <span className="text-xs font-bold">GTX</span>
               </p>
-              <p className="text-xs text-slate-400 mt-1">Entry grants + matchday win & placement prizes</p>
+              <p className="mt-1 text-xs text-[#6B7E9B]">GTEX-funded matchday win &amp; placement prizes</p>
             </div>
 
-            <div className="rounded-xl border border-amber-500/20 bg-amber-950/15 p-4">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase text-amber-300">
+            <div className="px-4 py-4">
+              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#D4AF37]">
                 <Sparkles size={14} /> 25% Global Jackpot Pool
               </div>
-              <p className="gx-mono text-2xl font-black text-amber-200 mt-2">
-                {fmt(waterfall?.jackpot_ecosystem_pool_gtex ?? jackpotBalance)} <span className="text-xs">GTX</span>
+              <p className="gx-mono mt-2 text-2xl font-black tabular-nums text-[#E8C766]">
+                {fmt(waterfall?.jackpot_ecosystem_pool_gtex ?? jackpotBalance)}{" "}
+                <span className="text-xs font-bold text-[#22C58B]">GTX</span>
               </p>
-              <p className="text-xs text-slate-400 mt-1">Triggered when pool crosses threshold</p>
+              <p className="mt-1 text-xs text-[#6B7E9B]">Triggered when pool crosses threshold</p>
             </div>
           </div>
         </Panel>
 
         <Panel
-          eyebrow="Verified Payout Ledger"
           title="Recent Jackpot Rounds & Settlements"
           testid="jackpot-history-panel"
           className="lg:col-span-12"
@@ -188,20 +191,20 @@ export default function Jackpot() {
           {history.length === 0 ? (
             <Empty
               title="Round #1 is currently building"
-              sub="Once the jackpot pool crosses the trigger threshold, verified winner payouts appear here."
+              body="Once the jackpot pool crosses the trigger threshold, verified winner payouts appear here."
             />
           ) : (
-            <div className="space-y-3">
+            <div className="divide-y divide-[#1E3250] rounded-[10px] border border-[#1E3250] bg-[#050B14]">
               {history.map((round: any, idx: number) => (
                 <div
                   key={round.id || idx}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/30 p-3.5 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-sm"
                 >
                   <div>
-                    <p className="font-bold text-white">
+                    <p className="font-bold text-[#F2F5FA]">
                       Round #{round.round_number ?? idx + 1} · <Coin amount={round.balance_at_trigger ?? round.current_balance ?? 0} />
                     </p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-[#9BAAC2]">
                       Trigger: {label(round.trigger_reason || round.status || "threshold")}
                     </p>
                   </div>

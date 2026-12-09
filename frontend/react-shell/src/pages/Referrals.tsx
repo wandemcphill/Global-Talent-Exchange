@@ -52,25 +52,43 @@ export default function Referrals() {
   if (query.isLoading) return <Loading label="Loading your referral programme..." />;
 
   const data = query.data;
+  const ledgerMetrics = data
+    ? [
+        { label: "Registrations", value: String(data.registrations), hint: "Accounts attributed", tone: "text-[#F2F5FA]" },
+        { label: "Qualifying Deposits", value: String(data.qualifying_deposits), hint: "First deposits only", tone: "text-[#F2F5FA]" },
+        { label: "Referred Volume", value: money(data.referred_deposit_volume), hint: "Gross verified fiat", tone: "text-[#9BAAC2]" },
+        { label: "Pending", value: money(data.pending_commission), hint: "Awaiting clearance", tone: "text-[#E8C766]" },
+        { label: "Approved", value: money(data.approved_commission), hint: "Eligible for payout", tone: "text-[#4E8DF5]" },
+        { label: "Paid", value: money(data.paid_commission), hint: "Credited in GTX", tone: "text-[#22C58B]" },
+        { label: "Reversed", value: money(data.reversed_commission), hint: "Reversed before payout", tone: "text-[#E5534B]" },
+      ]
+    : [];
+
   return (
     <div className="space-y-6 p-4 sm:p-8" data-testid="referrals-screen">
-      <section className="rounded-3xl border border-cyan-400/20 bg-[#101522] p-6">
-        <p className="gx-eyebrow text-cyan-300" data-testid="referrals-account-lane">
-          {lane}
-        </p>
-        <h1 className="mt-2 text-3xl font-black text-white">Your referral programme</h1>
-        <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">
+      <section className="rounded-[10px] border border-[#1E3250] bg-[#0F1C30] p-6">
+        <div className="flex flex-wrap items-baseline gap-3">
+          <h1 className="gx-h2 text-[#F2F5FA]">Your Referral Programme</h1>
+          <span
+            className="gx-chip border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#E8C766]"
+            data-testid="referrals-account-lane"
+          >
+            {lane}
+          </span>
+        </div>
+        <p className="mt-2.5 max-w-3xl text-sm leading-6 text-[#9BAAC2]">
           Members, club owners, creators, and coin traders can each generate a code and a link.
           Anyone who registers with the code, or through the link, is linked to you. On their first
           deposit they receive a {data?.their_rate_percent || "10"}% bonus. You receive{" "}
-          {data?.your_rate_percent || "10"}% of that deposit in GTEX Coin, paid straight into your
-          balance. You can withdraw it or sell it to a coin trader.
+          {data?.your_rate_percent || "10"}% of that deposit in{" "}
+          <span className="font-semibold text-[#22C58B]">GTEX Coin (GTX)</span>, paid straight into
+          your balance. You can withdraw it or sell it to a coin trader.
         </p>
       </section>
 
       {query.isError && (
-        <Panel eyebrow="Referral programme" title="Could not load your referral record">
-          <p className="text-sm text-red-300" data-testid="referrals-error">
+        <Panel title="Could not load your referral record">
+          <p className="text-sm text-[#FCA5A5]" data-testid="referrals-error">
             {errMsg(query.error)}
           </p>
         </Panel>
@@ -78,78 +96,91 @@ export default function Referrals() {
 
       {data && (
         <>
-          <Panel eyebrow="Share" title="Your code and link">
-            <p className="text-sm text-slate-300">{data.explanation}</p>
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <code
-                className="rounded-lg bg-black/40 px-3 py-2 text-lg font-bold text-white"
-                data-testid="referrals-code"
-              >
-                {data.code}
-              </code>
-              <button
-                type="button"
-                className="gx-btn-primary"
-                onClick={() => copy(data.code, "code")}
-                data-testid="referrals-copy-code"
-              >
-                <Copy size={14} /> {copied === "code" ? "Copied" : "Copy code"}
-              </button>
-            </div>
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <span className="break-all text-sm text-cyan-200" data-testid="referrals-link">
-                {data.link}
-              </span>
-              <button
-                type="button"
-                className="gx-btn-secondary"
-                onClick={() => copy(data.link, "link")}
-                data-testid="referrals-copy-link"
-              >
-                <Share2 size={14} /> {copied === "link" ? "Copied" : "Copy link"}
-              </button>
+          <Panel title="Partner Code & Attribution Link">
+            <p className="text-sm text-[#9BAAC2]">{data.explanation}</p>
+            <div className="mt-4 grid gap-3 md:grid-cols-2">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#1E3250] bg-[#050B14] px-4 py-3">
+                <div className="min-w-0">
+                  <span className="block text-[11px] font-medium text-[#6B7E9B]">Referral Code</span>
+                  <code
+                    className="gx-mono mt-0.5 block text-lg font-bold tracking-wider text-[#F2F5FA]"
+                    data-testid="referrals-code"
+                  >
+                    {data.code}
+                  </code>
+                </div>
+                <button
+                  type="button"
+                  className="gx-btn gx-btn-primary"
+                  onClick={() => copy(data.code, "code")}
+                  data-testid="referrals-copy-code"
+                >
+                  <Copy size={14} /> {copied === "code" ? "Copied" : "Copy code"}
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#1E3250] bg-[#050B14] px-4 py-3">
+                <div className="min-w-0 flex-1">
+                  <span className="block text-[11px] font-medium text-[#6B7E9B]">Attribution Link</span>
+                  <span
+                    className="gx-mono mt-0.5 block break-all text-xs text-[#4E8DF5]"
+                    data-testid="referrals-link"
+                  >
+                    {data.link}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="gx-btn gx-btn-secondary shrink-0"
+                  onClick={() => copy(data.link, "link")}
+                  data-testid="referrals-copy-link"
+                >
+                  <Share2 size={14} /> {copied === "link" ? "Copied" : "Copy link"}
+                </button>
+              </div>
             </div>
           </Panel>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <Panel eyebrow="Registrations" title={String(data.registrations)}>
-              <p className="text-xs text-slate-400">Accounts attributed to you</p>
-            </Panel>
-            <Panel eyebrow="Qualifying deposits" title={String(data.qualifying_deposits)}>
-              <p className="text-xs text-slate-400">First deposits only</p>
-            </Panel>
-            <Panel eyebrow="Referred volume" title={money(data.referred_deposit_volume)}>
-              <p className="text-xs text-slate-400">Gross verified fiat, not wallet credit</p>
-            </Panel>
-            <Panel eyebrow="Pending" title={money(data.pending_commission)}>
-              <p className="text-xs text-slate-400">Not yet in your balance</p>
-            </Panel>
-          </div>
-          <div className="grid gap-4 md:grid-cols-3">
-            <Panel eyebrow="Approved" title={money(data.approved_commission)}>
-              <p className="text-xs text-slate-400">Eligible for the weekly payout</p>
-            </Panel>
-            <Panel eyebrow="Paid" title={money(data.paid_commission)}>
-              <p className="text-xs text-slate-400">GTEX Coin in your balance. Withdraw it or sell it to a coin trader.</p>
-            </Panel>
-            <Panel eyebrow="Reversed" title={money(data.reversed_commission)}>
-              <p className="text-xs text-slate-400">Deposit reversed before payment</p>
-            </Panel>
-          </div>
-          <Panel eyebrow="Payout history" title="Payments recorded for you">
-            {(data.payouts || []).length === 0 && (
-              <p className="text-sm text-slate-400">No payouts yet.</p>
-            )}
-            <ul className="space-y-2" data-testid="referrals-payouts">
+
+          <section className="overflow-hidden rounded-[10px] border border-[#1E3250] bg-[#0F1C30]">
+            <header className="border-b border-[#1E3250] px-5 py-3">
+              <h2 className="gx-h3 text-[#F2F5FA]">Commission & Attribution Ledger</h2>
+            </header>
+            <div className="grid grid-cols-2 divide-y divide-[#1E3250] bg-[#050B14] sm:grid-cols-4 lg:grid-cols-7 lg:divide-x lg:divide-y-0">
+              {ledgerMetrics.map((m) => (
+                <div key={m.label} className="min-w-0 px-4 py-3.5">
+                  <span className="block truncate text-[11px] font-medium text-[#6B7E9B]">
+                    {m.label}
+                  </span>
+                  <span className={`gx-mono mt-1 block truncate text-base font-bold tabular-nums ${m.tone}`}>
+                    {m.value}
+                  </span>
+                  <span className="mt-0.5 block truncate text-[11px] text-[#9BAAC2]">{m.hint}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <Panel title="Payout History">
+            {(data.payouts || []).length === 0 ? (
+              <p className="text-sm text-[#9BAAC2]">No payouts recorded yet.</p>
+            ) : null}
+            <ul
+              className="divide-y divide-[#1E3250] rounded-[10px] border border-[#1E3250] bg-[#050B14]"
+              data-testid="referrals-payouts"
+            >
               {(data.payouts || []).map((payout: any) => (
                 <li
                   key={payout.id}
-                  className="flex flex-wrap justify-between gap-2 text-sm text-slate-200"
+                  className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm text-[#F2F5FA]"
                 >
-                  <span>
+                  <span className="gx-mono font-bold tabular-nums text-[#22C58B]">
                     {payout.currency} {payout.total}
                   </span>
-                  <span>{payout.status}</span>
-                  <span>{payout.reference || "Reference pending"}</span>
+                  <span className="gx-chip border-[#1E3250] bg-[#162742] text-[#9BAAC2]">
+                    {payout.status}
+                  </span>
+                  <span className="gx-mono text-xs text-[#9BAAC2]">
+                    {payout.reference || "Reference pending"}
+                  </span>
                 </li>
               ))}
             </ul>

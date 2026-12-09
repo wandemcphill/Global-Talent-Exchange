@@ -42,7 +42,7 @@ export default function Landing() {
       let balanceStr: string | null = null;
 
       if (balance != null) {
-        balanceStr = `${balance} GTC`;
+        balanceStr = `${balance} GTX`;
         label = `Jackpot ${balance}`;
       }
 
@@ -93,7 +93,7 @@ export default function Landing() {
       const mm = String(remainingMins).padStart(2, "0");
       const ss = String(remainingSecs).padStart(2, "0");
       setJackpotLabel(`Drop ${hh}:${mm}:${ss}`);
-      setJackpotBalance("125,000 GTC");
+      setJackpotBalance("125,000 GTX");
       setFailsafeAt(nextDrop.toISOString());
     }
   };
@@ -114,10 +114,10 @@ export default function Landing() {
   };
 
   return (
-    <div data-testid="landing-page" className="min-h-screen bg-[#0B1626] text-[#F2F4F8] selection:bg-emerald-500/30 selection:text-white">
+    <div data-testid="landing-page" className="min-h-screen bg-[#08111E] text-[#F2F5FA] selection:bg-[#22C58B]/30 selection:text-[#F2F5FA]">
       <DocumentHead
-        title="GTEX Nigeria | Create a club, trade coins in naira, play football"
-        description="GTEX is the Lagos football universe. Create a club in foundation, buy and sell coins in naira, run a 3D operations centre, develop academy regens, and enter national team competitions for free."
+        title="GTEX Nigeria | Own a club, trade coins in naira, play football"
+        description="GTEX is the Lagos football universe. Own a club in foundation, hire a head coach and executive staff, buy and sell coins in naira, develop academy regens, and enter competitions free for GTEX-funded prize pools."
         path="/"
       />
       {/* 1. World-Class Sticky Nav */}
@@ -144,23 +144,25 @@ export default function Landing() {
         data-testid="first-500-founding-club-banner"
         aria-labelledby="first-500-founding-club-title"
       >
-        <div className="flex flex-col gap-5 rounded-2xl border border-emerald-400/30 bg-gradient-to-r from-emerald-500/15 via-slate-900 to-cyan-500/10 p-5 shadow-xl md:flex-row md:items-center md:justify-between md:p-7">
+        <div className="flex flex-col gap-5 rounded-xl border border-[#22C58B]/35 bg-[#0F1C30] p-5 md:flex-row md:items-center md:justify-between md:p-7">
           <div className="max-w-3xl">
-            <p className="text-xs font-black uppercase tracking-[0.22em] text-emerald-300">Limited founding-owner campaign · First 500 clubs</p>
-            <h2 id="first-500-founding-club-title" className="mt-2 text-2xl font-black uppercase tracking-tight text-white md:text-3xl">
+            <span className="inline-flex items-center rounded border border-[#22C58B]/35 bg-[#22C58B]/10 px-2 py-0.5 text-[11px] font-bold text-[#22C58B]">
+              Limited founding-owner campaign · First 500 clubs
+            </span>
+            <h2 id="first-500-founding-club-title" className="mt-2 text-2xl font-black uppercase tracking-tight text-[#F2F5FA] md:text-3xl">
               Start your club with 2,500 GTX
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-300">
-              The first 500 eligible club owners receive a 2,500 GTX squad-signing grant plus 1,000 FAN for gifting. Build a minimum 22-player squad. At an average 200 GTX per player, plan for about 4,400 GTX; you can buy the balance from GTEX or verified Coin Traders during squad setup.
+            <p className="mt-2 text-sm leading-relaxed text-[#9BAAC2]">
+              The first 500 eligible club owners receive a 2,500 GTX squad-signing grant plus 1,000 FAN for gifting. Build a minimum 22-player squad and appoint your head coach. At an average 200 GTX per player, plan for about 4,400 GTX; you can buy the balance from GTEX or verified Coin Traders during squad setup. Every competition is free to enter with GTEX-funded prize pools.
             </p>
-            <p className="mt-2 text-xs text-slate-400">
+            <p className="mt-2 text-xs text-[#6B7E9B]">
               The launch grant is promotional, non-withdrawable and reserved for eligible player signings.
               Have a friend's code? Enter it on the next screen and receive 10% on your first deposit.
             </p>
           </div>
           <Link
             to="/signup"
-            className="inline-flex shrink-0 items-center justify-center rounded-lg bg-emerald-400 px-6 py-3 text-sm font-black uppercase tracking-wider text-slate-950 transition hover:bg-emerald-300"
+            className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[#22C58B] px-6 py-3 text-sm font-black uppercase tracking-wider text-[#08111E] transition hover:bg-[#22C58B]/90"
             data-testid="first-500-founding-club-cta"
           >
             Create your club

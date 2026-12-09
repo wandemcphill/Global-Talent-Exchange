@@ -368,13 +368,12 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
 
   if (mode === "signup" && user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#070B11] px-6 py-12">
-        <div className="gx-card max-w-md space-y-4 p-8 text-center">
-          <p className="gx-eyebrow text-emerald-400">Active session</p>
+      <div className="flex min-h-screen items-center justify-center bg-[#08111E] px-6 py-12">
+        <div className="gx-panel max-w-md space-y-4 p-8 text-center">
           <h1 className="gx-h2">You are already signed in</h1>
-          <p className="text-sm leading-6 text-slate-300">
+          <p className="text-sm leading-6 text-[#9BAAC2]">
             You are signed in as{" "}
-            <span className="font-semibold text-white">{user.username || user.email}</span>.
+            <span className="font-semibold text-[#F2F5FA]">{user.username || user.email}</span>.
             Specialized creator, trading, and club ownership capabilities can be managed in your
             console.
           </p>
@@ -382,7 +381,7 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
             <Link
               to="/app"
               data-testid="return-to-console-link"
-              className="gx-btn-primary inline-flex w-full justify-center py-3"
+              className="gx-btn gx-btn-primary inline-flex w-full justify-center py-3"
             >
               Return to GTEX Console
             </Link>
@@ -393,7 +392,7 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
   }
 
   return (
-    <div className="grid min-h-screen bg-[#070B11] lg:grid-cols-2">
+    <div className="grid min-h-screen bg-[#08111E] lg:grid-cols-2">
       <DocumentHead
         title={
           mode === "signup"
@@ -407,16 +406,18 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
         }
         path={mode === "signup" ? "/signup" : "/login"}
       />
-      <div className="relative hidden overflow-hidden lg:block">
+      <div className="relative hidden overflow-hidden bg-gradient-to-br from-[#0F1C30] via-[#08111E] to-[#050B14] lg:block">
         <img
-          src={publicUrl("assets/stadium_bg.png")}
+          src={publicUrl("img/gtex_landing_single_poster.png")}
           alt="GTEX Stadium"
+          onError={(event) => {
+            event.currentTarget.style.display = "none";
+          }}
           className="h-full w-full object-cover opacity-50"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#070B11] via-[#070B11]/60 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#08111E] via-[#08111E]/60 to-transparent" />
         <div className="absolute bottom-12 left-12 right-12 max-w-md">
-          <p className="gx-eyebrow mb-2">GTEX · Club Platform</p>
-          <h2 className="gx-h1 text-3xl">Your club awaits.</h2>
+          <h2 className="gx-h1 text-3xl text-[#F2F5FA]">Your club awaits.</h2>
           <p className="mt-2 text-sm text-slate-400">
             Live match simulation, squad planning, transfers and tournaments.
           </p>
@@ -443,17 +444,17 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
 
           <div
             data-testid="auth-corporate-advertiser-banner"
-            className="rounded-xl border border-[#D4AF37]/40 bg-[#13233A]/90 p-4 shadow-xl backdrop-blur-md"
+            className="rounded-[10px] border border-[#D4AF37]/40 bg-[#0F1C30] p-4"
           >
             <div className="flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/15 text-[#D4AF37]">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[#D4AF37]/30 bg-[#D4AF37]/15 text-[#D4AF37]">
                 <Building2 className="h-4.5 w-4.5" />
               </div>
               <div className="min-w-0 flex-1 text-xs">
-                <p className="font-bold uppercase tracking-[0.14em] text-[#D4AF37]">
+                <p className="font-bold text-[#D4AF37]">
                   Corporate Advertiser &amp; Sponsor Portal
                 </p>
-                <p className="mt-1 leading-relaxed text-[#9AA7BD]">
+                <p className="mt-1 leading-relaxed text-[#9BAAC2]">
                   Brands, corporations, and music artists do not need a personal player, creator, or
                   coin trader account to advertise. You can configure and pay for ads directly, or
                   use a dedicated corporate workspace.
@@ -462,7 +463,7 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
                   <Link
                     to="/advertise"
                     data-testid="auth-advertise-direct-link"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4AF37] px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#07111F] transition hover:bg-[#e5c14d]"
+                    className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#D4AF37] px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#08111E] transition hover:bg-[#E8C766]"
                   >
                     <Megaphone className="h-3.5 w-3.5" /> Advertise Directly{" "}
                     <ArrowRight className="h-3 w-3" />
@@ -470,14 +471,14 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
                   <Link
                     to="/advertiser/register"
                     data-testid="auth-corporate-signup-link"
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#22385A] bg-[#0B1729] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:border-[#D4AF37]/60"
+                    className="inline-flex items-center gap-1 rounded-[10px] border border-[#2E4A73] bg-[#050B14] px-3 py-1.5 text-[11px] font-semibold text-[#F2F5FA] transition hover:border-[#D4AF37]/60"
                   >
                     Corporate Sign Up
                   </Link>
                   <Link
                     to="/advertiser/login"
                     data-testid="auth-corporate-login-link"
-                    className="inline-flex items-center gap-1 rounded-lg border border-transparent px-2.5 py-1.5 text-[11px] font-semibold text-[#9AA7BD] transition hover:text-white"
+                    className="inline-flex items-center gap-1 rounded-[10px] border border-transparent px-2.5 py-1.5 text-[11px] font-semibold text-[#9BAAC2] transition hover:text-[#F2F5FA]"
                   >
                     Corporate Sign In
                   </Link>
@@ -539,10 +540,10 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
                         setFieldErrors({});
                         setFormError(null);
                       }}
-                      className={`min-h-24 rounded-lg border p-3 text-left transition ${
+                      className={`min-h-24 rounded-[10px] border p-3 text-left transition-colors ${
                         selected
-                          ? "border-emerald-400 bg-emerald-400/10 text-white shadow-[0_0_0_1px_rgba(52,211,153,0.15)]"
-                          : "border-white/10 bg-slate-950/50 text-slate-300 hover:border-white/25"
+                          ? "border-[#D4AF37] bg-[#D4AF37]/10 text-[#F2F5FA]"
+                          : "border-[#1E3250] bg-[#050B14] text-[#9BAAC2] hover:border-[#2E4A73]"
                       }`}
                     >
                       <span className="block text-sm font-bold">{option.title}</span>

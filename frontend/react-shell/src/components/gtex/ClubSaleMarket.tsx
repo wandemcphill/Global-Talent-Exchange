@@ -130,7 +130,7 @@ export function ClubSaleMarket() {
         </div>
       </div>
 
-      <Panel eyebrow="Club shares" title="Buy a slice of a club" testid="club-share-directory">
+      <Panel title="Buy a slice of a club" testid="club-share-directory">
         <div className="mb-3 flex flex-wrap gap-2">
           <input className="gx-input text-xs" placeholder="Search club shares" value={shareQuery} onChange={(e) => setShareQuery(e.target.value)} data-testid="club-share-search" />
           <input className="gx-input w-24 text-xs" type="number" min="1" value={shareQty} onChange={(e) => setShareQty(e.target.value)} />
@@ -140,10 +140,10 @@ export function ClubSaleMarket() {
         ) : (
           <div className="space-y-2">
             {(shareDirectory || []).map((item: any) => (
-              <div key={`${item.market_kind}-${item.club_id}`} className="flex flex-wrap items-center justify-between gap-2 rounded border border-white/10 px-3 py-2">
+              <div key={`${item.market_kind}-${item.club_id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[#1E3250] bg-[#050B14] px-3 py-2">
                 <div>
-                  <p className="font-semibold text-white">{item.club_name}</p>
-                  <p className="text-xs text-slate-400">{item.market_kind === "fan_share" ? "Fan shares" : "Club tokens"} · {item.unit_price} · {item.available} available</p>
+                  <p className="font-semibold text-[#F2F5FA]">{item.club_name}</p>
+                  <p className="text-xs text-[#9BAAC2]">{item.market_kind === "fan_share" ? "Fan shares" : "Club tokens"} · {item.unit_price} · {item.available} available</p>
                 </div>
                 <div className="flex gap-2">
                   <Btn onClick={() => tradeShares(item, true)}>Buy</Btn>
@@ -169,12 +169,12 @@ export function ClubSaleMarket() {
             <div
               key={item.id}
               data-testid={`club-sale-card-${item.club_id}`}
-              className="rounded-sm border border-white/10 bg-black/40 p-4 space-y-3 hover:border-emerald-500/40 transition-colors"
+              className="rounded-[10px] border border-[#1E3250] bg-[#0F1C30] p-4 space-y-3 hover:border-[#D4AF37]/50 transition-colors"
             >
               <div className="flex items-start justify-between">
                 <div>
-                  <h4 className="font-bold text-white text-base">{item.club_name}</h4>
-                  <p className="text-xs text-slate-400">Tier {item.league_tier ?? 1} Club</p>
+                  <h4 className="font-bold text-[#F2F5FA] text-base">{item.club_name}</h4>
+                  <p className="text-xs text-[#9BAAC2]">Tier {item.league_tier ?? 1} Club</p>
                 </div>
                 <Chip tone="emerald">Active Listing</Chip>
               </div>

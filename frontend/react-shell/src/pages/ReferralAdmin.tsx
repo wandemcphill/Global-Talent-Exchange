@@ -207,20 +207,23 @@ export default function ReferralAdmin() {
 
   return (
     <div className="space-y-6 p-4 sm:p-8" data-testid="referral-admin">
-      <header>
-        <p className="gx-eyebrow text-amber-300">Administration</p>
-        <h1 className="text-3xl font-black text-white">Referral & Affiliate Centre</h1>
-        <p className="mt-2 max-w-3xl text-sm text-slate-300">
+      <header className="rounded-[10px] border border-[#1E3250] bg-[#0F1C30] p-5 sm:p-6">
+        <h1 className="gx-h2 text-[#F2F5FA]">Referral &amp; Affiliate Centre</h1>
+        <p className="mt-1.5 max-w-3xl text-sm text-[#9BAAC2]">
           External promoters do not need a GTEX login. Commissions stay pending through the hold and
           are marked paid only after an admin records the real transfer reference.
         </p>
       </header>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5 border-b border-[#1E3250] pb-3">
         {SECTIONS.map(([id, label]) => (
           <button
             key={id}
             type="button"
-            className={`rounded-full px-3 py-1 text-xs font-bold ${section === id ? "bg-cyan-400 text-slate-950" : "bg-slate-800 text-slate-200"}`}
+            className={`rounded-[10px] border px-3 py-1.5 text-xs font-bold transition-colors ${
+              section === id
+                ? "border-[#D4AF37] bg-[#D4AF37] text-[#08111E]"
+                : "border-[#1E3250] bg-[#050B14] text-[#9BAAC2] hover:border-[#2E4A73] hover:text-[#F2F5FA]"
+            }`}
             onClick={() => {
               setSection(id);
               setFormError(null);
@@ -256,7 +259,10 @@ export default function ReferralAdmin() {
       )}
 
       {section === "overview" && data && (
-        <div className="grid gap-4 md:grid-cols-3" data-testid="referral-admin-overview">
+        <div
+          className="grid grid-cols-2 divide-y divide-[#1E3250] rounded-[10px] border border-[#1E3250] bg-[#050B14] sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0"
+          data-testid="referral-admin-overview"
+        >
           <Stat label="Clicks" value={data.clicks} />
           <Stat label="Registrations" value={data.registrations} />
           <Stat label="First deposits" value={data.first_deposits} />
@@ -643,9 +649,11 @@ export default function ReferralAdmin() {
 
 function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-slate-700 p-4">
-      <p className="text-xs uppercase tracking-wide text-slate-400">{label}</p>
-      <p className="mt-2 text-2xl font-black text-white">{String(value ?? "0")}</p>
+    <div className="min-w-0 px-4 py-3.5">
+      <p className="truncate text-[11px] font-medium text-[#6B7E9B]">{label}</p>
+      <p className="gx-mono mt-1 truncate text-xl font-bold tabular-nums text-[#F2F5FA]">
+        {String(value ?? "0")}
+      </p>
     </div>
   );
 }

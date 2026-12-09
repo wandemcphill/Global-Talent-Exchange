@@ -148,15 +148,27 @@ export function AdminAiPanel() {
           AI text is a recommendation. It does not move coin, change ownership, or rewrite results.
         </p>
         {isError && <p className="mt-3 text-sm text-red-300">AI status could not be loaded.</p>}
-        <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
-          <Stat label="Integration" value={<Chip tone={tone}>{status.integration_status.replace(/_/g, " ")}</Chip>} />
-          <Stat label="Model" value={status.model || "Not set"} />
-          <Stat label="Key on server" value={status.api_key_configured ? "Configured" : "Missing"} />
-          <Stat label="Requests today" value={String(today?.request_count ?? 0)} />
-          <Stat label="Input tokens today" value={String(today?.input_tokens ?? 0)} />
-          <Stat label="Output tokens today" value={String(today?.output_tokens ?? 0)} />
-          <Stat label="Estimated spend today" value={`$${Number(today?.estimated_cost_usd ?? 0).toFixed(4)}`} />
-          <Stat label="Estimated spend this month" value={`$${Number(month?.estimated_cost_usd ?? 0).toFixed(4)}`} />
+        <div className="mt-4 grid grid-cols-2 divide-y divide-[#1E3250] rounded-[10px] border border-[#1E3250] bg-[#050B14] md:grid-cols-4 md:divide-x">
+          <div className="min-w-0 px-4 py-3">
+            <span className="block truncate text-[11px] font-medium text-[#6B7E9B]">Integration</span>
+            <div className="mt-1"><Chip tone={tone}>{status.integration_status.replace(/_/g, " ")}</Chip></div>
+          </div>
+          {[
+            { label: "Model", value: status.model || "Not set" },
+            { label: "Key on server", value: status.api_key_configured ? "Configured" : "Missing" },
+            { label: "Requests today", value: String(today?.request_count ?? 0) },
+            { label: "Input tokens today", value: String(today?.input_tokens ?? 0) },
+            { label: "Output tokens today", value: String(today?.output_tokens ?? 0) },
+            { label: "Estimated spend today", value: `$${Number(today?.estimated_cost_usd ?? 0).toFixed(4)}` },
+            { label: "Estimated spend this month", value: `$${Number(month?.estimated_cost_usd ?? 0).toFixed(4)}` },
+          ].map((m) => (
+            <div key={m.label} className="min-w-0 px-4 py-3">
+              <span className="block truncate text-[11px] font-medium text-[#6B7E9B]">{m.label}</span>
+              <span className="gx-mono mt-1 block truncate text-base font-bold tabular-nums text-[#F2F5FA]">
+                {m.value}
+              </span>
+            </div>
+          ))}
         </div>
         <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-400">
           <Chip tone={status.environment_enabled ? "emerald" : "slate"}>Server flag {status.environment_enabled ? "on" : "off"}</Chip>

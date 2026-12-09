@@ -23,14 +23,14 @@ describe("GTEX 2027 Landing Page Models and Pillars Test Suite", () => {
 
     const established = kClubStages.find((s) => s.stage === "established");
     expect(established?.tvSharePercentage).toBe(50);
-    expect(established?.averageValuationCoin).toBe("1,250,000 GTC");
+    expect(established?.averageValuationCoin).toBe("1,250,000 GTX");
 
     const elite = kClubStages.find((s) => s.stage === "elite");
     expect(elite?.tvSharePercentage).toBe(60);
 
     const legacy = kClubStages.find((s) => s.stage === "legacy");
     expect(legacy?.tvSharePercentage).toBe(70);
-    expect(legacy?.averageValuationCoin).toBe("18,500,000 GTC");
+    expect(legacy?.averageValuationCoin).toBe("18,500,000 GTX");
   });
 
   test("luxury showroom asset catalogue contains all 6 verified assets", () => {

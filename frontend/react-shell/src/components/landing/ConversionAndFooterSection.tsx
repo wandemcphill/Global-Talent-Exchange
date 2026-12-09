@@ -4,10 +4,10 @@ import { Building2, UserSearch, Users, ArrowRight, ShieldCheck, Mail, Phone, Map
 
 export const ConversionAndFooterSection: React.FC = () => {
   return (
-    <div className="bg-[#0B1626]">
+    <div className="bg-[#08111E]">
       {/* Final Conversion Banner */}
       <section className="px-6 py-20 sm:px-12 sm:py-28">
-        <div className="mx-auto max-w-[1440px] rounded-3xl border border-[#D4AF37]/40 bg-gradient-to-br from-[#13233A] via-[#0F1E33] to-[#0B1626] p-8 sm:p-14 shadow-[0_8px_40px_rgba(212,175,55,0.08)]">
+        <div className="mx-auto max-w-[1440px] rounded-2xl border border-[#D4AF37]/40 bg-[#0F1C30] p-8 sm:p-14">
           <div className="text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/15 px-3 py-1 font-['Barlow_Condensed'] text-xs font-bold uppercase tracking-wider text-[#D4AF37]">
               YOUR LEGACY BEGINS NOW
@@ -25,7 +25,7 @@ export const ConversionAndFooterSection: React.FC = () => {
           {/* 3 Audience Pathways */}
           <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
             {/* Club Owner */}
-            <div className="flex flex-col justify-between rounded-2xl border border-[#22385A] bg-[#0B1626]/80 p-6 transition-all hover:border-[#D4AF37]/50">
+            <div className="flex flex-col justify-between rounded-2xl border border-[#1E3250] bg-[#08111E]/80 p-6 transition-all hover:border-[#D4AF37]/50">
               <div>
                 <div className="flex items-center gap-2">
                   <Building2 size={18} className="text-[#D4AF37]" />
@@ -41,11 +41,11 @@ export const ConversionAndFooterSection: React.FC = () => {
                 </p>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-[#22385A]">
+              <div className="mt-6 pt-4 border-t border-[#1E3250]">
                 <Link
                   to="/signup"
                   data-testid="landing-footer-cta"
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#D4AF37] py-2.5 font-['Barlow_Condensed'] text-sm font-extrabold uppercase tracking-wider text-[#0B1626] transition-colors hover:bg-[#E8C766]"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#D4AF37] py-2.5 font-['Barlow_Condensed'] text-sm font-extrabold uppercase tracking-wider text-[#08111E] transition-colors hover:bg-[#E8C766]"
                 >
                   <span>Found Your Club</span>
                   <ArrowRight size={14} />
@@ -54,7 +54,7 @@ export const ConversionAndFooterSection: React.FC = () => {
             </div>
 
             {/* Talent Scout & Trader */}
-            <div className="flex flex-col justify-between rounded-2xl border border-[#22385A] bg-[#0B1626]/80 p-6 transition-all hover:border-[#38BDF8]/50">
+            <div className="flex flex-col justify-between rounded-2xl border border-[#1E3250] bg-[#08111E]/80 p-6 transition-all hover:border-[#38BDF8]/50">
               <div>
                 <div className="flex items-center gap-2">
                   <UserSearch size={18} className="text-[#38BDF8]" />
@@ -70,7 +70,7 @@ export const ConversionAndFooterSection: React.FC = () => {
                 </p>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-[#22385A]">
+              <div className="mt-6 pt-4 border-t border-[#1E3250]">
                 <Link
                   to="/signup?role=trader"
                   className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#38BDF8] bg-[#38BDF8]/15 py-2.5 font-['Barlow_Condensed'] text-sm font-extrabold uppercase tracking-wider text-[#38BDF8] transition-colors hover:bg-[#38BDF8]/25"
@@ -82,7 +82,7 @@ export const ConversionAndFooterSection: React.FC = () => {
             </div>
 
             {/* Creator & Fan */}
-            <div className="flex flex-col justify-between rounded-2xl border border-[#22385A] bg-[#0B1626]/80 p-6 transition-all hover:border-[#36E38A]/50">
+            <div className="flex flex-col justify-between rounded-2xl border border-[#1E3250] bg-[#08111E]/80 p-6 transition-all hover:border-[#36E38A]/50">
               <div>
                 <div className="flex items-center gap-2">
                   <Users size={18} className="text-[#36E38A]" />
@@ -98,7 +98,7 @@ export const ConversionAndFooterSection: React.FC = () => {
                 </p>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-[#22385A]">
+              <div className="mt-6 pt-4 border-t border-[#1E3250]">
                 <Link
                   to="/signup?role=creator"
                   className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#36E38A] bg-[#36E38A]/15 py-2.5 font-['Barlow_Condensed'] text-sm font-extrabold uppercase tracking-wider text-[#36E38A] transition-colors hover:bg-[#36E38A]/25"
@@ -113,7 +113,7 @@ export const ConversionAndFooterSection: React.FC = () => {
       </section>
 
       {/* Editorial Footer */}
-      <footer className="border-t border-[#22385A] py-12 px-6 sm:px-12 text-[#9AA7BD]">
+      <footer className="border-t border-[#1E3250] py-12 px-6 sm:px-12 text-[#9AA7BD]">
         <div className="mx-auto max-w-[1440px]">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
             <div>
@@ -149,7 +149,7 @@ export const ConversionAndFooterSection: React.FC = () => {
             </div>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-[#22385A]/50 pt-6 text-xs text-[#9AA7BD]">
+          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-[#1E3250]/50 pt-6 text-xs text-[#9AA7BD]">
             <a
               href="mailto:omotundeoni@playgtex.app"
               className="inline-flex items-center gap-2 transition-colors hover:text-[#D4AF37]"
@@ -175,7 +175,7 @@ export const ConversionAndFooterSection: React.FC = () => {
             </span>
           </div>
 
-          <div className="mt-6 border-t border-[#22385A]/50 pt-6 text-[11px] leading-relaxed text-[#6B7A93]">
+          <div className="mt-6 border-t border-[#1E3250]/50 pt-6 text-[11px] leading-relaxed text-[#6B7A93]">
             <p>
               GTEX operates a simulated football universe. Sporting assets, development scores, and player values reflect in-game performance mechanics and do not constitute external securities or speculative investment contracts. Withdrawals require Tier 2 KYC and are subject to regulatory thresholds and anti-collusion fraud reviews.
             </p>

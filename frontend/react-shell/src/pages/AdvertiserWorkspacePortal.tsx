@@ -392,22 +392,22 @@ export default function AdvertiserWorkspacePortal({
 
   return (
     <div
-      className="min-h-screen bg-[#050811] text-slate-100 flex flex-col lg:flex-row"
+      className="min-h-screen bg-[#08111E] text-[#F2F5FA] flex flex-col lg:flex-row"
       data-testid="advertiser-workspace-shell"
     >
       {/* Dedicated Advertiser Sidebar */}
-      <aside className="w-full lg:w-72 shrink-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#080d1a] p-5 flex flex-col justify-between">
+      <aside className="w-full lg:w-72 shrink-0 border-b lg:border-b-0 lg:border-r border-[#1E3250] bg-[#050B14] p-5 flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between">
             <Link to="/advertise" className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500 font-black text-slate-950">
+              <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#D4AF37] font-black text-[#08111E]">
                 GTEX
               </div>
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-widest text-emerald-400">
-                  COMMERCIAL NETWORK
+                <div className="text-xs font-semibold text-[#D4AF37]">
+                  Commercial Network
                 </div>
-                <div className="text-sm font-bold text-white truncate max-w-[160px]">
+                <div className="text-sm font-bold text-[#F2F5FA] truncate max-w-[160px]">
                   {workspace?.company_name || "Advertiser Workspace"}
                 </div>
               </div>
@@ -415,17 +415,17 @@ export default function AdvertiserWorkspacePortal({
           </div>
 
           {workspace && (
-            <div className="mt-4 rounded-xl border border-white/10 bg-slate-950/70 p-3 text-xs">
+            <div className="mt-4 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] p-3 text-xs">
               <div className="flex items-center justify-between">
-                <span className="uppercase tracking-wider text-slate-400 font-semibold">
+                <span className="uppercase tracking-wider text-[#9BAAC2] font-semibold">
                   {workspace.account_type} Account
                 </span>
-                <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-300">
+                <span className="rounded border border-[#22C58B]/35 bg-[#22C58B]/15 px-2 py-0.5 text-[10px] font-bold uppercase text-[#22C58B]">
                   {workspace.status}
                 </span>
               </div>
-              <div className="mt-1 text-slate-300 truncate">{workspace.contact_email}</div>
-              <div className="mt-1 font-mono text-[11px] text-amber-300">Billing Currency: NGN (₦)</div>
+              <div className="mt-1 text-[#9BAAC2] truncate">{workspace.contact_email}</div>
+              <div className="gx-mono mt-1 text-[11px] text-[#E8C766]">Billing Currency: NGN (₦)</div>
             </div>
           )}
 
@@ -436,10 +436,10 @@ export default function AdvertiserWorkspacePortal({
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition ${
+                  className={`flex items-center gap-3 rounded-[10px] px-3.5 py-2.5 text-xs font-semibold transition-colors ${
                     active
-                      ? "bg-emerald-500 text-slate-950 font-bold"
-                      : "text-slate-300 hover:bg-white/5 hover:text-white"
+                      ? "bg-[#D4AF37] text-[#08111E] font-bold"
+                      : "text-[#9BAAC2] hover:bg-[#0F1C30] hover:text-[#F2F5FA]"
                   }`}
                 >
                   <item.icon className="h-4 w-4 shrink-0" />
@@ -450,10 +450,10 @@ export default function AdvertiserWorkspacePortal({
           </nav>
         </div>
 
-        <div className="mt-8 border-t border-white/10 pt-4 space-y-2">
+        <div className="mt-8 border-t border-[#1E3250] pt-4 space-y-2">
           <Link
             to="/advertise"
-            className="block rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-center text-xs font-semibold text-slate-300 hover:bg-white/10"
+            className="block rounded-[10px] border border-[#1E3250] bg-[#0F1C30] px-3.5 py-2 text-center text-xs font-semibold text-[#9BAAC2] hover:border-[#2E4A73] hover:text-[#F2F5FA]"
           >
             Public Commercial Site
           </Link>

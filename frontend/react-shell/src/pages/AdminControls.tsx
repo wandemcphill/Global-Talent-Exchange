@@ -206,12 +206,19 @@ export function RailsAndTreasuryTab() {
 
   return (
     <div className="space-y-6" data-testid="admin-tab-rails">
-      <Panel eyebrow="Money owed" title="What the platform may have to pay">
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          <Stat label="People" value={fmt(td?.total_users ?? 0)} />
-          <Stat label="Coin sitting in wallets" value={fmt(td?.wallet_liability ?? 0)} />
-          <Stat label="Cash-outs still waiting" value={fmt(td?.pending_treasury_exposure ?? 0)} tone="warn" />
-          <Stat label="Money in / cash-outs / ID checks" value={`${td?.pending_deposits ?? 0} / ${td?.pending_withdrawals ?? 0} / ${td?.pending_kyc ?? 0}`} />
+      <Panel title="What the platform may have to pay">
+        <div className="grid grid-cols-2 divide-y divide-[#1E3250] rounded-[10px] border border-[#1E3250] bg-[#050B14] md:grid-cols-4 md:divide-x md:divide-y-0">
+          {[
+            { label: "People", value: fmt(td?.total_users ?? 0), tone: "text-[#F2F5FA]" },
+            { label: "Coin sitting in wallets", value: fmt(td?.wallet_liability ?? 0), tone: "text-[#22C58B]" },
+            { label: "Cash-outs still waiting", value: fmt(td?.pending_treasury_exposure ?? 0), tone: "text-[#EFA83B]" },
+            { label: "Money in / cash-outs / ID checks", value: `${td?.pending_deposits ?? 0} / ${td?.pending_withdrawals ?? 0} / ${td?.pending_kyc ?? 0}`, tone: "text-[#F2F5FA]" },
+          ].map((m) => (
+            <div key={m.label} className="min-w-0 px-4 py-3.5">
+              <span className="block truncate text-[11px] font-medium text-[#6B7E9B]">{m.label}</span>
+              <span className={`gx-mono mt-1 block truncate text-lg font-bold tabular-nums ${m.tone}`}>{m.value}</span>
+            </div>
+          ))}
         </div>
       </Panel>
       <Panel eyebrow="Banks" title="Turn pay-in and cash-out on or off">
@@ -617,10 +624,25 @@ export function CompetitionsTab({ children }: { children?: React.ReactNode }) {
         <p className="mb-3 text-sm leading-relaxed text-slate-400">
           Players cannot add money here. Type the new pot total and press &quot;Set the pot to this amount&quot;. That moves coin from the platform into the jackpot. A smaller number moves the difference back. Save the rules only when you change how it pays. Paying now sends the current pot to the winners.
         </p>
-        <div className="mb-3 grid grid-cols-2 gap-4 md:grid-cols-3">
-          <Stat label="Coin in the pot now" value={fmt(src.current_balance ?? src.balance ?? 0)} />
-          <Stat label="Round" value={String(src.round_number ?? src.current_round ?? "—")} />
-          <Stat label="Pays out at" value={fmt(src.threshold_amount ?? 0)} />
+        <div className="mb-4 grid grid-cols-1 divide-y divide-[#1E3250] rounded-[10px] border border-[#1E3250] bg-[#050B14] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="px-4 py-3">
+            <span className="block text-[11px] font-medium text-[#6B7E9B]">Coin in the pot now</span>
+            <span className="gx-mono mt-1 block text-lg font-bold tabular-nums text-[#22C58B]">
+              {fmt(src.current_balance ?? src.balance ?? 0)}
+            </span>
+          </div>
+          <div className="px-4 py-3">
+            <span className="block text-[11px] font-medium text-[#6B7E9B]">Round</span>
+            <span className="gx-mono mt-1 block text-lg font-bold tabular-nums text-[#F2F5FA]">
+              {String(src.round_number ?? src.current_round ?? "—")}
+            </span>
+          </div>
+          <div className="px-4 py-3">
+            <span className="block text-[11px] font-medium text-[#6B7E9B]">Pays out at</span>
+            <span className="gx-mono mt-1 block text-lg font-bold tabular-nums text-[#E8C766]">
+              {fmt(src.threshold_amount ?? 0)}
+            </span>
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
           {JACKPOT_FIELDS.map((f) => <Field key={f.key} name={f.name} value={jv(f.key)} onChange={(v) => setJd({ ...jd, [f.key]: v })} />)}
@@ -669,17 +691,24 @@ export function EconomyTab() {
     <div className="space-y-6" data-testid="admin-tab-economy">
       <AdminWalletAndPointsPanel />
       <LaunchMatchPanel />
-      <Panel eyebrow="Coin" title="How much coin is out there">
-        <p className="mb-3 text-sm leading-relaxed text-slate-400">This page watches the coin already created. It does not print new coin. Coin appears when GTEX pays a prize, a reward, or the jackpot.</p>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          <Stat label="GTEX coin in circulation" value={fmt(ct?.gtex_supply ?? 0)} />
-          <Stat label="Fan coin in circulation" value={fmt(ct?.fan_supply ?? 0)} />
-          <Stat label="Inflation risk" value={String(ct?.inflation_risk ?? "—")} tone={ct?.inflation_risk === "high" ? "bad" : "good"} />
-          <Stat label="Liquidity" value={String(ct?.liquidity_status ?? "—")} />
-          <Stat label="Frozen / banned" value={`${ct?.frozen_account_count ?? 0} / ${ct?.banned_account_count ?? 0}`} />
-          <Stat label="Price overrides" value={String(ct?.manual_price_override_count ?? 0)} />
-          <Stat label="Matches stopped" value={String(ct?.match_kill_switch_count ?? 0)} />
-          <Stat label="Wallet locks" value={String(wp?.active_wallet_transaction_lock_count ?? 0)} />
+      <Panel title="How much coin is out there">
+        <p className="mb-3 text-sm leading-relaxed text-[#9BAAC2]">This page watches the coin already created. It does not print new coin. Coin appears when GTEX pays a prize, a reward, or the jackpot.</p>
+        <div className="grid grid-cols-2 divide-y divide-[#1E3250] rounded-[10px] border border-[#1E3250] bg-[#050B14] md:grid-cols-4 md:divide-x">
+          {[
+            { label: "GTEX coin in circulation", value: fmt(ct?.gtex_supply ?? 0), tone: "text-[#22C58B]" },
+            { label: "Fan coin in circulation", value: fmt(ct?.fan_supply ?? 0), tone: "text-[#E8C766]" },
+            { label: "Inflation risk", value: String(ct?.inflation_risk ?? "—"), tone: ct?.inflation_risk === "high" ? "text-[#E5534B]" : "text-[#22C58B]" },
+            { label: "Liquidity", value: String(ct?.liquidity_status ?? "—"), tone: "text-[#F2F5FA]" },
+            { label: "Frozen / banned", value: `${ct?.frozen_account_count ?? 0} / ${ct?.banned_account_count ?? 0}`, tone: "text-[#F2F5FA]" },
+            { label: "Price overrides", value: String(ct?.manual_price_override_count ?? 0), tone: "text-[#F2F5FA]" },
+            { label: "Matches stopped", value: String(ct?.match_kill_switch_count ?? 0), tone: "text-[#F2F5FA]" },
+            { label: "Wallet locks", value: String(wp?.active_wallet_transaction_lock_count ?? 0), tone: "text-[#F2F5FA]" },
+          ].map((m) => (
+            <div key={m.label} className="min-w-0 px-4 py-3">
+              <span className="block truncate text-[11px] font-medium text-[#6B7E9B]">{m.label}</span>
+              <span className={`gx-mono mt-1 block truncate text-base font-bold tabular-nums ${m.tone}`}>{m.value}</span>
+            </div>
+          ))}
         </div>
         {(ct?.alerts || []).map((a: any, i: number) => <p key={i} className="mt-2 text-xs text-amber-300">⚠ {a.title}: {a.message}</p>)}
         <p className="mt-3 text-xs text-slate-400">Reconciliation: {rec?.issues?.length ?? 0} open issues · {rec?.duplicate_provider_references ?? 0} duplicate refs · {rec?.confirmed_deposits_missing_ledger ?? 0} deposits missing ledger</p>

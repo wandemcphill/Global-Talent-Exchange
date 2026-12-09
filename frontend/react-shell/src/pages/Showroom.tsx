@@ -285,97 +285,93 @@ export function Showroom() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-8" data-testid="showroom-screen">
       {/* Surface Demarcation & Connected Experience Bridge */}
-      <nav aria-label="Showroom Surface Directory" className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
-        <div className="flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-amber-200 shadow-sm">
-          <Sparkles className="h-4 w-4 shrink-0 text-amber-300" />
+      <nav aria-label="Showroom Surface Directory" className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-6">
+        <div className="flex items-center gap-2 rounded-[10px] border border-[#D4AF37]/50 bg-[#162742] px-3 py-2 text-[#E8C766]">
+          <Sparkles className="h-4 w-4 shrink-0 text-[#D4AF37]" />
           <div className="min-w-0">
-            <div className="text-[10px] uppercase font-black tracking-wider text-amber-400">Current Surface</div>
-            <div className="truncate font-bold text-white">Owner&apos;s Office</div>
+            <div className="text-[10px] font-semibold text-[#D4AF37]">Current Surface</div>
+            <div className="truncate font-bold text-[#F2F5FA]">Owner&apos;s Office</div>
           </div>
         </div>
         <Link
           to="/app/campus"
-          className="flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-950/30 px-3 py-2 text-emerald-200 hover:border-emerald-400 hover:text-white transition-colors"
+          className="flex items-center gap-2 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] px-3 py-2 text-[#9BAAC2] transition-colors hover:border-[#22C58B]/60 hover:text-[#F2F5FA]"
           data-testid="link-to-campus"
         >
-          <Compass className="h-4 w-4 shrink-0 text-emerald-400" />
+          <Compass className="h-4 w-4 shrink-0 text-[#22C58B]" />
           <div className="min-w-0">
-            <div className="text-[10px] uppercase font-bold tracking-wider text-emerald-400">Interactive 3D</div>
-            <div className="truncate font-bold">Campus Builder</div>
+            <div className="text-[10px] font-semibold text-[#22C58B]">Interactive 3D</div>
+            <div className="truncate font-bold text-[#F2F5FA]">Campus Builder</div>
           </div>
         </Link>
         <Link
           to="/app/inbox"
-          className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-slate-300 hover:border-purple-400/40 hover:text-white transition-colors"
+          className="flex items-center gap-2 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] px-3 py-2 text-[#9BAAC2] transition-colors hover:border-[#D4AF37]/50 hover:text-[#F2F5FA]"
           data-testid="link-to-inbox"
         >
-          <Inbox className="h-4 w-4 shrink-0 text-purple-400" />
+          <Inbox className="h-4 w-4 shrink-0 text-[#4E8DF5]" />
           <div className="min-w-0">
-            <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">Club Comms</div>
-            <div className="truncate font-bold">Owner Decisions</div>
+            <div className="text-[10px] font-semibold text-[#6B7E9B]">Club Comms</div>
+            <div className="truncate font-bold text-[#F2F5FA]">Owner Decisions</div>
           </div>
         </Link>
         <Link
           to="/app/newsroom"
-          className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-slate-300 hover:border-blue-400/40 hover:text-white transition-colors"
+          className="flex items-center gap-2 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] px-3 py-2 text-[#9BAAC2] transition-colors hover:border-[#4E8DF5]/50 hover:text-[#F2F5FA]"
           data-testid="link-to-newsroom"
         >
-          <Newspaper className="h-4 w-4 shrink-0 text-blue-400" />
+          <Newspaper className="h-4 w-4 shrink-0 text-[#4E8DF5]" />
           <div className="min-w-0">
-            <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">Verified Wire</div>
-            <div className="truncate font-bold">GTEX Newsroom</div>
+            <div className="text-[10px] font-semibold text-[#6B7E9B]">Verified Wire</div>
+            <div className="truncate font-bold text-[#F2F5FA]">GTEX Newsroom</div>
           </div>
         </Link>
         <Link
           to="/app/story"
-          className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-slate-300 hover:border-amber-400/40 hover:text-white transition-colors"
+          className="flex items-center gap-2 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] px-3 py-2 text-[#9BAAC2] transition-colors hover:border-[#D4AF37]/50 hover:text-[#F2F5FA]"
           data-testid="link-to-story"
         >
-          <BookOpen className="h-4 w-4 shrink-0 text-amber-300" />
+          <BookOpen className="h-4 w-4 shrink-0 text-[#D4AF37]" />
           <div className="min-w-0">
-            <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">Club History</div>
-            <div className="truncate font-bold">Club Chronicle</div>
+            <div className="text-[10px] font-semibold text-[#6B7E9B]">Club History</div>
+            <div className="truncate font-bold text-[#F2F5FA]">Club Chronicle</div>
           </div>
         </Link>
         <Link
           to="/app"
-          className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-slate-300 hover:border-emerald-400/40 hover:text-white transition-colors"
+          className="flex items-center gap-2 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] px-3 py-2 text-[#9BAAC2] transition-colors hover:border-[#22C58B]/50 hover:text-[#F2F5FA]"
           data-testid="link-to-control-center"
         >
-          <Gauge className="h-4 w-4 shrink-0 text-emerald-400" />
+          <Gauge className="h-4 w-4 shrink-0 text-[#22C58B]" />
           <div className="min-w-0">
-            <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">Daily Health</div>
-            <div className="truncate font-bold">Control Center</div>
+            <div className="text-[10px] font-semibold text-[#6B7E9B]">Daily Health</div>
+            <div className="truncate font-bold text-[#F2F5FA]">Control Center</div>
           </div>
         </Link>
       </nav>
 
       {/* Flagship Club Owner's Office & Prestige Header */}
-      <div className="rounded-2xl border border-gtex-gold/30 bg-gradient-to-br from-gtex-slate via-[#0C1524] to-gtex-midnight p-6 md:p-8 space-y-6 shadow-2xl ring-1 ring-white/5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="space-y-6 rounded-[10px] border border-[#2E4A73] bg-[#0F1C30] p-6 md:p-8">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
           <div className="space-y-2">
-            <div className="flex items-center gap-2 text-amber-400 text-xs font-black uppercase tracking-[0.2em]">
-              <Sparkles className="h-4 w-4" />
-              <span>CLUB OWNER&apos;S OFFICE · AUTHORITATIVE PRESTIGE & INFRASTRUCTURE SUITE</span>
-            </div>
-            <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-white leading-none">
+            <h1 className="gx-display text-3xl font-black uppercase leading-none tracking-tight text-[#F2F5FA] sm:text-5xl">
               Club Owner&apos;s Office & Prestige
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
+            <p className="max-w-3xl text-xs leading-relaxed text-[#9BAAC2] sm:text-sm">
               Manage your club&apos;s executive aviation fleet, luxury vehicles, haute horlogerie, VIP hospitality suites,
               and 3D campus infrastructure. Present milestone luxury gifts to eligible academy regens and key staff
               through verified GTEX treasury transactions.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row md:flex-col gap-3 shrink-0">
-            <div className="rounded-xl border border-gtex-gold/30 bg-gtex-midnight/80 px-4 py-3 text-right shadow-inner">
-              <div className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Club Treasury</div>
-              <div className="font-mono text-xl font-black text-amber-300">{fmt(clubCash)} GTX</div>
+          <div className="grid shrink-0 grid-cols-2 divide-x divide-[#1E3250] overflow-hidden rounded-[10px] border border-[#1E3250] bg-[#050B14] sm:flex sm:flex-row md:flex-col md:divide-x-0 md:divide-y">
+            <div className="px-4 py-3 text-right">
+              <div className="text-[10px] font-semibold text-[#6B7E9B]">Club Treasury</div>
+              <div className="gx-mono text-xl font-black tabular-nums text-[#22C58B]">{fmt(clubCash)} GTX</div>
             </div>
-            <div className="rounded-xl border border-gtex-gold/40 bg-gtex-gold/10 px-4 py-2.5 text-right shadow-inner">
-              <div className="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Club Prestige Standing</div>
-              <div className="font-mono text-sm font-black text-white">
+            <div className="px-4 py-2.5 text-right">
+              <div className="text-[10px] font-semibold text-[#D4AF37]">Club Prestige Standing</div>
+              <div className="gx-mono text-sm font-black tabular-nums text-[#F2F5FA]">
                 {clubPrestige == null ? "Not filed" : `${clubPrestige}/100`} · {prestigeTierLabel}
               </div>
             </div>
@@ -383,81 +379,82 @@ export function Showroom() {
         </div>
 
         {/* Legal & Economic Ownership Separation + 3D Campus Snapshot */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="rounded-xl border border-emerald-500/30 bg-slate-950/70 p-4">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5" /> Club-Owned Assets
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="grid grid-cols-1 divide-y divide-[#1E3250] overflow-hidden rounded-[10px] border border-[#1E3250] bg-[#050B14] sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:col-span-7">
+            <div className="p-4">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#22C58B]">
+                <ShieldCheck className="h-3.5 w-3.5" /> Club-Owned Assets
               </div>
-              <div className="text-2xl font-black text-white mt-1">{breakdown.club_owned_count ?? 0}</div>
-              <p className="text-[11px] text-slate-400 mt-1">
-                Private jets, team coaches, VIP skyboxes & campus wings held on the club balance sheet.
+              <div className="gx-mono mt-1 text-2xl font-black tabular-nums text-[#F2F5FA]">
+                {breakdown.club_owned_count ?? 0}
+              </div>
+              <p className="mt-1 text-[11px] text-[#9BAAC2]">
+                Private jets, team coaches, VIP skyboxes &amp; campus wings held on the club balance sheet.
               </p>
             </div>
-            <div className="rounded-xl border border-amber-500/30 bg-slate-950/70 p-4">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                <Briefcase className="w-3.5 h-3.5" /> Owner Collection
+            <div className="p-4">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#D4AF37]">
+                <Briefcase className="h-3.5 w-3.5" /> Owner Collection
               </div>
-              <div className="text-2xl font-black text-white mt-1">{breakdown.owner_personal_count ?? 0}</div>
-              <p className="text-[11px] text-slate-400 mt-1">
-                Executive SUVs, V12 grand tourers & tourbillon watches held in the Owner&apos;s Vault.
+              <div className="gx-mono mt-1 text-2xl font-black tabular-nums text-[#F2F5FA]">
+                {breakdown.owner_personal_count ?? 0}
+              </div>
+              <p className="mt-1 text-[11px] text-[#9BAAC2]">
+                Executive SUVs, V12 grand tourers &amp; tourbillon watches held in the Owner&apos;s Vault.
               </p>
             </div>
-            <div className="rounded-xl border border-purple-500/30 bg-slate-950/70 p-4">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-purple-300 flex items-center gap-1.5">
-                <Gift className="w-3.5 h-3.5" /> Gifted Milestones
+            <div className="p-4">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#4E8DF5]">
+                <Gift className="h-3.5 w-3.5" /> Gifted Milestones
               </div>
-              <div className="text-2xl font-black text-white mt-1">{breakdown.gifted_count ?? 0}</div>
-              <p className="text-[11px] text-slate-400 mt-1">
-                Luxury incentives presented to Academy Regens & Executive Staff.
+              <div className="gx-mono mt-1 text-2xl font-black tabular-nums text-[#F2F5FA]">
+                {breakdown.gifted_count ?? 0}
+              </div>
+              <p className="mt-1 text-[11px] text-[#9BAAC2]">
+                Luxury incentives presented to Academy Regens &amp; Executive Staff.
               </p>
             </div>
           </div>
 
-          <div className="lg:col-span-5 rounded-xl border border-emerald-500/30 bg-slate-950/80 p-4 flex items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-4 rounded-[10px] border border-[#1E3250] bg-[#050B14] p-4 lg:col-span-5">
             <div className="space-y-1">
-              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-400">
-                3D Club Campus Masterplan
-              </div>
-              <div className="text-sm font-bold text-white">
+              <div className="text-[11px] font-semibold text-[#D4AF37]">3D Club Campus Masterplan</div>
+              <div className="gx-mono text-sm font-bold tabular-nums text-[#F2F5FA]">
                 Stadium L{facLevels.stadium || 1} · Training L{facLevels.training || 1} · Academy L
                 {facLevels.academy || 1} · Medical L{facLevels.medical || 1}
               </div>
-              <p className="text-[11px] text-slate-400">
-                Place & upgrade 3D stadium stands, pitches, and recovery hubs on the interactive grid.
+              <p className="text-[11px] text-[#9BAAC2]">
+                Place &amp; upgrade 3D stadium stands, pitches, and recovery hubs on the interactive grid.
               </p>
             </div>
-            <Link
-              to="/app/campus"
-              className="shrink-0 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-4 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-emerald-500/20"
-            >
+            <Link to="/app/campus" className="gx-btn gx-btn-primary shrink-0 text-xs">
               Open 3D Builder →
             </Link>
           </div>
         </div>
 
         {/* Demarcation Card: Owner Luxury Gifting vs. Community FanCoin Gifting */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-white/10 text-xs">
-          <div className="rounded-xl border border-gtex-gold/30 bg-gtex-gold/[0.06] p-4 space-y-1.5 text-amber-200">
-            <div className="flex items-center gap-2 font-bold text-purple-300">
-              <Gift className="h-4 w-4 shrink-0 text-purple-300" />
-              <span className="uppercase tracking-wider text-[11px]">Owner Luxury Gifting (Club GTEX Coin)</span>
+        <div className="grid grid-cols-1 gap-4 border-t border-[#1E3250] pt-4 text-xs md:grid-cols-2">
+          <div className="space-y-1.5 rounded-[10px] border border-[#1E3250] bg-[#050B14] p-4">
+            <div className="flex items-center gap-2 font-bold text-[#22C58B]">
+              <Gift className="h-4 w-4 shrink-0" />
+              <span className="text-xs">Owner Luxury Gifting (Club GTEX Coin)</span>
             </div>
-            <p className="text-slate-300 text-[11px] leading-5">
-              Funded strictly via Club GTEX Coin from the club treasury. Player luxury gifts are reserved exclusively
-              for academy regens (`is_regen=true`) to recognize growth, increase squad morale, generate a personal
-              inbox acknowledgment, and broadcast to the GTEX global wire.
+            <p className="text-[11px] leading-5 text-[#9BAAC2]">
+              Funded strictly via Club GTEX Coin (GTX) from the club treasury. Player luxury gifts are reserved
+              exclusively for academy regens (is_regen=true) to recognize growth, increase squad morale, generate a
+              personal inbox acknowledgment, and broadcast to the GTEX global wire.
             </p>
           </div>
 
-          <div className="rounded-xl border border-gtex-graphite bg-gtex-slate/50 p-4 space-y-1.5 text-slate-400">
-            <div className="flex items-center gap-2 font-bold text-slate-300">
-              <Coins className="h-4 w-4 shrink-0 text-amber-400" />
-              <span className="uppercase tracking-wider text-[11px]">Community Gifting (FanCoin)</span>
+          <div className="space-y-1.5 rounded-[10px] border border-[#1E3250] bg-[#050B14] p-4">
+            <div className="flex items-center gap-2 font-bold text-[#E8C766]">
+              <Coins className="h-4 w-4 shrink-0" />
+              <span className="text-xs">Community Gifting (Fan Coin · FAN)</span>
             </div>
-            <p className="text-slate-400 text-[11px] leading-5">
-              Supporter-driven digital celebrations (chants, ceremonies, reveals) using FanCoin during match broadcasts.
-              Community fan gifts do not debit club treasury cash or alter internal boardroom contracts.
+            <p className="text-[11px] leading-5 text-[#9BAAC2]">
+              Supporter-driven digital celebrations (chants, ceremonies, reveals) using Fan Coin during match
+              broadcasts. Community fan gifts do not debit club treasury cash or alter internal boardroom contracts.
             </p>
           </div>
         </div>
@@ -465,43 +462,43 @@ export function Showroom() {
         {/* Living World Next-Gen: Showroom Operational Perks & Commercial Dividend */}
         <div
           data-testid="showroom-operational-perks-banner"
-          className="rounded-xl border border-amber-500/30 bg-gradient-to-r from-slate-950 via-amber-950/20 to-slate-950 p-4 shadow-xl"
+          className="rounded-[10px] border border-[#D4AF37]/40 bg-[#050B14] p-4"
         >
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div className="space-y-1.5">
+          <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+            <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-300">
+                <span className="rounded border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#E8C766]">
                   Living World Perk Engine
                 </span>
-                <span className="text-xs font-bold text-slate-300">
-                  Prestige Fleet & Asset Operational Yield
+                <span className="text-xs font-semibold text-[#9BAAC2]">
+                  Prestige Fleet &amp; Asset Operational Yield
                 </span>
               </div>
-              <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-slate-200">
-                <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-slate-900/80 px-2.5 py-1">
-                  <span className="text-amber-400 font-bold">Marquee Wage Bonus:</span>
-                  <span className="font-mono font-black text-white">+{wageBonusPct}%</span>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#F2F5FA]">
+                <div className="flex items-center gap-1.5 rounded-[8px] border border-[#1E3250] bg-[#0F1C30] px-2.5 py-1">
+                  <span className="font-semibold text-[#D4AF37]">Marquee Wage Bonus:</span>
+                  <span className="gx-mono font-bold tabular-nums">+{wageBonusPct}%</span>
                 </div>
-                <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-slate-900/80 px-2.5 py-1">
-                  <span className="text-emerald-400 font-bold">Away Recovery:</span>
-                  <span className="font-mono font-black text-white">-{recoveryBonusDays} day</span>
+                <div className="flex items-center gap-1.5 rounded-[8px] border border-[#1E3250] bg-[#0F1C30] px-2.5 py-1">
+                  <span className="font-semibold text-[#22C58B]">Away Recovery:</span>
+                  <span className="gx-mono font-bold tabular-nums">-{recoveryBonusDays} day</span>
                 </div>
-                <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-slate-900/80 px-2.5 py-1">
-                  <span className="text-sky-400 font-bold">Squad Morale Floor:</span>
-                  <span className="font-mono font-black text-white">+{moraleFloor}</span>
+                <div className="flex items-center gap-1.5 rounded-[8px] border border-[#1E3250] bg-[#0F1C30] px-2.5 py-1">
+                  <span className="font-semibold text-[#4E8DF5]">Squad Morale Floor:</span>
+                  <span className="gx-mono font-bold tabular-nums">+{moraleFloor}</span>
                 </div>
-                <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-slate-900/80 px-2.5 py-1">
-                  <span className="text-purple-400 font-bold">Commercial Yield:</span>
-                  <span className="font-mono font-black text-white">{commercialRate.toLocaleString()} GTEX/match</span>
+                <div className="flex items-center gap-1.5 rounded-[8px] border border-[#1E3250] bg-[#0F1C30] px-2.5 py-1">
+                  <span className="font-semibold text-[#E8C766]">Commercial Yield:</span>
+                  <span className="gx-mono font-bold tabular-nums">{commercialRate.toLocaleString()} GTX/match</span>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex shrink-0 items-center gap-3">
               <div className="text-right">
-                <div className="text-[10px] uppercase font-bold text-slate-400">Unclaimed Dividend</div>
-                <div className="font-mono text-sm font-black text-amber-300">
-                  {unclaimedYield.toLocaleString()} GTEX
+                <div className="text-[10px] font-semibold text-[#6B7E9B]">Unclaimed Dividend</div>
+                <div className="gx-mono text-sm font-black tabular-nums text-[#22C58B]">
+                  {unclaimedYield.toLocaleString()} GTX
                 </div>
               </div>
               <button
@@ -509,7 +506,7 @@ export function Showroom() {
                 data-testid="claim-showroom-dividend-btn"
                 disabled={claimingYield || unclaimedYield <= 0}
                 onClick={handleClaimYield}
-                className="rounded-xl border border-amber-400/40 bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed px-4 py-2 text-xs font-black text-slate-950 transition-colors shadow-lg shadow-amber-500/20"
+                className="gx-btn gx-btn-primary text-xs"
               >
                 {claimingYield ? "Claiming..." : "Claim Dividend"}
               </button>
@@ -518,7 +515,10 @@ export function Showroom() {
         </div>
 
         {/* Category Filters */}
-        <div className="flex items-center gap-2 overflow-x-auto pt-2 no-scrollbar" data-testid="showroom-categories">
+        <div
+          className="no-scrollbar flex items-center gap-1.5 overflow-x-auto rounded-[10px] border border-[#1E3250] bg-[#050B14] p-1.5"
+          data-testid="showroom-categories"
+        >
           {categories.map((cat) => {
             const Icon = cat.icon;
             const isActive = selectedCategory === cat.key;
@@ -527,11 +527,7 @@ export function Showroom() {
                 key={cat.key}
                 onClick={() => setSelectedCategory(cat.key)}
                 data-testid={`showroom-cat-${cat.key}`}
-                className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
-                  isActive
-                    ? "bg-gtex-gold text-slate-950 font-black shadow-md"
-                    : "border border-gtex-graphite bg-gtex-slate/80 text-slate-300 hover:border-gtex-gold/50 hover:text-white"
-                }`}
+                className={`gx-btn whitespace-nowrap ${isActive ? "gx-btn-primary" : "gx-btn-ghost"}`}
               >
                 {Icon && <Icon className="h-3.5 w-3.5" />}
                 <span>{cat.label}</span>
@@ -553,8 +549,8 @@ export function Showroom() {
           subjectName={filteredItems[0]?.name || "GTEX Sovereign 900X Private Jet"}
           assetCategory={filteredItems[0]?.category || "watch"}
           stats={[
-            { label: "Valuation", value: `${formatPrice(filteredItems[0])} GTX`, accent: "#F5B83D" },
-            { label: "Prestige Boost", value: `+${filteredItems[0]?.prestige_bonus || 8} PTS`, accent: "#00E676" },
+            { label: "Valuation", value: `${formatPrice(filteredItems[0])} GTX`, accent: "#D4AF37" },
+            { label: "Prestige Boost", value: `+${filteredItems[0]?.prestige_bonus || 8} PTS`, accent: "#22C58B" },
           ]}
         />
       )}
@@ -587,7 +583,7 @@ export function Showroom() {
               <article
                 key={key}
                 data-testid={`showroom-item-${key}`}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-[#25354B] bg-[#14243A] gx-card-bezel shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#E5B63F]/70 hover:shadow-[0_20px_50px_rgba(229,182,63,0.22)]"
+                className="group flex flex-col overflow-hidden rounded-[10px] border border-[#1E3250] bg-[#0F1C30] transition-colors duration-200 hover:border-[#D4AF37]"
               >
                 {/* Visual Header — Preserves full vehicle / aircraft proportions & watch macro detail */}
                 <div className="relative h-64 overflow-hidden border-b border-gtex-graphite bg-black">
@@ -748,12 +744,12 @@ export function Showroom() {
       {/* SPECIFICATION INSPECTION MODAL */}
       {inspectingItem && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#050B14]/85 p-4"
           role="dialog"
           aria-modal="true"
           data-testid="showroom-inspect-3d-modal"
         >
-          <div className="w-full max-w-4xl overflow-hidden rounded-2xl border border-amber-400/40 bg-slate-950 shadow-2xl my-auto">
+          <div className="my-auto w-full max-w-4xl overflow-hidden rounded-[10px] border border-[#2E4A73] bg-[#0F1C30]">
             <div className="p-4 bg-slate-950 border-b border-white/10">
               {inspectionFramesFor(inspectingItem).length > 0 && (
                 <div className="mb-3 flex gap-2">
@@ -865,12 +861,12 @@ export function Showroom() {
       {/* PURCHASE CONFIRMATION MODAL */}
       {acquiringItem && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#050B14]/85 p-4"
           role="dialog"
           aria-modal="true"
           data-testid="showroom-purchase-confirm"
         >
-          <div className="w-full max-w-md overflow-hidden rounded-2xl border border-amber-400/40 bg-gradient-to-br from-slate-900 via-slate-950 to-amber-950/20 shadow-2xl">
+          <div className="w-full max-w-md overflow-hidden rounded-[10px] border border-[#D4AF37]/50 bg-[#0F1C30]">
             <div className="relative h-40 bg-slate-950">
               {assetImage(acquiringItem) && (
                 <img
@@ -953,12 +949,12 @@ export function Showroom() {
       {/* GIFT TO REGEN CONFIRMATION MODAL */}
       {giftingItem && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#050B14]/85 p-4"
           role="dialog"
           aria-modal="true"
           data-testid="showroom-gift-confirm"
         >
-          <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-purple-400/40 bg-gradient-to-br from-slate-900 via-slate-950 to-purple-950/30 shadow-2xl">
+          <div className="w-full max-w-lg overflow-hidden rounded-[10px] border border-[#D4AF37]/50 bg-[#0F1C30]">
             <div className="relative h-44 bg-slate-950">
               {assetImage(giftingItem) && (
                 <img
@@ -1171,12 +1167,12 @@ export function Showroom() {
       {/* PURCHASE RECEIPT MODAL */}
       {purchaseReceipt && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#050B14]/85 p-4"
           role="dialog"
           aria-modal="true"
           data-testid="showroom-purchase-receipt"
         >
-          <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-amber-400/50 bg-gradient-to-br from-slate-900 via-slate-950 to-amber-950/25 p-6 text-center shadow-2xl">
+          <div className="relative w-full max-w-md overflow-hidden rounded-[10px] border border-[#D4AF37]/50 bg-[#0F1C30] p-6 text-center">
             <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-amber-400/40 bg-amber-400/10 p-2 mb-4">
               {assetImage(purchaseReceipt.item) ? (
                 <img
@@ -1227,12 +1223,12 @@ export function Showroom() {
       {/* GIFT RECEIPT MODAL */}
       {giftReceipt && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#050B14]/85 p-4"
           role="dialog"
           aria-modal="true"
           data-testid="showroom-gift-receipt"
         >
-          <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-purple-400/50 bg-gradient-to-br from-slate-900 via-slate-950 to-purple-950/30 p-6 text-center shadow-2xl">
+          <div className="relative w-full max-w-md overflow-hidden rounded-[10px] border border-[#D4AF37]/50 bg-[#0F1C30] p-6 text-center">
             <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-purple-400/40 bg-purple-500/10 p-2 mb-4">
               {assetImage(giftReceipt.item) ? (
                 <img

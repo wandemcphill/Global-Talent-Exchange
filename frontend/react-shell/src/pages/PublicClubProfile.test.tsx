@@ -226,7 +226,7 @@ describe("PublicClubProfile Component", () => {
     expect(container.textContent).toContain("Controls 2 verified GTEX clubs");
 
     // 10. Silverware & honours
-    expect(container.textContent).toContain("Silverware Cabinet");
+    expect(container.textContent).toContain("Honours & Achievements");
     expect(container.textContent).toContain("GTEX Super Cup");
 
     // 11. 3D Preview Stage

@@ -16,12 +16,12 @@ export const LivingWorldSection: React.FC = () => {
   const [inspectedArticle, setInspectedArticle] = useState<NewsroomArticleItem | null>(null);
 
   return (
-    <section id="world" className="border-b border-[#22385A] bg-[#081120] py-20 sm:py-28">
+    <section id="world" className="border-b border-[#1E3250] bg-[#081120] py-20 sm:py-28">
       <div className="mx-auto max-w-[1440px] px-6 sm:px-12">
         {/* Section Header */}
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="h-2 w-2 rounded-full bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]"></span>
+            <span className="h-2 w-2 rounded-full bg-[#4E8DF5]"></span>
             <p className="font-['Barlow_Condensed'] text-xs font-bold uppercase tracking-[0.2em] text-[#38BDF8]">
               A Living Football World
             </p>
@@ -37,7 +37,7 @@ export const LivingWorldSection: React.FC = () => {
         </div>
 
         {/* Global Broadcast Ticker Bar */}
-        <div className="mt-10 rounded-xl border border-[#2F4C75] bg-[#13233A] p-5 shadow-lg">
+        <div className="mt-10 rounded-xl border border-[#2F4C75] bg-[#0F1C30] p-5 shadow-lg">
           <div className="flex flex-wrap items-center gap-3">
             <span className="flex items-center gap-1.5 rounded bg-[#D4AF37]/15 px-2.5 py-1 font-['Barlow_Condensed'] text-xs font-black uppercase tracking-wider text-[#D4AF37] border border-[#D4AF37]/30">
               <Radio size={12} className="animate-pulse" />
@@ -76,9 +76,9 @@ export const LivingWorldSection: React.FC = () => {
               return (
                 <div
                   key={idx}
-                  className="flex items-start gap-3 rounded-lg border border-[#22385A] bg-[#0B1626]/60 p-3"
+                  className="flex items-start gap-3 rounded-lg border border-[#1E3250] bg-[#08111E]/60 p-3"
                 >
-                  <div className="rounded p-2 bg-[#22385A]/50 text-[#D4AF37]">
+                  <div className="rounded p-2 bg-[#1E3250]/50 text-[#D4AF37]">
                     <Icon size={16} />
                   </div>
                   <div>
@@ -99,7 +99,7 @@ export const LivingWorldSection: React.FC = () => {
         </div>
 
         {/* Newsroom Header */}
-        <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-b border-[#22385A] pb-4">
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-b border-[#1E3250] pb-4">
           <div className="flex items-center gap-2">
             <Newspaper size={20} className="text-[#D4AF37]" />
             <h3 className="font-['Barlow_Condensed'] text-base font-extrabold uppercase tracking-widest text-[#D4AF37]">
@@ -116,7 +116,7 @@ export const LivingWorldSection: React.FC = () => {
           {kEditorialExamples.map((article, idx) => (
             <div
               key={idx}
-              className="flex flex-col justify-between overflow-hidden rounded-xl border border-[#22385A] bg-[#13233A] transition-all hover:border-[#D4AF37]/50"
+              className="flex flex-col justify-between overflow-hidden rounded-xl border border-[#1E3250] bg-[#0F1C30] transition-all hover:border-[#D4AF37]/50"
             >
               <div>
                 <div className="relative h-48 w-full overflow-hidden bg-[#081120]">
@@ -126,10 +126,10 @@ export const LivingWorldSection: React.FC = () => {
                     className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
                   />
                   <div className="absolute top-3 left-3 flex gap-2">
-                    <span className="rounded bg-[#0B1626]/80 px-2 py-0.5 text-[10px] font-bold uppercase text-[#D4AF37] backdrop-blur-sm">
+                    <span className="rounded bg-[#050B14] px-2 py-0.5 text-[10px] font-bold uppercase text-[#D4AF37]">
                       {article.category}
                     </span>
-                    <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-300 backdrop-blur-sm border border-amber-500/30">
+                    <span className="rounded border border-[#D4AF37]/30 bg-[#050B14] px-2 py-0.5 text-[10px] font-bold uppercase text-[#E8C766]">
                       {article.statusLabel}
                     </span>
                   </div>
@@ -143,7 +143,7 @@ export const LivingWorldSection: React.FC = () => {
                     {article.subheadline}
                   </p>
                   <p className="mt-3 text-[11px] italic text-[#6B7A93]">
-                    Illustrative story concept â€” not a live platform event.
+                    Illustrative story concept — not a live platform event.
                   </p>
                 </div>
               </div>
@@ -151,7 +151,7 @@ export const LivingWorldSection: React.FC = () => {
               <div className="p-5 pt-0">
                 <button
                   onClick={() => setInspectedArticle(article)}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#22385A] bg-[#0B1626] py-2.5 text-xs font-bold uppercase tracking-wider text-[#F2F4F8] transition-colors hover:border-[#D4AF37] hover:text-[#D4AF37]"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#1E3250] bg-[#08111E] py-2.5 text-xs font-bold uppercase tracking-wider text-[#F2F4F8] transition-colors hover:border-[#D4AF37] hover:text-[#D4AF37]"
                 >
                   <FileText size={14} />
                   <span>Read story concept</span>
@@ -164,11 +164,11 @@ export const LivingWorldSection: React.FC = () => {
 
       {/* Modal Dialog for Article Inspection */}
       {inspectedArticle && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#2F4C75] bg-[#0B1626] p-6 shadow-2xl sm:p-8">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#050B14]/90 p-4">
+          <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#2F4C75] bg-[#08111E] p-6 shadow-2xl sm:p-8">
             <button
               onClick={() => setInspectedArticle(null)}
-              className="absolute top-4 right-4 rounded-lg p-2 text-[#9AA7BD] transition-colors hover:bg-[#13233A] hover:text-white"
+              className="absolute top-4 right-4 rounded-lg p-2 text-[#9AA7BD] transition-colors hover:bg-[#0F1C30] hover:text-white"
               aria-label="Close dialog"
             >
               <X size={20} />
@@ -188,7 +188,7 @@ export const LivingWorldSection: React.FC = () => {
             </h3>
             <p className="mt-1 text-sm text-[#9AA7BD]">{inspectedArticle.subheadline}</p>
 
-            <div className="mt-5 overflow-hidden rounded-xl border border-[#22385A] bg-[#081120]">
+            <div className="mt-5 overflow-hidden rounded-xl border border-[#1E3250] bg-[#081120]">
               <img
                 src={publicUrl(inspectedArticle.imageFile)}
                 alt={inspectedArticle.headline}
@@ -197,7 +197,7 @@ export const LivingWorldSection: React.FC = () => {
             </div>
 
             {/* Illustrative Story Premise */}
-            <div className="mt-6 rounded-xl border border-[#22385A] bg-[#13233A] p-4">
+            <div className="mt-6 rounded-xl border border-[#1E3250] bg-[#0F1C30] p-4">
               <p className="font-['Barlow_Condensed'] text-xs font-black uppercase tracking-wider text-[#38BDF8]">
                 ILLUSTRATIVE STORY PREMISE
               </p>
@@ -212,7 +212,7 @@ export const LivingWorldSection: React.FC = () => {
             </div>
 
             {/* Editorial Narration */}
-            <div className="mt-4 rounded-xl border border-[#22385A] bg-[#13233A] p-4">
+            <div className="mt-4 rounded-xl border border-[#1E3250] bg-[#0F1C30] p-4">
               <p className="font-['Barlow_Condensed'] text-xs font-black uppercase tracking-wider text-[#D4AF37]">
                 EDITORIAL NARRATION
               </p>
@@ -224,7 +224,7 @@ export const LivingWorldSection: React.FC = () => {
             <div className="mt-6 flex justify-end">
               <button
                 onClick={() => setInspectedArticle(null)}
-                className="rounded-lg bg-[#22385A] px-5 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#2F4C75]"
+                className="rounded-lg bg-[#1E3250] px-5 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#2F4C75]"
               >
                 Close story preview
               </button>

@@ -10,7 +10,7 @@ export const ClarityStrip: React.FC = () => {
   ];
 
   return (
-    <section className="border-y border-[#22385A] bg-[#13233A] py-4">
+    <section className="border-y border-[#1E3250] bg-[#0F1C30] py-4">
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-x-8 gap-y-3 px-6 text-center">
         {signals.map((sig) => (
           <div key={sig.title} className="flex items-center gap-2">

@@ -124,7 +124,7 @@ function IdentityStep({ club, onboarding, onDone }: any) {
   };
   return (
     <Panel eyebrow="Step 1 · Ownership Charter" title={`Confirm ${club.club_name}`} testid="onboarding-identity-step">
-      <div className="mb-6 overflow-hidden rounded-sm border border-amber-500/25 bg-[#060d17]">
+      <div className="mb-6 overflow-hidden rounded-[10px] border border-[#D4AF37]/30 bg-[#050B14]">
         <GtexSceneViewport
           sceneId="club_takeover"
           title={`Keys to the Club · ${club.club_name}`}
@@ -137,18 +137,18 @@ function IdentityStep({ club, onboarding, onDone }: any) {
           secondaryColor={club?.secondary_color || club?.identity?.secondary_color}
           quote="A new era begins under your executive stewardship."
           stats={[
-            { label: "Founding Squad Grant", value: `${fmt(launchGrant)} GTX`, accent: "#00E676" },
-            { label: "Fan Reserve", value: "1,000 FAN", accent: "#F5B83D" },
+            { label: "Founding Squad Grant", value: `${fmt(launchGrant)} GTX`, accent: "#22C58B" },
+            { label: "Fan Reserve", value: "1,000 FAN", accent: "#E8C766" },
           ]}
         />
       </div>
-      <div className="grid gap-4 rounded-sm border border-white/10 bg-white/[0.02] p-4 md:grid-cols-[1fr_auto] md:items-center">
+      <div className="grid gap-4 rounded-[10px] border border-[#1E3250] bg-[#050B14] p-4 md:grid-cols-[1fr_auto] md:items-center">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-3 text-xs">
-            <span className="rounded-sm border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-semibold text-emerald-300">
+            <span className="rounded-md border border-[#22C58B]/35 bg-[#22C58B]/10 px-2.5 py-1 font-semibold text-[#22C58B]">
               {fmt(launchGrant)} GTX Squad Grant · First {fmt(launchGrantLimit)} Owners
             </span>
-            <span className="rounded-sm border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-semibold text-amber-300">
+            <span className="rounded-md border border-[#E8C766]/35 bg-[#E8C766]/10 px-2.5 py-1 font-semibold text-[#E8C766]">
               1,000 FAN Staff &amp; Gifting Reserve
             </span>
           </div>
@@ -339,15 +339,12 @@ function SquadFundingPanel({
 
   return (
     <div
-      className="mb-8 rounded-xl border border-emerald-500/25 bg-slate-950/70 p-4"
+      className="mb-8 rounded-[10px] border border-[#1E3250] bg-[#050B14] p-4"
       data-testid="squad-funding-panel"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="gx-eyebrow text-emerald-300">
-            {wageMode ? "Staff contracts" : "Fund the squad, then keep signing"}
-          </p>
-          <h3 className="gx-display mt-1 text-xl font-bold uppercase text-white">
+          <h3 className="gx-display text-xl font-bold uppercase text-[#F2F5FA]">
             {wageMode ? "Top up to pay salaries" : "Squad funding and top-up"}
           </h3>
           <p className="mt-2 max-w-3xl text-xs leading-relaxed text-slate-300">
@@ -747,13 +744,13 @@ function SquadStep({ clubId, knownCash, onDone }: any) {
     >
       {/* Club Legacy: Manager / GM / Chief Scout & Tactical Auto-Pick Controls */}
       <div
-        className="mb-4 rounded-sm border border-emerald-500/20 bg-slate-950/80 p-4"
+        className="mb-4 rounded-[10px] border border-[#1E3250] bg-[#050B14] p-4"
         data-testid="onboarding-tactical-recruitment-panel"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#1E3250]">
           <div>
-            <p className="gx-eyebrow text-emerald-400">Recruitment settings</p>
-            <p className="text-xs text-slate-300">
+            <h4 className="gx-h3 text-base text-[#F2F5FA]">Recruitment settings</h4>
+            <p className="text-xs text-[#9BAAC2]">
               These four controls are sent with Auto-Pick. Style sets the formation it prefers. A
               blank budget spends the club treasury. The target is how many players Auto-Pick tries
               to reach, and 22 is the match-eligibility minimum, not a cap. Staff are hired on the
@@ -1062,8 +1059,8 @@ function SquadStep({ clubId, knownCash, onDone }: any) {
       {/* Transfer Market Explorer */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <p className="gx-eyebrow text-slate-400">Transfer Market Explorer</p>
-          <span className="text-xs text-slate-500">
+          <h4 className="gx-h3 text-base text-[#F2F5FA]">Transfer Market Explorer</h4>
+          <span className="text-xs text-[#9BAAC2]">
             Add players to a basket before you pay. Filter legends, regens, or world stars.
           </span>
         </div>
@@ -2951,12 +2948,11 @@ export default function Onboarding() {
   };
   return (
     <div
-      className="gx-pitch-grid min-h-screen bg-[#070B11] px-4 py-10 sm:px-10"
+      className="min-h-screen bg-[#08111E] px-4 py-10 sm:px-10"
       data-testid="onboarding-page"
     >
       <div className="mx-auto max-w-[1200px]">
-        <p className="gx-eyebrow mb-2">First-club activation</p>
-        <h1 className="gx-h2 mb-8">{club.club_name}: from paperwork to matchday</h1>
+        <h1 className="gx-h2 mb-8 text-[#F2F5FA]">{club.club_name}: from paperwork to matchday</h1>
         <Stepper index={index} />
         {index === 0 && <IdentityStep club={club} onboarding={data} onDone={next} />}
         {index === 1 && <SquadStep clubId={club.club_id} knownCash={club.cash} onDone={next} />}

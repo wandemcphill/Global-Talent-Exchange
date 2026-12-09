@@ -63,41 +63,41 @@ export interface TierConfig {
 export const TIERS: Record<TierType, TierConfig> = {
   standard: {
     name: "Standard",
-    badge: "border-[#25354B] bg-[#14243A] text-slate-300",
-    frame: "border-[#25354B] bg-gradient-to-b from-[#14243A] via-[#0E1A2C] to-[#080F1C]",
-    glow: "shadow-black/70",
-    accent: "text-slate-400",
-    ratingText: "text-white",
+    badge: "border-[#1E3250] bg-[#162742] text-[#9BAAC2]",
+    frame: "border-[#1E3250] bg-gradient-to-b from-[#162742] via-[#0F1C30] to-[#08111E]",
+    glow: "shadow-[0_8px_24px_rgba(2,6,13,0.45)]",
+    accent: "text-[#9BAAC2]",
+    ratingText: "text-[#F2F5FA]",
   },
   elite: {
     name: "Elite",
-    badge: "border-[#00C991]/50 bg-[#00C991]/15 text-[#00E8A8] shadow-[0_0_12px_rgba(0,201,145,0.25)]",
-    frame: "border-[#00C991]/60 bg-gradient-to-b from-[#082E22] via-[#0E1A2C] to-[#080F1C]",
-    glow: "shadow-[0_16px_40px_rgba(0,201,145,0.22)]",
-    accent: "text-[#00C991]",
-    ratingText: "text-[#00E8A8]",
+    badge: "border-[#22C58B]/45 bg-[#22C58B]/15 text-[#22C58B]",
+    frame: "border-[#22C58B]/50 bg-gradient-to-b from-[#0C2B25] via-[#0F1C30] to-[#08111E]",
+    glow: "shadow-[0_8px_24px_rgba(2,6,13,0.5)]",
+    accent: "text-[#22C58B]",
+    ratingText: "text-[#22C58B]",
   },
   legendary: {
     name: "Legendary",
-    badge: "border-[#E5B63F]/60 bg-[#E5B63F]/15 text-[#E5B63F] shadow-[0_0_16px_rgba(229,182,63,0.35)]",
-    frame: "border-[#E5B63F]/75 bg-gradient-to-b from-[#2E240D] via-[#14243A] to-[#080F1C]",
-    glow: "shadow-[0_20px_50px_rgba(229,182,63,0.28)]",
-    accent: "text-[#E5B63F]",
-    ratingText: "text-[#E5B63F]",
+    badge: "border-[#D4AF37]/60 bg-[#D4AF37]/15 text-[#E8C766]",
+    frame: "border-[#D4AF37]/70 bg-gradient-to-b from-[#2B220E] via-[#0F1C30] to-[#08111E]",
+    glow: "shadow-[0_10px_28px_rgba(2,6,13,0.55)]",
+    accent: "text-[#D4AF37]",
+    ratingText: "text-[#E8C766]",
   },
   regen: {
     name: "Regen",
-    badge: "border-[#00C991]/60 bg-[#00C991]/15 text-[#00E8A8]",
-    frame: "border-[#00C991]/50 bg-gradient-to-b from-[#082E22] via-[#0E1A2C] to-[#080F1C]",
-    glow: "shadow-[0_16px_40px_rgba(0,201,145,0.22)]",
-    accent: "text-[#00C991]",
-    ratingText: "text-[#00E8A8]",
+    badge: "border-[#22C58B]/50 bg-[#22C58B]/15 text-[#22C58B]",
+    frame: "border-[#22C58B]/45 bg-gradient-to-b from-[#0C2B25] via-[#0F1C30] to-[#08111E]",
+    glow: "shadow-[0_8px_24px_rgba(2,6,13,0.5)]",
+    accent: "text-[#22C58B]",
+    ratingText: "text-[#22C58B]",
   },
 };
 
-export function tierOf(rating: number, regen?: boolean): TierConfig {
+export function tierOf(rating: number, regen?: boolean, isLegend?: boolean): TierConfig {
+  if (isLegend) return TIERS.legendary;
   if (regen) return TIERS.regen;
-  if (rating >= 85) return TIERS.legendary;
   if (rating >= 75) return TIERS.elite;
   return TIERS.standard;
 }
@@ -174,6 +174,9 @@ export interface PlayerCardProps {
   regen?: boolean;
   facebank?: boolean;
   tier?: TierType;
+  isLegend?: boolean;
+  real_player_tier?: string | null;
+  total_shares?: number | null;
   stats?: Array<{ k: string; v: string | number }>;
   footer?: React.ReactNode;
   onClick?: () => void;
@@ -230,7 +233,17 @@ export function PlayerCard(props: PlayerCardProps) {
       {favouredFoot} foot
     </span>
   ) : null;
-  const tier = props.tier ? TIERS[props.tier] || tierOf(numRating) : tierOf(numRating);
+  const isLegendaryTier =
+    props.tier === "legendary" ||
+    Boolean(props.isLegend) ||
+    String(props.real_player_tier || "").toLowerCase() === "legend" ||
+    (props.total_shares === 1 && props.badge === "ICON · 1 OF 1");
+  const tier = isLegendaryTier
+    ? TIERS.legendary
+    : props.tier && props.tier !== "legendary"
+      ? TIERS[props.tier] || tierOf(numRating)
+      : tierOf(numRating);
+  const resolvedBadge = badge || (isLegendaryTier ? "ICON · 1 OF 1" : tier.name);
   const [imgError, setImgError] = useState(false);
   const cardRef = useRef<HTMLElement | null>(null);
   const [holo, setHolo] = useState<{ gx: number; gy: number; active: boolean }>({
@@ -239,7 +252,6 @@ export function PlayerCard(props: PlayerCardProps) {
     active: false,
   });
 
-  const isLegendaryTier = props.tier === "legendary" || numRating >= 85;
   const fallbackSrc = useMemo(
     () => resolvePlayerFallback(position, isLegendaryTier),
     [position, isLegendaryTier],
@@ -512,8 +524,8 @@ export function PlayerCard(props: PlayerCardProps) {
             className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[9px] font-black uppercase tracking-widest ${tier.badge}`}
             data-testid={testid ? `${testid}-badge` : undefined}
           >
-            {numRating >= 85 ? <Star size={10} className="fill-[#E5B63F]" /> : <ShieldCheck size={10} />}
-            {badge || tier.name}
+            {isLegendaryTier ? <Star size={10} className="fill-[#D4AF37]" /> : <ShieldCheck size={10} />}
+            {resolvedBadge}
           </span>
         </div>
       </header>

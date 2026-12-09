@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Award, CheckCircle2, Flag, Lock, Plus, ShieldCheck, ShoppingCart, Sparkles, Trophy, UserCheck, Wand2 } from "lucide-react";
+import { Flag, Lock, Plus, ShieldCheck, ShoppingCart, Wand2 } from "lucide-react";
 import { api, errMsg } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { fmt, label, useRefreshOwner } from "@/lib/owner";
@@ -36,20 +36,22 @@ function EnterForm({ comp, onDone }: any) {
     const name = COUNTRIES.find((c) => c[0] === code)?.[1];
     try {
       await api.post(`${BASE}/competitions/${comp.id}/rental-entry`, { country_code: code, country_name: name });
-      toast.success(`You now manage ${name} in ${comp.title} (Free Entry via User ID)`);
+      toast.success(`You now control ${name} in ${comp.title} (Free Entry via User ID)`);
       onDone();
     } catch (e) {
       toast.error(errMsg(e));
     }
   };
   return (
-    <div className="space-y-3" data-testid="national-enter-form">
-      <div className="rounded-xl border border-gtex-emerald/30 bg-gtex-emerald/5 p-4 text-xs text-slate-300">
-        <p className="font-semibold text-emerald-300">
-          Free Entry · Open to All User IDs (0–3 Clubs Supported) · Pre-Qualifier Representative System
+    <div className="space-y-4" data-testid="national-enter-form">
+      <div className="rounded-[10px] border border-[#22C58B]/35 bg-[#050B14] p-4 text-xs text-[#9BAAC2]">
+        <p className="font-semibold text-[#22C58B]">
+          Free Competition Entry · Open to All User IDs (0–3 Clubs Supported) · GTEX-Funded Prizes
         </p>
-        <p className="mt-1 text-slate-400">
-          Joining any GTEX or user-hosted national tournament is free. The squad rental is the only cost. The tournament coach is appointed with no fee. If several users pick the same nation, a pre-qualifier crowns the country representative who leads that nation through the finals.
+        <p className="mt-1 leading-relaxed text-[#9BAAC2]">
+          Entering any GTEX or user-hosted national tournament is free. The squad rental in GTEX Coin (GTX) is the only
+          cost, and the tournament head coach is appointed with no fee. If several users select the same nation, a
+          pre-qualifier crowns the country representative for the finals.
         </p>
       </div>
       <div className="flex flex-wrap items-end gap-3">
@@ -92,10 +94,7 @@ function RentCard({ p, entry, onRented, inBasket, onToggleBasket }: any) {
       setBusy(false);
     }
   };
-  const isLegend =
-    !p.is_regen &&
-    (String(p.real_player_tier || "").toLowerCase() === "legend" ||
-      String(p.tier_label || "").toLowerCase().includes("legend"));
+  const isLegend = !p.is_regen && String(p.real_player_tier || "").toLowerCase() === "legend";
   return (
     <PlayerCard
       testid={`rental-card-${p.player_id}`}
@@ -108,14 +107,14 @@ function RentCard({ p, entry, onRented, inBasket, onToggleBasket }: any) {
       image={p.image_url || p.portrait_url}
       regen={p.is_regen}
       tier={isLegend ? "legendary" : undefined}
-      badge={isLegend ? "ICON · LEGEND" : p.tier_label}
+      badge={isLegend ? "ICON · 1 OF 1" : p.tier_label}
       stats={[
         { k: "Loan", v: fmt(p.loan_price_coin, 1) },
         { k: "GSI", v: p.gsi },
         { k: "Value", v: fmt(p.base_value_coin, 0) },
       ]}
       footer={
-        <div className="flex flex-col gap-1.5 w-full">
+        <div className="flex w-full flex-col gap-1.5">
           <Btn
             className="w-full justify-center"
             variant="secondary"
@@ -139,10 +138,10 @@ function RentCard({ p, entry, onRented, inBasket, onToggleBasket }: any) {
               type="button"
               onClick={() => onToggleBasket(p)}
               data-testid={`shortlist-player-${p.player_id}`}
-              className={`rounded border px-2 py-1 text-[11px] font-semibold transition-colors ${
+              className={`rounded-[8px] border px-2 py-1 text-[11px] font-semibold transition-colors ${
                 inBasket
-                  ? "border-amber-400/50 bg-amber-500/20 text-amber-200"
-                  : "border-white/10 bg-white/5 text-slate-300 hover:border-white/25"
+                  ? "border-[#D4AF37]/60 bg-[#D4AF37]/15 text-[#E8C766]"
+                  : "border-[#1E3250] bg-[#050B14] text-[#9BAAC2] hover:border-[#2E4A73] hover:text-[#F2F5FA]"
               }`}
             >
               {inBasket ? "✓ In Shortlist Basket" : "+ Add to Shortlist Basket"}
@@ -176,8 +175,7 @@ function RentalPool({ comp, entry, onRented, basket, onToggleBasket }: any) {
   const basketIds = new Set((basket || []).map((item: any) => item.player_id));
   return (
     <Panel
-      eyebrow={`${fmt(data?.total)} players available (Real + Regens · Fractional Loan Pricing)`}
-      title="Rental pool"
+      title={`Rental Pool · ${fmt(data?.total)} Players Available`}
       testid="rental-pool-panel"
       action={
         <div className="flex flex-wrap gap-1">
@@ -201,6 +199,9 @@ function RentalPool({ comp, entry, onRented, basket, onToggleBasket }: any) {
         </div>
       }
     >
+      <p className="mb-4 text-xs text-[#9BAAC2]">
+        Real players and academy regens priced on fractional tournament loan rates in GTEX Coin (GTX).
+      </p>
       {isLoading ? (
         <Loading label="Calling up players" />
       ) : !data?.items?.length ? (
@@ -251,9 +252,7 @@ function NationalManagerPanel({ entryId, refreshKey, onHired }: any) {
     setHiringId(mgrId);
     try {
       const { data } = await api.post(`${BASE}/entries/${entryId}/manager/hire`, { manager_id: mgrId });
-      toast.success(
-        `Appointed ${data?.hired_manager?.display_name}. The squad rental is the only cost.`
-      );
+      toast.success(`Appointed ${data?.hired_manager?.display_name}. The squad rental is the only cost.`);
       onHired(data?.hired_manager);
     } catch (e) {
       toast.error(errMsg(e));
@@ -264,20 +263,22 @@ function NationalManagerPanel({ entryId, refreshKey, onHired }: any) {
 
   return (
     <Panel
-      eyebrow="Tournament head coach. No fee. The squad rental is the only cost."
-      title="Hire National Team Manager"
+      title="Appoint National Team Head Coach"
       testid="national-manager-panel"
       action={
         hiredManager ? (
           <Chip tone="emerald">
-            ✓ Hired: {hiredManager.display_name} ({hiredManager.preferred_formation} ·{" "}
+            ✓ Appointed: {hiredManager.display_name} ({hiredManager.preferred_formation} ·{" "}
             {String(hiredManager.tactical_style || "").replace(/_/g, " ")})
           </Chip>
         ) : (
-          <Chip tone="gold">Step 1: Select Manager & Tactics</Chip>
+          <Chip tone="gold">Step 1: Select Coach & Tactics</Chip>
         )
       }
     >
+      <p className="mb-4 text-xs text-[#9BAAC2]">
+        Tournament head coaches are appointed with no fee. Squad rental is the only cost.
+      </p>
       <div className="grid gap-3 md:grid-cols-3">
         {(managers || []).map((m: any) => {
           const isCurrent = hiredManager?.manager_id === m.manager_id;
@@ -285,31 +286,32 @@ function NationalManagerPanel({ entryId, refreshKey, onHired }: any) {
             <div
               key={m.manager_id}
               data-testid={`national-manager-card-${m.manager_id}`}
-              className={`flex flex-col justify-between rounded border p-3.5 text-xs ${
+              className={`flex flex-col justify-between rounded-[10px] border p-3.5 text-xs ${
                 isCurrent
-                  ? "border-emerald-500/50 bg-emerald-500/10"
-                  : "border-white/10 bg-slate-950/60"
+                  ? "border-[#22C58B]/60 bg-[#050B14]"
+                  : "border-[#1E3250] bg-[#050B14] hover:border-[#2E4A73]"
               }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-sm text-white">{m.display_name}</span>
+                  <span className="text-sm font-bold text-[#F2F5FA]">{m.display_name}</span>
                   <Chip tone="cyan">{m.preferred_formation}</Chip>
                 </div>
-                <p className="mt-1 text-emerald-300 font-semibold uppercase tracking-wider text-[10px]">
-                  {String(m.tactical_style).replace(/_/g, " ")} · {m.tactical_rating} TAC
+                <p className="mt-1 text-[11px] font-semibold text-[#D4AF37]">
+                  {String(m.tactical_style).replace(/_/g, " ")} ·{" "}
+                  <span className="gx-mono tabular-nums">{m.tactical_rating} TAC</span>
                 </p>
-                <p className="mt-1.5 text-slate-400">{m.specialty}</p>
+                <p className="mt-1.5 text-[#9BAAC2]">{m.specialty}</p>
               </div>
-              <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5">
-                <span className="gx-mono text-emerald-300 font-semibold">No fee</span>
+              <div className="mt-3 flex items-center justify-between border-t border-[#1E3250] pt-2.5">
+                <span className="gx-mono font-semibold text-[#22C58B]">No fee</span>
                 <Btn
                   variant={isCurrent ? "ghost" : "secondary"}
                   disabled={!!hiringId || isCurrent}
                   onClick={() => hire(m.manager_id)}
                   data-testid={`hire-national-manager-${m.manager_id}`}
                 >
-                  {isCurrent ? "Active Coach ✓" : hiringId === m.manager_id ? "Hiring…" : "Hire Coach"}
+                  {isCurrent ? "Active Coach ✓" : hiringId === m.manager_id ? "Appointing…" : "Appoint Coach"}
                 </Btn>
               </div>
             </div>
@@ -363,22 +365,25 @@ function AutoBuild({ comp, entry, onRented }: any) {
   };
 
   return (
-    <Panel eyebrow="AI Coach & Tactical Auto-Pick" title="Auto-build a squad" testid="auto-build-panel" className="lg:col-span-5">
-      <div className="grid grid-cols-3 gap-2 mb-2">
+    <Panel title="Auto-Build Rental Squad" testid="auto-build-panel" className="lg:col-span-5">
+      <p className="mb-3 text-xs text-[#9BAAC2]">
+        Generate a budget-balanced international squad tailored to your tactical system.
+      </p>
+      <div className="mb-3 grid grid-cols-3 gap-2">
         <div>
-          <span className="text-[10px] uppercase text-slate-400">Budget (GTX)</span>
+          <span className="gx-label">Budget (GTX)</span>
           <input
             data-testid="auto-build-budget"
-            className="gx-input w-full mt-0.5"
+            className="gx-input gx-mono w-full tabular-nums"
             value={budget}
             onChange={(e) => setBudget(e.target.value.replace(/[^\d.]/g, ""))}
           />
         </div>
         <div>
-          <span className="text-[10px] uppercase text-slate-400">Tactics</span>
+          <span className="gx-label">Tactics</span>
           <select
             data-testid="auto-build-tactic"
-            className="gx-input w-full mt-0.5"
+            className="gx-input w-full"
             value={tactic}
             onChange={(e) => setTactic(e.target.value)}
           >
@@ -391,19 +396,19 @@ function AutoBuild({ comp, entry, onRented }: any) {
           </select>
         </div>
         <div>
-          <span className="text-[10px] uppercase text-slate-400">Size (18–30)</span>
+          <span className="gx-label">Size (18–30)</span>
           <input
             type="number"
             min={18}
             max={30}
             data-testid="auto-build-size"
-            className="gx-input w-full mt-0.5"
+            className="gx-input gx-mono w-full tabular-nums"
             value={squadSize}
             onChange={(e) => setSquadSize(e.target.value)}
           />
         </div>
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Btn variant="secondary" onClick={run} data-testid="auto-build-button">
           <Wand2 size={14} />
           Suggest squad
@@ -422,18 +427,21 @@ function AutoBuild({ comp, entry, onRented }: any) {
       </div>
       {plan && (
         <div className="mt-4 text-sm" data-testid="auto-build-result">
-          <p className="text-slate-300">
-            {plan.formation} ({String(plan.tactic).replace(/_/g, " ")}) · {plan.selected_count}/{plan.squad_size} picked · cost{" "}
-            <Coin amount={plan.total_cost_coin} /> · left <Coin amount={plan.remaining_budget_coin} />
+          <p className="text-xs text-[#9BAAC2]">
+            {plan.formation} ({String(plan.tactic).replace(/_/g, " ")}) ·{" "}
+            <span className="gx-mono tabular-nums text-[#F2F5FA]">
+              {plan.selected_count}/{plan.squad_size}
+            </span>{" "}
+            picked · cost <Coin amount={plan.total_cost_coin} /> · left <Coin amount={plan.remaining_budget_coin} />
           </p>
-          <ul className="gx-scroll mt-3 max-h-64 space-y-1 overflow-auto">
+          <ul className="gx-scroll mt-3 max-h-64 divide-y divide-[#1E3250] overflow-auto rounded-[8px] border border-[#1E3250] bg-[#050B14] px-3">
             {plan.players.map((p: any) => (
-              <li key={p.player_id} className="flex justify-between border-b border-white/5 py-1 text-xs">
-                <span className="text-white">
-                  {p.assigned_slot} · {p.player_name}
+              <li key={p.player_id} className="flex justify-between py-1.5 text-xs">
+                <span className="text-[#F2F5FA]">
+                  <span className="gx-mono text-[#6B7E9B]">{p.assigned_slot}</span> · {p.player_name}
                 </span>
-                <span className="gx-mono text-slate-400">
-                  {p.overall_rating} · {fmt(p.loan_price_coin, 1)}
+                <span className="gx-mono tabular-nums text-[#9BAAC2]">
+                  {p.overall_rating} · <span className="text-[#22C58B]">{fmt(p.loan_price_coin, 1)}</span>
                 </span>
               </li>
             ))}
@@ -524,8 +532,7 @@ function EntryRoster({ comp, entryId, refreshKey, basket, onClearBasket, onRente
 
   return (
     <Panel
-      eyebrow={`${e.country_name} · ${roster.length}/${minSize} min (${maxSize} max) · Protected While Active`}
-      title="Your national squad"
+      title={`${e.country_name} National Squad (${roster.length}/${minSize} min · ${maxSize} max)`}
       testid="national-roster-panel"
       className="lg:col-span-7"
       action={
@@ -557,14 +564,15 @@ function EntryRoster({ comp, entryId, refreshKey, basket, onClearBasket, onRente
         </div>
       }
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#9BAAC2]">
         <span>
-          Active Tournament Protection: Your rented pool never expires while {e.country_name} remains active. Once the tournament locks, rosters are locked (no injury replacements).
+          Active Tournament Protection: Your rented pool never expires while {e.country_name} remains active. Once the
+          tournament locks, rosters are locked.
         </span>
       </div>
-      <div className="mb-4 h-1.5 rounded-sm bg-white/5">
+      <div className="mb-4 h-1.5 overflow-hidden rounded-sm bg-[#050B14] border border-[#1E3250]">
         <div
-          className="h-1.5 rounded-sm bg-emerald-400 transition-[width] duration-700"
+          className="h-full bg-[#22C58B] transition-[width] duration-700"
           style={{ width: `${Math.min(100, (roster.length / minSize) * 100)}%` }}
         />
       </div>
@@ -572,18 +580,16 @@ function EntryRoster({ comp, entryId, refreshKey, basket, onClearBasket, onRente
       {/* Shortlist / Basket Checkout Drawer */}
       {basket && basket.length > 0 && (
         <div
-          className="mb-4 rounded border border-amber-400/30 bg-amber-500/10 p-3"
+          className="mb-4 rounded-[10px] border border-[#D4AF37]/40 bg-[#050B14] p-3.5"
           data-testid="national-basket-panel"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="text-xs">
-              <p className="font-bold text-amber-300">
+              <p className="font-bold text-[#D4AF37]">
                 Shortlist Basket ({basket.length} player{basket.length === 1 ? "" : "s"}) · Total Loan Fee:{" "}
-                {fmt(basketTotal, 1)} GTX
+                <span className="gx-mono tabular-nums text-[#22C58B]">{fmt(basketTotal, 1)} GTX</span>
               </p>
-              <p className="text-slate-300">
-                {basket.map((p: any) => p.player_name).join(", ")}
-              </p>
+              <p className="mt-0.5 text-[#9BAAC2]">{basket.map((p: any) => p.player_name).join(", ")}</p>
             </div>
             <div className="flex gap-2">
               <Btn variant="ghost" onClick={onClearBasket}>
@@ -604,22 +610,25 @@ function EntryRoster({ comp, entryId, refreshKey, basket, onClearBasket, onRente
       )}
 
       {roster.length === 0 ? (
-        <Empty title="No players yet" body="Rent players from the pool below, shortlist a basket, or claim your free picks." />
+        <Empty
+          title="No players yet"
+          body="Rent players from the pool below, shortlist a basket, or claim your free picks."
+        />
       ) : (
         <div className="grid gap-2 sm:grid-cols-2">
           {roster.map((m: any) => (
             <div
               key={m.id}
               data-testid={`roster-${m.player_id}`}
-              className="flex items-center justify-between rounded-sm border border-white/10 px-3 py-2 text-sm"
+              className="flex items-center justify-between rounded-[8px] border border-[#1E3250] bg-[#050B14] px-3 py-2 text-sm"
             >
-              <span className="text-white">
+              <span className="text-[#F2F5FA]">
                 {m.shirt_number ? `#${m.shirt_number} ` : ""}
                 {m.player_name}
               </span>
               <span className="flex items-center gap-2">
                 <Chip tone={m.source_type === "free" ? "gold" : "cyan"}>{label(m.source_type)}</Chip>
-                <span className="gx-mono text-emerald-300">{m.overall_rating}</span>
+                <span className="gx-mono tabular-nums text-[#22C58B]">{m.overall_rating}</span>
               </span>
             </div>
           ))}
@@ -648,68 +657,60 @@ function WorldCupPrizeMatrixPanel({ comp }: any) {
   };
 
   return (
-    <Panel
-      eyebrow="Guaranteed Qualification Payout + Every Match Win / Draw / Loss Payout + Stage Escalation"
-      title={`${comp.title} Prize & Settlement Architecture`}
-      testid="world-cup-prize-matrix-panel"
-    >
-      <div className="grid gap-3 md:grid-cols-4 text-xs">
-        <div className="rounded border border-emerald-500/30 bg-emerald-500/10 p-3">
-          <p className="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">
-            1. Finals Qualification Guarantee
-          </p>
-          <p className="gx-display mt-1 text-xl font-bold text-white">
+    <Panel title={`${comp.title} · GTEX-Funded Prize Ledger`} testid="world-cup-prize-matrix-panel">
+      <p className="mb-4 text-xs text-[#9BAAC2]">
+        Competition entry is free. All qualification guarantees, per-match payouts, and stage progression prizes are
+        funded directly by GTEX.
+      </p>
+      <div className="grid divide-y divide-[#1E3250] overflow-hidden rounded-[10px] border border-[#1E3250] bg-[#050B14] text-xs md:grid-cols-4 md:divide-x md:divide-y-0">
+        <div className="p-4">
+          <p className="text-[11px] font-semibold text-[#22C58B]">1. Finals Qualification Guarantee</p>
+          <p className="gx-mono mt-1 text-xl font-bold tabular-nums text-[#22C58B]">
             {fmt(rs.qualification_guaranteed_coin, 0)} GTX
           </p>
-          <p className="mt-1 text-slate-300">
+          <p className="mt-1 text-[#9BAAC2]">
             Guaranteed minimum paid to every country representative that qualifies for the Finals.
           </p>
         </div>
 
-        <div className="rounded border border-cyan-500/30 bg-cyan-500/10 p-3">
-          <p className="text-[10px] uppercase tracking-wider text-cyan-300 font-bold">
-            2. Every Match Played Pays Out
-          </p>
-          <div className="mt-1.5 space-y-1 text-slate-200">
+        <div className="p-4">
+          <p className="text-[11px] font-semibold text-[#4E8DF5]">2. Every Match Played Pays Out</p>
+          <div className="mt-2 space-y-1.5 text-[#F2F5FA]">
             <div className="flex justify-between">
-              <span>Match Win:</span>
-              <b className="text-emerald-300">+{fmt(rs.per_match_coin?.win, 0)} GTX</b>
+              <span className="text-[#9BAAC2]">Match Win</span>
+              <b className="gx-mono tabular-nums text-[#22C58B]">+{fmt(rs.per_match_coin?.win, 0)} GTX</b>
             </div>
             <div className="flex justify-between">
-              <span>Match Draw:</span>
-              <b className="text-amber-300">+{fmt(rs.per_match_coin?.draw, 0)} GTX</b>
+              <span className="text-[#9BAAC2]">Match Draw</span>
+              <b className="gx-mono tabular-nums text-[#D4AF37]">+{fmt(rs.per_match_coin?.draw, 0)} GTX</b>
             </div>
             <div className="flex justify-between">
-              <span>Match Loss (Guaranteed):</span>
-              <b className="text-cyan-300">+{fmt(rs.per_match_coin?.loss, 0)} GTX</b>
+              <span className="text-[#9BAAC2]">Match Loss</span>
+              <b className="gx-mono tabular-nums text-[#4E8DF5]">+{fmt(rs.per_match_coin?.loss, 0)} GTX</b>
             </div>
           </div>
         </div>
 
-        <div className="rounded border border-amber-500/30 bg-amber-500/10 p-3 md:col-span-2">
-          <p className="text-[10px] uppercase tracking-wider text-amber-300 font-bold">
-            3. Stage Progression Escalator (Cumulative)
-          </p>
-          <div className="mt-1.5 grid grid-cols-3 gap-2 text-slate-200">
+        <div className="p-4 md:col-span-2">
+          <p className="text-[11px] font-semibold text-[#D4AF37]">3. Stage Progression Escalator (Cumulative)</p>
+          <div className="mt-2 grid grid-cols-3 gap-3 text-[#F2F5FA]">
             <div>
-              <span className="text-slate-400 block text-[10px]">Group / R16</span>
-              <b>
-                +{fmt(rs.stage_progression_coin?.group_stage, 0)} / +
-                {fmt(rs.stage_progression_coin?.round_of_16, 0)} GTX
+              <span className="block text-[11px] text-[#6B7E9B]">Group / R16</span>
+              <b className="gx-mono tabular-nums">
+                +{fmt(rs.stage_progression_coin?.group_stage, 0)} / +{fmt(rs.stage_progression_coin?.round_of_16, 0)}{" "}
+                GTX
               </b>
             </div>
             <div>
-              <span className="text-slate-400 block text-[10px]">QF / Semifinal</span>
-              <b>
-                +{fmt(rs.stage_progression_coin?.quarterfinal, 0)} / +
-                {fmt(rs.stage_progression_coin?.semifinal, 0)} GTX
+              <span className="block text-[11px] text-[#6B7E9B]">QF / Semifinal</span>
+              <b className="gx-mono tabular-nums">
+                +{fmt(rs.stage_progression_coin?.quarterfinal, 0)} / +{fmt(rs.stage_progression_coin?.semifinal, 0)} GTX
               </b>
             </div>
             <div>
-              <span className="text-slate-400 block text-[10px]">Runner-Up / Champion</span>
-              <b className="text-amber-300">
-                +{fmt(rs.stage_progression_coin?.runner_up, 0)} / +
-                {fmt(rs.stage_progression_coin?.champion, 0)} GTX
+              <span className="block text-[11px] text-[#6B7E9B]">Runner-Up / Champion</span>
+              <b className="gx-mono tabular-nums text-[#D4AF37]">
+                +{fmt(rs.stage_progression_coin?.runner_up, 0)} / +{fmt(rs.stage_progression_coin?.champion, 0)} GTX
               </b>
             </div>
           </div>
@@ -796,9 +797,8 @@ export default function NationalTeam() {
   return (
     <div data-testid="national-team-page" className="space-y-6">
       <PageHeader
-        eyebrow="International duty · World Cup, AFCON, Euros, Copa America & Asian Cup"
-        title="National team rentals"
-        sub="Free entry. Rent the squad in GTEX Coin. Appoint the tournament coach with no fee. A pre-qualifier crowns your country's representative."
+        title="National Squad Rental Desk"
+        sub="Free competition entry across World Cup, AFCON, Euros, Copa America & Asian Cup. Rent the squad in GTEX Coin (GTX), appoint a tournament coach with no fee, and compete for GTEX-funded prizes."
         action={
           <div className="flex flex-wrap gap-2">
             <Btn
@@ -819,13 +819,12 @@ export default function NationalTeam() {
       />
 
       {showHostForm && (
-        <Panel
-          eyebrow="User-Hosted National Team Competition (Free Entry · Rental Squads)"
-          title="Host a Custom National Team Tournament"
-          testid="host-national-comp-modal"
-        >
+        <Panel title="Host a Custom National Team Tournament" testid="host-national-comp-modal">
+          <p className="mb-3 text-xs text-[#9BAAC2]">
+            User-hosted national tournaments are free to enter; participants only pay for their squad rentals.
+          </p>
           <div className="flex flex-wrap items-end gap-3">
-            <div className="flex-1 min-w-[220px]">
+            <div className="min-w-[220px] flex-1">
               <p className="gx-label mb-1">Tournament Name</p>
               <input
                 className="gx-input w-full"
@@ -871,7 +870,10 @@ export default function NationalTeam() {
         />
       ) : (
         <>
-          <div className="gx-scroll flex gap-2 overflow-x-auto" data-testid="national-comp-tabs">
+          <div
+            className="gx-scroll flex gap-2 overflow-x-auto rounded-[10px] border border-[#1E3250] bg-[#050B14] p-1.5"
+            data-testid="national-comp-tabs"
+          >
             {list.map((c) => (
               <button
                 key={c.id}
@@ -882,7 +884,7 @@ export default function NationalTeam() {
                 }`}
               >
                 {c.title}
-                <span className="ml-1 text-[10px] opacity-70">{label(c.status)}</span>
+                <span className="ml-1 text-[10px] opacity-75">{label(c.status)}</span>
               </button>
             ))}
           </div>
@@ -891,8 +893,7 @@ export default function NationalTeam() {
 
           {comp && !entry && (
             <Panel
-              eyebrow={`${comp.season_label} · ${label(comp.format_type)} · ${label(comp.age_band)} · Free Entry`}
-              title={comp.title}
+              title={`${comp.title} · ${comp.season_label} (${label(comp.format_type)} · ${label(comp.age_band)})`}
               testid="national-comp-panel"
             >
               <EnterForm comp={comp} onDone={() => setTick(tick + 1)} />

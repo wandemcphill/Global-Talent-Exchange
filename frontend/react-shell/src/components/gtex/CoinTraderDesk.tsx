@@ -65,14 +65,14 @@ function TraderVerificationCard({ onVerified }: { onVerified?: () => void }) {
 
   return (
     <div
-      className="mb-6 rounded-xl border border-indigo-400/30 bg-indigo-500/[0.05] p-5"
+      className="mb-6 rounded-[10px] border border-[#4E8DF5]/35 bg-[#050B14] p-5"
       data-testid="trader-kyc-card"
     >
       <div className="flex items-start gap-3">
-        <ShieldCheck className="size-6 text-indigo-400 shrink-0 mt-0.5" />
+        <ShieldCheck className="size-6 text-[#4E8DF5] shrink-0 mt-0.5" />
         <div className="flex-1 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="gx-display text-base font-bold uppercase text-white">
+            <h3 className="gx-display text-base font-bold uppercase text-[#F2F5FA]">
               Authoritative DIDit Trader Identity Verification
             </h3>
             {kycStatus?.status && (
@@ -89,19 +89,19 @@ function TraderVerificationCard({ onVerified }: { onVerified?: () => void }) {
               </Chip>
             )}
           </div>
-          <p className="text-xs leading-5 text-slate-300">
+          <p className="text-xs leading-5 text-[#9BAAC2]">
             Coin Traders complete DIDit identity verification (Government ID, Nigerian BVN/NIN where
             configured in workflow, selfie comparison, and liveness) to earn the ID Verified badge
             and activate merchant operations.
           </p>
           {kycStatus && (
             <div
-              className="rounded-lg border border-white/10 bg-black/25 px-3 py-2 text-xs text-slate-300"
+              className="rounded-[10px] border border-[#1E3250] bg-[#0F1C30] px-3 py-2 text-xs text-[#9BAAC2]"
               data-testid="trader-kyc-status-summary"
             >
-              Provider: <b>{kycStatus.provider}</b> · Ref:{" "}
-              <b>{kycStatus.provider_reference || "--"}</b> · Decision:{" "}
-              <b>{label(kycStatus.decision || kycStatus.status)}</b>
+              Provider: <b className="text-[#F2F5FA]">{kycStatus.provider}</b> · Ref:{" "}
+              <b className="text-[#F2F5FA]">{kycStatus.provider_reference || "--"}</b> · Decision:{" "}
+              <b className="text-[#F2F5FA]">{label(kycStatus.decision || kycStatus.status)}</b>
               {kycStatus.rejection_reason ? ` · Reason: ${kycStatus.rejection_reason}` : ""}
             </div>
           )}
@@ -141,7 +141,7 @@ function TraderVerificationCard({ onVerified }: { onVerified?: () => void }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-testid="trader-kyc-handoff-link"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-300 underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4E8DF5] underline"
               >
                 Open DIDit Session <ExternalLink size={12} />
               </a>
@@ -259,7 +259,7 @@ export function CoinTraderDesk() {
       {isDedicatedTraderAccount && <TraderOptionalAuthenticator />}
 
       {/* Top Section Tabs */}
-      <div className="mb-5 flex flex-wrap gap-2 border-b border-white/10 pb-3">
+      <div className="mb-5 flex flex-wrap gap-2 border-b border-[#1E3250] pb-3">
         <button
           type="button"
           data-testid="tab-p2p-marketplace"
@@ -478,23 +478,26 @@ export function ClubCoinTraderFundingPanel({ initialAmount = "4000" }: { initial
 
   return (
     <div
-      className="rounded-xl border border-cyan-500/20 bg-slate-950/60 p-4"
+      className="rounded-[10px] border border-[#1E3250] bg-[#050B14] p-4"
       data-testid="club-funding-coin-traders"
     >
-      <p className="gx-label text-cyan-300">Option 2 · Verified Coin Traders</p>
-      <h4 className="gx-display mt-1 text-lg font-bold uppercase text-white">
+      <p className="gx-label text-[#4E8DF5]">Option 2 · Verified Coin Traders</p>
+      <h4 className="gx-display mt-1 text-lg font-bold uppercase text-[#F2F5FA]">
         Buy GTX from a Coin Trader
       </h4>
-      <p className="mt-2 text-xs leading-relaxed text-slate-400">
+      <p className="mt-2 text-xs leading-relaxed text-[#9BAAC2]">
         Choose an approved, identity-verified merchant advert. Orders are escrow-protected through
         the GTEX order room with zero P2P platform fees. GTEX Coin buyer orders have a ₦200,000
         minimum; any surplus stays in your wallet for later use.
       </p>
 
       {marketLoading ? (
-        <p className="mt-3 text-xs text-slate-500">Loading verified GTEX Coin trader offers…</p>
+        <p className="mt-3 text-xs text-[#6B7E9B]">Loading verified GTEX Coin trader offers…</p>
       ) : offers.length ? (
-        <div className="mt-4 space-y-2.5" data-testid="club-funding-offers-list">
+        <div
+          className="mt-4 divide-y divide-[#1E3250] rounded-[10px] border border-[#1E3250] bg-[#0F1C30]"
+          data-testid="club-funding-offers-list"
+        >
           {offers.map((offer) => {
             const unitRate = Number(offer.price_fiat || 0);
             const minFiat = Math.max(200000, Number(offer.min_fiat_amount || 0));
@@ -503,21 +506,21 @@ export function ClubCoinTraderFundingPanel({ initialAmount = "4000" }: { initial
             return (
               <div
                 key={offer.advert_id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/30 p-3 text-xs"
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs"
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-white">{offer.trader_display_name}</span>
+                    <span className="font-semibold text-[#F2F5FA]">{offer.trader_display_name}</span>
                     {offer.verification_badge_label && (
                       <Chip tone={offer.is_didit_verified ? "emerald" : "gold"}>
                         {offer.verification_badge_label}
                       </Chip>
                     )}
                   </div>
-                  <p className="text-slate-400">
-                    Rate: <b className="text-white">₦{fmt(unitRate, 2)}</b> / GTC · Available:{" "}
-                    <b className="text-slate-200">{fmt(offer.available_coin)} GTC</b> · Suggested
-                    gap order: <b className="text-cyan-300">{fmt(suggestedCoins)} GTC</b>
+                  <p className="gx-mono tabular-nums text-[#9BAAC2]">
+                    Rate: <b className="text-[#F2F5FA]">₦{fmt(unitRate, 2)}</b> / GTC · Available:{" "}
+                    <b className="text-[#22C58B]">{fmt(offer.available_coin)} GTC</b> · Suggested
+                    gap order: <b className="text-[#E8C766]">{fmt(suggestedCoins)} GTC</b>
                   </p>
                 </div>
                 <Btn
@@ -532,13 +535,13 @@ export function ClubCoinTraderFundingPanel({ initialAmount = "4000" }: { initial
           })}
         </div>
       ) : (
-        <p className="mt-3 rounded border border-amber-400/20 bg-amber-400/5 p-3 text-xs text-amber-200">
+        <p className="mt-3 rounded-[10px] border border-[#D4AF37]/30 bg-[#D4AF37]/10 p-3 text-xs text-[#E8C766]">
           No approved and verified GTEX Coin trader offers are currently available. Use the platform
           purchase option or check back later.
         </p>
       )}
 
-      <div className="mt-5 border-t border-white/10 pt-4">
+      <div className="mt-5 border-t border-[#1E3250] pt-4">
         <p className="gx-label">Your GTEX Coin trader orders</p>
         {ordersLoading ? (
           <p className="mt-2 text-xs text-slate-500">Loading orders…</p>

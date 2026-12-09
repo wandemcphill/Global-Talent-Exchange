@@ -25,7 +25,7 @@ const TrafficWindows: React.FC<{
   tone: string;
 }> = ({ title, definition, totals, testId, Icon, tone }) => (
   <div
-    className="rounded-xl border border-[#253B5B] bg-[#13233A]/80 p-4 shadow-lg sm:p-5"
+    className="rounded-xl border border-[#1E3250] bg-[#0F1C30] p-4 shadow-lg sm:p-5"
     data-testid={testId}
   >
     <div className="flex items-start justify-between gap-3">
@@ -72,7 +72,7 @@ export const PublicTrafficStatsStrip: React.FC<PublicTrafficStatsStripProps> = (
     <section
       aria-label="GTEX public platform statistics"
       data-testid="public-traffic-stats"
-      className="relative border-y border-[#22385A] bg-[#0D1B2E] py-6 sm:py-8"
+      className="relative border-y border-[#1E3250] bg-[#08111E] py-6 sm:py-8"
     >
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -114,7 +114,7 @@ export const PublicTrafficStatsStrip: React.FC<PublicTrafficStatsStripProps> = (
           {liveCards.map(({ label, value, detail, Icon, tone }) => (
             <div
               key={label}
-              className="rounded-xl border border-[#253B5B] bg-[#13233A]/80 p-4 shadow-lg sm:p-5"
+              className="rounded-xl border border-[#1E3250] bg-[#0F1C30] p-4 shadow-lg sm:p-5"
               data-testid={`public-traffic-${label.toLowerCase().replaceAll(" ", "-")}`}
             >
               <div className="flex items-center justify-between gap-2">

@@ -156,7 +156,7 @@ export function InboxItem({ item, compact = false }: any) {
       {item.body && !compact && (
         <blockquote
           data-testid="inbox-item-message"
-          className="mt-3 border-l-2 border-emerald-500/50 pl-3 text-sm italic text-slate-300 bg-slate-900/40 py-1.5 pr-2 rounded-r"
+          className="mt-3 rounded-lg border border-[#1E3250] bg-[#050B14]/70 px-3 py-2 text-sm italic text-slate-300"
         >
           {item.body}
           {item.ai_generated && (

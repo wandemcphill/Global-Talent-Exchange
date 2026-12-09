@@ -1794,7 +1794,7 @@ export const CampusBuilder3D: React.FC<CampusBuilder3DProps> = ({
       {(toolMode === "build" || toolMode === "move") && activeCatalogSpec && (
         <div className="px-4 py-2.5 bg-emerald-500/15 border-b border-emerald-500/30 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2 text-emerald-200">
-            <Hammer className="w-4 h-4 text-emerald-400 animate-bounce" />
+            <Hammer className="w-4 h-4 text-emerald-400" />
             <span>
               <strong>{toolMode === "build" ? "3D Build Mode:" : "3D Move Mode:"}</strong>{" "}
               <span className="text-white font-bold">{activeCatalogSpec.name}</span> (

@@ -21,7 +21,7 @@ const TIERS: TierFinancialBreakdown[] = [
     chipLabel: "Foundation Tier (30%)",
     developmentScore: "< 20 Pts",
     tvRatePercentage: 30,
-    annualRevenueEstimate: "180,000 GTC",
+    annualRevenueEstimate: "180,000 GTX",
     tvRevenue: 54000,
     sponsorshipRevenue: 45000,
     matchdayRevenue: 36000,
@@ -35,7 +35,7 @@ const TIERS: TierFinancialBreakdown[] = [
     chipLabel: "Growing Contender (40%)",
     developmentScore: "20–39 Pts",
     tvRatePercentage: 40,
-    annualRevenueEstimate: "520,000 GTC",
+    annualRevenueEstimate: "520,000 GTX",
     tvRevenue: 208000,
     sponsorshipRevenue: 130000,
     matchdayRevenue: 78000,
@@ -49,7 +49,7 @@ const TIERS: TierFinancialBreakdown[] = [
     chipLabel: "Established Club (50%)",
     developmentScore: "40–59 Pts",
     tvRatePercentage: 50,
-    annualRevenueEstimate: "1,650,000 GTC",
+    annualRevenueEstimate: "1,650,000 GTX",
     tvRevenue: 825000,
     sponsorshipRevenue: 412500,
     matchdayRevenue: 165000,
@@ -63,7 +63,7 @@ const TIERS: TierFinancialBreakdown[] = [
     chipLabel: "Elite Contender (60%)",
     developmentScore: "60–79 Pts",
     tvRatePercentage: 60,
-    annualRevenueEstimate: "5,400,000 GTC",
+    annualRevenueEstimate: "5,400,000 GTX",
     tvRevenue: 3240000,
     sponsorshipRevenue: 1080000,
     matchdayRevenue: 432000,
@@ -77,7 +77,7 @@ const TIERS: TierFinancialBreakdown[] = [
     chipLabel: "Legacy Institution (70%)",
     developmentScore: "80+ Pts",
     tvRatePercentage: 70,
-    annualRevenueEstimate: "18,500,000 GTC",
+    annualRevenueEstimate: "18,500,000 GTX",
     tvRevenue: 12950000,
     sponsorshipRevenue: 2775000,
     matchdayRevenue: 1110000,
@@ -105,12 +105,12 @@ export const TvFinanceSection: React.FC = () => {
   const trPct = 100 - (tvPct + spPct + mdPct);
 
   return (
-    <section id="finance" className="border-b border-[#22385A] bg-[#081120] py-20 sm:py-28">
+    <section id="finance" className="border-b border-[#1E3250] bg-[#08111E] py-20 sm:py-28">
       <div className="mx-auto max-w-[1440px] px-6 sm:px-12">
         {/* Section Masthead */}
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="h-2 w-2 rounded-full bg-[#36E38A] shadow-[0_0_8px_#36E38A]"></span>
+            <span className="h-2 w-2 rounded-full bg-[#22C58B]"></span>
             <p className="font-['Barlow_Condensed'] text-xs font-bold uppercase tracking-[0.2em] text-[#36E38A]">
               The Business of Owning a Club
             </p>
@@ -124,7 +124,7 @@ export const TvFinanceSection: React.FC = () => {
         </div>
 
         {/* Verified Distribution Formula Callout */}
-        <div className="mt-10 rounded-2xl border border-emerald-500/30 bg-[#13233A] p-6 shadow-xl">
+        <div className="mt-10 rounded-2xl border border-emerald-500/30 bg-[#0F1C30] p-6 shadow-xl">
           <div className="flex items-center gap-2">
             <ShieldCheck size={20} className="text-[#36E38A]" />
             <span className="font-['Barlow_Condensed'] text-sm font-extrabold uppercase tracking-wider text-[#36E38A]">
@@ -161,7 +161,7 @@ export const TvFinanceSection: React.FC = () => {
 
         {/* Interactive Breakdown Simulator */}
         <div className="mt-14">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#22385A] pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#1E3250] pb-4">
             <div className="flex items-center gap-2">
               <BarChart3 size={20} className="text-[#D4AF37]" />
               <h3 className="font-['Barlow_Condensed'] text-base font-extrabold uppercase tracking-widest text-[#D4AF37]">
@@ -183,8 +183,8 @@ export const TvFinanceSection: React.FC = () => {
                   onClick={() => setSelectedTierIndex(idx)}
                   className={`rounded-xl border px-4 py-2.5 font-['Barlow_Condensed'] text-sm font-bold uppercase tracking-wider transition-all ${
                     isSelected
-                      ? "border-[#36E38A] bg-emerald-500/20 text-[#36E38A] shadow-[0_0_16px_rgba(54,227,138,0.2)]"
-                      : "border-[#22385A] bg-[#13233A] text-[#9AA7BD] hover:border-[#2F4C75]"
+                      ? "border-[#22C58B] bg-[#22C58B]/15 text-[#22C58B]"
+                      : "border-[#1E3250] bg-[#0F1C30] text-[#9AA7BD] hover:border-[#2F4C75]"
                   }`}
                 >
                   {tier.chipLabel}
@@ -196,7 +196,7 @@ export const TvFinanceSection: React.FC = () => {
           {/* Financial Breakdown Panel */}
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Turnover Summary Card */}
-            <div className="rounded-2xl border border-[#22385A] bg-[#13233A] p-6 lg:col-span-4">
+            <div className="rounded-2xl border border-[#1E3250] bg-[#0F1C30] p-6 lg:col-span-4">
               <span className="font-['Barlow_Condensed'] text-xs font-bold uppercase tracking-wider text-[#6B7A93]">
                 INDICATIVE ANNUAL TURNOVER
               </span>
@@ -207,7 +207,7 @@ export const TvFinanceSection: React.FC = () => {
                 <span className="rounded bg-emerald-500/20 px-2 py-0.5 font-['JetBrains_Mono'] text-xs font-bold text-[#36E38A]">
                   {activeTier.tvRatePercentage}% TV Rate
                 </span>
-                <span className="rounded bg-[#0B1626] px-2 py-0.5 text-xs text-[#9AA7BD]">
+                <span className="rounded bg-[#050B14] px-2 py-0.5 text-xs text-[#9AA7BD]">
                   Score: {activeTier.developmentScore}
                 </span>
               </div>
@@ -217,13 +217,13 @@ export const TvFinanceSection: React.FC = () => {
             </div>
 
             {/* Income Streams Progress Visual */}
-            <div className="rounded-2xl border border-[#22385A] bg-[#13233A] p-6 lg:col-span-8">
+            <div className="rounded-2xl border border-[#1E3250] bg-[#0F1C30] p-6 lg:col-span-8">
               <span className="font-['Barlow_Condensed'] text-xs font-bold uppercase tracking-wider text-[#6B7A93]">
                 ANNUAL REVENUE STREAMS
               </span>
 
               {/* Stacked Progress Bar */}
-              <div className="mt-3 flex h-4 w-full overflow-hidden rounded-full bg-[#0B1626]">
+              <div className="mt-3 flex h-4 w-full overflow-hidden rounded-full bg-[#050B14]">
                 <div style={{ width: `${tvPct}%` }} className="bg-[#36E38A]" title={`TV: ${tvPct}%`}></div>
                 <div style={{ width: `${spPct}%` }} className="bg-[#38BDF8]" title={`Sponsorship: ${spPct}%`}></div>
                 <div style={{ width: `${mdPct}%` }} className="bg-[#D4AF37]" title={`Matchday: ${mdPct}%`}></div>
@@ -231,43 +231,43 @@ export const TvFinanceSection: React.FC = () => {
               </div>
 
               <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                <div className="rounded-lg border border-[#22385A] bg-[#0B1626]/60 p-3">
+                <div className="rounded-lg border border-[#1E3250] bg-[#050B14]/60 p-3">
                   <div className="flex items-center gap-1.5 text-xs text-[#36E38A]">
                     <span className="h-2 w-2 rounded-full bg-[#36E38A]"></span>
                     <span>TV Broadcast ({tvPct}%)</span>
                   </div>
                   <p className="mt-1 font-['JetBrains_Mono'] text-sm font-bold text-[#F2F4F8]">
-                    {activeTier.tvRevenue.toLocaleString()} GTC
+                    {activeTier.tvRevenue.toLocaleString()} GTX
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-[#22385A] bg-[#0B1626]/60 p-3">
+                <div className="rounded-lg border border-[#1E3250] bg-[#050B14]/60 p-3">
                   <div className="flex items-center gap-1.5 text-xs text-[#38BDF8]">
                     <span className="h-2 w-2 rounded-full bg-[#38BDF8]"></span>
                     <span>Sponsors ({spPct}%)</span>
                   </div>
                   <p className="mt-1 font-['JetBrains_Mono'] text-sm font-bold text-[#F2F4F8]">
-                    {activeTier.sponsorshipRevenue.toLocaleString()} GTC
+                    {activeTier.sponsorshipRevenue.toLocaleString()} GTX
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-[#22385A] bg-[#0B1626]/60 p-3">
+                <div className="rounded-lg border border-[#1E3250] bg-[#050B14]/60 p-3">
                   <div className="flex items-center gap-1.5 text-xs text-[#D4AF37]">
                     <span className="h-2 w-2 rounded-full bg-[#D4AF37]"></span>
                     <span>Matchday ({mdPct}%)</span>
                   </div>
                   <p className="mt-1 font-['JetBrains_Mono'] text-sm font-bold text-[#F2F4F8]">
-                    {activeTier.matchdayRevenue.toLocaleString()} GTC
+                    {activeTier.matchdayRevenue.toLocaleString()} GTX
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-[#22385A] bg-[#0B1626]/60 p-3">
+                <div className="rounded-lg border border-[#1E3250] bg-[#050B14]/60 p-3">
                   <div className="flex items-center gap-1.5 text-xs text-[#A855F7]">
                     <span className="h-2 w-2 rounded-full bg-[#A855F7]"></span>
                     <span>Trading ({trPct}%)</span>
                   </div>
                   <p className="mt-1 font-['JetBrains_Mono'] text-sm font-bold text-[#F2F4F8]">
-                    {activeTier.playerTradingRevenue.toLocaleString()} GTC
+                    {activeTier.playerTradingRevenue.toLocaleString()} GTX
                   </p>
                 </div>
               </div>

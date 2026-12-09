@@ -285,56 +285,56 @@ export function ClubStory() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-8" data-testid="club-story-screen">
       {/* Surface Demarcation & Navigation Bridge */}
-      <nav aria-label="Club Surface Directory" className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
-        <div className="flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-amber-200 shadow-sm">
-          <BookOpen className="h-4 w-4 shrink-0 text-amber-300" />
+      <nav aria-label="Club Surface Directory" className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-5">
+        <div className="flex items-center gap-2 rounded-[10px] border border-[#D4AF37]/50 bg-[#162742] px-3 py-2 text-[#E8C766]">
+          <BookOpen className="h-4 w-4 shrink-0 text-[#D4AF37]" />
           <div className="min-w-0">
-            <div className="text-[10px] uppercase font-black tracking-wider text-amber-400">Current Surface</div>
-            <div className="truncate font-bold text-white">Club Chronicle</div>
+            <div className="text-[10px] font-semibold text-[#D4AF37]">Current Surface</div>
+            <div className="truncate font-bold text-[#F2F5FA]">Club Chronicle</div>
           </div>
         </div>
         <Link
           to="/app/showroom"
-          className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-slate-300 hover:border-amber-400/40 hover:text-white transition-colors"
+          className="flex items-center gap-2 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] px-3 py-2 text-[#9BAAC2] transition-colors hover:border-[#D4AF37]/50 hover:text-[#F2F5FA]"
           data-testid="link-to-showroom"
         >
-          <Sparkles className="h-4 w-4 shrink-0 text-amber-300" />
+          <Sparkles className="h-4 w-4 shrink-0 text-[#D4AF37]" />
           <div className="min-w-0">
-            <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">Luxury Fleet</div>
-            <div className="truncate font-bold">Owner Showroom</div>
+            <div className="text-[10px] font-semibold text-[#6B7E9B]">Luxury Fleet</div>
+            <div className="truncate font-bold text-[#F2F5FA]">Owner Showroom</div>
           </div>
         </Link>
         <Link
           to="/app/newsroom"
-          className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-slate-300 hover:border-blue-400/40 hover:text-white transition-colors"
+          className="flex items-center gap-2 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] px-3 py-2 text-[#9BAAC2] transition-colors hover:border-[#4E8DF5]/50 hover:text-[#F2F5FA]"
           data-testid="link-to-newsroom"
         >
-          <Newspaper className="h-4 w-4 shrink-0 text-blue-400" />
+          <Newspaper className="h-4 w-4 shrink-0 text-[#4E8DF5]" />
           <div className="min-w-0">
-            <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">World Editorial</div>
-            <div className="truncate font-bold">AI Newsroom</div>
+            <div className="text-[10px] font-semibold text-[#6B7E9B]">World Editorial</div>
+            <div className="truncate font-bold text-[#F2F5FA]">AI Newsroom</div>
           </div>
         </Link>
         <Link
           to="/app/inbox"
-          className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-slate-300 hover:border-purple-400/40 hover:text-white transition-colors"
+          className="flex items-center gap-2 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] px-3 py-2 text-[#9BAAC2] transition-colors hover:border-[#D4AF37]/50 hover:text-[#F2F5FA]"
           data-testid="link-to-inbox"
         >
-          <Inbox className="h-4 w-4 shrink-0 text-purple-400" />
+          <Inbox className="h-4 w-4 shrink-0 text-[#4E8DF5]" />
           <div className="min-w-0">
-            <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">Private Desk</div>
-            <div className="truncate font-bold">Owner Decisions</div>
+            <div className="text-[10px] font-semibold text-[#6B7E9B]">Private Desk</div>
+            <div className="truncate font-bold text-[#F2F5FA]">Owner Decisions</div>
           </div>
         </Link>
         <Link
           to="/app"
-          className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-slate-300 hover:border-emerald-400/40 hover:text-white transition-colors"
+          className="flex items-center gap-2 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] px-3 py-2 text-[#9BAAC2] transition-colors hover:border-[#22C58B]/50 hover:text-[#F2F5FA]"
           data-testid="link-to-control-center"
         >
-          <Gauge className="h-4 w-4 shrink-0 text-emerald-400" />
+          <Gauge className="h-4 w-4 shrink-0 text-[#22C58B]" />
           <div className="min-w-0">
-            <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">Daily Health</div>
-            <div className="truncate font-bold">Control Center</div>
+            <div className="text-[10px] font-semibold text-[#6B7E9B]">Daily Health</div>
+            <div className="truncate font-bold text-[#F2F5FA]">Control Center</div>
           </div>
         </Link>
       </nav>
@@ -354,11 +354,11 @@ export function ClubStory() {
 
       {/* Privacy Isolation Alert for Shared Save Participants */}
       {privacy_redacted && (
-        <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 flex items-start space-x-3 text-amber-200">
-          <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-          <div className="text-xs space-y-1">
-            <p className="font-semibold text-amber-300">Shared Save Participant View</p>
-            <p className="text-slate-300">
+        <div className="flex items-start space-x-3 rounded-[10px] border border-[#D4AF37]/40 bg-[#0F1C30] p-4 text-[#E8C766]">
+          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#D4AF37]" />
+          <div className="space-y-1 text-xs">
+            <p className="font-semibold text-[#D4AF37]">Shared Save Participant View</p>
+            <p className="text-[#9BAAC2]">
               World match records, achievements, and public milestones are synchronized across this save. Confidential
               scouting watchlists, internal contract expectations, and private owner inbox items are isolated and
               redacted for non-owners.
@@ -368,78 +368,80 @@ export function ClubStory() {
       )}
 
       {/* Hero Header */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-center md:items-start justify-between gap-6 relative overflow-hidden">
-        <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6 text-center md:text-left">
+      <div className="relative flex flex-col items-center justify-between gap-6 overflow-hidden rounded-[10px] border border-[#2E4A73] bg-[#0F1C30] p-6 md:flex-row md:items-start md:p-8">
+        <div className="flex flex-col items-center space-y-4 text-center md:flex-row md:space-x-6 md:space-y-0 md:text-left">
           {/* Crest */}
-          <div className="w-24 h-24 rounded-2xl bg-slate-950 border-2 border-amber-500/30 overflow-hidden flex items-center justify-center shrink-0 shadow-lg p-2">
+          <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-[#D4AF37]/45 bg-[#050B14] p-2">
             {crest_url ? (
               <img
                 src={crest_url}
                 alt={club_name}
-                className="w-full h-full object-contain"
+                className="h-full w-full object-contain"
                 onError={(e) => {
                   (e.target as HTMLElement).style.display = "none";
                 }}
               />
             ) : (
-              <span className="text-2xl font-black text-amber-400 font-display">
+              <span className="gx-display text-2xl font-black text-[#D4AF37]">
                 {(club_name || "GTX").slice(0, 3).toUpperCase()}
               </span>
             )}
           </div>
 
           <div className="space-y-1">
-            <div className="flex items-center justify-center md:justify-start space-x-2">
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20">
+            <h1 className="gx-display text-3xl font-black uppercase tracking-tight text-[#F2F5FA] sm:text-4xl" data-testid="club-story-title">
+              {club_name}
+            </h1>
+            <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-[#9BAAC2] md:justify-start">
+              <span className="rounded border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2 py-0.5 text-[10px] font-bold uppercase text-[#E8C766]">
                 {is_owner ? "Your Club" : "Opponent Club"}
               </span>
-              <span className="text-xs text-slate-400">World Day {world_day}</span>
+              <span className="gx-mono tabular-nums">World Day {world_day}</span>
               {club.city && (
-                <span className="text-xs text-slate-500">
+                <span className="text-[#6B7E9B]">
                   · {club.city}
                   {club.country_code ? `, ${club.country_code}` : ""}
                 </span>
               )}
             </div>
-            <h1 className="text-3xl font-extrabold text-white" data-testid="club-story-title">
-              {club_name}
-            </h1>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#9BAAC2]">
               {owner_legacy.tier || owner_legacy.era_label || "Era not filed"} · Prestige Level{" "}
               {prestige == null ? "not filed" : `${prestige}/100`} ·{" "}
-              <span className="text-emerald-400 font-semibold">
+              <span className="font-semibold text-[#22C58B]">
                 {supProfile.supporter_culture_label || "No supporter profile"}
               </span>
             </p>
           </div>
         </div>
 
-        {/* Legacy & Supporter Benchmarks */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0 text-center w-full md:w-auto">
-          <div className="bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-3">
-            <div className="text-[10px] uppercase font-bold text-slate-400">Honors</div>
-            <div className="text-xl font-bold text-amber-400 mt-0.5">{achievements.length}</div>
+        {/* Legacy & Supporter Benchmarks — Compact Tabular Ledger */}
+        <div className="grid w-full shrink-0 grid-cols-2 divide-x divide-[#1E3250] overflow-hidden rounded-[10px] border border-[#1E3250] bg-[#050B14] text-center sm:grid-cols-4 md:w-auto">
+          <div className="px-4 py-3">
+            <div className="text-[10px] font-semibold text-[#6B7E9B]">Honors</div>
+            <div className="gx-mono mt-0.5 text-xl font-bold tabular-nums text-[#D4AF37]">{achievements.length}</div>
           </div>
-          <div className="bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-3">
-            <div className="text-[10px] uppercase font-bold text-slate-400">Win Rate</div>
-            <div className="text-xl font-bold text-emerald-400 mt-0.5">{owner_legacy.win_rate_pct ?? 0}%</div>
+          <div className="px-4 py-3">
+            <div className="text-[10px] font-semibold text-[#6B7E9B]">Win Rate</div>
+            <div className="gx-mono mt-0.5 text-xl font-bold tabular-nums text-[#22C58B]">
+              {owner_legacy.win_rate_pct ?? 0}%
+            </div>
           </div>
-          <div className="bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-3">
-            <div className="text-[10px] uppercase font-bold text-slate-400">Fan Sentiment</div>
-            <div className="text-xl font-bold text-cyan-400 mt-0.5">
+          <div className="px-4 py-3">
+            <div className="text-[10px] font-semibold text-[#6B7E9B]">Fan Sentiment</div>
+            <div className="gx-mono mt-0.5 text-xl font-bold tabular-nums text-[#4E8DF5]">
               {supProfile.overall_sentiment == null ? "—" : `${supProfile.overall_sentiment}/100`}
             </div>
           </div>
-          <div className="bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-3">
-            <div className="text-[10px] uppercase font-bold text-slate-400">Squad</div>
-            <div className="text-xl font-bold text-blue-400 mt-0.5">{players.length}</div>
+          <div className="px-4 py-3">
+            <div className="text-[10px] font-semibold text-[#6B7E9B]">Squad</div>
+            <div className="gx-mono mt-0.5 text-xl font-bold tabular-nums text-[#F2F5FA]">{players.length}</div>
           </div>
         </div>
       </div>
 
       {/* Tabs */}
       <div
-        className="flex items-center space-x-2 border-b border-slate-800 pb-3 overflow-x-auto no-scrollbar"
+        className="no-scrollbar flex items-center space-x-1.5 overflow-x-auto rounded-[10px] border border-[#1E3250] bg-[#050B14] p-1.5"
         data-testid="club-story-tabs"
       >
         {[
@@ -472,13 +474,9 @@ export function ClubStory() {
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key as any)}
                 data-testid={`tab-${tab.key}`}
-                className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                  active
-                    ? "bg-amber-500 text-slate-950 shadow font-bold"
-                    : "text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent"
-                }`}
+                className={`gx-btn whitespace-nowrap ${active ? "gx-btn-primary" : "gx-btn-ghost"}`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="h-3.5 w-3.5" />
                 <span>{tab.label}</span>
               </button>
             );
@@ -667,7 +665,7 @@ export function ClubStory() {
             >
               <AlertTriangle className="w-6 h-6 text-rose-400 shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <div className="text-[10px] font-black uppercase tracking-widest text-rose-400">
+                <div className="text-[11px] font-bold text-[#F0523A]">
                   Active Supporter Campaign · Stage: {String(supProfile.active_protest_stage).replace(/_/g, " ")}
                 </div>
                 <h3 className="text-base font-bold text-white">
@@ -682,44 +680,56 @@ export function ClubStory() {
           )}
 
           {/* Supporter Overview KPIs */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
-              <div className="text-[10px] uppercase font-bold text-slate-400">Overall Sentiment</div>
-              <div className="text-2xl font-black text-emerald-400 mt-1">{filed(supProfile.overall_sentiment)}{supProfile.overall_sentiment == null ? "" : "/100"}</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">Weighted across 6 segments</div>
+          <div className="grid grid-cols-2 divide-y divide-[#1E3250] overflow-hidden rounded-[10px] border border-[#1E3250] bg-[#0F1C30] sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0">
+            <div className="p-4">
+              <div className="text-[11px] font-semibold text-[#6B7E9B]">Overall Sentiment</div>
+              <div className="gx-mono mt-1 text-2xl font-black tabular-nums text-[#22C58B]">
+                {filed(supProfile.overall_sentiment)}
+                {supProfile.overall_sentiment == null ? "" : "/100"}
+              </div>
+              <div className="mt-0.5 text-[11px] text-[#6B7E9B]">Weighted across 6 segments</div>
             </div>
-            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
-              <div className="text-[10px] uppercase font-bold text-slate-400">Owner Credibility</div>
-              <div className="text-2xl font-black text-amber-400 mt-1">{filed(supProfile.owner_credibility_score)}{supProfile.owner_credibility_score == null ? "" : "/100"}</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">Statement vs action alignment</div>
+            <div className="p-4">
+              <div className="text-[11px] font-semibold text-[#6B7E9B]">Owner Credibility</div>
+              <div className="gx-mono mt-1 text-2xl font-black tabular-nums text-[#D4AF37]">
+                {filed(supProfile.owner_credibility_score)}
+                {supProfile.owner_credibility_score == null ? "" : "/100"}
+              </div>
+              <div className="mt-0.5 text-[11px] text-[#6B7E9B]">Statement vs action alignment</div>
             </div>
-            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
-              <div className="text-[10px] uppercase font-bold text-slate-400">Loyalty Index</div>
-              <div className="text-2xl font-black text-cyan-400 mt-1">{filed(supProfile.loyalty_index)}{supProfile.loyalty_index == null ? "" : "/100"}</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">Institutional attachment</div>
+            <div className="p-4">
+              <div className="text-[11px] font-semibold text-[#6B7E9B]">Loyalty Index</div>
+              <div className="gx-mono mt-1 text-2xl font-black tabular-nums text-[#4E8DF5]">
+                {filed(supProfile.loyalty_index)}
+                {supProfile.loyalty_index == null ? "" : "/100"}
+              </div>
+              <div className="mt-0.5 text-[11px] text-[#6B7E9B]">Institutional attachment</div>
             </div>
-            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
-              <div className="text-[10px] uppercase font-bold text-slate-400">Scar Tissue Memory</div>
-              <div className="text-2xl font-black text-rose-400 mt-1">{filed(supProfile.accumulated_frustration)}{supProfile.accumulated_frustration == null ? "" : "/100"}</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">Dampens single-win recovery</div>
+            <div className="p-4">
+              <div className="text-[11px] font-semibold text-[#6B7E9B]">Scar Tissue Memory</div>
+              <div className="gx-mono mt-1 text-2xl font-black tabular-nums text-[#F0523A]">
+                {filed(supProfile.accumulated_frustration)}
+                {supProfile.accumulated_frustration == null ? "" : "/100"}
+              </div>
+              <div className="mt-0.5 text-[11px] text-[#6B7E9B]">Dampens single-win recovery</div>
             </div>
-            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
-              <div className="text-[10px] uppercase font-bold text-slate-400">Ticket Policy</div>
-              <div className="text-lg font-black text-white uppercase mt-1">{filed(supProfile.ticket_price_tier)}</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">
+            <div className="p-4">
+              <div className="text-[11px] font-semibold text-[#6B7E9B]">Ticket Policy</div>
+              <div className="mt-1 text-lg font-black uppercase text-[#F2F5FA]">{filed(supProfile.ticket_price_tier)}</div>
+              <div className="mt-0.5 text-[11px] text-[#6B7E9B]">
                 Attendance mod:{" "}
                 {supProfile.attendance_modifier_pct == null
                   ? "—"
                   : `${supProfile.attendance_modifier_pct >= 0 ? "+" : ""}${supProfile.attendance_modifier_pct}%`}
               </div>
             </div>
-            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
-              <div className="text-[10px] uppercase font-bold text-slate-400">Matchday Atmosphere</div>
-              <div className="text-2xl font-black text-purple-400 mt-1">
+            <div className="p-4">
+              <div className="text-[11px] font-semibold text-[#6B7E9B]">Matchday Atmosphere</div>
+              <div className="gx-mono mt-1 text-2xl font-black tabular-nums text-[#E8C766]">
                 {supAtmosphere.crowd_intensity ?? supProfile.matchday_enthusiasm ?? "—"}
                 {supAtmosphere.crowd_intensity == null && supProfile.matchday_enthusiasm == null ? "" : "/100"}
               </div>
-              <div className="text-[11px] text-slate-500 mt-0.5">
+              <div className="mt-0.5 text-[11px] text-[#6B7E9B]">
                 {supAtmosphere.chant_volume_db == null ? "Volume not filed" : `${supAtmosphere.chant_volume_db} dB`}
               </div>
             </div>
@@ -1607,8 +1617,8 @@ export function ClubStory() {
 
       {/* Add Watchlist Modal */}
       {isAddWatchlistOpen && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#050B14]/85 p-4">
+          <div className="w-full max-w-md space-y-4 rounded-[10px] border border-[#2E4A73] bg-[#0F1C30] p-6">
             <h3 className="text-lg font-bold text-white">Add Scouting Target</h3>
             <form onSubmit={handleAddWatchlist} className="space-y-3">
               <div>

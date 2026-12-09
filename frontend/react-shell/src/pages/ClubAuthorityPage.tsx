@@ -13,16 +13,16 @@ export const ClubAuthorityPage: React.FC = () => {
 
   if (!clubId) {
     return (
-      <div className="p-8 max-w-7xl mx-auto space-y-6">
-        <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-8 text-center space-y-4">
-          <Shield className="w-12 h-12 text-purple-400 mx-auto" />
-          <h2 className="text-xl font-bold text-white">No Club Found</h2>
-          <p className="text-sm text-slate-400 max-w-md mx-auto">
-            You must claim or select a club to configure governance and delegation authority policies.
+      <div className="mx-auto max-w-7xl space-y-6 p-8">
+        <div className="space-y-4 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] p-8 text-center">
+          <Shield className="mx-auto h-12 w-12 text-[#D4AF37]" />
+          <h2 className="gx-display text-2xl font-extrabold uppercase text-[#F2F5FA]">No Club Found</h2>
+          <p className="mx-auto max-w-md text-sm text-[#9BAAC2]">
+            Claim or select a club to configure ownership governance and executive delegation policies.
           </p>
           <Link
             to="/app/clubs"
-            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold uppercase tracking-wider transition"
+            className="gx-btn gx-btn-primary inline-flex items-center space-x-2"
           >
             <span>View My Clubs</span>
           </Link>
@@ -32,25 +32,25 @@ export const ClubAuthorityPage: React.FC = () => {
   }
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6" data-testid="club-authority-page">
+    <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8" data-testid="club-authority-page">
       {/* Breadcrumb / Top Bar */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-3 text-xs text-slate-400">
-          <Link to="/app" className="hover:text-white transition flex items-center space-x-1">
-            <ArrowLeft className="w-3.5 h-3.5" />
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E3250] pb-3">
+        <div className="flex items-center space-x-3 text-xs text-[#9BAAC2]">
+          <Link to="/app" className="flex items-center space-x-1 transition hover:text-[#F2F5FA]">
+            <ArrowLeft className="h-3.5 w-3.5" />
             <span>Control Center</span>
           </Link>
-          <span>/</span>
-          <span className="text-purple-300 font-semibold">{clubName}</span>
-          <span>/</span>
-          <span className="text-white font-bold">Authority & Governance</span>
+          <span className="text-[#6B7E9B]">/</span>
+          <span className="font-semibold text-[#D4AF37]">{clubName}</span>
+          <span className="text-[#6B7E9B]">/</span>
+          <span className="font-bold text-[#F2F5FA]">Authority & Governance</span>
         </div>
 
         {clubs && clubs.length > 1 && (
           <div className="flex items-center space-x-2 text-xs">
-            <Building2 className="w-3.5 h-3.5 text-slate-400" />
-            <span className="text-slate-400">Managing:</span>
-            <span className="font-bold text-white">{clubName}</span>
+            <Building2 className="h-3.5 w-3.5 text-[#D4AF37]" />
+            <span className="text-[#9BAAC2]">Active Club:</span>
+            <span className="font-bold text-[#F2F5FA]">{clubName}</span>
           </div>
         )}
       </div>

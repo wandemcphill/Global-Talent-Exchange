@@ -27,14 +27,16 @@ describe("PlayerCard & RegenCard Logic and Element Rendering Suite", () => {
     expect(posShort("LW / LM / AM / ST")).toBe("LW");
   });
 
-  test("tierOf categorizes ratings into Standard, Elite, Legendary and Regen", () => {
-    expect(tierOf(94).name).toBe("Legendary");
-    expect(tierOf(85).name).toBe("Legendary");
+  test("tierOf categorizes ratings into Standard, Elite, Regen, and reserves Legendary strictly for genuine legends", () => {
+    expect(tierOf(94).name).toBe("Elite");
+    expect(tierOf(85).name).toBe("Elite");
     expect(tierOf(84).name).toBe("Elite");
     expect(tierOf(75).name).toBe("Elite");
     expect(tierOf(74).name).toBe("Standard");
     expect(tierOf(62).name).toBe("Standard");
     expect(tierOf(65, true).name).toBe("Regen");
+    expect(tierOf(98, false, true).name).toBe("Legendary");
+    expect(tierOf(80, false, true).name).toBe("Legendary");
   });
 
   test("formatGtexCoin formats thousands, millions, and values cleanly", () => {

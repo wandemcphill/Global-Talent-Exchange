@@ -5,65 +5,91 @@
 @tailwind utilities;
 
 :root {
-  --gx-bg: #080F1C;
-  --gx-bg-gradient: linear-gradient(180deg, #080F1C 0%, #03060c 100%);
-  --gx-card: #14243A;
-  --gx-line: rgba(255, 255, 255, 0.08);
-  --gx-line-strong: rgba(255, 255, 255, 0.22);
-  --gx-border: #25354B;
-  --gx-border-focus: #00C991;
-  --gx-emerald: #00C991;
-  --gx-gold: #E5B63F;
-  --gx-pitch: #42B9EC;
-  --gx-cyan: #42B9EC;
-  --gx-graphite: #25354B;
-  --gx-blaze: #EF4444;
-  --gx-gtex: #00C991;
-  --gx-fan: #E5B63F;
+  /* Canonical shadcn/ui HSL Tokens — GTEX Dark Navy & Gold */
+  --background: 215 58% 7%;
+  --foreground: 218 44% 96%;
+  --card: 216 52% 12%;
+  --card-foreground: 218 44% 96%;
+  --popover: 217 50% 17%;
+  --popover-foreground: 218 44% 96%;
+  --primary: 46 65% 52%;
+  --primary-foreground: 215 58% 7%;
+  --secondary: 217 50% 17%;
+  --secondary-foreground: 218 44% 96%;
+  --muted: 216 60% 5%;
+  --muted-foreground: 217 24% 68%;
+  --accent: 217 50% 17%;
+  --accent-foreground: 218 44% 96%;
+  --destructive: 3 75% 60%;
+  --destructive-foreground: 218 44% 96%;
+  --border: 216 45% 22%;
+  --input: 216 45% 22%;
+  --ring: 46 65% 52%;
+  --radius: 0.625rem;
+
+  /* Canonical GTEX Dark Navy & Gold Palette */
+  --gx-bg: #08111E;
+  --gx-bg-well: #050B14;
+  --gx-bg-gradient: linear-gradient(180deg, #08111E 0%, #050B14 100%);
+  --gx-card: #0F1C30;
+  --gx-line: #1E3250;
+  --gx-line-strong: #2E4A73;
+  --gx-border: #1E3250;
+  --gx-border-focus: #D4AF37;
+  --gx-emerald: #22C58B;
+  --gx-gold: #D4AF37;
+  --gx-gold-hover: #E8C766;
+  --gx-gold-deep: #A8862A;
+  --gx-pitch: #4E8DF5;
+  --gx-cyan: #4E8DF5;
+  --gx-graphite: #1E3250;
+  --gx-blaze: #F0523A;
+  --gx-gtex: #22C58B;
+  --gx-fan: #E8C766;
 
   /* Semantic Typography Tokens */
-  --gx-text-primary: #f8fafc;
-  --gx-text-secondary: #94a3b8;
-  --gx-text-muted: #64748b;
-  --gx-text-accent: #00C991;
+  --gx-text-primary: #F2F5FA;
+  --gx-text-secondary: #9BAAC2;
+  --gx-text-muted: #6B7E9B;
+  --gx-text-accent: #D4AF37;
 
   /* Semantic Surface Tokens */
-  --gx-surface-panel: rgba(11, 18, 32, 0.92);
-  --gx-surface-panel-gradient: linear-gradient(160deg, #14243A 0%, #0E1A2C 65%, #080F1C 100%);
-  --gx-surface-panel-hover: rgba(16, 26, 46, 0.96);
-  --gx-surface-elevated: #0f1a2e;
-  --gx-surface-input: rgba(3, 6, 14, 0.85);
-  --gx-surface-input-focus: rgba(5, 10, 22, 0.95);
-  --gx-surface-modal: #070b14;
+  --gx-surface-panel: #0F1C30;
+  --gx-surface-panel-gradient: linear-gradient(180deg, #0F1C30 0%, #0C1728 100%);
+  --gx-surface-panel-hover: #162742;
+  --gx-surface-elevated: #162742;
+  --gx-surface-input: #050B14;
+  --gx-surface-input-focus: #08111E;
+  --gx-surface-modal: #0F1C30;
 
   /* Semantic Action Tokens */
-  --gx-btn-primary-bg: linear-gradient(135deg, #00E8A8 0%, #00C991 55%, #00A677 100%);
-  --gx-btn-primary-text: #022c22;
-  --gx-btn-primary-hover: linear-gradient(135deg, #22f8bb 0%, #00C991 55%, #008f66 100%);
-  --gx-btn-secondary-bg: #14243A;
-  --gx-btn-secondary-border: #25354B;
-  --gx-btn-secondary-text: #f1f5f9;
-  --gx-btn-danger-bg: rgba(239, 68, 68, 0.14);
-  --gx-btn-danger-text: #fca5a5;
+  --gx-btn-primary-bg: #D4AF37;
+  --gx-btn-primary-text: #08111E;
+  --gx-btn-primary-hover: #E8C766;
+  --gx-btn-secondary-bg: #162742;
+  --gx-btn-secondary-border: #2E4A73;
+  --gx-btn-secondary-text: #F2F5FA;
+  --gx-btn-danger-bg: rgba(229, 83, 75, 0.14);
+  --gx-btn-danger-text: #FCA5A5;
 
   /* Football & Status Tokens */
-  --gx-status-success: #00C991;
-  --gx-status-warning: #E5B63F;
-  --gx-status-danger: #EF4444;
-  --gx-status-info: #42B9EC;
-  --gx-football-pitch: #0c3827;
-  --gx-football-live: #00C991;
-  --gx-prestige-accent: #E5B63F;
+  --gx-status-success: #22C58B;
+  --gx-status-warning: #EFA83B;
+  --gx-status-danger: #E5534B;
+  --gx-status-info: #4E8DF5;
+  --gx-football-pitch: #0C3827;
+  --gx-football-live: #F0523A;
+  --gx-prestige-accent: #D4AF37;
 
   /* Commercial / Advertising Tokens */
-  --gx-ad-surface: #071421;
-  --gx-ad-border: rgba(0, 201, 145, 0.45);
-  --gx-ad-bg: radial-gradient(ellipse at 0% 50%, rgba(0, 201, 145, 0.17), transparent 38%), linear-gradient(110deg, #071421 0%, #0b1728 48%, #121326 100%);
+  --gx-ad-surface: #0F1C30;
+  --gx-ad-border: #2E4A73;
+  --gx-ad-bg: linear-gradient(110deg, #08111E 0%, #0F1C30 55%, #162742 100%);
 
   /* Badge Tokens */
-  --gx-badge-bg: rgba(0, 201, 145, 0.15);
-  --gx-badge-border: rgba(0, 201, 145, 0.35);
-  --gx-badge-text: #00E8A8;
+  --gx-badge-bg: rgba(212, 175, 55, 0.12);
+  --gx-badge-border: rgba(212, 175, 55, 0.38);
+  --gx-badge-text: #E8C766;
 }
 
 html, body, #root {
@@ -72,15 +98,20 @@ html, body, #root {
 
 body {
   margin: 0;
-  color: #f1f5f9;
+  color: var(--gx-text-primary);
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
 ::selection {
-  background: rgba(0, 201, 145, 0.35);
-  color: #fff;
+  background: rgba(212, 175, 55, 0.30);
+  color: #F2F5FA;
+}
+
+:focus-visible {
+  outline: 2px solid #D4AF37;
+  outline-offset: 2px;
 }
 
 @layer components {
@@ -93,111 +124,85 @@ body {
     font-variant-numeric: tabular-nums;
   }
   .gx-eyebrow {
-    @apply text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#00C991];
+    @apply text-[11px] font-semibold tracking-[0.06em] text-[#9BAAC2];
     font-family: "JetBrains Mono", monospace;
   }
   .gx-h1 {
-    @apply text-4xl sm:text-5xl lg:text-6xl font-black uppercase leading-[0.92] tracking-tight text-white;
+    @apply text-4xl sm:text-5xl lg:text-6xl font-black uppercase leading-[0.94] tracking-tight text-[#F2F5FA];
     font-family: "Barlow Condensed", sans-serif;
-    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
   }
   .gx-h2 {
-    @apply text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-white;
+    @apply text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-[#F2F5FA];
     font-family: "Barlow Condensed", sans-serif;
-    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
   }
   .gx-h3 {
-    @apply text-xl font-bold uppercase tracking-wide text-white;
+    @apply text-lg sm:text-xl font-bold uppercase tracking-wide text-[#F2F5FA];
     font-family: "Barlow Condensed", sans-serif;
   }
 
-  /* Matchday Raised Slate Structural Panel */
+  /* Structural Surface Panel */
   .gx-panel {
-    @apply relative rounded-2xl border p-5 sm:p-6 transition-all duration-300;
+    @apply relative rounded-[10px] border p-5 sm:p-6 transition-colors duration-200;
     border-color: var(--gx-line);
-    background: var(--gx-surface-panel-gradient);
-    box-shadow:
-      0 14px 36px -8px rgba(0, 0, 0, 0.65),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    background: var(--gx-surface-panel);
+    box-shadow: 0 8px 24px rgba(2, 6, 13, 0.45);
   }
   .gx-panel:hover {
-    border-color: rgba(66, 185, 236, 0.28);
-    box-shadow:
-      0 18px 42px -8px rgba(0, 0, 0, 0.75),
-      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    border-color: var(--gx-line-strong);
   }
   .gx-panel-live {
-    border-color: rgba(0, 201, 145, 0.45);
-    background: linear-gradient(160deg, rgba(0, 201, 145, 0.08) 0%, #14243A 45%, #080F1C 100%);
-    box-shadow:
-      0 16px 40px -8px rgba(0, 0, 0, 0.7),
-      inset 0 1px 0 rgba(0, 201, 145, 0.35);
+    border-color: rgba(34, 197, 139, 0.45);
+    background: var(--gx-surface-panel);
+    box-shadow: 0 8px 24px rgba(2, 6, 13, 0.5);
   }
 
-  /* Tactile Metallic Matchday Buttons */
+  /* Executive Buttons */
   .gx-btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold uppercase tracking-[0.12em] transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-40 active:scale-[0.97];
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] px-4 py-2.5 text-xs font-bold uppercase tracking-[0.08em] transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40 active:scale-[0.98];
   }
   .gx-btn-primary {
-    @apply text-slate-950 font-black hover:-translate-y-0.5;
-    background: linear-gradient(135deg, #00E8A8 0%, #00C991 55%, #00A677 100%);
-    box-shadow:
-      0 6px 18px -2px rgba(0, 201, 145, 0.45),
-      inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    @apply font-black text-[#08111E];
+    background: var(--gx-btn-primary-bg);
+    box-shadow: 0 4px 12px rgba(2, 6, 13, 0.35);
   }
   .gx-btn-primary:hover {
-    background: linear-gradient(135deg, #22f8bb 0%, #00C991 55%, #008f66 100%);
-    box-shadow:
-      0 10px 24px -2px rgba(0, 201, 145, 0.6),
-      inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    background: var(--gx-btn-primary-hover);
   }
   .gx-btn-secondary {
-    @apply border border-[#25354B] bg-[#14243A]/80 text-slate-100 hover:border-[#42B9EC]/60 hover:bg-[#14243A] hover:text-white hover:-translate-y-0.5;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    @apply border border-[#2E4A73] bg-[#162742] text-[#F2F5FA] hover:border-[#D4AF37]/60 hover:bg-[#1B3052] hover:text-white;
   }
   .gx-btn-ghost {
-    @apply text-slate-300 hover:bg-white/10 hover:text-white rounded-xl;
+    @apply text-[#9BAAC2] hover:bg-[#162742] hover:text-[#F2F5FA] rounded-[10px];
   }
   .gx-btn-danger {
-    @apply border border-red-500/45 bg-red-500/10 text-red-200 hover:bg-red-500/20 hover:text-white;
+    @apply border border-[#E5534B]/45 bg-[#E5534B]/15 text-[#FCA5A5] hover:bg-[#E5534B]/25 hover:text-white;
   }
   .gx-btn-gold {
-    @apply text-slate-950 font-black hover:-translate-y-0.5;
-    background: linear-gradient(135deg, #F3CA5A 0%, #E5B63F 58%, #C79727 100%);
-    box-shadow:
-      0 6px 18px -2px rgba(229, 182, 63, 0.42),
-      inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  }
-  .gx-btn-gold:hover {
-    background: linear-gradient(135deg, #fcd97a 0%, #E5B63F 58%, #ad801c 100%);
-    box-shadow:
-      0 10px 24px -2px rgba(229, 182, 63, 0.58),
-      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    @apply font-black text-[#08111E] bg-[#D4AF37] hover:bg-[#E8C766];
+    box-shadow: 0 4px 12px rgba(2, 6, 13, 0.35);
   }
 
-  /* High-Contrast Precise Glass Inputs & Chips */
+  /* Precision Inputs & Chips */
   .gx-input {
-    @apply w-full rounded-xl border border-[#25354B] bg-[#080F1C] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition-all focus:border-[#00C991] focus:ring-2 focus:ring-[#00C991]/25;
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+    @apply w-full rounded-[10px] border border-[#1E3250] bg-[#050B14] px-3.5 py-2.5 text-sm text-[#F2F5FA] placeholder:text-[#6B7E9B] outline-none transition-colors focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/25;
   }
   .gx-label {
-    @apply mb-1.5 block text-[11px] font-bold uppercase tracking-[0.14em] text-slate-300;
+    @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9BAAC2];
   }
   .gx-chip {
-    @apply inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.12em];
+    @apply inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em];
     font-family: "JetBrains Mono", monospace;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
   }
 
   /* Broadcast Data Tables */
   .gx-table th {
-    @apply border-b border-[#25354B] bg-[#0E1A2C] px-3.5 py-2.5 text-left text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400;
+    @apply border-b border-[#1E3250] bg-[#050B14] px-3.5 py-2.5 text-left text-[10px] font-bold uppercase tracking-[0.1em] text-[#9BAAC2];
   }
   .gx-table td {
-    @apply border-b border-white/[0.05] px-3.5 py-3 text-sm text-slate-100;
+    @apply border-b border-[#1E3250]/60 px-3.5 py-3 text-sm text-[#F2F5FA];
   }
   .gx-table tr {
-    @apply transition-colors hover:bg-[#00C991]/[0.05];
+    @apply transition-colors hover:bg-[#162742]/60;
   }
 }
 
@@ -283,39 +288,29 @@ body {
 
 /* Matchday Broadcast Scoreboard & Card Bezels */
 .gx-scoreboard-box {
-  background: linear-gradient(180deg, rgba(20, 36, 58, 0.95) 0%, rgba(8, 15, 28, 0.98) 100%);
-  border: 1px solid #25354B;
-  box-shadow: 
-    0 16px 36px -6px rgba(0, 0, 0, 0.75),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  background: #0F1C30;
+  border: 1px solid #1E3250;
+  box-shadow: 0 8px 24px rgba(2, 6, 13, 0.45);
 }
 
 .gx-card-bezel {
-  box-shadow:
-    0 12px 30px -4px rgba(0, 0, 0, 0.75),
-    inset 0 1px 1px rgba(255, 255, 255, 0.16),
-    inset 0 -1px 1px rgba(0, 0, 0, 0.5);
+  border: 1px solid #1E3250;
+  box-shadow: 0 8px 24px rgba(2, 6, 13, 0.45);
 }
 
 .gx-gold-rim {
-  border: 1.5px solid rgba(229, 182, 63, 0.65);
-  box-shadow: 
-    0 0 18px rgba(229, 182, 63, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(212, 175, 55, 0.65);
+  box-shadow: 0 8px 24px rgba(2, 6, 13, 0.45);
 }
 
 .gx-emerald-rim {
-  border: 1.5px solid rgba(0, 201, 145, 0.6);
-  box-shadow: 
-    0 0 18px rgba(0, 201, 145, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(34, 197, 139, 0.55);
+  box-shadow: 0 8px 24px rgba(2, 6, 13, 0.45);
 }
 
 .gx-pitch-rim {
-  border: 1.5px solid rgba(66, 185, 236, 0.6);
-  box-shadow: 
-    0 0 18px rgba(66, 185, 236, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(78, 141, 245, 0.55);
+  box-shadow: 0 8px 24px rgba(2, 6, 13, 0.45);
 }
 
 .gx-noise::after {
@@ -338,7 +333,7 @@ body {
   }
 }
 .gx-rise {
-  animation: gx-rise 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: gx-rise 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes gx-pulse {
@@ -357,18 +352,30 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .gx-rise,
-  .gx-live-dot {
-    animation: none;
+  .gx-live-dot,
+  .gx-holographic-foil,
+  .gx-gold-shimmer::after {
+    animation: none !important;
   }
 }
 
+.gx-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #2E4A73 #050B14;
+}
 .gx-scroll::-webkit-scrollbar {
   height: 6px;
   width: 6px;
 }
+.gx-scroll::-webkit-scrollbar-track {
+  background: #050B14;
+}
 .gx-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+  background: #2E4A73;
   border-radius: 999px;
+}
+.gx-scroll::-webkit-scrollbar-thumb:hover {
+  background: #D4AF37;
 }
 
 /* GTEX public advertising surfaces */
@@ -379,21 +386,19 @@ body {
   left: 0;
   right: 0;
   padding: 9px clamp(10px, 2.2vw, 32px);
-  background: linear-gradient(180deg, rgba(8, 15, 28, 0.98), rgba(8, 15, 28, 0.94));
-  border-bottom: 1px solid rgba(0, 201, 145, 0.3);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+  background: rgba(8, 17, 30, 0.96);
+  border-bottom: 1px solid #1E3250;
+  box-shadow: 0 8px 24px rgba(2, 6, 13, 0.45);
   backdrop-filter: blur(18px);
 }
 .gx-ad-unit {
   position: relative;
   isolation: isolate;
-  color: #f8fafc;
-  border: 1px solid rgba(0, 201, 145, 0.45);
-  border-radius: 15px;
-  background:
-    radial-gradient(ellipse at 0% 50%, rgba(0, 201, 145, 0.14), transparent 38%),
-    linear-gradient(110deg, #080F1C 0%, #14243A 48%, #1B2B44 100%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.09), 0 0 24px rgba(0, 201, 145, 0.08);
+  color: #F2F5FA;
+  border: 1px solid #2E4A73;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #08111E 0%, #0F1C30 55%, #162742 100%);
+  box-shadow: 0 8px 24px rgba(2, 6, 13, 0.45);
 }
 .gx-ad-unit-rail { min-height: 68px; border-radius: 12px; }
 .gx-ad-active-card, .gx-ad-placeholder {

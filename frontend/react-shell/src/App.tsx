@@ -403,8 +403,22 @@ export default function App() {
                   <Route path="coin-traders" element={<CoinTraders />} />
                   <Route path="inbox" element={<InboxPage />} />
                   <Route path="community" element={<CommunityPage />} />
-                  <Route path="admin" element={<Admin />} />
-                  <Route path="admin/referrals" element={<ReferralAdmin />} />
+                  <Route
+                    path="admin"
+                    element={
+                      <AdminRouteGuard>
+                        <Admin />
+                      </AdminRouteGuard>
+                    }
+                  />
+                  <Route
+                    path="admin/referrals"
+                    element={
+                      <AdminRouteGuard>
+                        <ReferralAdmin />
+                      </AdminRouteGuard>
+                    }
+                  />
                   <Route
                     path="admin/advertising"
                     element={

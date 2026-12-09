@@ -3,12 +3,12 @@ import { Flag, Brain, Users, Award, TrendingUp, Shield, Flame } from "lucide-rea
 
 export const WiderUniverseSection: React.FC = () => {
   return (
-    <section id="universe" className="border-b border-[#22385A] bg-[#0B1626] py-20 sm:py-28">
+    <section id="universe" className="border-b border-[#1E3250] bg-[#08111E] py-20 sm:py-28">
       <div className="mx-auto max-w-[1440px] px-6 sm:px-12">
         {/* Section Masthead */}
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="h-2 w-2 rounded-full bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]"></span>
+            <span className="h-2 w-2 rounded-full bg-[#4E8DF5]"></span>
             <p className="font-['Barlow_Condensed'] text-xs font-bold uppercase tracking-[0.2em] text-[#38BDF8]">
               The Wider Football Universe
             </p>
@@ -24,7 +24,7 @@ export const WiderUniverseSection: React.FC = () => {
         {/* 3 Universe Cards */}
         <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
           {/* Rentals Card */}
-          <div className="flex flex-col justify-between rounded-2xl border border-[#22385A] bg-[#13233A] p-6 sm:p-8">
+          <div className="flex flex-col justify-between rounded-2xl border border-[#1E3250] bg-[#0F1C30] p-6 sm:p-8">
             <div>
               <span className="flex w-fit items-center gap-1.5 rounded bg-[#38BDF8]/15 px-2.5 py-1 font-['Barlow_Condensed'] text-xs font-bold uppercase text-[#38BDF8] border border-[#38BDF8]/30">
                 <Flag size={13} />
@@ -39,7 +39,7 @@ export const WiderUniverseSection: React.FC = () => {
               </p>
             </div>
 
-            <div className="mt-6 space-y-2 rounded-xl border border-[#22385A] bg-[#0B1626]/70 p-4 text-xs text-[#9AA7BD]">
+            <div className="mt-6 space-y-2 rounded-xl border border-[#1E3250] bg-[#08111E]/70 p-4 text-xs text-[#9AA7BD]">
               <div className="flex items-center gap-2">
                 <Award size={14} className="text-[#36E38A]" />
                 <span>Direct rental fee credited to owner ledger</span>
@@ -56,7 +56,7 @@ export const WiderUniverseSection: React.FC = () => {
           </div>
 
           {/* Manager Marketplace Card */}
-          <div className="flex flex-col justify-between rounded-2xl border border-[#22385A] bg-[#13233A] p-6 sm:p-8">
+          <div className="flex flex-col justify-between rounded-2xl border border-[#1E3250] bg-[#0F1C30] p-6 sm:p-8">
             <div>
               <span className="flex w-fit items-center gap-1.5 rounded bg-[#D4AF37]/15 px-2.5 py-1 font-['Barlow_Condensed'] text-xs font-bold uppercase text-[#D4AF37] border border-[#D4AF37]/30">
                 <Brain size={13} />
@@ -71,7 +71,7 @@ export const WiderUniverseSection: React.FC = () => {
               </p>
             </div>
 
-            <div className="mt-6 space-y-2 rounded-xl border border-[#22385A] bg-[#0B1626]/70 p-4 text-xs text-[#9AA7BD]">
+            <div className="mt-6 space-y-2 rounded-xl border border-[#1E3250] bg-[#08111E]/70 p-4 text-xs text-[#9AA7BD]">
               <div className="flex items-center gap-2">
                 <Flame size={14} className="text-[#D4AF37]" />
                 <span>Gegenpress: +12% high-turnover recoveries</span>
@@ -88,7 +88,7 @@ export const WiderUniverseSection: React.FC = () => {
           </div>
 
           {/* Living Fan Culture */}
-          <div className="flex flex-col justify-between rounded-2xl border border-[#22385A] bg-[#13233A] p-6 sm:p-8">
+          <div className="flex flex-col justify-between rounded-2xl border border-[#1E3250] bg-[#0F1C30] p-6 sm:p-8">
             <div>
               <span className="flex w-fit items-center gap-1.5 rounded bg-[#36E38A]/15 px-2.5 py-1 font-['Barlow_Condensed'] text-xs font-bold uppercase text-[#36E38A] border border-[#36E38A]/30">
                 <Users size={13} />
@@ -103,14 +103,14 @@ export const WiderUniverseSection: React.FC = () => {
               </p>
             </div>
 
-            <div className="mt-6 space-y-2 rounded-xl border border-[#22385A] bg-[#0B1626]/70 p-4 text-xs text-[#9AA7BD]">
+            <div className="mt-6 space-y-2 rounded-xl border border-[#1E3250] bg-[#08111E]/70 p-4 text-xs text-[#9AA7BD]">
               <div className="flex items-center gap-2">
                 <Flame size={14} className="text-[#36E38A]" />
                 <span>10% stadium atmosphere boost for high tribe activity</span>
               </div>
               <div className="flex items-center gap-2">
                 <Award size={14} className="text-[#D4AF37]" />
-                <span>Non-withdrawable FNC Fan Coin gifting economy</span>
+                <span>Non-withdrawable FAN Coin gifting economy</span>
               </div>
               <div className="flex items-center gap-2">
                 <Users size={14} className="text-[#38BDF8]" />

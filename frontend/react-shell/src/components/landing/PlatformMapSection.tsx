@@ -69,7 +69,7 @@ export const PlatformMapSection: React.FC = () => {
   ];
 
   return (
-    <section id="platform" className="border-b border-[#22385A] bg-[#081120] py-20 sm:py-28">
+    <section id="platform" className="border-b border-[#1E3250] bg-[#08111E] py-20 sm:py-28">
       <div className="mx-auto max-w-[1440px] px-6 sm:px-12">
         {/* Eyebrow */}
         <p className="font-['Barlow_Condensed'] text-xs font-bold uppercase tracking-[0.2em] text-[#36E38A]">
@@ -98,8 +98,8 @@ export const PlatformMapSection: React.FC = () => {
                 key={pillar.id}
                 className={`group relative flex flex-col justify-between rounded-xl border p-6 transition-all duration-300 ${
                   pillar.featured
-                    ? "border-emerald-500/40 bg-gradient-to-br from-[#13233A] to-[#0E1C30] md:col-span-2 lg:col-span-1 shadow-[0_4px_24px_rgba(54,227,138,0.08)]"
-                    : "border-[#22385A] bg-[#13233A]/70 hover:border-[#D4AF37]/50 hover:bg-[#13233A]"
+                    ? "border-[#22C58B]/40 bg-[#0F1C30] md:col-span-2 lg:col-span-1"
+                    : "border-[#1E3250] bg-[#0F1C30]/70 hover:border-[#D4AF37]/50 hover:bg-[#0F1C30]"
                 }`}
               >
                 <div>
@@ -128,7 +128,7 @@ export const PlatformMapSection: React.FC = () => {
                   <p className="mt-2 text-sm leading-relaxed text-[#9AA7BD]">{pillar.body}</p>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-[#22385A]/50">
+                <div className="mt-6 pt-4 border-t border-[#1E3250]/50">
                   <div className="flex items-center text-xs font-bold uppercase tracking-wider text-[#9AA7BD] group-hover:text-white">
                     <span>Explore pillar</span>
                     <ArrowRight
@@ -146,7 +146,7 @@ export const PlatformMapSection: React.FC = () => {
         <div className="mt-10">
           <Link
             to="/signup"
-            className="inline-flex items-center gap-2 rounded-lg border border-[#22385A] bg-[#13233A] px-6 py-3 font-['Barlow_Condensed'] text-sm font-bold uppercase tracking-wider text-[#F2F4F8] transition-colors hover:border-[#D4AF37] hover:bg-[#1A2E4A]"
+            className="inline-flex items-center gap-2 rounded-lg border border-[#1E3250] bg-[#0F1C30] px-6 py-3 font-['Barlow_Condensed'] text-sm font-bold uppercase tracking-wider text-[#F2F4F8] transition-colors hover:border-[#D4AF37] hover:bg-[#1A2E4A]"
           >
             <span>Start your GTEX story</span>
             <ArrowRight size={16} className="text-[#D4AF37]" />

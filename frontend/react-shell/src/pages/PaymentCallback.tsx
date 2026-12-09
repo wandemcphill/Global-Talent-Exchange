@@ -28,7 +28,7 @@ export default function PaymentCallback() {
       .catch(() => setMsg("We could not verify this payment. If you were charged, contact support with your reference."));
   }, [params]);
   return (
-    <div data-testid="payment-callback-page" className="flex min-h-screen items-center justify-center bg-[#070B11]">
+    <div data-testid="payment-callback-page" className="flex min-h-screen items-center justify-center bg-[#08111E] text-[#F2F5FA]">
       <Loading label={msg} />
     </div>
   );
