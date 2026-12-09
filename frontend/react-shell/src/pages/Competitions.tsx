@@ -32,25 +32,25 @@ function CompCard({ c, clubId }: any) {
   return (
     <div
       data-testid={`competition-card-${c.id}`}
-      className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-gtex-graphite bg-gtex-slate/90 p-5 shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-gtex-emerald/60 hover:shadow-2xl"
+      className="group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-lg border border-[#162638] bg-[#07111c] p-4 sm:p-5 transition-colors hover:border-[#34d399]/50"
     >
       {/* Top Arena Header */}
       <div>
-        <div className="flex items-center justify-between gap-2 border-b border-white/5 pb-3">
+        <div className="flex items-center justify-between gap-2 border-b border-[#162638] pb-3">
           <div className="flex flex-wrap gap-1.5">
             <Chip tone={c.host_type === "gtex" ? "emerald" : "cyan"}>
               {c.host_type === "gtex" ? "GTEX Major" : "Community Cup"}
             </Chip>
             <Chip>{c.format?.toUpperCase()}</Chip>
-            <Chip>Free entry</Chip>
+            <Chip tone="emerald">Free entry</Chip>
           </div>
           <span
-            className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${
+            className={`rounded border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
               c.status === "open"
-                ? "border border-amber-400/40 bg-amber-400/10 text-amber-300"
+                ? "border-[#d4a24c]/40 bg-[#d4a24c]/10 text-[#d4a24c]"
                 : c.status === "running"
-                  ? "border border-emerald-400/40 bg-emerald-400/10 text-emerald-300 animate-pulse"
-                  : "border border-slate-700 bg-slate-800 text-slate-400"
+                  ? "border-[#34d399]/40 bg-[#34d399]/10 text-[#34d399]"
+                  : "border-[#162638] bg-[#050c15] text-slate-400"
             }`}
           >
             {c.status}
@@ -58,36 +58,36 @@ function CompCard({ c, clubId }: any) {
         </div>
 
         <div className="mt-3 flex items-start gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-gtex-midnight text-amber-300 shadow-inner">
-            <Trophy size={18} />
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-md border border-[#162638] bg-[#050c15] text-[#d4a24c]">
+            <Trophy size={16} />
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="gx-display text-lg font-bold uppercase tracking-tight text-white group-hover:text-emerald-300 transition-colors truncate">
+            <h3 className="gx-display truncate text-base font-bold uppercase tracking-tight text-white transition-colors group-hover:text-[#34d399]">
               {c.name}
             </h3>
-            <p className="text-xs text-slate-400 line-clamp-2 mt-0.5 leading-relaxed">
+            <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-slate-400">
               {c.description}
             </p>
           </div>
         </div>
 
         {/* Prize & Entrant Metrics */}
-        <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-white/5 bg-gtex-midnight/70 p-3 text-center">
-          <div>
-            <p className="text-[10px] uppercase font-bold tracking-wider text-slate-500">Entry</p>
-            <p className="gx-mono text-xs font-bold text-white mt-0.5">FREE</p>
+        <div className="mt-4 grid grid-cols-3 divide-x divide-[#162638] rounded-md border border-[#162638] bg-[#050c15] text-center">
+          <div className="px-2 py-2.5">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Entry</p>
+            <p className="gx-mono tabular-nums mt-0.5 text-xs font-bold text-[#34d399]">FREE</p>
           </div>
-          <div>
-            <p className="text-[10px] uppercase font-bold tracking-wider text-slate-500">
+          <div className="px-2 py-2.5">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
               Prize Pool
             </p>
-            <p className="gx-mono text-xs font-black text-amber-300 mt-0.5">
+            <p className="gx-mono tabular-nums mt-0.5 text-xs font-bold text-[#d4a24c]">
               <Coin amount={c.prize_pool} />
             </p>
           </div>
-          <div>
-            <p className="text-[10px] uppercase font-bold tracking-wider text-slate-500">Bracket</p>
-            <p className="gx-mono text-xs font-bold text-slate-300 mt-0.5">
+          <div className="px-2 py-2.5">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Bracket</p>
+            <p className="gx-mono tabular-nums mt-0.5 text-xs font-bold text-slate-200">
               {c.entrants}/{c.max_clubs}
             </p>
           </div>
@@ -95,9 +95,9 @@ function CompCard({ c, clubId }: any) {
 
         {/* Capacity Bar */}
         <div className="mt-2.5">
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+          <div className="h-1.5 w-full overflow-hidden rounded-sm border border-[#162638] bg-[#050c15]">
             <div
-              className="h-full bg-gradient-to-r from-emerald-500 to-amber-400 transition-all duration-500"
+              className="h-full bg-[#34d399] transition-all duration-500"
               style={{ width: `${fillPct}%` }}
             />
           </div>
@@ -105,16 +105,16 @@ function CompCard({ c, clubId }: any) {
 
         {c.invite_code && (
           <p
-            className="gx-mono mt-3 rounded bg-white/5 px-2 py-1 text-center text-xs text-cyan-300"
+            className="gx-mono tabular-nums mt-3 rounded border border-[#162638] bg-[#050c15] px-2.5 py-1.5 text-center text-xs text-cyan-300"
             data-testid={`invite-code-${c.id}`}
           >
-            Invite Code: <b className="text-white tracking-widest">{c.invite_code}</b>
+            Invite Code: <b className="tracking-widest text-white">{c.invite_code}</b>
           </p>
         )}
       </div>
 
       {/* Action Footer */}
-      <div className="mt-5 flex gap-2">
+      <div className="mt-4 flex gap-2 border-t border-[#162638] pt-3">
         <Link
           to={`/app/competitions/${c.id}`}
           className="gx-btn gx-btn-secondary flex-1 text-xs"
@@ -124,7 +124,7 @@ function CompCard({ c, clubId }: any) {
         </Link>
         {c.status === "open" && !entered && (
           <Btn
-            className="flex-1 text-xs font-black uppercase tracking-wider"
+            className="flex-1 text-xs font-bold uppercase tracking-wider"
             disabled={busy || !clubId}
             onClick={enter}
             data-testid={`enter-competition-${c.id}`}
@@ -322,14 +322,14 @@ function HostForm({
       />
       {opponents.length > 0 && (
         <div
-          className="md:col-span-4 rounded border border-white/10 bg-black/40"
+          className="divide-y divide-[#162638] overflow-hidden rounded-md border border-[#162638] bg-[#050c15] md:col-span-4"
           data-testid="host-opponent-results"
         >
           {opponents.map((club) => (
             <button
               type="button"
               key={club.id}
-              className="block w-full px-3 py-2 text-left text-sm text-white hover:bg-white/5"
+              className="block w-full px-3 py-2 text-left text-sm text-white hover:bg-[#07111c]"
               onClick={() => {
                 setOpponent(club);
                 setOpponentQuery(club.club_name);
@@ -401,7 +401,7 @@ function HostForm({
       />
       <input
         data-testid="host-prize-input"
-        className="gx-input"
+        className="gx-input gx-mono tabular-nums"
         type="number"
         min="0"
         placeholder="Winner purse"
@@ -613,7 +613,9 @@ function QuickMatchmakingDesk({ activeClub }: { activeClub: any }) {
           </p>
           <div className="flex flex-wrap gap-2 text-xs">
             <Chip tone="emerald">Entry is free</Chip>
-            <Chip tone="gold">Wins: {entitlement?.wins_count ?? 0}</Chip>
+            <Chip tone="gold">
+              <span className="gx-mono tabular-nums">Wins: {entitlement?.wins_count ?? 0}</span>
+            </Chip>
           </div>
         </div>
 
@@ -653,27 +655,33 @@ function QuickMatchmakingDesk({ activeClub }: { activeClub: any }) {
 
       {lastMatch && (
         <div
-          className="mt-4 space-y-4 rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-4 text-xs"
+          className="mt-4 space-y-4 rounded-lg border border-[#162638] border-l-2 border-l-[#34d399] bg-[#050c15] p-4 text-xs"
           data-testid="quick-game-result-banner"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="font-bold text-white text-sm">
+                <p className="text-sm font-bold text-white">
                   {activeClub?.club_name} vs. {lastMatch.opponent?.club_name} (
                   {lastMatch.opponent?.region})
                 </p>
                 {isAlreadySimulated && <Chip tone="slate">Simulated · Full Time</Chip>}
               </div>
-              <p className="text-slate-300 mt-0.5">
+              <p className="mt-0.5 text-slate-300">
                 {lastMatch.match_context?.tactical_story} · Compatibility{" "}
-                {lastMatch.match_context?.tactical_compatibility_score}% · Difficulty:{" "}
-                <b className="uppercase text-amber-300">
+                <span className="gx-mono tabular-nums font-semibold text-white">
+                  {lastMatch.match_context?.tactical_compatibility_score}%
+                </span>{" "}
+                · Difficulty:{" "}
+                <b className="uppercase text-[#d4a24c]">
                   {lastMatch.match_context?.expected_difficulty}
                 </b>
               </p>
               {isAlreadySimulated && finalHomeScore != null && finalAwayScore != null && (
-                <p className="text-emerald-300 font-bold mt-1.5 text-sm" data-testid="quick-game-final-score">
+                <p
+                  className="gx-mono tabular-nums mt-1.5 text-sm font-bold text-[#34d399]"
+                  data-testid="quick-game-final-score"
+                >
                   Final Score: {activeClub?.club_name} {finalHomeScore} – {finalAwayScore}{" "}
                   {lastMatch.opponent?.club_name}
                   {finalResult ? ` (${label(finalResult)})` : ""}
@@ -780,32 +788,40 @@ function GlobalLeaderboardPanel({
       title="Global Leaderboards & Club Prestige Ranking"
       testid="global-leaderboard-panel"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
           {season && (
             <>
               <Chip tone="emerald">{label(season.status)}</Chip>
-              <span>
+              <span className="gx-mono tabular-nums">
                 Days Remaining: <b className="text-white">{season.days_remaining}d</b>
               </span>
-              <span>
+              <span className="gx-mono tabular-nums">
                 Default ELO: <b className="text-white">{season.default_rating}</b>
               </span>
             </>
           )}
         </div>
-        <div className="flex gap-2">
+        <div className="inline-flex gap-1 rounded-lg border border-[#162638] bg-[#050c15] p-1">
           <button
             type="button"
             onClick={() => setBoardScope("global")}
-            className={`gx-btn ${boardScope === "global" ? "gx-btn-primary" : "gx-btn-ghost"} text-xs`}
+            className={`gx-mono tabular-nums inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold transition-colors ${
+              boardScope === "global"
+                ? "bg-[#34d399] text-[#050c15]"
+                : "text-slate-400 hover:text-white"
+            }`}
           >
             <Globe size={13} /> ELO Ranking ({entries.length})
           </button>
           <button
             type="button"
             onClick={() => setBoardScope("clubs")}
-            className={`gx-btn ${boardScope === "clubs" ? "gx-btn-primary" : "gx-btn-ghost"} text-xs`}
+            className={`gx-mono tabular-nums inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold transition-colors ${
+              boardScope === "clubs"
+                ? "bg-[#34d399] text-[#050c15]"
+                : "text-slate-400 hover:text-white"
+            }`}
           >
             <Crown size={13} /> Club Prestige Table ({sortedClubs.length})
           </button>
@@ -813,55 +829,59 @@ function GlobalLeaderboardPanel({
       </div>
 
       {boardScope === "global" && entries.length > 0 ? (
-        <div className="gx-scroll overflow-x-auto">
+        <div className="gx-scroll overflow-x-auto rounded-lg border border-[#162638] bg-[#050c15]">
           <table className="gx-table w-full min-w-[640px]">
             <thead>
-              <tr>
+              <tr className="border-b border-[#162638] bg-[#07111c]">
                 <th>Rank</th>
                 <th>Competitor</th>
                 <th>Tier</th>
-                <th>Rating</th>
-                <th>W-D-L</th>
-                <th>Win Rate</th>
-                <th>Titles</th>
-                <th>Earnings</th>
+                <th className="text-right">Rating</th>
+                <th className="text-right">W-D-L</th>
+                <th className="text-right">Win Rate</th>
+                <th className="text-right">Titles</th>
+                <th className="text-right">Earnings</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-[#162638]">
               {entries.map((row: any) => (
                 <tr key={row.player_id} data-testid={`leaderboard-row-${row.player_id}`}>
-                  <td className="gx-mono font-bold text-amber-300">#{row.rank}</td>
+                  <td className="gx-mono tabular-nums font-bold text-[#d4a24c]">#{row.rank}</td>
                   <td className="font-semibold text-white">{row.display_name}</td>
                   <td>
                     <Chip tone="gold">{label(row.tier)}</Chip>
                   </td>
-                  <td className="gx-mono text-emerald-300">{row.rating}</td>
-                  <td className="gx-mono text-xs">
+                  <td className="gx-mono tabular-nums text-right text-[#34d399]">{row.rating}</td>
+                  <td className="gx-mono tabular-nums text-right text-xs">
                     {row.wins}-{row.draws}-{row.losses}
                   </td>
-                  <td className="gx-mono">{Math.round(Number(row.win_rate || 0) * 100)}%</td>
-                  <td className="gx-mono">{row.tournament_titles}</td>
-                  <td className="gx-mono text-amber-300">{fmt(Number(row.earnings || 0))} GTX</td>
+                  <td className="gx-mono tabular-nums text-right">
+                    {Math.round(Number(row.win_rate || 0) * 100)}%
+                  </td>
+                  <td className="gx-mono tabular-nums text-right">{row.tournament_titles}</td>
+                  <td className="gx-mono tabular-nums text-right text-[#d4a24c]">
+                    {fmt(Number(row.earnings || 0))} GTX
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       ) : (
-        <div className="gx-scroll overflow-x-auto">
+        <div className="gx-scroll overflow-x-auto rounded-lg border border-[#162638] bg-[#050c15]">
           <table className="gx-table w-full min-w-[740px]">
             <thead>
-              <tr>
+              <tr className="border-b border-[#162638] bg-[#07111c]">
                 <th>Rank</th>
                 <th>Club</th>
                 <th>Country</th>
-                <th>Prestige</th>
-                <th>Trophies</th>
+                <th className="text-right">Prestige</th>
+                <th className="text-right">Trophies</th>
                 <th>Group</th>
                 <th className="text-right">Actions</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-[#162638]">
               {sortedClubs.map((c: any, idx: number) => {
                 const cid = c.club_id || c.id;
                 const slug = c.slug || cid;
@@ -874,26 +894,28 @@ function GlobalLeaderboardPanel({
                   );
                 return (
                   <tr key={cid} data-testid={`club-rank-row-${cid}`}>
-                    <td className="gx-mono font-bold text-amber-300">#{idx + 1}</td>
+                    <td className="gx-mono tabular-nums font-bold text-[#d4a24c]">#{idx + 1}</td>
                     <td className="font-semibold text-white">
                       <Link
                         to={`/club/${encodeURIComponent(slug)}`}
-                        className="inline-flex items-center gap-1.5 text-white hover:text-emerald-300 hover:underline"
+                        className="inline-flex items-center gap-1.5 text-white hover:text-[#34d399] hover:underline"
                       >
                         <span>{c.club_name}</span>
                         <ExternalLink size={12} className="text-slate-400" />
                       </Link>
                       {isOwn && (
-                        <span className="ml-2 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase text-emerald-300">
+                        <span className="ml-2 rounded border border-[#34d399]/35 bg-[#34d399]/10 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#34d399]">
                           Your Club
                         </span>
                       )}
                     </td>
                     <td className="text-slate-300">{c.country || c.country_code || "Global"}</td>
-                    <td className="gx-mono text-emerald-300">
+                    <td className="gx-mono tabular-nums text-right text-[#34d399]">
                       {c.prestige == null ? "—" : c.prestige}
                     </td>
-                    <td className="gx-mono text-amber-300">{c.trophies ?? 0}</td>
+                    <td className="gx-mono tabular-nums text-right text-[#d4a24c]">
+                      {c.trophies ?? 0}
+                    </td>
                     <td>
                       {c.multi_club_group ? (
                         <Chip tone="cyan">Multi-Club Group</Chip>
@@ -905,7 +927,7 @@ function GlobalLeaderboardPanel({
                       <div className="inline-flex flex-wrap justify-end gap-1.5">
                         <Link
                           to={`/club/${encodeURIComponent(slug)}`}
-                          className="gx-btn gx-btn-secondary text-[11px] px-2.5 py-1"
+                          className="gx-btn gx-btn-secondary px-2.5 py-1 text-[11px]"
                           data-testid={`view-club-profile-${cid}`}
                         >
                           Profile & Squad
@@ -915,7 +937,7 @@ function GlobalLeaderboardPanel({
                             type="button"
                             disabled={busyClubId === cid}
                             onClick={() => onChallengeClub(c)}
-                            className="gx-btn gx-btn-primary text-[11px] px-2.5 py-1"
+                            className="gx-btn gx-btn-primary px-2.5 py-1 text-[11px]"
                             data-testid={`challenge-club-btn-${cid}`}
                           >
                             {busyClubId === cid ? "Sending…" : "Challenge Match"}
@@ -926,7 +948,7 @@ function GlobalLeaderboardPanel({
                             type="button"
                             disabled={busyClubId === cid}
                             onClick={() => onInviteClub(c)}
-                            className="gx-btn gx-btn-secondary text-[11px] px-2.5 py-1"
+                            className="gx-btn gx-btn-secondary px-2.5 py-1 text-[11px]"
                             data-testid={`invite-club-btn-${cid}`}
                           >
                             Invite to Cup
@@ -1137,23 +1159,23 @@ export default function Competitions() {
     );
   };
   return (
-    <div data-testid="competitions-page" className="space-y-6">
+    <div data-testid="competitions-page" className="min-w-0 space-y-6 overflow-x-hidden">
       <PageHeader
         eyebrow="Competitions"
         title="Where prestige is earned"
         sub={`Entering as ${active?.club_name || "-"} in ${active?.division_name || "Foundation"}. Entry is free. Same-owner clubs can't share a prize-sensitive bracket and are routed apart in knockouts.`}
         action={
           <div
-            className="flex items-center gap-1 rounded-xl border border-white/10 bg-black/40 p-1"
+            className="flex items-center gap-1 rounded-lg border border-[#162638] bg-[#050c15] p-1"
             data-testid="competitions-view-toggle"
           >
             <button
               type="button"
               onClick={() => setModuleView("competitions", "discovery")}
               data-testid="comp-view-discovery"
-              className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+              className={`rounded-md px-2.5 py-1 text-xs font-bold transition-colors ${
                 compView === "discovery"
-                  ? "bg-emerald-500 text-black shadow"
+                  ? "bg-[#34d399] text-[#050c15]"
                   : "text-slate-400 hover:text-white"
               }`}
             >
@@ -1163,9 +1185,9 @@ export default function Competitions() {
               type="button"
               onClick={() => setModuleView("competitions", "table")}
               data-testid="comp-view-table"
-              className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+              className={`rounded-md px-2.5 py-1 text-xs font-bold transition-colors ${
                 compView === "table"
-                  ? "bg-emerald-500 text-black shadow"
+                  ? "bg-[#34d399] text-[#050c15]"
                   : "text-slate-400 hover:text-white"
               }`}
             >
@@ -1175,19 +1197,22 @@ export default function Competitions() {
         }
       />
       <section
-        className="rounded-2xl border border-emerald-400/30 bg-emerald-400/10 p-4 text-sm leading-6 text-slate-100"
+        className="rounded-lg border border-[#162638] border-l-2 border-l-[#34d399] bg-[#07111c] px-4 py-3.5 text-sm leading-6 text-slate-200"
         data-testid="match-start-guide"
       >
-        <p className="font-bold text-white">How a match starts</p>
-        <p className="mt-1">
-          Find Instant Match pairs {active?.club_name || "your club"} with a rival. The club
-          directory lists every owner: Challenge Match sends them the fixture. Entry is free.
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#34d399]">
+          How a match starts
         </p>
-        <div className="mt-3 flex flex-wrap gap-3 text-xs font-bold uppercase tracking-wider">
-          <a href="#play-a-match" className="text-emerald-200 hover:text-white">
+        <p className="mt-1 text-slate-300">
+          Find Instant Match pairs <b className="text-white">{active?.club_name || "your club"}</b>{" "}
+          with a rival. The club directory lists every owner: Challenge Match sends them the
+          fixture. Entry is free.
+        </p>
+        <div className="mt-2.5 flex flex-wrap gap-4 text-xs font-bold uppercase tracking-wider">
+          <a href="#play-a-match" className="text-[#34d399] hover:text-white">
             Instant match
           </a>
-          <a href="#find-clubs" className="text-amber-200 hover:text-white">
+          <a href="#find-clubs" className="text-[#d4a24c] hover:text-white">
             Find clubs
           </a>
         </div>
@@ -1198,7 +1223,7 @@ export default function Competitions() {
         <>
           <div className="flex flex-wrap gap-2" data-testid="competition-search">
             <input
-              className="gx-input min-w-64 flex-1"
+              className="gx-input min-w-0 flex-1 sm:min-w-64"
               placeholder="Find a match by competition, club, or opponent"
               value={fixtureQuery}
               onChange={(e) => setFixtureQuery(e.target.value)}
@@ -1209,16 +1234,23 @@ export default function Competitions() {
           </div>
           {fixtures.length > 0 && (
             <Panel eyebrow="Fixtures" title="Matching matches">
-              {fixtures.map((fixture) => (
-                <Link
-                  key={fixture.id}
-                  to={fixture.route || `/app/match/${fixture.id}`}
-                  className="block rounded border border-white/5 px-3 py-2 text-sm text-white hover:border-emerald-500/40"
-                >
-                  {fixture.home_name} vs {fixture.away_name} · {fixture.competition_name} ·{" "}
-                  {fixture.status}
-                </Link>
-              ))}
+              <div className="divide-y divide-[#162638] overflow-hidden rounded-lg border border-[#162638] bg-[#050c15]">
+                {fixtures.map((fixture) => (
+                  <Link
+                    key={fixture.id}
+                    to={fixture.route || `/app/match/${fixture.id}`}
+                    className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-sm text-white hover:bg-[#07111c]"
+                  >
+                    <span className="font-medium">
+                      {fixture.home_name} vs {fixture.away_name} ·{" "}
+                      <span className="text-slate-400">{fixture.competition_name}</span>
+                    </span>
+                    <span className="gx-mono text-xs uppercase text-[#34d399]">
+                      {fixture.status}
+                    </span>
+                  </Link>
+                ))}
+              </div>
             </Panel>
           )}
           <div id="play-a-match">
@@ -1246,16 +1278,16 @@ export default function Competitions() {
                     <div
                       key={cid}
                       data-testid={`platform-club-card-${cid}`}
-                      className="flex flex-col justify-between rounded-xl border border-white/10 bg-slate-950/75 p-4 shadow-lg transition hover:border-emerald-400/50"
+                      className="flex min-w-0 flex-col justify-between rounded-lg border border-[#162638] bg-[#07111c] p-4 transition-colors hover:border-[#34d399]/45"
                     >
                       <div>
                         <div className="flex items-start justify-between gap-2">
                           <Link
                             to={`/club/${encodeURIComponent(slug)}`}
-                            className="group flex items-center gap-2.5 min-w-0"
+                            className="group flex min-w-0 items-center gap-2.5"
                           >
                             <span
-                              className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/20 text-xs font-black text-white shadow"
+                              className="flex size-9 shrink-0 items-center justify-center rounded-md border border-[#162638] text-xs font-black text-white"
                               style={{ background: c.primary_color || "#0F766E" }}
                             >
                               {String(c.short_name || c.club_name || "FC")
@@ -1263,7 +1295,7 @@ export default function Competitions() {
                                 .toUpperCase()}
                             </span>
                             <div className="min-w-0">
-                              <p className="truncate font-extrabold text-white group-hover:text-emerald-300 group-hover:underline">
+                              <p className="truncate font-bold text-white group-hover:text-[#34d399] group-hover:underline">
                                 {c.club_name}
                               </p>
                               <p className="truncate text-[11px] text-slate-400">
@@ -1279,16 +1311,16 @@ export default function Competitions() {
                           )}
                         </div>
                         <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-300">
-                          <span>
-                            Prestige: <b className="text-emerald-300">{c.prestige ?? "—"}</b>
+                          <span className="gx-mono tabular-nums">
+                            Prestige: <b className="text-[#34d399]">{c.prestige ?? "—"}</b>
                           </span>
                           {c.squad_count != null && (
-                            <span>
+                            <span className="gx-mono tabular-nums">
                               Squad: <b className="text-white">{c.squad_count} players</b>
                             </span>
                           )}
-                          <span>
-                            Trophies: <b className="text-amber-300">{c.trophies ?? 0}</b>
+                          <span className="gx-mono tabular-nums">
+                            Trophies: <b className="text-[#d4a24c]">{c.trophies ?? 0}</b>
                           </span>
                         </div>
                         {c.owner_name && (
@@ -1297,10 +1329,10 @@ export default function Competitions() {
                           </p>
                         )}
                       </div>
-                      <div className="mt-4 flex flex-wrap gap-1.5 border-t border-white/10 pt-3">
+                      <div className="mt-4 flex flex-wrap gap-1.5 border-t border-[#162638] pt-3">
                         <Link
                           to={`/club/${encodeURIComponent(slug)}`}
-                          className="gx-btn gx-btn-secondary flex-1 text-center text-[11px] py-1.5"
+                          className="gx-btn gx-btn-secondary flex-1 py-1.5 text-center text-[11px]"
                           data-testid={`platform-club-view-${cid}`}
                         >
                           View Profile & Squad
@@ -1311,7 +1343,7 @@ export default function Competitions() {
                               type="button"
                               disabled={busyClubId === cid}
                               onClick={() => handleChallengeClub(c)}
-                              className="gx-btn gx-btn-primary text-[11px] px-2.5 py-1.5"
+                              className="gx-btn gx-btn-primary px-2.5 py-1.5 text-[11px]"
                               data-testid={`platform-club-challenge-${cid}`}
                             >
                               {busyClubId === cid ? "Sending…" : "Challenge Match"}
@@ -1320,7 +1352,7 @@ export default function Competitions() {
                               type="button"
                               disabled={busyClubId === cid}
                               onClick={() => handleInviteClubToCompetition(c)}
-                              className="gx-btn gx-btn-secondary text-[11px] px-2.5 py-1.5"
+                              className="gx-btn gx-btn-secondary px-2.5 py-1.5 text-[11px]"
                               data-testid={`platform-club-invite-${cid}`}
                             >
                               Invite to Cup

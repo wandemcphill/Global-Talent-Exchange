@@ -123,14 +123,13 @@ function IdentityStep({ club, onboarding, onDone }: any) {
     }
   };
   return (
-    <Panel eyebrow="Step 1" title={`Confirm ${club.club_name}`} testid="onboarding-identity-step">
-      <div className="mb-5">
+    <Panel eyebrow="Step 1 · Ownership Charter" title={`Confirm ${club.club_name}`} testid="onboarding-identity-step">
+      <div className="mb-6 overflow-hidden rounded-sm border border-amber-500/25 bg-[#060d17]">
         <GtexSceneViewport
           sceneId="club_takeover"
-          compact
-          title={`3D Keys to the Club · ${club.club_name}`}
-          subtitle="Official Founding Charter & Stadium Center-Circle Walkout"
-          badgeText="3D OWNER TAKEOVER"
+          title={`Keys to the Club · ${club.club_name}`}
+          subtitle="Official Founding Charter & Stadium Executive Handover"
+          badgeText="OWNER TAKEOVER"
           clubName={club.club_name}
           subjectName={club.club_name}
           crestUrl={club?.crest_asset_ref || club?.crest_url || club?.identity?.crest_asset_ref}
@@ -143,22 +142,36 @@ function IdentityStep({ club, onboarding, onDone }: any) {
           ]}
         />
       </div>
-      <p className="max-w-xl text-sm text-slate-300">
-        Your club identity is registered. Activating it unlocks a{" "}
-        <b className="text-white">{fmt(launchGrant)} GTX squad-signing grant</b> if you are among
-        the first {fmt(launchGrantLimit)} eligible club owners, plus 1,000 FAN toward staff
-        contracts and gifting. Named staff are paid in Fan Coin, and that grant may not cover every
-        role. You can convert deposited or earned GTEX, or buy more Fan Coin. The GTX grant stays
-        ring-fenced for eligible player signings.
-      </p>
-      <Btn
-        className="mt-6"
-        onClick={activate}
-        disabled={busy}
-        data-testid="onboarding-activate-button"
-      >
-        {busy ? "Activating…" : "Activate club"}
-      </Btn>
+      <div className="grid gap-4 rounded-sm border border-white/10 bg-white/[0.02] p-4 md:grid-cols-[1fr_auto] md:items-center">
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <span className="rounded-sm border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-semibold text-emerald-300">
+              {fmt(launchGrant)} GTX Squad Grant · First {fmt(launchGrantLimit)} Owners
+            </span>
+            <span className="rounded-sm border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-semibold text-amber-300">
+              1,000 FAN Staff &amp; Gifting Reserve
+            </span>
+          </div>
+          <p className="max-w-2xl text-sm leading-relaxed text-slate-300">
+            Your club identity is registered. Activating it unlocks a{" "}
+            <b className="text-white">{fmt(launchGrant)} GTX squad-signing grant</b> if you are
+            among the first {fmt(launchGrantLimit)} eligible club owners, plus 1,000 FAN toward
+            staff contracts and gifting. Named staff are paid in Fan Coin, and that grant may not
+            cover every role. You can convert deposited or earned GTEX, or buy more Fan Coin. The
+            GTX grant stays ring-fenced for eligible player signings.
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-col items-stretch sm:items-end">
+          <Btn
+            className="min-w-[180px]"
+            onClick={activate}
+            disabled={busy}
+            data-testid="onboarding-activate-button"
+          >
+            {busy ? "Activating…" : "Activate club"}
+          </Btn>
+        </div>
+      </div>
     </Panel>
   );
 }

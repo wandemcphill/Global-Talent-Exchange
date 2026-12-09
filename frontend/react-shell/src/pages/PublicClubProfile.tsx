@@ -150,6 +150,7 @@ export type PublicClubDossier = {
   staff: PublicStaffMember[];
   coach_buses: PublicCoachBus[];
   trophies: PublicTrophy[];
+  isLegacyShowroomFallback?: boolean;
 };
 
 function crestSource(reference?: string | null) {
@@ -289,6 +290,7 @@ export default function PublicClubProfile() {
               season: t.year ? String(t.year) : undefined,
               position: t.position,
             })),
+            isLegacyShowroomFallback: true,
           };
         } catch {
           throw err;
@@ -377,11 +379,11 @@ export default function PublicClubProfile() {
       <>
         {clubHead}
         <main
-          className="min-h-screen bg-[#070B11] px-5 py-28 text-center text-slate-400"
+          className="min-h-screen min-w-0 overflow-x-hidden bg-[#050c15] px-5 py-28 text-center text-slate-400"
           data-testid="public-club-loading"
         >
-          <div className="mx-auto mb-4 size-10 animate-spin rounded-full border-2 border-emerald-400 border-t-transparent" />
-          <p className="gx-eyebrow text-emerald-400">GTEX Club Profile Archive</p>
+          <div className="mx-auto mb-4 size-10 animate-spin rounded-full border-2 border-[#00E676] border-t-transparent" />
+          <p className="gx-eyebrow text-[#00E676]">GTEX Club Profile Archive</p>
           <p className="mt-2 text-sm text-slate-300">Loading verified public club dossier…</p>
         </main>
       </>
@@ -397,13 +399,13 @@ export default function PublicClubProfile() {
       : "The public profile service did not return a usable dossier. No simulated data has been substituted.";
     return (
       <main
-        className="flex min-h-screen items-center justify-center bg-[#070B11] px-5 py-16"
+        className="flex min-h-screen min-w-0 items-center justify-center overflow-x-hidden bg-[#050c15] px-5 py-16"
         data-testid="public-club-error"
       >
         {clubHead}
-        <section className="w-full max-w-xl rounded-2xl border border-white/10 bg-slate-900/80 p-8 text-center shadow-2xl backdrop-blur-md">
+        <section className="w-full max-w-xl rounded-lg border border-[#162638] bg-[#07111c] p-8 text-center">
           {isPrivate ? (
-            <Lock className="mx-auto mb-4 text-amber-400" size={38} />
+            <Lock className="mx-auto mb-4 text-[#d4a24c]" size={38} />
           ) : (
             <ShieldCheck className="mx-auto mb-4 text-rose-400" size={38} />
           )}
@@ -439,7 +441,17 @@ export default function PublicClubProfile() {
     trophies,
     dna,
     jerseys,
+    isLegacyShowroomFallback,
   } = data as any;
+  const hasAnyFacilityLevel = [
+    facilities?.training_level,
+    facilities?.academy_level,
+    facilities?.medical_level,
+    facilities?.branding_level,
+    facilities?.youth_recruitment_level,
+    stadium?.level,
+  ].some((v) => v != null);
+  const showFallbackFacilityNotice = Boolean(isLegacyShowroomFallback && !hasAnyFacilityLevel);
   const crest = crestSource(club.crest_url);
   const location = [club.city_name, club.region_name, club.country_code]
     .filter(Boolean)
@@ -456,30 +468,29 @@ export default function PublicClubProfile() {
 
   return (
     <main
-      className="min-h-screen bg-[#070B11] text-slate-200"
+      className="min-h-screen min-w-0 overflow-x-hidden bg-[#050c15] text-slate-200"
       data-testid="public-club-profile-view"
     >
       {clubHead}
       {/* 1. HERO & IDENTITY */}
-      <header className="relative isolate overflow-hidden border-b border-white/10">
+      <header className="relative isolate overflow-hidden border-b border-[#162638] bg-[#07111c]">
         <img
           src="/console/img/showroom/arena_imperiale_stadium.webp"
           alt="GTEX stadium architecture"
-          className="absolute inset-0 -z-20 h-full min-h-[580px] w-full object-cover object-center"
+          className="absolute inset-0 -z-20 h-full min-h-[540px] w-full object-cover object-center opacity-25"
         />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#070B11] via-[#070B11]/92 to-[#070B11]/60" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#070B11] via-transparent to-[#070B11]/60" />
+        <div className="absolute inset-0 -z-10 bg-[#050c15]/80" />
 
-        <div className="mx-auto max-w-[1380px] px-5 pb-16 pt-6 sm:px-8 lg:px-12 lg:pb-20">
-          <nav className="flex items-center justify-between gap-4">
+        <div className="mx-auto max-w-[1380px] px-5 pb-14 pt-6 sm:px-8 lg:px-12 lg:pb-16">
+          <nav className="flex flex-wrap items-center justify-between gap-4 border-b border-[#162638] pb-4">
             <Link
               to="/"
               className="gx-display text-2xl font-black tracking-tight text-white"
               aria-label="GTEX home"
             >
-              GTEX<span className="text-emerald-400">.</span>
+              GTEX<span className="text-[#00E676]">.</span>
             </Link>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               {!isOwnClub && (
                 <>
                   <button
@@ -502,7 +513,7 @@ export default function PublicClubProfile() {
               <button
                 type="button"
                 onClick={handleShare}
-                className="gx-btn gx-btn-secondary text-xs flex items-center gap-1.5"
+                className="gx-btn gx-btn-secondary flex items-center gap-1.5 text-xs"
                 title="Share club profile"
               >
                 <Share2 size={13} />
@@ -510,7 +521,7 @@ export default function PublicClubProfile() {
               </button>
               <Link
                 to={currentUser ? "/app" : "/login"}
-                className="gx-btn gx-btn-primary text-xs flex items-center gap-1.5"
+                className="gx-btn gx-btn-primary flex items-center gap-1.5 text-xs"
               >
                 <span>Enter World</span>
                 <ExternalLink size={13} />
@@ -518,10 +529,10 @@ export default function PublicClubProfile() {
             </div>
           </nav>
 
-          <div className="mt-12 flex max-w-5xl flex-col items-start gap-7 sm:mt-16 sm:flex-row sm:items-end">
+          <div className="mt-10 flex max-w-5xl flex-col items-start gap-6 sm:mt-12 sm:flex-row sm:items-end">
             {/* Crest / Monogram */}
             <div
-              className="flex size-32 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 bg-slate-950/85 p-3 shadow-2xl backdrop-blur-md sm:size-40"
+              className="flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border-2 bg-[#050c15] p-3 sm:size-36"
               style={{ borderColor: primary }}
             >
               {crest && !crestFailed ? (
@@ -540,89 +551,89 @@ export default function PublicClubProfile() {
 
             <div className="min-w-0 flex-1">
               <div className="mb-3 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-0.5 text-xs font-bold text-emerald-300 border border-emerald-500/30">
+                <span className="inline-flex items-center gap-1.5 rounded border border-[#00E676]/35 bg-[#00E676]/10 px-2.5 py-0.5 text-xs font-bold text-[#34d399]">
                   <ShieldCheck size={14} /> Official Public Profile
                 </span>
-                <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-mono text-slate-300">
+                <span className="rounded border border-[#162638] bg-[#050c15] px-2.5 py-0.5 font-mono text-xs text-slate-300">
                   {club.short_name || club.name.slice(0, 4).toUpperCase()}
                 </span>
               </div>
 
-              <h1 className="gx-display max-w-3xl break-words text-4xl font-black uppercase leading-[0.92] tracking-tight text-white sm:text-6xl lg:text-7xl">
+              <h1 className="gx-display max-w-3xl break-words text-4xl font-black uppercase leading-[0.94] tracking-tight text-white sm:text-5xl lg:text-6xl">
                 {club.name}
               </h1>
 
               {club.description && (
-                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300">
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">
                   {club.description}
                 </p>
               )}
 
-              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-300">
+              <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-300 sm:text-sm">
                 {location && (
                   <span className="inline-flex items-center gap-1.5">
-                    <MapPin size={15} className="text-emerald-400" /> {location}
+                    <MapPin size={15} className="text-[#34d399]" /> {location}
                   </span>
                 )}
                 <span
                   className="inline-flex items-center gap-1.5"
                   data-testid="public-club-division"
                 >
-                  <ShieldCheck size={15} className="text-emerald-400" />{" "}
+                  <ShieldCheck size={15} className="text-[#34d399]" />{" "}
                   {club.division_name || "Foundation"}
                 </span>
                 {club.founded_year && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <CalendarDays size={15} className="text-amber-400" /> Founded{" "}
+                  <span className="inline-flex items-center gap-1.5 tabular-nums">
+                    <CalendarDays size={15} className="text-[#d4a24c]" /> Founded{" "}
                     {club.founded_year}
                   </span>
                 )}
                 {stadium?.name && (
                   <span className="inline-flex items-center gap-1.5">
-                    <Building size={15} className="text-cyan-400" /> {stadium.name}
+                    <Building size={15} className="text-slate-400" /> {stadium.name}
                   </span>
                 )}
               </div>
             </div>
           </div>
 
-          {/* KEY METRICS BAR */}
-          <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 max-w-4xl">
-            <div className="border-l-2 border-emerald-400 bg-black/40 px-4 py-3 backdrop-blur-sm rounded-r-lg">
-              <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+          {/* KEY METRICS LEDGER STRIP */}
+          <div className="mt-8 grid max-w-4xl grid-cols-2 divide-y divide-[#162638] rounded-lg border border-[#162638] bg-[#050c15] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+            <div className="border-l-2 border-[#00E676] px-4 py-3.5 sm:border-l-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Senior Squad
               </p>
-              <p className="gx-display mt-0.5 text-2xl font-bold text-white">
+              <p className="gx-mono mt-0.5 text-2xl font-bold text-white tabular-nums">
                 {squad?.player_count || 0}
               </p>
               <p className="text-[11px] text-slate-400">Registered players</p>
             </div>
-            <div className="border-l-2 border-cyan-400 bg-black/40 px-4 py-3 backdrop-blur-sm rounded-r-lg">
-              <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+            <div className="px-4 py-3.5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Academy Talent
               </p>
-              <p className="gx-display mt-0.5 text-2xl font-bold text-white">
-                {academy?.prospect_count || 0}
+              <p className="gx-mono mt-0.5 text-2xl font-bold text-white tabular-nums">
+                {academy?.prospect_count ?? 0}
               </p>
               <p className="text-[11px] text-slate-400">Active prospects</p>
             </div>
-            <div className="border-l-2 border-amber-400 bg-black/40 px-4 py-3 backdrop-blur-sm rounded-r-lg">
-              <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+            <div className="px-4 py-3.5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Trophies & Honours
               </p>
-              <p className="gx-display mt-0.5 text-2xl font-bold text-white">
+              <p className="gx-mono mt-0.5 text-2xl font-bold text-[#d4a24c] tabular-nums">
                 {trophies?.length || 0}
               </p>
               <p className="text-[11px] text-slate-400">Recorded finishes</p>
             </div>
-            <div className="border-l-2 border-purple-400 bg-black/40 px-4 py-3 backdrop-blur-sm rounded-r-lg">
-              <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+            <div className="px-4 py-3.5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Home Ground
               </p>
-              <p className="gx-display mt-0.5 text-2xl font-bold text-white">
+              <p className="gx-mono mt-0.5 text-2xl font-bold text-white tabular-nums">
                 {stadium?.level ? `Level ${stadium.level}` : "Not rated"}
               </p>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-400 tabular-nums">
                 {stadium?.capacity
                   ? `${stadium.capacity.toLocaleString()} seats`
                   : "Capacity unavailable"}
@@ -633,11 +644,11 @@ export default function PublicClubProfile() {
       </header>
 
       {/* 2. PRIVACY NOTICE / HONEST BADGING */}
-      <div className="bg-slate-900/60 border-b border-white/5 py-2.5 px-5 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-[1380px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-400">
+      <div className="border-b border-[#162638] bg-[#07111c] px-5 py-2.5 sm:px-8 lg:px-12">
+        <div className="mx-auto flex max-w-[1380px] flex-col items-start justify-between gap-3 text-xs text-slate-400 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2">
-            <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="font-semibold text-slate-300">Public Dossier:</span>
+            <span className="size-2 shrink-0 rounded-full bg-[#00E676]" />
+            <span className="font-semibold text-slate-200">Public Dossier:</span>
             <span>
               All records shown are approved for public sporting reference. Internal wages, ledgers
               and confidential notes remain sealed.
@@ -645,24 +656,40 @@ export default function PublicClubProfile() {
           </div>
           <div className="flex items-center gap-2">
             <span
-              className="size-3.5 rounded-full border border-white/20"
+              className="size-3.5 rounded-full border border-[#162638]"
               style={{ backgroundColor: primary }}
               title="Primary"
             />
             <span
-              className="size-3.5 rounded-full border border-white/20"
+              className="size-3.5 rounded-full border border-[#162638]"
               style={{ backgroundColor: secondary }}
               title="Secondary"
             />
             <span
-              className="size-3.5 rounded-full border border-white/20"
+              className="size-3.5 rounded-full border border-[#162638]"
               style={{ backgroundColor: accent }}
               title="Accent"
             />
-            <span className="font-mono text-[10px] text-slate-500 uppercase">Colours</span>
+            <span className="font-mono text-[10px] uppercase text-slate-500">Colours</span>
           </div>
         </div>
       </div>
+
+      {showFallbackFacilityNotice && (
+        <div
+          data-testid="legacy-showroom-fallback-notice"
+          className="border-b border-[#d4a24c]/30 bg-[#d4a24c]/10 px-5 py-2.5 sm:px-8 lg:px-12"
+        >
+          <div className="mx-auto flex max-w-[1380px] items-center gap-2 text-xs text-[#f3dfb6]">
+            <ShieldCheck size={14} className="shrink-0 text-[#d4a24c]" />
+            <span>
+              <b className="text-white">Archive Showroom View:</b> Full public profile telemetry is
+              not yet published for this club. Stadium capacity, facility levels, and squad rosters
+              will populate automatically once synced.
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* 3. MAIN CONTENT GRID */}
       <div className="mx-auto max-w-[1380px] px-5 py-12 sm:px-8 lg:px-12 lg:py-16 space-y-16">
@@ -895,19 +922,19 @@ export default function PublicClubProfile() {
           {/* Standout Player Cards */}
           <div className="grid gap-6 md:grid-cols-2">
             {/* Best Player */}
-            <div className="rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-slate-900/60 to-slate-950 p-6 shadow-xl relative overflow-hidden">
+            <div className="relative overflow-hidden rounded-lg border border-[#d4a24c]/35 bg-[#07111c] p-6">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#d4a24c]">
                   <Award size={15} /> Best Player
                 </span>
-                <span className="rounded bg-amber-400/20 px-2 py-0.5 text-[10px] font-mono font-bold text-amber-200 border border-amber-400/30">
+                <span className="rounded border border-[#d4a24c]/35 bg-[#d4a24c]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#d4a24c]">
                   MARQUEE
                 </span>
               </div>
 
               {squad?.best_player ? (
                 <div className="mt-5 flex items-center gap-5">
-                  <div className="size-20 sm:size-24 rounded-2xl bg-slate-900 border-2 border-amber-400/40 overflow-hidden shrink-0 flex items-center justify-center">
+                  <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#d4a24c]/40 bg-[#050c15] sm:size-24">
                     {squad.best_player.portrait_url ? (
                       <img
                         src={squad.best_player.portrait_url}
@@ -915,34 +942,34 @@ export default function PublicClubProfile() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <Users className="text-amber-300/60" size={32} />
+                      <Users className="text-[#d4a24c]/60" size={32} />
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="gx-display text-2xl font-bold text-white uppercase truncate">
+                    <h3 className="gx-display truncate text-2xl font-bold uppercase text-white">
                       {squad.best_player.name}
                     </h3>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="mt-1 text-xs text-slate-400 tabular-nums">
                       {squad.best_player.position} · Age {squad.best_player.age || "—"}
                       {squad.best_player.is_regen && " · Regen Wonderkid"}
                     </p>
                     <div className="mt-3 flex items-center gap-4">
                       {squad.best_player.rating && (
                         <div>
-                          <span className="text-[9px] uppercase font-mono text-slate-400">
+                          <span className="font-mono text-[9px] uppercase text-slate-400">
                             Rating
                           </span>
-                          <p className="gx-mono text-xl font-black text-amber-300">
+                          <p className="gx-mono text-xl font-black text-[#d4a24c] tabular-nums">
                             {squad.best_player.rating}
                           </p>
                         </div>
                       )}
                       {squad.best_player.potential && (
                         <div>
-                          <span className="text-[9px] uppercase font-mono text-slate-400">
+                          <span className="font-mono text-[9px] uppercase text-slate-400">
                             Potential
                           </span>
-                          <p className="gx-mono text-xl font-black text-emerald-400">
+                          <p className="gx-mono text-xl font-black text-[#34d399] tabular-nums">
                             {squad.best_player.potential}
                           </p>
                         </div>
@@ -958,19 +985,19 @@ export default function PublicClubProfile() {
             </div>
 
             {/* Most Promising Player */}
-            <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 via-slate-900/60 to-slate-950 p-6 shadow-xl relative overflow-hidden">
+            <div className="relative overflow-hidden rounded-lg border border-[#00E676]/30 bg-[#07111c] p-6">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#34d399]">
                   <Flame size={15} /> Most Promising
                 </span>
-                <span className="rounded bg-emerald-400/20 px-2 py-0.5 text-[10px] font-mono font-bold text-emerald-200 border border-emerald-400/30">
+                <span className="rounded border border-[#00E676]/30 bg-[#00E676]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#34d399]">
                   PROSPECT
                 </span>
               </div>
 
               {squad?.most_promising_player ? (
                 <div className="mt-5 flex items-center gap-5">
-                  <div className="size-20 sm:size-24 rounded-2xl bg-slate-900 border-2 border-emerald-400/40 overflow-hidden shrink-0 flex items-center justify-center">
+                  <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#00E676]/35 bg-[#050c15] sm:size-24">
                     {squad.most_promising_player.portrait_url ? (
                       <img
                         src={squad.most_promising_player.portrait_url}
@@ -978,14 +1005,14 @@ export default function PublicClubProfile() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <Sparkles className="text-emerald-300/60" size={32} />
+                      <Sparkles className="text-[#34d399]/60" size={32} />
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="gx-display text-2xl font-bold text-white uppercase truncate">
+                    <h3 className="gx-display truncate text-2xl font-bold uppercase text-white">
                       {squad.most_promising_player.name}
                     </h3>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="mt-1 text-xs text-slate-400 tabular-nums">
                       {squad.most_promising_player.position} · Age{" "}
                       {squad.most_promising_player.age || "—"}
                       {squad.most_promising_player.is_regen && " · Regen Pipeline"}
@@ -993,20 +1020,20 @@ export default function PublicClubProfile() {
                     <div className="mt-3 flex items-center gap-4">
                       {squad.most_promising_player.rating && (
                         <div>
-                          <span className="text-[9px] uppercase font-mono text-slate-400">
+                          <span className="font-mono text-[9px] uppercase text-slate-400">
                             Current
                           </span>
-                          <p className="gx-mono text-xl font-black text-slate-200">
+                          <p className="gx-mono text-xl font-black text-slate-200 tabular-nums">
                             {squad.most_promising_player.rating}
                           </p>
                         </div>
                       )}
                       {squad.most_promising_player.potential && (
                         <div>
-                          <span className="text-[9px] uppercase font-mono text-slate-400">
+                          <span className="font-mono text-[9px] uppercase text-slate-400">
                             Ceiling
                           </span>
-                          <p className="gx-mono text-xl font-black text-emerald-300">
+                          <p className="gx-mono text-xl font-black text-[#34d399] tabular-nums">
                             {squad.most_promising_player.potential}
                           </p>
                         </div>
@@ -1209,68 +1236,77 @@ export default function PublicClubProfile() {
             </div>
 
             {/* Facilities Level Matrix */}
-            <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {[
-                {
-                  label: "Training Facility",
-                  level: facilities?.training_level ?? null,
-                  icon: Building,
-                  color: "text-emerald-400",
-                },
-                {
-                  label: "Academy Complex",
-                  level: facilities?.academy_level ?? academy?.level ?? null,
-                  icon: School,
-                  color: "text-amber-400",
-                },
-                {
-                  label: "Medical Centre",
-                  level: facilities?.medical_level ?? null,
-                  icon: Stethoscope,
-                  color: "text-rose-400",
-                },
-                {
-                  label: "Youth Recruitment",
-                  level: facilities?.youth_recruitment_level ?? null,
-                  icon: Globe,
-                  color: "text-cyan-400",
-                },
-                {
-                  label: "Commercial & Branding",
-                  level: facilities?.branding_level ?? null,
-                  icon: Palette,
-                  color: "text-purple-400",
-                },
-                {
-                  label: "Stadium Quality",
-                  level: stadium?.level ?? null,
-                  icon: Building,
-                  color: "text-blue-400",
-                },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className="rounded-xl border border-white/5 bg-black/40 p-4 flex flex-col justify-between"
-                >
-                  <div className="flex items-center justify-between">
-                    <item.icon className={item.color} size={18} />
-                    <span className="gx-mono text-xs font-bold text-slate-400">
-                      {item.level != null ? `L${item.level}/5` : "Unrated"}
-                    </span>
-                  </div>
-                  <div className="mt-4">
-                    <p className="text-[11px] font-bold text-white">{item.label}</p>
-                    <div className="mt-2 flex gap-1">
-                      {[1, 2, 3, 4, 5].map((idx) => (
-                        <div
-                          key={idx}
-                          className={`h-1 flex-1 rounded-full ${item.level != null && idx <= item.level ? "bg-emerald-400" : "bg-white/10"}`}
-                        />
-                      ))}
+            <div className="lg:col-span-8 space-y-3">
+              {showFallbackFacilityNotice && (
+                <div className="rounded-md border border-[#d4a24c]/35 bg-[#050c15] px-4 py-3 text-xs text-slate-300">
+                  <span className="font-bold text-[#d4a24c]">Facility ratings pending sync:</span>{" "}
+                  This dossier is currently loaded from the legacy showroom record, which does not
+                  include granular facility tier telemetry.
+                </div>
+              )}
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {[
+                  {
+                    label: "Training Facility",
+                    level: facilities?.training_level ?? null,
+                    icon: Building,
+                    color: "text-[#34d399]",
+                  },
+                  {
+                    label: "Academy Complex",
+                    level: facilities?.academy_level ?? academy?.level ?? null,
+                    icon: School,
+                    color: "text-[#d4a24c]",
+                  },
+                  {
+                    label: "Medical Centre",
+                    level: facilities?.medical_level ?? null,
+                    icon: Stethoscope,
+                    color: "text-rose-400",
+                  },
+                  {
+                    label: "Youth Recruitment",
+                    level: facilities?.youth_recruitment_level ?? null,
+                    icon: Globe,
+                    color: "text-cyan-400",
+                  },
+                  {
+                    label: "Commercial & Branding",
+                    level: facilities?.branding_level ?? null,
+                    icon: Palette,
+                    color: "text-purple-400",
+                  },
+                  {
+                    label: "Stadium Quality",
+                    level: stadium?.level ?? null,
+                    icon: Building,
+                    color: "text-blue-400",
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.label}
+                    className="flex flex-col justify-between rounded-lg border border-[#162638] bg-[#050c15] p-4"
+                  >
+                    <div className="flex items-center justify-between">
+                      <item.icon className={item.color} size={18} />
+                      <span className="gx-mono text-xs font-bold text-slate-400 tabular-nums">
+                        {item.level != null ? `L${item.level}/5` : "Unrated"}
+                      </span>
+                    </div>
+                    <div className="mt-4">
+                      <p className="text-[11px] font-bold text-white">{item.label}</p>
+                      <div className="mt-2 flex gap-1">
+                        {[1, 2, 3, 4, 5].map((idx) => (
+                          <div
+                            key={idx}
+                            className={`h-1 flex-1 rounded-full ${item.level != null && idx <= item.level ? "bg-[#00E676]" : "bg-[#162638]"}`}
+                          />
+                        ))}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
 
@@ -1351,19 +1387,19 @@ export default function PublicClubProfile() {
 
         {/* SECTION F: OWNER SPOTLIGHT */}
         <section aria-labelledby="owner-heading">
-          <div className="rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/[0.08] via-slate-900/80 to-black p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-2xl">
+          <div className="flex flex-col items-start justify-between gap-6 rounded-lg border border-[#d4a24c]/35 bg-[#07111c] p-6 sm:p-8 md:flex-row md:items-center">
             <div className="flex items-center gap-5">
-              <div className="size-16 sm:size-20 rounded-2xl bg-amber-400/10 border-2 border-amber-400/30 flex items-center justify-center text-amber-300 shrink-0">
+              <div className="flex size-16 shrink-0 items-center justify-center rounded-lg border border-[#d4a24c]/40 bg-[#050c15] text-[#d4a24c] sm:size-20">
                 <Users size={32} />
               </div>
               <div>
-                <p className="text-[10px] uppercase font-bold tracking-wider text-amber-300">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#d4a24c]">
                   Club Ownership
                 </p>
-                <h3 className="gx-display text-2xl sm:text-3xl font-black uppercase text-white mt-0.5">
+                <h3 className="gx-display mt-0.5 text-2xl font-black uppercase text-white sm:text-3xl">
                   {owner?.display_name || "GTEX Club Owner"}
                 </h3>
-                <p className="text-xs text-slate-300 mt-1">
+                <p className="mt-1 text-xs text-slate-300 tabular-nums">
                   Controls {owner?.club_count || 1} verified GTEX club
                   {owner?.club_count === 1 ? "" : "s"} · {owner?.luxury_asset_count || 0} registered
                   personal luxury assets
@@ -1374,10 +1410,10 @@ export default function PublicClubProfile() {
             <div className="flex items-center gap-4">
               {owner?.net_worth && (
                 <div className="text-right">
-                  <span className="text-[10px] uppercase font-bold text-slate-400">
+                  <span className="text-[10px] font-bold uppercase text-slate-400">
                     Owner Net Worth
                   </span>
-                  <p className="gx-mono text-xl font-black text-amber-300">
+                  <p className="gx-mono text-xl font-black text-[#d4a24c] tabular-nums">
                     {formatGtx(owner.net_worth, owner.net_worth_currency || "GTX")}
                   </p>
                 </div>

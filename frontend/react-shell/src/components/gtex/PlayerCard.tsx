@@ -233,9 +233,7 @@ export function PlayerCard(props: PlayerCardProps) {
   const tier = props.tier ? TIERS[props.tier] || tierOf(numRating) : tierOf(numRating);
   const [imgError, setImgError] = useState(false);
   const cardRef = useRef<HTMLElement | null>(null);
-  const [holo, setHolo] = useState<{ rx: number; ry: number; gx: number; gy: number; active: boolean }>({
-    rx: 0,
-    ry: 0,
+  const [holo, setHolo] = useState<{ gx: number; gy: number; active: boolean }>({
     gx: 50,
     gy: 25,
     active: false,
@@ -260,8 +258,6 @@ export function PlayerCard(props: PlayerCardProps) {
     const x = (e.clientX - rect.left) / rect.width;
     const y = (e.clientY - rect.top) / rect.height;
     setHolo({
-      rx: (0.5 - y) * 14,
-      ry: (x - 0.5) * 18,
       gx: Math.round(x * 100),
       gy: Math.round(y * 100),
       active: true,
@@ -269,7 +265,7 @@ export function PlayerCard(props: PlayerCardProps) {
   };
 
   const handleLeave = () => {
-    setHolo({ rx: 0, ry: 0, gx: 50, gy: 25, active: false });
+    setHolo({ gx: 50, gy: 25, active: false });
   };
 
   // Thumbnail variant
@@ -328,11 +324,12 @@ export function PlayerCard(props: PlayerCardProps) {
           }
         }}
         style={{
-          transformStyle: "preserve-3d",
-          transform: `perspective(850px) rotateX(${holo.rx}deg) rotateY(${holo.ry}deg) scale(${holo.active ? 1.02 : 1})`,
-          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.18)",
+          transform: holo.active ? "translateY(-2px) scale(1.01)" : "translateY(0) scale(1)",
+          boxShadow: holo.active
+            ? "inset 0 1px 0 rgba(255,255,255,0.28), 0 14px 32px -12px rgba(0,0,0,0.65)"
+            : "inset 0 1px 0 rgba(255,255,255,0.18)",
         }}
-        className={`group relative flex flex-col overflow-hidden rounded-2xl border ${tier.frame} p-3.5 shadow-xl transition-transform duration-100 ${
+        className={`group relative flex flex-col overflow-hidden rounded-2xl border ${tier.frame} p-3.5 shadow-xl transition-all duration-200 ${
           onClick ? "cursor-pointer" : ""
         } ${className}`}
       >
@@ -438,11 +435,12 @@ export function PlayerCard(props: PlayerCardProps) {
         }
       }}
       style={{
-        transformStyle: "preserve-3d",
-        transform: `perspective(950px) rotateX(${holo.rx}deg) rotateY(${holo.ry}deg) scale(${holo.active ? 1.02 : 1})`,
-        boxShadow: "inset 0 1px 0 rgba(255,255,255,0.22)",
+        transform: holo.active ? "translateY(-3px) scale(1.01)" : "translateY(0) scale(1)",
+        boxShadow: holo.active
+          ? "inset 0 1px 0 rgba(255,255,255,0.34), 0 22px 44px -14px rgba(0,0,0,0.75)"
+          : "inset 0 1px 0 rgba(255,255,255,0.22)",
       }}
-      className={`group relative isolate flex aspect-[5/7.2] w-full max-w-[310px] flex-col overflow-hidden rounded-2xl border-2 ${tier.frame} ${tier.glow} ${bezelClass} p-4 text-white shadow-2xl transition-transform duration-100 ${
+      className={`group relative isolate flex aspect-[5/7.2] w-full max-w-[310px] flex-col overflow-hidden rounded-2xl border-2 ${tier.frame} ${tier.glow} ${bezelClass} p-4 text-white shadow-2xl transition-all duration-200 ${
         onClick ? "cursor-pointer" : ""
       } ${className}`}
     >

@@ -100,14 +100,19 @@ export default function StaffMarket() {
 
   if (!clubId) {
     return (
-      <div className="mx-auto max-w-lg p-8 text-center">
-        <h1 className="text-2xl font-black text-white">Staff market</h1>
-        <p className="mt-2 text-sm text-slate-400">
-          Open a club before you hire a manager, general manager, or physio.
-        </p>
-        <Link to="/app/clubs" className="gx-btn gx-btn-primary mt-4 inline-flex">
-          My clubs
-        </Link>
+      <div className="mx-auto min-w-0 max-w-lg overflow-x-hidden p-6 sm:p-8">
+        <div className="rounded-sm border border-[#162638] bg-[#07111c] p-6 text-center">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4a24c]">
+            Football Operations
+          </p>
+          <h1 className="mt-1 text-2xl font-black text-white">Staff market</h1>
+          <p className="mt-2 text-sm text-slate-400">
+            Open a club before you hire a manager, general manager, or physio.
+          </p>
+          <Link to="/app/clubs" className="gx-btn gx-btn-primary mt-4 inline-flex">
+            My clubs
+          </Link>
+        </div>
       </div>
     );
   }
@@ -116,75 +121,86 @@ export default function StaffMarket() {
   const supply = query.data?.supply;
 
   return (
-    <div className="space-y-5 p-4 md:p-6" data-testid="staff-market-page">
+    <div
+      className="min-w-0 space-y-5 overflow-x-hidden p-4 md:p-6"
+      data-testid="staff-market-page"
+    >
       <PageHeader
-        eyebrow="Club staff"
+        eyebrow="Club staff · recruitment ledger"
         title="Staff market"
         sub="You do not need to know a name. The list is ordered by rating, and recommended people fit the club philosophy. A surname still works."
       />
-      <label className="block">
-        <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-400">
-          Search staff
-        </span>
-        <input
-          className="gx-input w-full"
-          placeholder="Ferguson, Arteta, Chelle, Nigeria"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          data-testid="staff-search-input"
-          autoComplete="off"
-        />
-      </label>
-      <div className="grid gap-3 md:grid-cols-5">
-        <select
-          className="gx-input"
-          value={sort}
-          onChange={(event) => setSort(event.target.value)}
-          data-testid="staff-sort"
+      <div className="space-y-3 rounded-sm border border-[#162638] bg-[#07111c] p-4">
+        <label className="block min-w-0">
+          <span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+            Search staff
+          </span>
+          <input
+            className="gx-input w-full min-w-0"
+            placeholder="Ferguson, Arteta, Chelle, Nigeria"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            data-testid="staff-search-input"
+            autoComplete="off"
+          />
+        </label>
+        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+          <select
+            className="gx-input min-w-0"
+            value={sort}
+            onChange={(event) => setSort(event.target.value)}
+            data-testid="staff-sort"
+          >
+            <option value="rating">Rating</option>
+            <option value="recommended">Recommended for this philosophy</option>
+          </select>
+          <select
+            className="gx-input min-w-0"
+            value={role}
+            onChange={(event) => setRole(event.target.value)}
+            data-testid="staff-role-filter"
+          >
+            {ROLES.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+          <input
+            className="gx-input gx-mono min-w-0 tabular-nums"
+            placeholder="Max wage"
+            type="number"
+            min="0"
+            value={wageMax}
+            onChange={(event) => setWageMax(event.target.value)}
+          />
+          <input
+            className="gx-input min-w-0"
+            placeholder="Tactical style"
+            value={style}
+            onChange={(event) => setStyle(event.target.value)}
+          />
+          <input
+            className="gx-input min-w-0"
+            placeholder="Temperament"
+            value={temperament}
+            onChange={(event) => setTemperament(event.target.value)}
+          />
+        </div>
+        <p
+          className="border-l-2 border-[#d4a24c] pl-3 text-xs text-slate-400"
+          data-testid="staff-supply-note"
         >
-          <option value="rating">Rating</option>
-          <option value="recommended">Recommended for this philosophy</option>
-        </select>
-        <select
-          className="gx-input"
-          value={role}
-          onChange={(event) => setRole(event.target.value)}
-          data-testid="staff-role-filter"
-        >
-          {ROLES.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.label}
-            </option>
-          ))}
-        </select>
-        <input
-          className="gx-input"
-          placeholder="Max wage"
-          type="number"
-          min="0"
-          value={wageMax}
-          onChange={(event) => setWageMax(event.target.value)}
-        />
-        <input
-          className="gx-input"
-          placeholder="Tactical style"
-          value={style}
-          onChange={(event) => setStyle(event.target.value)}
-        />
-        <input
-          className="gx-input"
-          placeholder="Temperament"
-          value={temperament}
-          onChange={(event) => setTemperament(event.target.value)}
-        />
+          {search.trim().length === 1 ? "Type one more letter to search the whole market. " : ""}
+          <span className="gx-mono font-semibold tabular-nums text-white">
+            {query.data?.total_count ?? 0}
+          </span>{" "}
+          people match.
+          {supply
+            ? ` ${supply.general_manager_available} general managers are free to hire. When that number falls under ${supply.general_manager_floor}, new directors enter across foundation, established, and elite wages.`
+            : " Physio is the medical seat."}
+        </p>
       </div>
-      <p className="text-xs text-slate-400" data-testid="staff-supply-note">
-        {search.trim().length === 1 ? "Type one more letter to search the whole market. " : ""}
-        {query.data?.total_count ?? 0} people match.
-        {supply
-          ? ` ${supply.general_manager_available} general managers are free to hire. When that number falls under ${supply.general_manager_floor}, new directors enter across foundation, established, and elite wages.`
-          : " Physio is the medical seat."}
-      </p>
       {query.isLoading ? <Loading label="Opening the staff market..." /> : null}
       {query.isError ? <Empty title="Staff market unavailable" body={errMsg(query.error)} /> : null}
       {!query.isLoading && candidates.length === 0 ? (
@@ -197,50 +213,60 @@ export default function StaffMarket() {
           }
         />
       ) : null}
-      <div className="grid gap-3">
+      <div className="grid gap-2.5">
         {candidates.map((candidate: any) => (
           <article
             key={candidate.profile_id}
-            className="rounded-xl border border-white/10 bg-slate-950/70 p-4"
+            className="min-w-0 rounded-sm border border-[#162638] bg-[#07111c] p-4 transition-colors hover:border-[#1d3345]"
             data-testid={`staff-candidate-${candidate.profile_id}`}
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="flex items-start gap-3">
+              <div className="flex min-w-0 items-start gap-3">
                 {candidate.portrait_url ? (
                   <img
                     src={candidate.portrait_url}
                     alt=""
-                    className="h-14 w-14 rounded-full object-cover bg-slate-800"
+                    className="h-14 w-14 shrink-0 rounded-sm border border-[#1d3345] bg-[#050c15] object-cover"
                   />
                 ) : null}
-                <div>
-                  <h2 className="text-lg font-black text-white">
-                    <span className="mr-2 text-amber-200">{candidate.rating}</span>
-                    {candidate.name}
+                <div className="min-w-0">
+                  <h2 className="flex flex-wrap items-center gap-2 text-base font-black text-white sm:text-lg">
+                    <span className="gx-mono rounded-sm border border-[#d4a24c]/40 bg-[#050c15] px-1.5 py-0.5 text-xs font-black tabular-nums text-[#d4a24c]">
+                      {candidate.rating}
+                    </span>
+                    <span className="truncate">{candidate.name}</span>
                   </h2>
                   {candidate.philosophy_fit ? (
-                    <p className="text-[11px] font-semibold text-cyan-300">{candidate.philosophy_fit}</p>
+                    <p className="mt-0.5 text-[11px] font-semibold text-[#34d399]">
+                      {candidate.philosophy_fit}
+                    </p>
                   ) : null}
-                  <p className="text-xs text-slate-400">
+                  <p className="mt-0.5 text-xs text-slate-400">
                     {candidate.role_label}
                     {candidate.nation ? ` · ${candidate.nation}` : ""}
                     {candidate.preferred_formation ? ` · ${candidate.preferred_formation}` : ""}
-                    {" · "}rating {candidate.rating} · {candidate.style} · {candidate.temperament}
-                  </p>
-                  <p className="mt-1 text-sm text-amber-200">
-                    {coinWithNaira(annualFanCoin(candidate), "FAN")} Fan Coin / year
+                    {" · "}rating{" "}
+                    <span className="gx-mono tabular-nums text-slate-200">{candidate.rating}</span>
                     {" · "}
-                    upfront{" "}
-                    {coinWithNaira(
-                      upfrontFanCoin(annualFanCoin(candidate), Number(years || 3)),
-                      "FAN",
-                    )}{" "}
-                    Fan Coin
+                    {candidate.style} · {candidate.temperament}
+                  </p>
+                  <p className="gx-mono mt-1.5 text-xs font-semibold tabular-nums text-[#d4a24c] sm:text-sm">
+                    {coinWithNaira(annualFanCoin(candidate), "FAN")} Fan Coin / year
+                    <span className="text-slate-500"> · </span>
+                    <span className="text-[#34d399]">
+                      upfront{" "}
+                      {coinWithNaira(
+                        upfrontFanCoin(annualFanCoin(candidate), Number(years || 3)),
+                        "FAN",
+                      )}{" "}
+                      Fan Coin
+                    </span>
                   </p>
                 </div>
               </div>
               <Btn
                 type="button"
+                className="shrink-0"
                 onClick={() => {
                   setOfferFor(candidate.profile_id);
                   setSalary(String(annualFanCoin(candidate)));
@@ -250,25 +276,35 @@ export default function StaffMarket() {
               </Btn>
             </div>
             {offerFor === candidate.profile_id && (
-              <div className="mt-3 flex flex-wrap items-end gap-2">
-                <input
-                  className="gx-input w-36"
-                  type="number"
-                  min="100"
-                  value={salary}
-                  onChange={(event) => setSalary(event.target.value)}
-                />
-                <select
-                  className="gx-input w-28"
-                  value={years}
-                  onChange={(event) => setYears(event.target.value)}
-                >
-                  {[1, 2, 3, 4, 5].map((year) => (
-                    <option key={year} value={year}>
-                      {year} years
-                    </option>
-                  ))}
-                </select>
+              <div className="mt-3 flex flex-wrap items-end gap-2.5 border-t border-[#162638] pt-3">
+                <label className="block min-w-0">
+                  <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Annual Fan Coin
+                  </span>
+                  <input
+                    className="gx-input gx-mono w-36 tabular-nums"
+                    type="number"
+                    min="100"
+                    value={salary}
+                    onChange={(event) => setSalary(event.target.value)}
+                  />
+                </label>
+                <label className="block min-w-0">
+                  <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Contract Term
+                  </span>
+                  <select
+                    className="gx-input gx-mono w-28 tabular-nums"
+                    value={years}
+                    onChange={(event) => setYears(event.target.value)}
+                  >
+                    {[1, 2, 3, 4, 5].map((year) => (
+                      <option key={year} value={year}>
+                        {year} years
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <Btn type="button" onClick={() => hire(candidate)}>
                   Send offer
                 </Btn>

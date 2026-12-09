@@ -57,9 +57,9 @@ const name = (u: any) => u?.display_name || u?.username || "GTEX user";
 function Avatar({ user, size = 8 }: { user: any; size?: number }) {
   const letter = name(user).slice(0, 1).toUpperCase();
   return user?.avatar_url ? (
-    <img src={user.avatar_url} alt="" className={`size-${size} rounded-full object-cover`} />
+    <img src={user.avatar_url} alt="" className={`size-${size} rounded-full border border-[#162638] object-cover`} />
   ) : (
-    <span className={`flex size-${size} shrink-0 items-center justify-center rounded-full bg-[#14243A] text-xs font-black text-[#42B9EC]`}>{letter}</span>
+    <span className={`flex size-${size} shrink-0 items-center justify-center rounded-full border border-[#162638] bg-[#050c15] text-xs font-black text-[#d4a24c]`}>{letter}</span>
   );
 }
 
@@ -115,19 +115,19 @@ function PostCard({ post, onChange, viewerId }: { post: any; onChange: () => voi
   const comp = post.competition_card;
   const player = post.player_card;
   return (
-    <article data-testid={`post-${post.id}`} className="gx-panel overflow-hidden p-4">
+    <article data-testid={`post-${post.id}`} className="min-w-0 overflow-hidden rounded-lg border border-[#162638] bg-[#07111c] p-4">
       <header className="flex flex-wrap items-start gap-3">
         <Avatar user={post.author} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold text-white">
             {name(post.author)} <span className="font-normal text-slate-400">@{post.author?.username}</span>
           </p>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-slate-400 tabular-nums">
             {fmtTime(post.created_at)}
             {post.channel_slug && (
               <>
                 {" · "}
-                <Link className="text-[#42B9EC] hover:underline" to={`/app/community?tab=channels&channel=${post.channel_slug}`}>
+                <Link className="text-[#34d399] hover:underline" to={`/app/community?tab=channels&channel=${post.channel_slug}`}>
                   #{post.channel_slug}
                 </Link>
               </>
@@ -153,23 +153,23 @@ function PostCard({ post, onChange, viewerId }: { post: any; onChange: () => voi
       ) : (
         <>
           {post.title && <h3 className="mt-3 text-base font-extrabold text-white break-words">{post.title}</h3>}
-          <p className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-200">{post.body}</p>
+          <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-200">{post.body}</p>
         </>
       )}
       {Array.isArray(post.tags) && post.tags.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-1.5">
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
           {post.tags.map((tg: string) => (
-            <span key={tg} className="rounded bg-[#14243A] px-2 py-0.5 text-[11px] text-[#42B9EC]">#{tg}</span>
+            <span key={tg} className="rounded border border-[#162638] bg-[#050c15] px-2 py-0.5 text-[11px] text-[#d4a24c]">#{tg}</span>
           ))}
         </div>
       )}
 
       {club && (
-        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-[#25354B] bg-[#0E1A2C] p-3">
-          <Shield size={18} className="text-[#00C991]" />
+        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-md border border-[#162638] bg-[#050c15] p-3">
+          <Shield size={18} className="shrink-0 text-[#00E676]" />
           <div className="min-w-0 flex-1">
             <Link to={`/club/${club.slug}`} className="font-bold text-white hover:underline">{club.club_name}</Link>
-            <p className="text-xs text-slate-400">{[club.city_name, club.country_code].filter(Boolean).join(" · ")} · {club.follower_count} supporters</p>
+            <p className="text-xs text-slate-400 tabular-nums">{[club.city_name, club.country_code].filter(Boolean).join(" · ")} · {club.follower_count} supporters</p>
           </div>
           {viewerId && (
             <Btn
@@ -182,21 +182,21 @@ function PostCard({ post, onChange, viewerId }: { post: any; onChange: () => voi
         </div>
       )}
       {player && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#42B9EC]/30 bg-[#42B9EC]/5 p-3 text-xs text-slate-200">
-          <span>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#162638] bg-[#050c15] p-3 text-xs text-slate-200">
+          <span className="tabular-nums">
             <b className="text-white">{player.name}</b> · {player.position} {player.gsi ? `· GSI ${player.gsi}` : ""}
             {player.is_regen ? " · Academy Regen" : ""}
           </span>
-          <Link to={player.is_regen ? "/app/regen-world" : "/app/market"} className="text-[#42B9EC] font-bold hover:underline">Open Market Profile</Link>
+          <Link to={player.is_regen ? "/app/regen-world" : "/app/market"} className="font-bold text-[#34d399] hover:underline">Open Market Profile</Link>
         </div>
       )}
       {comp && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5B63F]/30 bg-[#E5B63F]/5 p-3 text-xs text-slate-200">
-          <span>
-            <Trophy size={14} className="mr-1 inline text-[#E5B63F]" />
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#d4a24c]/35 bg-[#050c15] p-3 text-xs text-slate-200">
+          <span className="tabular-nums">
+            <Trophy size={14} className="mr-1 inline text-[#d4a24c]" />
             <b>{comp.title}</b> · {comp.current_participants}/{comp.max_participants} slots · free entry · {comp.status}
           </span>
-          <Link to={`/app/community?tab=competitions&competition=${comp.id}`} className="font-bold text-[#E5B63F] hover:underline">
+          <Link to={`/app/community?tab=competitions&competition=${comp.id}`} className="font-bold text-[#d4a24c] hover:underline">
             View & Apply
           </Link>
         </div>
@@ -211,10 +211,13 @@ function PostCard({ post, onChange, viewerId }: { post: any; onChange: () => voi
                   type="button"
                   disabled={!viewerId}
                   onClick={() => act(() => api.post(`/community/posts/${post.id}/vote`, { option_id: o.id }))}
-                  className={`relative w-full overflow-hidden rounded-lg border px-3 py-2 text-left text-sm ${post.poll.viewer_option_id === o.id ? "border-[#00C991]" : "border-[#25354B]"}`}
+                  className={`relative w-full overflow-hidden rounded-md border bg-[#050c15] px-3 py-2 text-left text-sm ${post.poll.viewer_option_id === o.id ? "border-[#00E676]" : "border-[#162638]"}`}
                 >
-                  <span className="absolute inset-y-0 left-0 bg-[#42B9EC]/15" style={{ width: `${pct}%` }} />
-                  <span className="relative">{o.label} <span className="float-right text-slate-400">{pct}% ({o.votes})</span></span>
+                  <span className="absolute inset-y-0 left-0 bg-[#00E676]/15" style={{ width: `${pct}%` }} />
+                  <span className="relative flex items-center justify-between gap-2">
+                    <span className="truncate text-slate-100">{o.label}</span>
+                    <span className="shrink-0 text-xs text-slate-400 tabular-nums gx-mono">{pct}% ({o.votes})</span>
+                  </span>
                 </button>
               </li>
             );
@@ -222,15 +225,15 @@ function PostCard({ post, onChange, viewerId }: { post: any; onChange: () => voi
         </ul>
       )}
 
-      <footer className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-        <button type="button" disabled={!viewerId} className="gx-btn gx-btn-ghost" onClick={() => act(() => api.post(`/community/posts/${post.id}/reactions`, { reaction_type: "like" }))} aria-pressed={post.viewer_reactions?.includes("like")}>
+      <footer className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#162638] pt-2.5 text-xs">
+        <button type="button" disabled={!viewerId} className="gx-btn gx-btn-ghost tabular-nums" onClick={() => act(() => api.post(`/community/posts/${post.id}/reactions`, { reaction_type: "like" }))} aria-pressed={post.viewer_reactions?.includes("like")}>
           <Heart size={13} className={post.viewer_reactions?.includes("like") ? "fill-[#EF4444] text-[#EF4444]" : ""} /> {post.reaction_count}
         </button>
-        <button type="button" className="gx-btn gx-btn-ghost" onClick={() => { setOpen(!open); if (!open && comments === null) loadComments(); }}>
+        <button type="button" className="gx-btn gx-btn-ghost tabular-nums" onClick={() => { setOpen(!open); if (!open && comments === null) loadComments(); }}>
           <MessageCircle size={13} /> {post.comment_count}
         </button>
         <button type="button" disabled={!viewerId} className="gx-btn gx-btn-ghost" onClick={() => act(() => api.post(`/community/posts/${post.id}/bookmark`))} aria-pressed={post.viewer_bookmarked}>
-          <Bookmark size={13} className={post.viewer_bookmarked ? "fill-[#E5B63F] text-[#E5B63F]" : ""} />
+          <Bookmark size={13} className={post.viewer_bookmarked ? "fill-[#d4a24c] text-[#d4a24c]" : ""} />
         </button>
         {viewerId && post.author_user_id !== viewerId && (
           <button type="button" className="gx-btn gx-btn-ghost ml-auto" onClick={() => reportTarget("post", post.id, post.author_user_id)}>
@@ -249,7 +252,7 @@ function PostCard({ post, onChange, viewerId }: { post: any; onChange: () => voi
         )}
       </footer>
       {open && (
-        <div className="mt-3 space-y-2 border-t border-[#25354B] pt-3">
+        <div className="mt-3 space-y-2 border-t border-[#162638] pt-3">
           {(comments || []).map((c) => (
             <p key={c.id} className="text-sm text-slate-200 break-words"><b className="text-white">{name(c.author)}</b> {c.body}</p>
           ))}
@@ -337,7 +340,7 @@ function Composer({ onPosted, clubs }: { onPosted: () => void; clubs: any[] }) {
     }
   };
   return (
-    <form onSubmit={submit} className="gx-panel space-y-2 p-4" data-testid="community-composer">
+    <form onSubmit={submit} className="min-w-0 space-y-2.5 rounded-lg border border-[#162638] bg-[#07111c] p-4" data-testid="community-composer">
       <div className="grid gap-2 sm:grid-cols-2">
         <select className="gx-input" value={type} onChange={(e) => setType(e.target.value)} aria-label="Post type">
           {POST_TYPES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
@@ -353,7 +356,7 @@ function Composer({ onPosted, clubs }: { onPosted: () => void; clubs: any[] }) {
       <textarea className="gx-input min-h-24 w-full" placeholder="Share football thoughts, show off your club, find supporters…" value={body} onChange={(e) => setBody(e.target.value)} maxLength={4000} required />
       {type === "poll" && <textarea className="gx-input w-full" placeholder={"One poll option per line (2–6)"} value={opts} onChange={(e) => setOpts(e.target.value)} />}
       {showAttachments && (
-        <div className="grid gap-2 rounded-xl border border-[#25354B] bg-[#0E1A2C] p-3 sm:grid-cols-2">
+        <div className="grid gap-2 rounded-md border border-[#162638] bg-[#050c15] p-3 sm:grid-cols-2">
           <div>
             <input
               className="gx-input w-full text-xs"
@@ -369,7 +372,7 @@ function Composer({ onPosted, clubs }: { onPosted: () => void; clubs: any[] }) {
                     key={pl.id}
                     type="button"
                     onClick={() => { setPlayerId(pl.id); setPlayerQuery(pl.name); }}
-                    className={`block w-full rounded px-2 py-1 text-left text-xs ${playerId === pl.id ? "bg-[#00C991]/20 text-white" : "bg-slate-950 text-slate-300"}`}
+                    className={`block w-full rounded px-2 py-1 text-left text-xs tabular-nums ${playerId === pl.id ? "bg-[#00E676]/15 text-white" : "bg-[#07111c] text-slate-300"}`}
                   >
                     {pl.name} · {pl.position} {pl.gsi ? `· GSI ${pl.gsi}` : ""} {pl.is_regen ? "(Regen)" : ""}
                   </button>
@@ -398,8 +401,8 @@ function Composer({ onPosted, clubs }: { onPosted: () => void; clubs: any[] }) {
           <input className="gx-input text-xs" placeholder="Tags comma-separated (e.g. tactics, youth)" value={tagsRaw} onChange={(e) => setTagsRaw(e.target.value)} aria-label="Post tags" />
         </div>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <button type="button" onClick={() => setShowAttachments(!showAttachments)} className="text-xs font-semibold text-[#42B9EC] hover:underline">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button type="button" onClick={() => setShowAttachments(!showAttachments)} className="text-xs font-semibold text-[#d4a24c] hover:underline">
           {showAttachments ? "Hide spotlight & attachments" : "+ Attach player, regen, competition or tags"}
         </button>
         <Btn type="submit" disabled={busy || !body.trim()}>Post</Btn>
@@ -420,17 +423,17 @@ function HomeTab({ viewerId, clubs }: { viewerId?: string; clubs: any[] }) {
   useRealtimeTopics(["community:feed"], (ev) => { if (ev.type === "community_post_created") qc.invalidateQueries({ queryKey: ["community-posts"] }); });
   const refresh = () => qc.invalidateQueries({ queryKey: ["community-posts"] });
   return (
-    <div className="space-y-4">
-      {viewerId ? <Composer onPosted={refresh} clubs={clubs} /> : <p className="text-sm text-slate-300"><Link className="underline" to="/auth/login">Sign in</Link> to post and chat. Everyone can read.</p>}
-      <div className="flex flex-wrap gap-2" role="toolbar" aria-label="Feed filters">
+    <div className="min-w-0 space-y-4">
+      {viewerId ? <Composer onPosted={refresh} clubs={clubs} /> : <p className="rounded-lg border border-[#162638] bg-[#07111c] px-4 py-3 text-sm text-slate-300"><Link className="font-semibold text-[#d4a24c] underline" to="/auth/login">Sign in</Link> to post and chat. Everyone can read.</p>}
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#162638] pb-3" role="toolbar" aria-label="Feed filters">
         {["recent", "trending", "top", "recruiting"].map((s) => (
-          <button key={s} type="button" className={`gx-chip ${sort === s ? "border-[#00C991] text-white" : ""}`} onClick={() => setSort(s)}>{s}</button>
+          <button key={s} type="button" className={`gx-chip ${sort === s ? "border-[#00E676] bg-[#00E676]/10 text-white" : "border-[#162638] bg-[#050c15] text-slate-300"}`} onClick={() => setSort(s)}>{s}</button>
         ))}
         <select className="gx-input !py-1 text-xs" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter by type">
           <option value="">All types</option>
           {POST_TYPES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
         </select>
-        {viewerId && <button type="button" className={`gx-chip ${saved ? "border-[#E5B63F] text-white" : ""}`} onClick={() => setSaved(!saved)}>Saved</button>}
+        {viewerId && <button type="button" className={`gx-chip ${saved ? "border-[#d4a24c] bg-[#d4a24c]/10 text-white" : "border-[#162638] bg-[#050c15] text-slate-300"}`} onClick={() => setSaved(!saved)}>Saved</button>}
       </div>
       {q.isLoading ? <Loading label="Loading feed" /> : q.isError ? <Empty title="Feed unavailable" body={errMsg(q.error)} /> : (q.data?.posts || []).length === 0 ? (
         <Empty title="No posts yet" body="Be the first to start a football conversation." />
@@ -554,22 +557,22 @@ function ChannelsTab({ viewerId, isAdmin }: { viewerId?: string; isAdmin?: boole
   };
   const active = (channels.data || []).find((c) => c.slug === slug);
   return (
-    <div className="grid gap-4 md:grid-cols-[230px_1fr]">
-      <div className="space-y-2 min-w-0">
-        <nav aria-label="Channels" className="flex gap-2 overflow-x-auto pb-1 md:flex-col md:overflow-visible">
+    <div className="grid min-w-0 gap-4 md:grid-cols-[230px_1fr]">
+      <div className="min-w-0 space-y-2">
+        <nav aria-label="Channels" className="flex gap-1.5 overflow-x-auto pb-1 md:flex-col md:overflow-visible">
           {(channels.data || []).map((c) => (
-            <button key={c.slug} type="button" onClick={() => setParams({ tab: "channels", channel: c.slug })} className={`flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-bold ${slug === c.slug ? "border-[#00C991] bg-[#00C991]/10 text-white" : "border-[#25354B] text-slate-300"}`}>
-              <Hash size={13} /> <span className="truncate">{c.name}</span>
+            <button key={c.slug} type="button" onClick={() => setParams({ tab: "channels", channel: c.slug })} className={`flex shrink-0 items-center gap-2 rounded-md border px-3 py-2 text-left text-xs font-bold ${slug === c.slug ? "border-[#00E676] bg-[#00E676]/10 text-white" : "border-[#162638] bg-[#050c15] text-slate-300 hover:border-[#1d3345]"}`}>
+              <Hash size={13} className={slug === c.slug ? "text-[#00E676]" : "text-slate-500"} /> <span className="truncate">{c.name}</span>
             </button>
           ))}
         </nav>
         {viewerId && (
           <div>
-            <button type="button" onClick={() => setNewChannelOpen(!newChannelOpen)} className="inline-flex items-center gap-1 text-xs font-bold text-[#42B9EC] hover:underline">
+            <button type="button" onClick={() => setNewChannelOpen(!newChannelOpen)} className="inline-flex items-center gap-1 text-xs font-bold text-[#d4a24c] hover:underline">
               <Plus size={13} /> New topic channel
             </button>
             {newChannelOpen && (
-              <form onSubmit={createChannel} className="mt-2 space-y-1.5 rounded-xl border border-[#25354B] bg-[#0E1A2C] p-2.5">
+              <form onSubmit={createChannel} className="mt-2 space-y-1.5 rounded-md border border-[#162638] bg-[#050c15] p-2.5">
                 <input className="gx-input w-full text-xs" placeholder="Channel name" value={newChName} onChange={(e) => setNewChName(e.target.value)} minLength={3} required />
                 <input className="gx-input w-full text-xs" placeholder="Description" value={newChDesc} onChange={(e) => setNewChDesc(e.target.value)} />
                 <Btn type="submit" className="w-full text-xs">Create channel</Btn>
@@ -581,26 +584,26 @@ function ChannelsTab({ viewerId, isAdmin }: { viewerId?: string; isAdmin?: boole
       <Panel title={active?.name || "Channel"} eyebrow={connected ? "Live" : "Reconnecting when needed"} live={connected}>
         <p className="mb-3 text-xs text-slate-400">{active?.description}</p>
         {pinnedMessages.length > 0 && (
-          <div className="mb-3 rounded-xl border border-[#E5B63F]/40 bg-[#E5B63F]/10 p-2.5 text-xs text-amber-100">
-            <p className="font-bold flex items-center gap-1 text-[#E5B63F]"><Pin size={12} /> Pinned</p>
+          <div className="mb-3 rounded-md border border-[#d4a24c]/40 bg-[#d4a24c]/10 p-2.5 text-xs text-amber-100">
+            <p className="flex items-center gap-1 font-bold text-[#d4a24c]"><Pin size={12} /> Pinned</p>
             <p className="mt-0.5 line-clamp-2">{pinnedMessages[0].body}</p>
           </div>
         )}
-        <div className="max-h-[55vh] min-h-48 space-y-2 overflow-y-auto pr-1" role="log" aria-live="polite">
-          {hasMore && <Btn variant="secondary" onClick={loadOlder}>Load older messages</Btn>}
+        <div className="max-h-[55vh] min-h-48 divide-y divide-[#162638]/70 overflow-y-auto pr-1" role="log" aria-live="polite">
+          {hasMore && <div className="pb-2"><Btn variant="secondary" onClick={loadOlder}>Load older messages</Btn></div>}
           {loading ? <Loading label="Loading messages" /> : messages.length === 0 ? <Empty title="Quiet in here" body="Say hello and start the conversation." /> : messages.map((m) => (
-            <div key={m.id} className="flex gap-2" data-seq={m.seq}>
+            <div key={m.id} className="flex gap-2.5 py-2.5" data-seq={m.seq}>
               <Avatar user={m.sender} size={7} />
               <div className="min-w-0 flex-1">
-                <p className="text-xs"><b className="text-white">{name(m.sender)}</b> <span className="text-slate-500">{fmtTime(m.created_at)}</span></p>
-                {m.reply_preview && <p className="border-l-2 border-[#25354B] pl-2 text-[11px] text-slate-400 truncate">{m.reply_preview.body}</p>}
-                <p className="whitespace-pre-wrap break-words text-sm text-slate-200">{m.body}</p>
+                <p className="text-xs"><b className="text-white">{name(m.sender)}</b> <span className="text-slate-500 tabular-nums">{fmtTime(m.created_at)}</span></p>
+                {m.reply_preview && <p className="mt-0.5 truncate border-l-2 border-[#162638] pl-2 text-[11px] text-slate-400">{m.reply_preview.body}</p>}
+                <p className="mt-0.5 whitespace-pre-wrap break-words text-sm text-slate-200">{m.body}</p>
               </div>
               {viewerId && (
                 <div className="flex items-start gap-1">
                   <button type="button" className="text-slate-500 hover:text-white" aria-label="Reply to message" onClick={() => setReplyTo(m)}><CornerDownRight size={12} /></button>
                   {isAdmin && (
-                    <button type="button" className="text-slate-500 hover:text-[#E5B63F]" aria-label="Pin message" onClick={() => togglePin(m)}><Pin size={12} /></button>
+                    <button type="button" className="text-slate-500 hover:text-[#d4a24c]" aria-label="Pin message" onClick={() => togglePin(m)}><Pin size={12} /></button>
                   )}
                   {m.sender_user_id !== viewerId && (
                     <button type="button" className="text-slate-500 hover:text-white" aria-label="Report message" onClick={() => reportTarget("channel_message", m.id, m.sender_user_id)}><Flag size={12} /></button>
@@ -612,7 +615,7 @@ function ChannelsTab({ viewerId, isAdmin }: { viewerId?: string; isAdmin?: boole
           <div ref={endRef} />
         </div>
         {replyTo && (
-          <div className="mt-2 flex items-center justify-between rounded-lg border border-[#25354B] bg-[#0E1A2C] px-3 py-1 text-xs text-slate-300">
+          <div className="mt-2 flex items-center justify-between rounded-md border border-[#162638] bg-[#050c15] px-3 py-1.5 text-xs text-slate-300">
             <span className="truncate">Replying to <b>{name(replyTo.sender)}</b>: {replyTo.body}</span>
             <button type="button" onClick={() => setReplyTo(null)} className="ml-2 text-slate-400 hover:text-white">×</button>
           </div>
@@ -664,25 +667,25 @@ function CompetitionsTab({ viewerId, clubs }: { viewerId?: string; clubs: any[] 
     }
   };
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
+    <div className="min-w-0 space-y-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#162638] pb-3">
         {[["all", "All"], ["user_hosted", "User-hosted"], ["gtex_official", "Official GTEX"]].map(([id, label]) => (
-          <button key={id} type="button" className={`gx-chip ${source === id ? "border-[#00C991] text-white" : ""}`} onClick={() => setSource(id)}>{label}</button>
+          <button key={id} type="button" className={`gx-chip ${source === id ? "border-[#00E676] bg-[#00E676]/10 text-white" : "border-[#162638] bg-[#050c15] text-slate-300"}`} onClick={() => setSource(id)}>{label}</button>
         ))}
         <input className="gx-input !py-1 text-xs" placeholder="Search competitions" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search competitions" />
       </div>
       <p className="text-xs text-slate-400">Every GTEX competition is free to enter. Prize coin is funded by the host or GTEX.</p>
       {q.isLoading ? <Loading /> : (q.data || []).length === 0 ? <Empty title="No competitions found" body="Host one from Competitions & Tournaments." /> : (q.data || []).map((c) => (
-        <div key={`${c.source_kind}-${c.id}`} className="gx-panel p-4" data-testid={`comp-${c.id}`}>
+        <div key={`${c.source_kind}-${c.id}`} className="min-w-0 rounded-lg border border-[#162638] bg-[#07111c] p-4" data-testid={`comp-${c.id}`}>
           <div className="flex flex-wrap items-center gap-2">
-            <Trophy size={16} className="text-[#E5B63F]" />
+            <Trophy size={16} className="shrink-0 text-[#d4a24c]" />
             <h3 className="font-extrabold text-white">{c.title}</h3>
             <Chip tone={c.is_gtex_official ? "emerald" : "cyan"}>{c.is_gtex_official ? "Official GTEX" : "User-hosted"}</Chip>
             <Chip>{c.status}</Chip>
             <Chip tone="gold">Free entry</Chip>
           </div>
-          <p className="mt-1 text-sm text-slate-300 break-words">{c.description}</p>
-          <p className="mt-2 text-xs text-slate-400">
+          <p className="mt-1.5 text-sm text-slate-300 break-words">{c.description}</p>
+          <p className="mt-2 text-xs text-slate-400 tabular-nums gx-mono">
             {c.current_participants}/{c.max_participants} entered · {c.slots_remaining} slots left · host {name(c.organizer)}
             {c.reward_pool_fancoin > 0 && ` · prize pool ${c.reward_pool_fancoin}`}
           </p>
@@ -697,7 +700,7 @@ function CompetitionsTab({ viewerId, clubs }: { viewerId?: string; clubs: any[] 
             {c.is_gtex_official && <Link className="gx-btn gx-btn-secondary" to="/app/competitions">Open in Competitions</Link>}
           </div>
           {reviewing === c.id && (
-            <ul className="mt-3 space-y-2 border-t border-[#25354B] pt-3">
+            <ul className="mt-3 space-y-2 border-t border-[#162638] pt-3">
               {(apps.data || []).length === 0 && <li className="text-xs text-slate-400">No applications.</li>}
               {(apps.data || []).map((a) => (
                 <li key={a.id} className="flex flex-wrap items-center gap-2 text-sm">
@@ -754,24 +757,24 @@ function ClubsTab({ viewerId }: { viewerId?: string }) {
     }
   };
   return (
-    <div className="space-y-3">
+    <div className="min-w-0 space-y-3">
       <input className="gx-input w-full" placeholder="Search clubs by name or city" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search clubs" />
       {q.isLoading ? <Loading /> : (q.data || []).length === 0 ? <Empty title="No clubs yet" /> : (
         <div className="grid gap-3 sm:grid-cols-2">
           {(q.data || []).map((c) => {
             const isOwn = c.id === active?.club_id || Boolean(viewerId && c.owner?.id && String(c.owner.id) === String(viewerId));
             return (
-              <div key={c.id} className="gx-panel p-4">
+              <div key={c.id} className="min-w-0 rounded-lg border border-[#162638] bg-[#07111c] p-4">
                 <div className="flex items-center gap-3">
-                  <span className="size-10 shrink-0 rounded-lg border border-white/20" style={{ background: c.primary_color }} />
+                  <span className="size-10 shrink-0 rounded-md border border-[#162638]" style={{ background: c.primary_color }} />
                   <div className="min-w-0 flex-1">
                     <Link to={`/club/${c.slug || c.id}`} className="block truncate font-extrabold text-white hover:underline">{c.club_name}</Link>
                     <p className="truncate text-xs text-slate-400">{[c.city_name, c.country_code, c.stadium_name].filter(Boolean).join(" · ")}</p>
                   </div>
                 </div>
                 {c.description && <p className="mt-2 line-clamp-3 text-sm text-slate-300">{c.description}</p>}
-                <p className="mt-2 text-xs text-slate-400">{c.trophy_count} trophies · {c.follower_count} supporters · owner {name(c.owner)}</p>
-                <div className="mt-3 flex flex-wrap gap-2">
+                <p className="mt-2 text-xs text-slate-400 tabular-nums gx-mono">{c.trophy_count} trophies · {c.follower_count} supporters · owner {name(c.owner)}</p>
+                <div className="mt-3 flex flex-wrap gap-2 border-t border-[#162638] pt-3">
                   <Link to={`/club/${c.slug || c.id}`} className="gx-btn gx-btn-secondary text-xs">
                     View Profile & Squad
                   </Link>
@@ -823,16 +826,16 @@ function PeopleTab({ viewerId, onMessage }: { viewerId?: string; onMessage: (use
   });
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={`gx-chip ${mode === "members" ? "border-[#00C991] text-white" : ""}`} onClick={() => setMode("members")}>
+    <div className="min-w-0 space-y-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#162638] pb-3">
+        <button type="button" className={`gx-chip ${mode === "members" ? "border-[#00E676] bg-[#00E676]/10 text-white" : "border-[#162638] bg-[#050c15] text-slate-300"}`} onClick={() => setMode("members")}>
           Members & Organisers
         </button>
-        <button type="button" className={`gx-chip ${mode === "players" ? "border-[#42B9EC] text-white" : ""}`} onClick={() => setMode("players")}>
+        <button type="button" className={`gx-chip ${mode === "players" ? "border-[#d4a24c] bg-[#d4a24c]/10 text-white" : "border-[#162638] bg-[#050c15] text-slate-300"}`} onClick={() => setMode("players")}>
           Players & Academy Regens
         </button>
         {mode === "players" && (
-          <label className="ml-auto inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+          <label className="ml-auto inline-flex cursor-pointer items-center gap-1.5 text-xs text-slate-300">
             <input type="checkbox" checked={regensOnly} onChange={(e) => setRegensOnly(e.target.checked)} />
             Regens only
           </label>
@@ -849,7 +852,7 @@ function PeopleTab({ viewerId, onMessage }: { viewerId?: string; onMessage: (use
         q.isLoading ? <Loading /> : (q.data || []).length === 0 ? <Empty title="Nobody found" /> : (
           <div className="grid gap-3 sm:grid-cols-2">
             {(q.data || []).map((p) => (
-              <div key={p.id} className="gx-panel flex items-center gap-3 p-3">
+              <div key={p.id} className="flex min-w-0 items-center gap-3 rounded-lg border border-[#162638] bg-[#07111c] p-3">
                 <Avatar user={p} size={10} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold text-white">{name(p)}</p>
@@ -870,16 +873,16 @@ function PeopleTab({ viewerId, onMessage }: { viewerId?: string; onMessage: (use
         playersQ.isLoading ? <Loading /> : (playersQ.data || []).length === 0 ? <Empty title="No matching players" /> : (
           <div className="grid gap-3 sm:grid-cols-2">
             {(playersQ.data || []).map((pl) => (
-              <div key={pl.id} className="gx-panel flex items-center justify-between gap-3 p-3">
+              <div key={pl.id} className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-[#162638] bg-[#07111c] p-3">
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold text-white">
                     {pl.name} {pl.is_regen && <Chip tone="cyan">Regen</Chip>}
                   </p>
-                  <p className="truncate text-xs text-slate-400">
+                  <p className="truncate text-xs text-slate-400 tabular-nums gx-mono">
                     {pl.position} {pl.gsi ? `· GSI ${pl.gsi}` : ""} {pl.country ? `· ${pl.country}` : ""}
                   </p>
                 </div>
-                <Link className="gx-btn gx-btn-secondary text-xs shrink-0" to={pl.is_regen ? "/app/regen-world" : "/app/market"}>Scout</Link>
+                <Link className="gx-btn gx-btn-secondary shrink-0 text-xs" to={pl.is_regen ? "/app/regen-world" : "/app/market"}>Scout</Link>
               </div>
             ))}
           </div>
@@ -1102,29 +1105,29 @@ function MessagesTab({ viewerId, startWith, clearStart }: { viewerId?: string; s
   };
   if (!viewerId) return <Empty title="Sign in for private messages" />;
   return (
-    <div className="grid gap-4 md:grid-cols-[260px_1fr]">
-      <div className="space-y-2 min-w-0">
+    <div className="grid min-w-0 gap-4 md:grid-cols-[260px_1fr]">
+      <div className="min-w-0 space-y-2">
         <Btn variant="secondary" onClick={() => { openSessionRef.current++; activeThreadRef.current = null; loadingHistoryRef.current = false; pendingCatchUpRef.current = false; setActive(null); setMessages([]); setReadAckError(null); }}>New conversation</Btn>
         {(threads.data || []).map((t: any) => {
           const unreadCount = getThreadUnreadCount(t, viewerId);
           return (
-            <button key={t.id} data-testid={`pm-thread-${t.id}`} type="button" onClick={() => open(t.id)} className={`block w-full rounded-lg border px-3 py-2 text-left text-xs ${active === t.id ? "border-[#00C991] bg-[#00C991]/10" : "border-[#25354B]"}`}>
+            <button key={t.id} data-testid={`pm-thread-${t.id}`} type="button" onClick={() => open(t.id)} className={`block w-full rounded-md border px-3 py-2 text-left text-xs ${active === t.id ? "border-[#00E676] bg-[#00E676]/10" : "border-[#162638] bg-[#050c15] hover:border-[#1d3345]"}`}>
               <span className="flex items-center justify-between gap-2 font-bold text-white">
                 <span className="truncate">{t.subject || `Conversation · ${t.participants.length} people`}</span>
-                <span className="flex items-center gap-1 shrink-0">
+                <span className="flex shrink-0 items-center gap-1">
                   {t.is_group && <Chip tone="cyan">Group</Chip>}
                   {unreadCount > 0 && (
                     <span
                       data-testid={`pm-unread-${t.id}`}
                       aria-label={`${unreadCount} unread`}
-                      className="inline-flex items-center justify-center rounded-full bg-[#00C991] px-1.5 py-0.5 text-[10px] font-black text-[#080F1C]"
+                      className="inline-flex items-center justify-center rounded-full bg-[#00E676] px-1.5 py-0.5 text-[10px] font-black text-[#050c15] tabular-nums"
                     >
                       {unreadCount}
                     </span>
                   )}
                 </span>
               </span>
-              <span className="text-slate-400">{fmtTime(t.last_message_at)}</span>
+              <span className="text-slate-400 tabular-nums">{fmtTime(t.last_message_at)}</span>
             </button>
           );
         })}
@@ -1135,7 +1138,7 @@ function MessagesTab({ viewerId, startWith, clearStart }: { viewerId?: string; s
           <div
             role="alert"
             data-testid="pm-read-ack-error"
-            className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200"
+            className="mb-2 flex items-center justify-between gap-2 rounded-md border border-[#d4a24c]/40 bg-[#d4a24c]/10 px-3 py-2 text-xs text-amber-200"
           >
             <span>Could not sync read status: {readAckError.message}</span>
             <Btn
@@ -1162,15 +1165,15 @@ function MessagesTab({ viewerId, startWith, clearStart }: { viewerId?: string; s
             )}
             <div className="flex flex-wrap gap-1">{selected.map((s) => <button key={s.id} type="button" className="gx-chip" onClick={() => setSelected(selected.filter((x) => x.id !== s.id))}>{name(s)} ×</button>)}</div>
             {(people.data || []).filter((p) => !selected.find((s) => s.id === p.id)).map((p) => (
-              <button key={p.id} type="button" className="block w-full rounded border border-[#25354B] px-2 py-1 text-left text-sm text-slate-200" onClick={() => { setSelected([...selected, p]); setPicker(""); }}>{name(p)} <span className="text-slate-500">@{p.username}</span></button>
+              <button key={p.id} type="button" className="block w-full rounded border border-[#162638] bg-[#050c15] px-2.5 py-1.5 text-left text-sm text-slate-200 hover:border-[#1d3345]" onClick={() => { setSelected([...selected, p]); setPicker(""); }}>{name(p)} <span className="text-slate-500">@{p.username}</span></button>
             ))}
           </div>
         )}
         <div className="max-h-[50vh] space-y-2 overflow-y-auto" role="log" aria-live="polite">
           {hasMore && <Btn variant="secondary" onClick={async () => { const currentThread = activeThreadRef.current; const sessionToken = openSessionRef.current; if (!currentThread) return; const { data } = await api.get(`/community/private-messages/threads/${currentThread}/messages/page`, { params: { before_seq: nextBefore } }); if (activeThreadRef.current !== currentThread || openSessionRef.current !== sessionToken) return; merge(data.messages); setHasMore(data.has_more); setNextBefore(data.next_before_seq); }}>Load older messages</Btn>}
           {messages.map((m) => (
-            <div key={m.id} className={`max-w-[85%] rounded-xl px-3 py-2 text-sm ${m.sender_user_id === viewerId ? "ml-auto bg-[#00C991]/15" : "bg-[#14243A]"}`}>
-              <p className="text-[10px] text-slate-400">{name(m.sender)} · {fmtTime(m.created_at)}</p>
+            <div key={m.id} className={`max-w-[85%] rounded-md border px-3 py-2 text-sm ${m.sender_user_id === viewerId ? "ml-auto border-[#00E676]/30 bg-[#00E676]/10" : "border-[#162638] bg-[#050c15]"}`}>
+              <p className="text-[10px] text-slate-400 tabular-nums">{name(m.sender)} · {fmtTime(m.created_at)}</p>
               <p className="whitespace-pre-wrap break-words text-slate-100">{m.body}</p>
             </div>
           ))}
@@ -1215,16 +1218,16 @@ function ModerationTab() {
     }
   };
   return (
-    <div className="space-y-3">
+    <div className="min-w-0 space-y-3">
       {q.isLoading ? <Loading /> : (q.data || []).length === 0 ? <Empty title="Clean queue" body="No moderation reports awaiting review." /> : (
         (q.data || []).map((r) => (
-          <div key={r.id} className="gx-panel p-4 space-y-2">
+          <div key={r.id} className="space-y-2 rounded-lg border border-[#162638] bg-[#07111c] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <Chip tone={r.status === "open" ? "gold" : "emerald"}>{r.status}</Chip>
-              <span className="text-slate-400">{r.target_type} · {r.target_id} · reports: {r.report_count_for_target}</span>
+              <span className="text-slate-400 tabular-nums gx-mono">{r.target_type} · {r.target_id} · reports: {r.report_count_for_target}</span>
             </div>
             <p className="text-sm text-white">{r.description || r.reason_code}</p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 border-t border-[#162638] pt-2">
               <Btn onClick={() => resolve(r, "hide")}>Hide Content</Btn>
               <Btn variant="secondary" onClick={() => resolve(r, "restore")}>Restore</Btn>
               <Btn variant="ghost" onClick={() => resolve(r, "dismiss")}>Dismiss Report</Btn>
@@ -1276,23 +1279,23 @@ export default function CommunityPage() {
   );
 
   return (
-    <div data-testid="community-page" className="min-w-0">
+    <div data-testid="community-page" className="min-w-0 overflow-x-hidden">
       <PageHeader
         eyebrow="Open to every GTEX user"
         title="GTEX Community"
         sub="Talk football, show off clubs, find competitions and meet other managers. No club required."
         action={<Link to="/app/inbox" className="gx-btn gx-btn-secondary text-xs"><Users size={13} /> Club Owner Inbox (private)</Link>}
       />
-      <div role="tablist" aria-label="Community sections" className="mb-4 flex gap-2 overflow-x-auto pb-1">
+      <div role="tablist" aria-label="Community sections" className="mb-4 flex gap-1.5 overflow-x-auto border-b border-[#162638] pb-3">
         {allTabs.map((t) => (
-          <button key={t.id} role="tab" aria-selected={tab === t.id} type="button" data-testid={`community-tab-${t.id}`} onClick={() => setParams({ tab: t.id })} className={`shrink-0 rounded-full border px-4 py-1.5 text-xs font-bold uppercase tracking-wider ${tab === t.id ? "border-[#00C991] bg-[#00C991]/15 text-white" : "border-[#25354B] text-slate-300"}`}>
-            {t.id === "moderation" && <ShieldAlert size={12} className="mr-1 inline" />}
+          <button key={t.id} role="tab" aria-selected={tab === t.id} type="button" data-testid={`community-tab-${t.id}`} onClick={() => setParams({ tab: t.id })} className={`shrink-0 rounded-md border px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider ${tab === t.id ? "border-[#00E676] bg-[#00E676]/10 text-white" : "border-[#162638] bg-[#050c15] text-slate-300 hover:border-[#1d3345]"}`}>
+            {t.id === "moderation" && <ShieldAlert size={12} className="mr-1 inline text-[#d4a24c]" />}
             {t.label}
             {t.id === "messages" && totalPmUnread > 0 && (
               <span
                 data-testid="community-tab-messages-unread"
                 aria-label={`${totalPmUnread} unread messages`}
-                className="ml-1.5 inline-flex items-center justify-center rounded-full bg-[#00C991] px-1.5 py-0.5 text-[10px] font-black text-[#080F1C]"
+                className="ml-1.5 inline-flex items-center justify-center rounded-full bg-[#00E676] px-1.5 py-0.5 text-[10px] font-black text-[#050c15] tabular-nums"
               >
                 {totalPmUnread}
               </span>

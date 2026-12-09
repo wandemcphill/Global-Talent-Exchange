@@ -459,7 +459,7 @@ export default function Lineup() {
 
   if (!clubId) {
     return (
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6 overflow-x-hidden">
         <PageHeader
           eyebrow="Squad room"
           title="Lineup & Tactics"
@@ -489,7 +489,7 @@ export default function Lineup() {
       ? errMsg(rosterQuery.error)
       : "The filed eleven could not be loaded.";
     return (
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6 overflow-x-hidden">
         <PageHeader
           eyebrow="Squad room"
           title="Lineup & Tactics"
@@ -516,7 +516,7 @@ export default function Lineup() {
   }
 
   return (
-    <div className="space-y-6" data-testid="lineup-page">
+    <div className="min-w-0 space-y-6 overflow-x-hidden" data-testid="lineup-page">
       <PageHeader
         eyebrow="First-team sheet · matchday eleven"
         title="Lineup & Tactics (Owner Preference)"
@@ -536,16 +536,16 @@ export default function Lineup() {
       />
       <div
         data-testid="lineup-non-binding-preference-banner"
-        className="rounded-xl border border-amber-400/35 bg-amber-500/10 p-4 text-xs text-amber-100"
+        className="rounded-sm border border-[#d4a24c]/40 bg-[#07111c] p-4 text-xs text-slate-200"
       >
-        <p className="font-black uppercase tracking-wider text-amber-300">
+        <p className="font-black uppercase tracking-wider text-[#d4a24c]">
           The match plays the eleven on the first-team sheet
         </p>
-        <p className="mt-1 leading-relaxed text-slate-200">
+        <p className="mt-1 leading-relaxed text-slate-300">
           Saving files that eleven with the first-team manager. Players on the academy sheet stay
           out of it. A youth player comes in when you move him onto the first team, or when the
           manager has already agreed minutes in the{" "}
-          <Link to="/app/inbox" className="underline text-emerald-300">
+          <Link to="/app/inbox" className="underline text-[#34d399]">
             Owner Inbox
           </Link>
           .
@@ -557,15 +557,18 @@ export default function Lineup() {
         testid="lineup-editor-panel"
         className="lg:col-span-12"
       >
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-          <div className="space-y-4">
-            <label className="block text-sm font-medium text-slate-300" htmlFor="lineup-formation">
+        <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+          <div className="min-w-0 space-y-4">
+            <label
+              className="block text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400"
+              htmlFor="lineup-formation"
+            >
               Formation
             </label>
             <select
               id="lineup-formation"
               data-testid="lineup-formation-select"
-              className="gx-input w-full"
+              className="gx-input gx-mono w-full tabular-nums"
               value={formation}
               onChange={(event) => applyFormationChange(event.target.value)}
             >
@@ -593,10 +596,10 @@ export default function Lineup() {
                     key={shape}
                     type="button"
                     onClick={() => applyFormationChange(shape)}
-                    className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold transition ${
+                    className={`gx-mono rounded-sm border px-2 py-0.5 text-[10px] font-bold tabular-nums transition ${
                       formation === shape
-                        ? "border-emerald-400 bg-emerald-500/20 text-emerald-200"
-                        : "border-white/10 bg-slate-900/60 text-slate-300 hover:border-emerald-400/50 hover:text-white"
+                        ? "border-[#34d399] bg-[#34d399]/15 text-[#34d399]"
+                        : "border-[#162638] bg-[#050c15] text-slate-300 hover:border-[#34d399]/50 hover:text-white"
                     }`}
                   >
                     {shape === "4-1-2-1-2"
@@ -609,20 +612,20 @@ export default function Lineup() {
                 ))}
               </div>
             ) : null}
-            <div className="rounded-xl border border-gtex-emerald/30 bg-gradient-to-b from-gtex-slate to-gtex-midnight p-3 sm:p-5 shadow-xl">
+            <div className="min-w-0 rounded-sm border border-[#1d3345] bg-[#07111c] p-3 sm:p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-200">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#34d399]">
                     Tactical pitch · Tap or drag players to move
                   </span>
                   {selectedSlot !== null && (
-                    <p className="text-[11px] font-semibold text-amber-300">
+                    <p className="text-[11px] font-semibold text-[#d4a24c]">
                       Slot #{selectedSlot + 1} ({roles[selectedSlot]}) selected — tap another pitch
                       position to swap, or tap an unpicked player below to assign.
                     </p>
                   )}
                   {pickedPlayerId && (
-                    <p className="text-[11px] font-semibold text-cyan-300">
+                    <p className="text-[11px] font-semibold text-[#34d399]">
                       Player picked — tap any position on the tactical board to place them.
                     </p>
                   )}
@@ -635,7 +638,7 @@ export default function Lineup() {
                         setSelectedSlot(null);
                         setPickedPlayerId(null);
                       }}
-                      className="rounded-full border border-amber-400/50 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-200"
+                      className="rounded-sm border border-[#d4a24c]/50 bg-[#d4a24c]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#d4a24c]"
                     >
                       Clear selection
                     </button>
@@ -644,7 +647,7 @@ export default function Lineup() {
                 </div>
               </div>
               <div
-                className="relative overflow-hidden rounded-xl border border-gtex-emerald/40 bg-emerald-950/60 px-2 py-4 sm:px-4 sm:py-5 shadow-inner"
+                className="relative overflow-hidden rounded-sm border border-[#34d399]/30 bg-[#061a14] px-2 py-4 sm:px-4 sm:py-5"
                 data-testid="interactive-tactical-pitch"
               >
                 <div className="pointer-events-none absolute inset-2 border border-white/15" />
@@ -685,12 +688,12 @@ export default function Lineup() {
                             }}
                             onClick={() => handlePitchSlotTap(slotIndex)}
                             data-testid={`pitch-slot-${slotIndex}`}
-                            className={`flex min-w-0 max-w-[118px] flex-1 cursor-grab flex-col items-center rounded-xl border px-1.5 py-1.5 sm:px-2.5 sm:py-2 text-center shadow-md transition active:scale-95 ${
+                            className={`flex min-w-0 max-w-[118px] flex-1 cursor-grab flex-col items-center rounded-sm border px-1.5 py-1.5 sm:px-2.5 sm:py-2 text-center transition active:scale-95 ${
                               isSelected
-                                ? "border-amber-300 bg-amber-500/20 ring-2 ring-amber-300/60"
+                                ? "border-[#d4a24c] bg-[#d4a24c]/20 ring-1 ring-[#d4a24c]/60"
                                 : isDropTarget
-                                  ? "border-emerald-400/70 bg-gtex-midnight/95 hover:border-amber-300"
-                                  : "border-white/20 bg-gtex-midnight/90 hover:border-emerald-400/70"
+                                  ? "border-[#34d399]/70 bg-[#050c15]/95 hover:border-[#d4a24c]"
+                                  : "border-[#1d3345] bg-[#050c15]/95 hover:border-[#34d399]/70"
                             }`}
                           >
                             <div className="relative mb-1 flex items-center justify-center">
@@ -698,12 +701,12 @@ export default function Lineup() {
                                 <img
                                   src={player.portrait_url}
                                   alt={player.player_name}
-                                  className="h-8 w-8 sm:h-10 sm:w-10 rounded-full border-2 border-emerald-400/70 bg-slate-900 object-cover shadow-md"
+                                  className="h-8 w-8 sm:h-10 sm:w-10 rounded-full border border-[#34d399]/70 bg-[#07111c] object-cover"
                                 />
                               ) : (
                                 <KitBakedMark size={26} />
                               )}
-                              <span className="absolute -bottom-1 -right-2 rounded-full border border-emerald-400/60 bg-slate-950 px-1.5 py-0.2 text-[9px] font-black text-emerald-200 shadow">
+                              <span className="gx-mono absolute -bottom-1 -right-2 rounded-sm border border-[#34d399]/60 bg-[#050c15] px-1 py-0.2 text-[9px] font-black tabular-nums text-[#34d399]">
                                 {player
                                   ? player.rating
                                     ? Math.round(player.rating)
@@ -726,7 +729,7 @@ export default function Lineup() {
                   ))}
                 </div>
               </div>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+              <div className="gx-mono mt-3 flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums text-slate-400">
                 <span>{starters.filter(Boolean).length} of 11 starting positions filled</span>
                 <span>
                   {firstTeam.length} First Team · {reserve.length} Reserve · {academy.length}{" "}
@@ -737,13 +740,15 @@ export default function Lineup() {
 
             {/* Position-Sorted Unpicked Players Pool (GK -> DEF -> MID -> FWD) with Drag/Tap & Reserve/Academy Move */}
             <div
-              className="rounded-xl border border-white/10 bg-gtex-slate/70 p-4 space-y-3"
+              className="min-w-0 space-y-3 rounded-sm border border-[#162638] bg-[#050c15] p-4"
               data-testid="unpicked-players-pool"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-wider text-emerald-300">
-                    Unpicked Players ({unpickedFirstTeam.length}) · Sorted GK → DEF → MID → FWD
+                <div className="min-w-0">
+                  <p className="text-[10px] font-black uppercase tracking-wider text-[#34d399]">
+                    Unpicked Players (
+                    <span className="gx-mono tabular-nums">{unpickedFirstTeam.length}</span>) ·
+                    Sorted GK → DEF → MID → FWD
                   </p>
                   <p className="text-[11px] text-slate-400">
                     Tap or drag any player onto the tactical board, or move excess / youth players
@@ -756,7 +761,7 @@ export default function Lineup() {
                     disabled={movingSheetId === "bulk-youth"}
                     onClick={autoMoveYouthToAcademy}
                     data-testid="auto-move-youth-academy-btn"
-                    className="rounded-lg border border-emerald-400/50 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-black uppercase text-emerald-200 hover:bg-emerald-500/25"
+                    className="rounded-sm border border-[#34d399]/50 bg-[#34d399]/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-[#34d399] hover:bg-[#34d399]/20"
                   >
                     {movingSheetId === "bulk-youth"
                       ? "Moving Youth…"
@@ -769,8 +774,9 @@ export default function Lineup() {
                 {unpickedGroups.map((group) =>
                   group.items.length > 0 ? (
                     <div key={group.key} className="space-y-1.5">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-amber-300/90">
-                        {group.label} ({group.items.length})
+                      <p className="text-[10px] font-black uppercase tracking-widest text-[#d4a24c]">
+                        {group.label} (
+                        <span className="gx-mono tabular-nums">{group.items.length}</span>)
                       </p>
                       <div className="grid gap-1.5 sm:grid-cols-2">
                         {group.items.map((player) => {
@@ -785,10 +791,10 @@ export default function Lineup() {
                               }
                               onDragEnd={() => setDragSource(null)}
                               data-testid={`unpicked-player-${player.player_id}`}
-                              className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-xs transition ${
+                              className={`flex min-w-0 items-center justify-between gap-2 rounded-sm border px-2.5 py-1.5 text-xs transition ${
                                 isPicked
-                                  ? "border-cyan-400 bg-cyan-500/20"
-                                  : "border-white/10 bg-slate-950/70 hover:border-emerald-400/50"
+                                  ? "border-[#34d399] bg-[#34d399]/15"
+                                  : "border-[#162638] bg-[#07111c] hover:border-[#34d399]/50"
                               }`}
                             >
                               <button
@@ -800,10 +806,10 @@ export default function Lineup() {
                                   <img
                                     src={player.portrait_url}
                                     alt={player.player_name}
-                                    className="h-7 w-7 shrink-0 rounded-full border border-emerald-400/50 bg-slate-900 object-cover"
+                                    className="h-7 w-7 shrink-0 rounded-full border border-[#34d399]/50 bg-[#050c15] object-cover"
                                   />
                                 ) : (
-                                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-800 text-[10px] font-bold text-emerald-300">
+                                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#1d3345] bg-[#050c15] text-[10px] font-bold text-[#34d399]">
                                     {player.position?.split("/")[0]?.trim() || "P"}
                                   </span>
                                 )}
@@ -811,8 +817,8 @@ export default function Lineup() {
                                   <p className="truncate font-semibold text-white">
                                     {player.player_name}
                                   </p>
-                                  <p className="truncate text-[10px] text-slate-400">
-                                    <span className="font-bold text-emerald-300">
+                                  <p className="gx-mono truncate text-[10px] tabular-nums text-slate-400">
+                                    <span className="font-bold text-[#34d399]">
                                       {player.position?.split("/")[0]?.trim() || "POS"}
                                     </span>
                                     {player.rating ? ` · ${Math.round(player.rating)} OVR` : ""}
@@ -826,7 +832,7 @@ export default function Lineup() {
                                   disabled={movingSheetId === player.player_id}
                                   onClick={() => movePlayerToSheet(player, "reserve")}
                                   title="Move to Reserve sheet"
-                                  className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 text-[9px] font-bold uppercase text-slate-300 hover:border-amber-400/50 hover:text-amber-200"
+                                  className="rounded-sm border border-[#1d3345] bg-[#050c15] px-1.5 py-0.5 text-[9px] font-bold uppercase text-slate-300 hover:border-[#d4a24c]/60 hover:text-[#d4a24c]"
                                 >
                                   Reserve
                                 </button>
@@ -836,7 +842,7 @@ export default function Lineup() {
                                     disabled={movingSheetId === player.player_id}
                                     onClick={() => movePlayerToSheet(player, "academy")}
                                     title="Move to Youth Academy sheet (Age ≤ 21)"
-                                    className="rounded border border-emerald-400/40 bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-200 hover:bg-emerald-500/25"
+                                    className="rounded-sm border border-[#34d399]/40 bg-[#34d399]/10 px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#34d399] hover:bg-[#34d399]/20"
                                   >
                                     Academy
                                   </button>
@@ -851,19 +857,20 @@ export default function Lineup() {
                 )}
               </div>
             </div>
-            <div className="flex items-start gap-2 rounded-xl border border-gtex-graphite bg-gtex-slate/80 p-4 text-xs leading-5 text-slate-300">
-              <CircleHelp className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
+            <div className="flex items-start gap-2 rounded-sm border border-[#162638] bg-[#050c15] p-3.5 text-xs leading-5 text-slate-300">
+              <CircleHelp className="mt-0.5 h-4 w-4 shrink-0 text-[#d4a24c]" />
               Formation sets the shape. Choose a player for each position; the same player cannot be
               used twice. At least eleven eligible players, including a goalkeeper, are needed for
               competition registration.
             </div>
           </div>
 
-          <div className="space-y-3">
+          <div className="min-w-0 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <h3 className="gx-h3">Starting XI</h3>
               <Chip tone={starters.filter(Boolean).length === 11 ? "emerald" : "gold"}>
-                {starters.filter(Boolean).length}/11 selected
+                <span className="gx-mono tabular-nums">{starters.filter(Boolean).length}/11</span>{" "}
+                selected
               </Chip>
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
@@ -877,29 +884,32 @@ export default function Lineup() {
                   (player) => !usedByOtherSlots.has(player.player_id),
                 );
                 return (
-                  <div key={index} className="min-w-0 rounded-sm border border-white/10 p-3">
+                  <div
+                    key={index}
+                    className="min-w-0 rounded-sm border border-[#162638] bg-[#050c15] p-3"
+                  >
                     <div className="mb-2 flex items-center justify-between gap-2">
                       <label
                         htmlFor={"lineup-slot-" + index}
-                        className="block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500"
+                        className="gx-mono block text-[10px] font-bold uppercase tracking-[0.14em] tabular-nums text-slate-400"
                       >
                         {String(index + 1).padStart(2, "0")} · {role}
                       </label>
                       {selectedPlayer?.rating != null && (
-                        <span className="gx-mono rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-black text-emerald-300">
+                        <span className="gx-mono rounded-sm border border-[#34d399]/35 bg-[#34d399]/10 px-1.5 py-0.5 text-[10px] font-black tabular-nums text-[#34d399]">
                           {Math.round(Number(selectedPlayer.rating))} OVR
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex min-w-0 items-center gap-2.5">
                       {selectedPlayer?.portrait_url ? (
                         <img
                           src={selectedPlayer.portrait_url}
                           alt={selectedPlayer.player_name}
-                          className="h-9 w-9 shrink-0 rounded-full border border-emerald-400/60 bg-slate-900 object-cover shadow"
+                          className="h-9 w-9 shrink-0 rounded-full border border-[#34d399]/60 bg-[#07111c] object-cover"
                         />
                       ) : (
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-slate-900 text-[10px] font-black text-emerald-300">
+                        <span className="gx-mono flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#1d3345] bg-[#07111c] text-[10px] font-black tabular-nums text-[#34d399]">
                           {selectedPlayer?.position?.split("/")[0]?.trim() ||
                             String(index + 1).padStart(2, "0")}
                         </span>
@@ -961,7 +971,7 @@ export default function Lineup() {
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div
-            className="max-w-2xl text-sm leading-6 text-slate-300"
+            className="min-w-0 max-w-2xl text-sm leading-6 text-slate-300"
             data-testid="lineup-manager-tactics"
           >
             <p className="font-semibold text-white">
@@ -973,7 +983,7 @@ export default function Lineup() {
             </p>
             {Array.isArray(rosterQuery.data?.tactics?.formations) &&
             rosterQuery.data.tactics.formations.length > 1 ? (
-              <p className="text-xs text-emerald-300">
+              <p className="gx-mono text-xs tabular-nums text-[#34d399]">
                 Tactics plan: {rosterQuery.data.tactics.formations.join(" · ")}
                 {rosterQuery.data?.tactics?.pressing
                   ? ` · ${String(rosterQuery.data.tactics.pressing).replace(/_/g, " ")}`
@@ -981,15 +991,39 @@ export default function Lineup() {
               </p>
             ) : null}
             <p className="text-slate-400">
-              {rosterQuery.data?.tactics?.tactical_flexibility != null
-                ? `Tactical flexibility & influence ${rosterQuery.data.tactics.tactical_flexibility}. `
-                : ""}
-              {rosterQuery.data?.tactics?.youth_development != null
-                ? `Youth rating ${rosterQuery.data.tactics.youth_development}. `
-                : ""}
-              {rosterQuery.data?.tactics?.tactical_match_bonus != null
-                ? `That adds +${rosterQuery.data.tactics.tactical_match_bonus} to the match. `
-                : ""}
+              {rosterQuery.data?.tactics?.tactical_flexibility != null ? (
+                <>
+                  Tactical flexibility & influence{" "}
+                  <span className="gx-mono font-semibold tabular-nums text-white">
+                    {rosterQuery.data.tactics.tactical_flexibility}
+                  </span>
+                  .{" "}
+                </>
+              ) : (
+                ""
+              )}
+              {rosterQuery.data?.tactics?.youth_development != null ? (
+                <>
+                  Youth rating{" "}
+                  <span className="gx-mono font-semibold tabular-nums text-white">
+                    {rosterQuery.data.tactics.youth_development}
+                  </span>
+                  .{" "}
+                </>
+              ) : (
+                ""
+              )}
+              {rosterQuery.data?.tactics?.tactical_match_bonus != null ? (
+                <>
+                  That adds{" "}
+                  <span className="gx-mono font-semibold tabular-nums text-[#d4a24c]">
+                    +{rosterQuery.data.tactics.tactical_match_bonus}
+                  </span>{" "}
+                  to the match.{" "}
+                </>
+              ) : (
+                ""
+              )}
               The match plays this manager's shape unless their flexibility covers another one.
               Saving asks them to accept the eleven.
             </p>
@@ -1059,13 +1093,13 @@ export default function Lineup() {
                   return (
                     <div
                       key={id}
-                      className="flex min-w-0 items-center justify-between gap-3 rounded-sm border border-white/10 p-3"
+                      className="flex min-w-0 items-center justify-between gap-3 rounded-sm border border-[#162638] bg-[#050c15] p-3"
                     >
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-white">
                           {player?.player_name || "Unknown player"}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="gx-mono text-xs tabular-nums text-slate-400">
                           {player?.position || "Squad player"}
                           {player?.rating ? " · OVR " + Math.round(player.rating) : ""}
                         </p>
@@ -1087,9 +1121,9 @@ export default function Lineup() {
         )}
       </Panel>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-white/10 p-4">
-        <div className="flex items-start gap-2 text-sm text-slate-400">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-[#162638] bg-[#07111c] p-4">
+        <div className="flex min-w-0 items-start gap-2 text-sm text-slate-400">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#34d399]" />
           <span>
             The saved tactical lineup is separate from competition registration. Sync, submit, and
             lock the registered squad on the Squad room page.
@@ -1097,7 +1131,7 @@ export default function Lineup() {
         </div>
         <Link
           to="/app/squad"
-          className="gx-btn gx-btn-secondary inline-flex items-center"
+          className="gx-btn gx-btn-secondary inline-flex shrink-0 items-center"
           data-testid="lineup-registration-link"
         >
           Squad registration <ArrowRight className="ml-2 h-4 w-4" />

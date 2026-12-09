@@ -95,15 +95,11 @@ export const HolographicPlayerCard: React.FC<HolographicPlayerCardProps> = ({
   testid,
 }) => {
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const [tilt, setTilt] = useState<{
-    rx: number;
-    ry: number;
+  const [sheen, setSheen] = useState<{
     gx: number;
     gy: number;
     active: boolean;
   }>({
-    rx: 0,
-    ry: 0,
     gx: 50,
     gy: 30,
     active: false,
@@ -161,9 +157,7 @@ export const HolographicPlayerCard: React.FC<HolographicPlayerCardProps> = ({
     const rect = cardRef.current.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width;
     const y = (e.clientY - rect.top) / rect.height;
-    setTilt({
-      rx: (0.5 - y) * 20,
-      ry: (x - 0.5) * 24,
+    setSheen({
       gx: Math.round(x * 100),
       gy: Math.round(y * 100),
       active: true,
@@ -171,39 +165,37 @@ export const HolographicPlayerCard: React.FC<HolographicPlayerCardProps> = ({
   };
 
   const handlePointerLeave = () => {
-    setTilt({ rx: 0, ry: 0, gx: 50, gy: 30, active: false });
+    setSheen({ gx: 50, gy: 30, active: false });
   };
 
   return (
-    <div style={{ perspective: "950px" }} data-testid={testid}>
+    <div data-testid={testid}>
       <div
         ref={cardRef}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         onClick={onAction}
-        className={`group relative rounded-2xl border-2 p-4 flex flex-col justify-between overflow-hidden select-none cursor-pointer transition-transform duration-100 ${borderStyle}`}
+        className={`group relative rounded-2xl border-2 p-4 flex flex-col justify-between overflow-hidden select-none cursor-pointer transition-all duration-200 ${borderStyle}`}
         style={{
-          transformStyle: "preserve-3d",
-          transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale(${tilt.active ? 1.02 : 1})`,
+          transform: sheen.active ? "translateY(-3px) scale(1.01)" : "translateY(0) scale(1)",
           background: bgGradient,
-          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.3)",
+          boxShadow: sheen.active
+            ? "inset 0 1px 0 rgba(255,255,255,0.42), 0 22px 44px -14px rgba(0,0,0,0.75)"
+            : "inset 0 1px 0 rgba(255,255,255,0.3)",
         }}
       >
-        {/* Dynamic Mouse-Reactive Holographic Foil Glare */}
+        {/* Dynamic Mouse-Reactive Specular Sheen */}
         <div
           className="pointer-events-none absolute inset-0 transition-opacity duration-200"
           style={{
-            opacity: tilt.active ? 0.85 : 0.45,
-            background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(253,224,71,0.45), rgba(16,185,129,0.28) 38%, rgba(56,189,248,0.18) 58%, transparent 75%)`,
+            opacity: sheen.active ? 0.85 : 0.45,
+            background: `radial-gradient(circle at ${sheen.gx}% ${sheen.gy}%, rgba(253,224,71,0.45), rgba(16,185,129,0.28) 38%, rgba(56,189,248,0.18) 58%, transparent 75%)`,
             mixBlendMode: "screen",
           }}
         />
 
         {/* Top Row: OVR Shield & Tier Pill */}
-        <div
-          className="relative z-10 flex items-start justify-between gap-2"
-          style={{ transform: "translateZ(18px)" }}
-        >
+        <div className="relative z-10 flex items-start justify-between gap-2">
           <div className="flex items-center gap-2">
             <div className="flex flex-col items-center justify-center rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 px-2.5 py-1 text-slate-950 shadow-lg">
               <span className="gx-display text-2xl font-black leading-none">{overall}</span>
@@ -233,10 +225,7 @@ export const HolographicPlayerCard: React.FC<HolographicPlayerCardProps> = ({
         </div>
 
         {radarValues ? (
-          <div
-            className="relative z-10 my-3 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 p-2.5"
-            style={{ transform: "translateZ(24px)" }}
-          >
+          <div className="relative z-10 my-3 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 p-2.5">
             <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[10px] font-bold">
               <div className="flex items-center justify-between gap-1.5">
                 <span className="text-slate-400">PAC</span>
@@ -293,10 +282,7 @@ export const HolographicPlayerCard: React.FC<HolographicPlayerCardProps> = ({
         )}
 
         {/* Bottom Row: Potential / Valuation & Shimmer Action Pill */}
-        <div
-          className="relative z-10 flex items-center justify-between gap-2 pt-1 text-xs"
-          style={{ transform: "translateZ(16px)" }}
-        >
+        <div className="relative z-10 flex items-center justify-between gap-2 pt-1 text-xs">
           <div className="flex items-center gap-1.5">
             {Boolean(potential && potential > 0) && (
               <span className="rounded bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 text-[10px] font-black text-emerald-300">
@@ -727,14 +713,10 @@ export const TacticalPitch25D: React.FC<TacticalPitch25DProps> = ({
         </div>
       </div>
 
-      <div
-        className="relative flex items-center justify-center py-2"
-        style={{ perspective: "750px" }}
-      >
+      <div className="relative flex items-center justify-center py-2">
         <div
           className="relative h-[230px] w-full rounded-2xl border-2 border-emerald-400/65 overflow-hidden shadow-2xl"
           style={{
-            transform: "rotateX(22deg)",
             background:
               "repeating-linear-gradient(0deg, #065f46 0px, #065f46 22px, #047857 22px, #047857 44px)",
             boxShadow: "0 22px 45px rgba(0,0,0,0.78), inset 0 0 30px rgba(0,0,0,0.45)",

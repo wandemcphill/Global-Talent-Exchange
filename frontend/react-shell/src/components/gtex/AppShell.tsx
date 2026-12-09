@@ -741,11 +741,11 @@ export default function AppShell() {
             {/* Personal GTEX Coin wallet. Club cash is a different balance. */}
             <span
               data-testid="topbar-gtex-balance"
-              className="gx-mono inline-flex items-center gap-2 rounded-xl border border-[#42B9EC]/40 bg-[#080F1C] px-3 py-1 text-slate-200 shadow-[0_0_14px_rgba(66,185,236,0.18),inset_0_1px_0_rgba(255,255,255,0.1)] transition hover:border-[#42B9EC]"
+              className="gx-mono inline-flex items-center gap-1.5 sm:gap-2 rounded-xl border border-[#42B9EC]/40 bg-[#080F1C] px-2 sm:px-3 py-1 text-slate-200 shadow-[0_0_14px_rgba(66,185,236,0.18),inset_0_1px_0_rgba(255,255,255,0.1)] transition hover:border-[#42B9EC]"
               title="Personal GTEX Coin wallet. Admin credits and deposits appear here, not in club cash."
             >
               <span className="h-2 w-2 rounded-full bg-[#42B9EC] shadow-[0_0_8px_#42B9EC] animate-pulse" />
-              <span className="text-slate-400 text-[11px] font-bold">Your GTEX Coin</span>
+              <span className="hidden sm:inline text-slate-400 text-[11px] font-bold">Your GTEX Coin</span>
               <b className="text-white font-mono text-xs">{fmt(wallet.gtex_total)}</b>
               <span className="text-[#42B9EC] font-black text-xs">GTX</span>
               <span className="hidden text-[10px] text-slate-400 sm:inline">
@@ -805,10 +805,10 @@ export default function AppShell() {
                 logout();
                 navigate("/");
               }}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-semibold text-rose-200 transition hover:border-rose-400/60 hover:bg-rose-500/20 hover:text-white"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-2 sm:px-2.5 py-1.5 text-xs font-semibold text-rose-200 transition hover:border-rose-400/60 hover:bg-rose-500/20 hover:text-white"
             >
               <LogOut size={14} />
-              <span>Sign out</span>
+              <span className="hidden sm:inline">Sign out</span>
             </button>
           </div>
 
