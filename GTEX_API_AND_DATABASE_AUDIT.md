@@ -19,6 +19,8 @@ This is the slice that was read while repairing matchday tactics. It is not a fu
 
 No new public route was added. No RLS policy was changed. No table was dropped or rewritten.
 
+`club_sale_market.service.execute_transfer` still changes `club_profiles.owner_user_id`. It now also sets `owner_club_states.owner_user_id` to the buyer when that operating row exists.
+
 ## Deposit path (read, not changed)
 
 `paystack_verify` loads the intent for the signed-in user, asks the provider, and credits from the provider amount.

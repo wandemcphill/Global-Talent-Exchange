@@ -35,6 +35,23 @@ from app.services.club_valuation_service import ClubValuationBreakdown, ClubValu
 from app.story_feed_engine.service import StoryFeedService
 from app.wallets.service import LedgerPosting, WalletService
 
+def reassign_owner_console_operator(session: Session, club_id: str, new_owner_user_id: str) -> None:
+    """Move the club's operating record with the sale.
+
+    ClubProfile.owner_user_id is the legal owner. OwnerClubState.owner_user_id
+    is who the owner console still treats as the operator, including the
+    three-club cap. A completed sale has to change both. Personal wallet
+    balances are not part of this record.
+    """
+
+    from app.owner_console.models import OwnerClubState
+
+    state = session.scalar(select(OwnerClubState).where(OwnerClubState.club_id == club_id))
+    if state is None or state.owner_user_id == new_owner_user_id:
+        return
+    state.owner_user_id = new_owner_user_id
+
+
 AMOUNT_QUANTUM = Decimal("0.0001")
 PLATFORM_FEE_BPS = 1_000
 VISIBLE_LISTING_STATUSES = {"active", "under_offer"}
@@ -1959,6 +1976,7 @@ class ClubSaleMarketService:
 
         previous_owner_user_id = club.owner_user_id
         club.owner_user_id = buyer.id
+        reassign_owner_console_operator(self.session, club_id, buyer.id)
         prior_transfer_count = int(
             self.session.scalar(
                 select(func.count()).select_from(ClubSaleTransfer).where(ClubSaleTransfer.club_id == club_id)

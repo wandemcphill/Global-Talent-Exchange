@@ -35,6 +35,10 @@ Deposit crediting was read again. `_credit_deposit` returns the existing ledger 
 
 A marketplace contract no longer drops a formation the matchday sheet already filed, and an appointed manager's effective mentality reaches that match. The contract's pressing, tempo, width, and defensive line stay as filed. Evidence: 7 passed in `backend/tests/test_matchday_tactical_snapshot.py` plus `test_hired_manager_formation_reaches_the_match_profile`.
 
+## Club sale operator
+
+`execute_transfer` updates `ClubProfile.owner_user_id` and now also `OwnerClubState.owner_user_id`. The seller's other clubs stay put. A club with no operating record is left alone. Evidence: 2 passed in `backend/tests/test_club_sale_operator_reassignment.py`.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.

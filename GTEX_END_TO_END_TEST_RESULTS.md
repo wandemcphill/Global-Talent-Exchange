@@ -48,6 +48,18 @@ Result: 7 passed in 11.73s.
 
 A hired profile with pressing 72 and shape 5-3-2 kept those numbers. A filed 4-4-2 stayed 4-4-2 at kickoff. A stray 4-3-3 still became 5-3-2. The effective mentality was defensive, and the built plan used that mentality with pressing still 72.
 
+## Club sale operator
+
+Command:
+
+```text
+python -m pytest backend/tests/test_club_sale_operator_reassignment.py -q
+```
+
+Result: 2 passed in 7.40s.
+
+After reassignment, `club-sold` belongs to `buyer` and the seller's remaining operating club is `seller-other`. A missing operating record does not create one.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.
