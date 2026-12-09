@@ -16,8 +16,8 @@
 | `luxury_inspection_turntable` | `showroom` | `PrestigeShowroomScene.tsx` | Dedicated (duplicate GLB entry cleaned) | `sovereign_900x_jet.glb`, `veloce_gt9_hypercar.glb`, `executive_suv.glb`, `vanguard_xii_coach.glb`, `chronos_tourbillon_watch.glb` |
 | `world_gala`, `competition_final`, `trophy_podium` | `cinema`/`competition` | **`CeremonyScene.tsx` (Dedicated)** | **Upgraded & Unit-Tested** | `cc0_football_stadium.glb`, `trophy_plinth.glb` |
 | `build_a_son`, `wonderkid_emergence`, `academy_upgrade`, `academy_training_pitch` | `academy` | **`AcademyGroundScene.tsx` (Dedicated)** | **Upgraded, Unit-Tested & CDP Verified** | `elite_academy_complex.glb`, `cc0_training_corner.glb`, `gtex_gt_mixamo_kit.glb` |
-| `facility_upgrade` | `campus` | `PresentationStage.StadiumCampusScene` | **Queued for dedicated upgrade** | `club_hq.glb` |
-| `stadium_sponsor`, `stadium_ad_display`, `new_ad_deal` | `cinema` | `PresentationStage.SponsorshipBowlScene` | **Queued for dedicated upgrade** | `football-stadium.glb` |
+| `facility_upgrade` | `campus` | **`StadiumCampusScene.tsx` (Dedicated)** | **Upgraded & Unit-Tested** | `cc0_football_stadium.glb`, `club_hq.glb`, `elite_academy_complex.glb`, `training_pitch.glb` |
+| `stadium_sponsor`, `stadium_ad_display`, `new_ad_deal` | `cinema` | **`SponsorshipBowlScene.tsx` (Dedicated)** | **Upgraded & Unit-Tested** | `cc0_football_stadium.glb` |
 | `club_announcement` | `club` | `EditorialAnnouncement.tsx` | Intentionally 2D editorial | None |
 | `tactician_suite` | `club` | `TacticianSuiteScene.tsx` | Test-only scene (verified by `productSceneLoaders.test.ts`) | Procedural |
 

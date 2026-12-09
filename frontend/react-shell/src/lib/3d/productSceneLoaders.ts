@@ -14,8 +14,8 @@ async function component<T>(loader: () => Promise<T>, pick: (mod: T) => GtexCust
  */
 export const PRODUCT_SCENE_LOADERS: Record<string, SceneLoader> = {
   club_takeover: () => component(() => import("./scenes/ClubTakeoverScene"), (m) => m.ClubTakeoverScene),
-  facility_upgrade: () => component(() => import("./scenes/PresentationStage"), (m) => m.StadiumCampusScene),
-  stadium_sponsor: () => component(() => import("./scenes/PresentationStage"), (m) => m.SponsorshipBowlScene),
+  facility_upgrade: () => component(() => import("./scenes/StadiumCampusScene"), (m) => m.StadiumCampusScene),
+  stadium_sponsor: () => component(() => import("./scenes/SponsorshipBowlScene"), (m) => m.SponsorshipBowlScene),
   signing_walkout: () => component(() => import("./scenes/TunnelWalkoutScene"), (m) => m.TunnelWalkoutScene),
   academy_upgrade: () => component(() => import("./scenes/AcademyGroundScene"), (m) => m.AcademyGroundScene),
   academy_training_pitch: () => component(() => import("./scenes/AcademyGroundScene"), (m) => m.AcademyGroundScene),
@@ -24,8 +24,8 @@ export const PRODUCT_SCENE_LOADERS: Record<string, SceneLoader> = {
   world_gala: () => component(() => import("./scenes/CeremonyScene"), (m) => m.CeremonyScene),
   competition_final: () => component(() => import("./scenes/CeremonyScene"), (m) => m.CeremonyScene),
   trophy_podium: () => component(() => import("./scenes/CeremonyScene"), (m) => m.CeremonyScene),
-  new_ad_deal: () => component(() => import("./scenes/PresentationStage"), (m) => m.SponsorshipBowlScene),
-  stadium_ad_display: () => component(() => import("./scenes/PresentationStage"), (m) => m.SponsorshipBowlScene),
+  new_ad_deal: () => component(() => import("./scenes/SponsorshipBowlScene"), (m) => m.SponsorshipBowlScene),
+  stadium_ad_display: () => component(() => import("./scenes/SponsorshipBowlScene"), (m) => m.SponsorshipBowlScene),
   manager_arrival: () => component(() => import("./scenes/ManagerArrivalScene"), (m) => m.ManagerArrivalScene),
   negotiation_table: () => component(() => import("./scenes/BoardroomScene"), (m) => m.BoardroomScene),
   boardroom_meeting: () => component(() => import("./scenes/BoardroomScene"), (m) => m.BoardroomScene),
