@@ -71,6 +71,17 @@ function AdvertiserRouteGuard({ children }: { children: React.ReactElement }) {
   return children;
 }
 
+export function AdminRouteGuard({ children }: { children: React.ReactElement }) {
+  const { user, loading } = useAuth();
+  if (loading) return <Loading label="Verifying GTEX Admin Access..." />;
+  if (!user) return <Navigate to="/login" replace />;
+  const role = String(user.role || "").toLowerCase();
+  if (role !== "admin" && role !== "super_admin") {
+    return <Navigate to="/app" replace />;
+  }
+  return children;
+}
+
 function LegacyAdvertisingRedirect() {
   const { user } = useAuth();
   const role = String(user?.role || "").toLowerCase();
@@ -272,35 +283,67 @@ export default function App() {
                 {/* Dedicated Top-Level Commercial Administration Routes */}
                 <Route
                   path="/admin/advertising"
-                  element={<AdminAdvertising initialSection="campaigns" />}
+                  element={
+                    <AdminRouteGuard>
+                      <AdminAdvertising initialSection="campaigns" />
+                    </AdminRouteGuard>
+                  }
                 />
                 <Route
                   path="/admin/advertising/accounts"
-                  element={<AdminAdvertising initialSection="accounts" />}
+                  element={
+                    <AdminRouteGuard>
+                      <AdminAdvertising initialSection="accounts" />
+                    </AdminRouteGuard>
+                  }
                 />
                 <Route
                   path="/admin/advertising/campaigns"
-                  element={<AdminAdvertising initialSection="campaigns" />}
+                  element={
+                    <AdminRouteGuard>
+                      <AdminAdvertising initialSection="campaigns" />
+                    </AdminRouteGuard>
+                  }
                 />
                 <Route
                   path="/admin/advertising/music"
-                  element={<AdminAdvertising initialSection="music" />}
+                  element={
+                    <AdminRouteGuard>
+                      <AdminAdvertising initialSection="music" />
+                    </AdminRouteGuard>
+                  }
                 />
                 <Route
                   path="/admin/advertising/placements"
-                  element={<AdminAdvertising initialSection="placements" />}
+                  element={
+                    <AdminRouteGuard>
+                      <AdminAdvertising initialSection="placements" />
+                    </AdminRouteGuard>
+                  }
                 />
                 <Route
                   path="/admin/advertising/pricing"
-                  element={<AdminAdvertising initialSection="pricing" />}
+                  element={
+                    <AdminRouteGuard>
+                      <AdminAdvertising initialSection="pricing" />
+                    </AdminRouteGuard>
+                  }
                 />
                 <Route
                   path="/admin/advertising/payments"
-                  element={<AdminAdvertising initialSection="payments" />}
+                  element={
+                    <AdminRouteGuard>
+                      <AdminAdvertising initialSection="payments" />
+                    </AdminRouteGuard>
+                  }
                 />
                 <Route
                   path="/admin/advertising/analytics"
-                  element={<AdminAdvertising initialSection="analytics" />}
+                  element={
+                    <AdminRouteGuard>
+                      <AdminAdvertising initialSection="analytics" />
+                    </AdminRouteGuard>
+                  }
                 />
 
                 {/* Authenticated Normal GTEX Application Routes */}
@@ -364,35 +407,67 @@ export default function App() {
                   <Route path="admin/referrals" element={<ReferralAdmin />} />
                   <Route
                     path="admin/advertising"
-                    element={<AdminAdvertising initialSection="campaigns" />}
+                    element={
+                      <AdminRouteGuard>
+                        <AdminAdvertising initialSection="campaigns" />
+                      </AdminRouteGuard>
+                    }
                   />
                   <Route
                     path="admin/advertising/accounts"
-                    element={<AdminAdvertising initialSection="accounts" />}
+                    element={
+                      <AdminRouteGuard>
+                        <AdminAdvertising initialSection="accounts" />
+                      </AdminRouteGuard>
+                    }
                   />
                   <Route
                     path="admin/advertising/campaigns"
-                    element={<AdminAdvertising initialSection="campaigns" />}
+                    element={
+                      <AdminRouteGuard>
+                        <AdminAdvertising initialSection="campaigns" />
+                      </AdminRouteGuard>
+                    }
                   />
                   <Route
                     path="admin/advertising/music"
-                    element={<AdminAdvertising initialSection="music" />}
+                    element={
+                      <AdminRouteGuard>
+                        <AdminAdvertising initialSection="music" />
+                      </AdminRouteGuard>
+                    }
                   />
                   <Route
                     path="admin/advertising/placements"
-                    element={<AdminAdvertising initialSection="placements" />}
+                    element={
+                      <AdminRouteGuard>
+                        <AdminAdvertising initialSection="placements" />
+                      </AdminRouteGuard>
+                    }
                   />
                   <Route
                     path="admin/advertising/pricing"
-                    element={<AdminAdvertising initialSection="pricing" />}
+                    element={
+                      <AdminRouteGuard>
+                        <AdminAdvertising initialSection="pricing" />
+                      </AdminRouteGuard>
+                    }
                   />
                   <Route
                     path="admin/advertising/payments"
-                    element={<AdminAdvertising initialSection="payments" />}
+                    element={
+                      <AdminRouteGuard>
+                        <AdminAdvertising initialSection="payments" />
+                      </AdminRouteGuard>
+                    }
                   />
                   <Route
                     path="admin/advertising/analytics"
-                    element={<AdminAdvertising initialSection="analytics" />}
+                    element={
+                      <AdminRouteGuard>
+                        <AdminAdvertising initialSection="analytics" />
+                      </AdminRouteGuard>
+                    }
                   />
                   <Route path="club/studio" element={<ClubIdentityStudio />} />
                   <Route path="clubs/:clubId/studio" element={<ClubIdentityStudio />} />

@@ -14,8 +14,8 @@
 | `negotiation_table`, `boardroom_meeting`, `boardroom_clash` | `club` | `BoardroomScene.tsx` | Dedicated (shared across 3 boardroom scenes) | `club_hq.glb`, `vip_skybox_concourse.glb` |
 | `luxury_turntable`, `private_jet_flex` | `showroom` | `LuxuryTurntableScene.tsx` | Dedicated (`private_jet_flex` queued for tarmac upgrade) | `sovereign_900x_jet.glb`, `veloce_gt9_hypercar.glb`, `executive_suv.glb`, `chronos_tourbillon_watch.glb` |
 | `luxury_inspection_turntable` | `showroom` | `PrestigeShowroomScene.tsx` | Dedicated (duplicate GLB entry cleaned) | `sovereign_900x_jet.glb`, `veloce_gt9_hypercar.glb`, `executive_suv.glb`, `vanguard_xii_coach.glb`, `chronos_tourbillon_watch.glb` |
-| `world_gala`, `competition_final`, `trophy_podium` | `cinema`/`competition` | `PresentationStage.CeremonyScene` | **Queued for dedicated upgrade** | `football-stadium.glb`, `trophy_plinth.glb`, `stadium_main.glb` |
-| `build_a_son`, `wonderkid_emergence`, `academy_upgrade`, `academy_training_pitch` | `academy` | `PresentationStage.AcademyGroundScene` | **Queued for dedicated upgrade** | `elite_academy_complex.glb`, `academy_youth_pitch.glb`, `academy_complex.glb` |
+| `world_gala`, `competition_final`, `trophy_podium` | `cinema`/`competition` | **`CeremonyScene.tsx` (Dedicated)** | **Upgraded & Unit-Tested** | `cc0_football_stadium.glb`, `trophy_plinth.glb` |
+| `build_a_son`, `wonderkid_emergence`, `academy_upgrade`, `academy_training_pitch` | `academy` | **`AcademyGroundScene.tsx` (Dedicated)** | **Upgraded, Unit-Tested & CDP Verified** | `elite_academy_complex.glb`, `cc0_training_corner.glb`, `gtex_gt_mixamo_kit.glb` |
 | `facility_upgrade` | `campus` | `PresentationStage.StadiumCampusScene` | **Queued for dedicated upgrade** | `club_hq.glb` |
 | `stadium_sponsor`, `stadium_ad_display`, `new_ad_deal` | `cinema` | `PresentationStage.SponsorshipBowlScene` | **Queued for dedicated upgrade** | `football-stadium.glb` |
 | `club_announcement` | `club` | `EditorialAnnouncement.tsx` | Intentionally 2D editorial | None |
