@@ -26,7 +26,11 @@
 - **Live Browser Verification:** Navigating unauthenticated to `http://127.0.0.1:4175/admin/advertising` displayed `"Verifying GTEX Admin Access..."` and redirected immediately to `/login`. **Status: Browser-Verified (Production Build).**
 
 ## 4. `CeremonyScene` (`world_gala`, `competition_final`, `trophy_podium`), `TunnelWalkoutScene` (`signing_walkout`), `StadiumCampusScene` (`facility_upgrade`) & `SponsorshipBowlScene` (`stadium_sponsor`)
-- **Status:** Implemented, Unit-Tested (23/23 tests), and compiled cleanly into lazy production chunks via `npm run build`. Pending foreground browser screenshot capture.
+- **Status: Browser-Verified (Production Build, 1440×900).** All 4 scenes verified live in headless Chrome against the compiled production build via `/visual-review?scene=walkout`, `?scene=ceremony`, `?scene=facility`, and `?scene=sponsor` (`canvas=true`, 0 page errors).
+
+## 5. Redesigned 2D Executive Pages & `AppShell.tsx` 360px Overflow Fix
+- **Browser Sweep:** All 13 redesigned 2D routes (`/app`, `/app/my-clubs`, `/app/market`, `/app/transfers`, `/app/finance`, `/app/coin-traders`, `/app/squad`, `/app/lineup`, `/app/staff`, `/app/academy`, `/app/competitions`, `/app/community`, `/club/harbour-athletic`) verified across `1440px`, `1366px`, `768px`, `390px`, and `360px`.
+- **Defect Found & Fixed:** Initial `360px` sweep caught a `21–28px` horizontal overflow caused by the topbar wallet pill and `"Sign out"` button label in `AppShell.tsx`. Made the label and pill padding responsive (`hidden sm:inline`), rebuilt, and re-verified **0 horizontal overflows across all 13 routes at `360px`**.
 
 ## 5. `PlayerCard.tsx` & `ApexWidgets.tsx` (Pseudo-3D Elimination)
 - **Status:** Implemented & Unit-Tested (8/8 Jest tests passing); all `preserve-3d` / `translateZ` / `rotateX` / `rotateY` transforms removed and replaced with 2D editorial elevation + pointer sheen. `ICON · 1 OF 1` legend badge preserved. Pending live `/app/market` screenshot verification.

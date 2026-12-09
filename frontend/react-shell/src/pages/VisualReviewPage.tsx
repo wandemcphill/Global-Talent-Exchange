@@ -501,6 +501,78 @@ export default function VisualReviewPage() {
     );
   }
 
+  if (only === "walkout") {
+    return (
+      <main className="min-h-screen bg-[#07111c] text-white">
+        <GtexSceneViewport
+          sceneId="signing_walkout"
+          clubName="Harbour Athletic"
+          subjectName="Kylian Mbappé"
+          subjectRole="Marquee Signing"
+          primaryColor="#00E676"
+          secondaryColor="#D4A24C"
+          title="3D Tunnel Walkout"
+          badgeText="OFFICIAL SIGNING"
+          className="!h-screen !min-h-0"
+        />
+      </main>
+    );
+  }
+
+  if (only === "ceremony") {
+    return (
+      <main className="min-h-screen bg-[#07111c] text-white">
+        <GtexSceneViewport
+          sceneId="world_gala"
+          clubName="Harbour Athletic"
+          subjectName="Pelé"
+          subjectRole="GTEX World Gala"
+          primaryColor="#00E676"
+          secondaryColor="#D4A24C"
+          title="3D World Gala Ceremony"
+          badgeText="ICON · 1 OF 1"
+          className="!h-screen !min-h-0"
+        />
+      </main>
+    );
+  }
+
+  if (only === "facility") {
+    return (
+      <main className="min-h-screen bg-[#07111c] text-white">
+        <GtexSceneViewport
+          sceneId="facility_upgrade"
+          clubName="Harbour Athletic"
+          subjectName="Stadium Campus"
+          subjectRole="Tier III Expansion"
+          primaryColor="#00E676"
+          secondaryColor="#D4A24C"
+          title="3D Stadium Campus"
+          badgeText="FACILITY UPGRADE"
+          className="!h-screen !min-h-0"
+        />
+      </main>
+    );
+  }
+
+  if (only === "sponsor") {
+    return (
+      <main className="min-h-screen bg-[#07111c] text-white">
+        <GtexSceneViewport
+          sceneId="stadium_sponsor"
+          clubName="Harbour Athletic"
+          subjectName="Sovereign Airways"
+          subjectRole="Principal Stadium Partner"
+          primaryColor="#00E676"
+          secondaryColor="#D4A24C"
+          title="3D Sponsorship Bowl"
+          badgeText="COMMERCIAL PARTNER"
+          className="!h-screen !min-h-0"
+        />
+      </main>
+    );
+  }
+
   if (only === "campus") {
     return (
       <main className="min-h-screen bg-[#07111c] p-4 text-white">
