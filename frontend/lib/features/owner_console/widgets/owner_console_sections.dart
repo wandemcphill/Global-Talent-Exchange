@@ -6,9 +6,8 @@ import '../../regen_redesign/data/gtex_share_market_api.dart';
 import '../../regen_redesign/widgets/gtex_wonderkid_board.dart';
 import '../data/owner_console_api.dart';
 import '../models/gtex_world_clock_models.dart';
-import 'gtex_apex_widgets.dart';
-import 'gtex_cinema_3d_stage.dart';
 import 'gtex_world_clock_panel.dart';
+import 'owner_executive_seat.dart';
 import 'owner_admin_review_section.dart';
 
 final String _marketPath = const GteNavigationRoute.market().path;
@@ -657,88 +656,65 @@ class ControlCenterSection extends StatelessWidget {
             GtexPanel(
               key: const Key('owner-console-executive-triumvirate'),
               title: 'Executive Boardroom Triumvirate',
-              subtitle: 'Live Staff Agendas, Secret Traits & Alignment',
+              subtitle: 'Filed executive seats',
               accent: GtexColors.purple,
               child: Column(
                 children: <Widget>[
-                  _Row(
-                    key: const Key('owner-exec-manager'),
-                    title: 'First-Team Manager · ${clubs.first.managerName ?? 'Tactical Head Coach'}',
-                    subtitle: '${clubs.first.managerTrait ?? 'Tactical Purist'} — ${clubs.first.managerAgenda ?? 'Demands marquee reinforcements for continental push.'}',
-                    accent: GtexColors.pitch,
-                    trailing: GtexStatusChip(
-                      label: 'Mood ${clubs.first.managerMood ?? 72}',
-                      color: (clubs.first.managerMood ?? 72) < 50 ? GtexColors.red : GtexColors.pitch,
-                      compact: true,
+                  for (final ({OwnerExecutiveSeat seat, Color accent, String keyName, String path}) row in <({OwnerExecutiveSeat seat, Color accent, String keyName, String path})>[
+                    (
+                      seat: OwnerExecutiveSeat.fromFiled(
+                        role: 'First-Team Manager',
+                        name: clubs.first.managerName,
+                        trait: clubs.first.managerTrait,
+                        agenda: clubs.first.managerAgenda,
+                        mood: clubs.first.managerMood,
+                      ),
+                      accent: GtexColors.pitch,
+                      keyName: 'owner-exec-manager',
+                      path: _clubPath,
                     ),
-                    onTap: () => onNavigate(_clubPath),
-                  ),
-                  _Row(
-                    key: const Key('owner-exec-gm'),
-                    title: 'General Manager · ${clubs.first.gmName ?? 'Commercial & Sporting Director'}',
-                    subtitle: '${clubs.first.gmTrait ?? 'Wage Cap Hawk'} — ${clubs.first.gmAgenda ?? 'Focused on commercial sponsors, stadium ad surfaces & FFP margin.'}',
-                    accent: GtexColors.gold,
-                    trailing: GtexStatusChip(
-                      label: 'Mood ${clubs.first.gmMood ?? 76}',
-                      color: (clubs.first.gmMood ?? 76) < 50 ? GtexColors.red : GtexColors.gold,
-                      compact: true,
+                    (
+                      seat: OwnerExecutiveSeat.fromFiled(
+                        role: 'General Manager',
+                        name: clubs.first.gmName,
+                        trait: clubs.first.gmTrait,
+                        agenda: clubs.first.gmAgenda,
+                        mood: clubs.first.gmMood,
+                      ),
+                      accent: GtexColors.gold,
+                      keyName: 'owner-exec-gm',
+                      path: _marketPath,
                     ),
-                    onTap: () => onNavigate(_marketPath),
-                  ),
-                  _Row(
-                    key: const Key('owner-exec-hoyd'),
-                    title: 'Head of Youth Dev · ${clubs.first.hoydName ?? 'Academy & Dynasty Director'}',
-                    subtitle: '${clubs.first.hoydTrait ?? 'Bloodline Scout'} — ${clubs.first.hoydAgenda ?? 'Pushing for Build-A-Son dynasty heirs & U19 wonderkid minutes.'}',
-                    accent: GtexColors.cyan,
-                    trailing: GtexStatusChip(
-                      label: 'Mood ${clubs.first.hoydMood ?? 80}',
-                      color: (clubs.first.hoydMood ?? 80) < 50 ? GtexColors.red : GtexColors.cyan,
-                      compact: true,
+                    (
+                      seat: OwnerExecutiveSeat.fromFiled(
+                        role: 'Head of Youth Dev',
+                        name: clubs.first.hoydName,
+                        trait: clubs.first.hoydTrait,
+                        agenda: clubs.first.hoydAgenda,
+                        mood: clubs.first.hoydMood,
+                      ),
+                      accent: GtexColors.cyan,
+                      keyName: 'owner-exec-hoyd',
+                      path: _regensPath,
                     ),
-                    onTap: () => onNavigate(_regensPath),
-                  ),
+                  ])
+                    _Row(
+                      key: Key(row.keyName),
+                      title: row.seat.title,
+                      subtitle: row.seat.subtitle,
+                      accent: row.accent,
+                      trailing: row.seat.mood == null
+                          ? null
+                          : GtexStatusChip(
+                              label: 'Mood ${row.seat.mood}',
+                              color: row.seat.mood! < 50 ? GtexColors.red : row.accent,
+                              compact: true,
+                            ),
+                      onTap: () => onNavigate(row.path),
+                    ),
                 ],
               ),
             ),
-          if (clubs.isNotEmpty)
-            GtexCinema3DStage(
-              key: const Key('owner-console-3d-stage'),
-              scene: GtexCinema3DScene.signingWalkout,
-              compact: true,
-              title: '3D Club Presentation & Executive Stage · ${clubs.first.name}',
-              subtitle: 'Manager Day 1: ${clubs.first.managerName ?? "Head Coach"} · Switch between 3D Motion & FM 3D Still',
-              badgeText: '3D SUITE',
-              clubName: clubs.first.name,
-              subjectName: clubs.first.managerName ?? 'MARQUEE #9',
-              subjectRole: clubs.first.managerTrait ?? 'Tactical Architect',
-              jerseyNumber: 9,
-              overallRating: 89,
-              quote: 'Every detail of this club is built for continental supremacy.',
-            ),
-          if (clubs.isNotEmpty) ...<Widget>[
-            GtexHolographicPlayerCard(
-              key: const Key('owner-console-apex-holo-card'),
-              name: clubs.first.managerName ?? 'Kylian Regent',
-              position: 'ST',
-              overall: 91,
-              potential: 96,
-              clubName: clubs.first.name,
-              priceLabel: '18,500 GTX',
-              badgeLabel: '★ CLUB TALISMAN FOIL',
-              onTap: () => onNavigate(_clubPath),
-            ),
-            GtexTelemetrySparklineCard(
-              key: const Key('owner-console-apex-sparkline'),
-              title: 'Live Treasury & Commercial Pulse',
-              amount: health.isNotEmpty ? health.first.cash : 248500,
-              subtitle: '${clubs.first.name} · 7-Day Matchday & Broadcast Velocity',
-            ),
-            GtexTacticalPitch25D(
-              key: const Key('owner-console-apex-pitch'),
-              formation: '4-3-3',
-              talismanName: 'REGENT #9',
-            ),
-          ],
           GtexPanel(
             key: const Key('owner-console-health'),
             title: 'Live Club Health',

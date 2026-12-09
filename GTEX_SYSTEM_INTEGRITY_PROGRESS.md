@@ -79,6 +79,10 @@ Competition prize shares no longer round above the escrowed pot. Evidence: 3 pas
 
 A repeated owner-console wallet key returns the original credit instead of inserting another event. Evidence: 1 passed in `backend/tests/test_owner_ledger_idempotency.py`.
 
+## Owner console staff display
+
+The Flutter owner console no longer fills an empty executive seat with an invented name, mood, agenda, cash figure, formation, or player card. A missing manager is "Seat empty" and has no mood. Evidence: `frontend/test/owner_console/owner_executive_seat_test.dart`, 2 passed. `flutter analyze` on the changed owner-console widgets reported no issues.
+
 ## Ecosystem pool display
 
 The finance waterfall no longer opens TV, competition, and jackpot pools at 50,000, 45,000, and 30,000. Those figures are the recorded platform-account balances, and a dashboard read does not create the accounts. The jackpot page no longer substitutes round 1, a 500 threshold, or a 25% fee share when `/jackpot/state` is missing. A filed 10% contribution rate is shown as 10%. Evidence: 2 passed in `backend/tests/test_waterfall_real_pools.py`; 3 passed in `frontend/react-shell/src/lib/jackpotDisplay.test.ts`.

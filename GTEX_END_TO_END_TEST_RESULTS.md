@@ -181,6 +181,18 @@ Result: 1 passed in 29.82s.
 
 Two `ledger.record` calls with wallet key `owner-ledger:once` returned the same event. One owner-console event was stored. The balance stayed 100.00.
 
+## Owner console staff display
+
+Command:
+
+```text
+flutter test test/owner_console/owner_executive_seat_test.dart
+```
+
+Result: 2 passed. `flutter analyze` on the two changed owner-console widget files reported no issues.
+
+An empty first-team manager seat is titled "Seat empty", says the seat is empty, and has no mood. A filed manager named Carlo Mensah with mood 82 keeps that name, trait, agenda, and mood.
+
 ## Ecosystem pool display
 
 Commands:

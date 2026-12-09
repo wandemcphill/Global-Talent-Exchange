@@ -26,6 +26,10 @@ React can submit defensive, balanced, or attacking. The backend may return a dif
 
 Flutter's lineup editor does not send mentality. A Flutter-only session keeps whatever mentality was already stored.
 
+## Owner executive seats
+
+React Control Center already shows "Seat empty" and leaves mood unset when no manager is filed. Flutter now uses the same rule. The Flutter console also no longer shows a stand-in player, a 4-3-3 sheet, or a 248,500 cash pulse when those values are not on the club record.
+
 ## Jackpot and fee pools
 
 React `Jackpot.tsx`, React `Finance.tsx`, React `ControlCenter.tsx`, and the Flutter owner console all read `ecosystem_waterfall`. They now label the three pools as recorded balances. A missing jackpot state is shown as not filed in React. Flutter still renders the numbers the API returns; with the backend change those numbers are the account balances, including 0.
