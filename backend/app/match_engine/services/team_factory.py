@@ -153,6 +153,44 @@ def merge_ratified_matchday_profile(
     return merged
 
 
+def align_hired_profile_to_matchday(
+    profile: dict[str, object],
+    facilities: dict | None,
+    *,
+    effective_mentality: str | None = None,
+) -> dict[str, object]:
+    """Keep a hired manager's numbers, and keep the sheet already filed for this match.
+
+    A marketplace contract supplies pressing and the manager's own shapes. The
+    matchday selection may already have accepted another of those shapes, or a
+    shape the selection engine filed. Kickoff must not rebuild that sheet.
+    The matchday mentality replaces the contract's default mentality when the
+    club has one. Pressing, tempo, width, and the defensive line stay on the
+    hired profile.
+    """
+
+    merged = dict(profile)
+    facilities_json = dict(facilities or {})
+    selection = dict(facilities_json.get("_last_manager_matchday_selection") or {})
+    sheet = valid_outfield_formation(selection.get("formation"))
+    if sheet:
+        allowed: list[str] = []
+        existing = merged.get("preferred_formations")
+        candidates = [sheet]
+        if isinstance(existing, list):
+            candidates.extend(existing)
+        for item in candidates:
+            text = valid_outfield_formation(item)
+            if text and text not in allowed:
+                allowed.append(text)
+        merged["preferred_formations"] = allowed
+    mentality_key = str(effective_mentality or "").strip().lower().replace(" ", "_").replace("-", "_")
+    mapped = _ENGINE_MENTALITY.get(mentality_key)
+    if mapped:
+        merged["mentality"] = mapped
+    return merged
+
+
 @dataclass(slots=True)
 class SyntheticSquadFactory:
     session_factory: sessionmaker[Session] | None = None
@@ -1016,12 +1054,38 @@ class SyntheticSquadFactory:
             game_management=game_management,
         )
 
+    def _align_marketplace_profile(
+        self,
+        session: Session,
+        team_id: str,
+        profile: dict[str, object],
+    ) -> dict[str, object]:
+        from app.owner_console.models import OwnerClubState
+
+        state = session.scalar(select(OwnerClubState).where(OwnerClubState.club_id == team_id))
+        if state is None:
+            return profile
+        effective = ""
+        try:
+            from app.owner_console.autonomous_staff_engine import resolve_manager_mentality_decision
+
+            authority = resolve_manager_mentality_decision(state)
+            if authority.get("manager_appointed") is not False:
+                effective = str(authority.get("effective_mentality") or "")
+        except Exception:
+            effective = ""
+        return align_hired_profile_to_matchday(
+            profile,
+            state.facilities_json,
+            effective_mentality=effective,
+        )
+
     def _manager_profile_for_team(self, session: Session | None, team_id: str) -> dict[str, object] | None:
         if session is None:
             return None
         marketplace_profile = ManagerMarketplaceService(session).build_match_manager_profile(club_id=team_id)
         if marketplace_profile is not None:
-            return marketplace_profile
+            return self._align_marketplace_profile(session, team_id, marketplace_profile)
 
         club_profile = session.get(ClubProfile, team_id)
         assignment_user_id = club_profile.owner_user_id if club_profile is not None else team_id

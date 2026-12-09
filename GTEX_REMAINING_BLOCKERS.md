@@ -14,7 +14,7 @@ The product is not one finished ecosystem yet. The items below are the next real
 
 ## Product gaps still open
 
-1. Marketplace manager profiles and owner-console tactical setups are two sources. If a club has an active marketplace contract, `build_match_manager_profile` wins and the owner-console setup is not merged.
+1. A hired marketplace contract still supplies pressing, tempo, width, and the defensive line. The match now also keeps a formation already filed on the matchday sheet, and it uses the club's effective matchday mentality when a manager is appointed. A shape outside that hired list is still rebuilt to the contract's shape. Evidence: `test_hired_contract_keeps_its_numbers_and_the_filed_sheet`.
 2. A filed manager sheet, including one with fewer than 11 players, replaces the previous `ClubMatchPlan`. `backend/tests/test_lineup_plan_parity.py` covers both the full 5-3-2 sheet and a two-player sheet. An empty selection still leaves the stored plan alone.
 3. Coin purchase, trader inventory, club sale, player transfer, jackpot draw, advertising delivery, direct messages, and admin actions were not re-verified as full user journeys in this session.
 4. Dashboards were not checked for hardcoded balances.

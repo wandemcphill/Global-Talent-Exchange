@@ -43,9 +43,14 @@ A shape already stored on `_last_manager_matchday_selection` stays in the allowe
 
 `kickoff_team_sheet_entry` freezes formation, starter roles, and tactical numbers from the simulation request. A later edit to the club's standing tactics does not rewrite that entry.
 
-## What this does not change
+## Hired contract and the filed sheet
 
-A hired marketplace manager still comes from `ManagerMarketplaceService.build_match_manager_profile` first. That profile already carries integer instructions and its own formation list. This slice does not override that contract with the owner-console setup.
+`build_match_manager_profile` still supplies the hired manager's pressing, tempo, width, and defensive line. `align_hired_profile_to_matchday` then does two things:
+
+- A formation already stored on `_last_manager_matchday_selection` is added to the allowed list, so kickoff keeps that sheet.
+- When the club has an appointed manager, the effective matchday mentality replaces the contract's default mentality.
+
+A shape that is not on the sheet and not in the hired list is still rebuilt to the contract's shape. The hired-manager formation test still expects a stray `4-3-3` to become `5-3-2`.
 
 Per-fixture `owner_pre_match_tactics` on the canonical match still replaces mentality numbers at runner time. That path already had tests.
 

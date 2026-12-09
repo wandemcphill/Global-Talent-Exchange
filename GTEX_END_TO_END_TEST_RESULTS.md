@@ -36,6 +36,18 @@ Result: 3 passed in 8.90s, together with `test_the_lineup_screen_reads_the_saved
 
 A stored 4-4-2 plan with `old-starter` was replaced by the manager's filed 5-3-2. The lineup GET and the `club_match_plans` row returned the same ids, with the goalkeeper's squad id shown as `canonical-gk`. A later case with only two filed players replaced an old eleven of 11; the read returned `canonical-gk` and `squad-cb`, not `old-0`. A one-player selection still does not count as a full match XI for `filed_sheet_view`.
 
+## Hired contract and filed sheet
+
+Command:
+
+```text
+python -m pytest backend/tests/test_matchday_tactical_snapshot.py backend/tests/manager_marketplace/test_service.py::test_hired_manager_formation_reaches_the_match_profile -q
+```
+
+Result: 7 passed in 11.73s.
+
+A hired profile with pressing 72 and shape 5-3-2 kept those numbers. A filed 4-4-2 stayed 4-4-2 at kickoff. A stray 4-3-3 still became 5-3-2. The effective mentality was defensive, and the built plan used that mentality with pressing still 72.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.

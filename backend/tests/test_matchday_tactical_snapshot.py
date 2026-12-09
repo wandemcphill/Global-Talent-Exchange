@@ -2,6 +2,7 @@
 
 from app.match_engine.services.team_factory import (
     SyntheticSquadFactory,
+    align_hired_profile_to_matchday,
     filed_instruction_number,
     merge_ratified_matchday_profile,
 )
@@ -88,6 +89,35 @@ def test_manager_authority_overrides_a_stale_attacking_sheet() -> None:
     assert plan.mentality is TacticalStyle.DEFENSIVE
     assert plan.pressing == 32
     assert filed_shift(plan.pressing, 50.0, 640.0) < 0
+
+
+def test_hired_contract_keeps_its_numbers_and_the_filed_sheet() -> None:
+    profile = align_hired_profile_to_matchday(
+        {
+            "preferred_formation": "5-3-2",
+            "preferred_formations": ["5-3-2"],
+            "pressing": 72,
+            "tempo": 58,
+            "width": 66,
+            "defensive_line": 68,
+            "mentality": "attacking",
+            "team_instructions_filed": True,
+        },
+        {"_last_manager_matchday_selection": {"formation": "4-4-2"}},
+        effective_mentality="defensive",
+    )
+    assert profile["pressing"] == 72
+    assert profile["tempo"] == 58
+    assert profile["width"] == 66
+    assert profile["defensive_line"] == 68
+    assert profile["preferred_formation"] == "5-3-2"
+    assert profile["preferred_formations"] == ["4-4-2", "5-3-2"]
+    assert profile["mentality"] == "defensive"
+    assert SyntheticSquadFactory._kickoff_formation("4-4-2", profile) == "4-4-2"
+    assert SyntheticSquadFactory._kickoff_formation("4-3-3", profile) == "5-3-2"
+    plan = SyntheticSquadFactory.__new__(SyntheticSquadFactory)._build_tactics(80, manager_profile=profile)
+    assert plan.mentality is TacticalStyle.DEFENSIVE
+    assert plan.pressing == 72
 
 
 def test_an_already_filed_sheet_shape_is_not_rebuilt() -> None:
