@@ -47,6 +47,10 @@ When a player is sold, loaned, released, or moved by recruitment, the selling cl
 
 The same jackpot source no longer debits twice when the contribution row is missing on retry. Evidence: 1 passed in `backend/tests/gtex/test_jackpot_fancoin_and_eligibility.py::test_the_same_jackpot_source_debits_the_wallet_once`.
 
+## Advertisement counts
+
+A repeated `idempotency_key` or `event_id` does not increase a sponsored clip's impressions or clicks a second time. The last 200 keys are kept on the clip. Evidence: 1 passed in `backend/tests/ads_engine/test_impression_idempotency.py`.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.

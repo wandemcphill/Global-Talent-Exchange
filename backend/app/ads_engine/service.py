@@ -225,6 +225,17 @@ def build_sponsored_clip_cache(*, settings: Settings | None = None) -> Sponsored
     return SponsoredClipCache(redis_url=(resolved_settings.redis_url if resolved_settings is not None else None))
 
 
+def _counted_ad_event_key(event_name: str, payload: dict[str, Any]) -> str | None:
+    """A client-supplied id that must not move impression or click totals twice."""
+
+    raw = payload.get("idempotency_key")
+    if not isinstance(raw, str) or not raw.strip():
+        raw = payload.get("event_id")
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    return f"{event_name}:{raw.strip()[:96]}"
+
+
 def ensure_sponsored_clip_cache(app: FastAPI, *, settings: Settings | None = None) -> SponsoredClipCache:
     cache = getattr(app.state, "sponsored_clip_cache", None)
     if cache is None:
@@ -259,6 +270,7 @@ class SponsoredClipTrackingService:
             return None
 
         event_name = str(name).strip().lower()
+        counted_key = _counted_ad_event_key(event_name, payload)
         impression_delta = 1 if event_name in IMPRESSION_EVENT_NAMES else 0
         click_delta = 1 if event_name in CLICK_EVENT_NAMES else 0
         conversion_delta = 1 if event_name in CONVERSION_EVENT_NAMES else 0
@@ -270,6 +282,28 @@ class SponsoredClipTrackingService:
             )
         if impression_delta == 0 and click_delta == 0 and conversion_delta == 0 and watch_delta <= 0:
             return self.session.get(SponsoredClip, ad_id)
+
+        if counted_key:
+            ad = self.session.get(SponsoredClip, ad_id)
+            if ad is None:
+                return None
+            meta = dict(ad.metadata_json or {})
+            seen = [str(item) for item in (meta.get("_counted_event_keys") or []) if str(item)]
+            if counted_key in seen:
+                return ad
+            seen.append(counted_key)
+            meta["_counted_event_keys"] = seen[-200:]
+            ad.metadata_json = meta
+            from sqlalchemy.orm.attributes import flag_modified
+
+            flag_modified(ad, "metadata_json")
+            ad.impressions_served = int(ad.impressions_served or 0) + impression_delta
+            ad.clicks = int(ad.clicks or 0) + click_delta
+            ad.conversions = int(ad.conversions or 0) + conversion_delta
+            ad.total_watch_time_seconds = float(ad.total_watch_time_seconds or 0.0) + watch_delta
+            self.session.flush()
+            self.cache.sync(ad, active=_is_active_campaign(ad, now=_utcnow()))
+            return ad
 
         result = self.session.execute(
             update(SponsoredClip)

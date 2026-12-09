@@ -84,6 +84,18 @@ Result: 1 passed in 26.61s.
 
 A 50 GTEX Coin balance fell to 40 after one 10-coin contribution. A second call returned the same contribution. After that row was removed, a retry created a new contribution row and the balance stayed 40.
 
+## Advertisement event id
+
+Command:
+
+```text
+python -m pytest backend/tests/ads_engine/test_impression_idempotency.py -q
+```
+
+Result: 1 passed in 8.51s.
+
+The same impression key left `impressions_served` at 1. The same click event id left `clicks` at 1.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.
