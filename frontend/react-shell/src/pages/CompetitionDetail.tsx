@@ -11,32 +11,68 @@ import { MatchdayLineupBroadcast } from "@/components/gtex/MatchdayLineupBroadca
 
 function Standings({ rows, myIds }: any) {
   return (
-    <div className="gx-scroll overflow-x-auto">
+    <div className="gx-scroll overflow-x-auto rounded-lg border border-[#162638] bg-[#050c15]">
       <table className="gx-table w-full min-w-[560px]" data-testid="standings-table">
-        <thead><tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead>
-        <tbody>
-          {rows.map((r: any, i: number) => (
-            <tr key={r.club_id} className={myIds.includes(r.club_id) ? "bg-gtex-emerald/10 font-bold" : ""}>
-              <td className="gx-mono text-slate-500">{r.final_position || i + 1}</td>
-              <td className="font-medium text-white">
-                {r.is_ai ? (
-                  <span>
-                    {r.club_name} <span className="text-[10px] text-slate-500">AI</span>
-                  </span>
-                ) : (
-                  <Link
-                    to={`/club/${encodeURIComponent(r.slug || r.club_id)}`}
-                    className="text-white hover:text-emerald-300 hover:underline"
-                  >
-                    {r.club_name}
-                  </Link>
-                )}{" "}
-                {r.eliminated && <Chip tone="red">Out</Chip>}
-              </td>
-              <td className="gx-mono">{r.played}</td><td className="gx-mono">{r.won}</td><td className="gx-mono">{r.drawn}</td><td className="gx-mono">{r.lost}</td>
-              <td className="gx-mono">{r.gf - r.ga}</td><td className="gx-mono font-bold text-emerald-300">{r.points}</td>
-            </tr>
-          ))}
+        <thead>
+          <tr className="border-b border-[#162638] bg-[#07111c]">
+            <th>#</th>
+            <th>Club</th>
+            <th className="text-right">P</th>
+            <th className="text-right">W</th>
+            <th className="text-right">D</th>
+            <th className="text-right">L</th>
+            <th className="text-right">GD</th>
+            <th className="text-right">Pts</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-[#162638]">
+          {rows.map((r: any, i: number) => {
+            const rank = r.final_position || i + 1;
+            const gd = Number(r.gf || 0) - Number(r.ga || 0);
+            return (
+              <tr
+                key={r.club_id}
+                className={myIds.includes(r.club_id) ? "bg-[#34d399]/10 font-bold" : ""}
+              >
+                <td
+                  className={`gx-mono tabular-nums font-bold ${
+                    rank === 1 ? "text-[#d4a24c]" : "text-slate-400"
+                  }`}
+                >
+                  {rank}
+                </td>
+                <td className="font-medium text-white">
+                  {r.is_ai ? (
+                    <span>
+                      {r.club_name} <span className="text-[10px] text-slate-500">AI</span>
+                    </span>
+                  ) : (
+                    <Link
+                      to={`/club/${encodeURIComponent(r.slug || r.club_id)}`}
+                      className="text-white hover:text-[#34d399] hover:underline"
+                    >
+                      {r.club_name}
+                    </Link>
+                  )}{" "}
+                  {r.eliminated && <Chip tone="red">Out</Chip>}
+                </td>
+                <td className="gx-mono tabular-nums text-right">{r.played}</td>
+                <td className="gx-mono tabular-nums text-right">{r.won}</td>
+                <td className="gx-mono tabular-nums text-right">{r.drawn}</td>
+                <td className="gx-mono tabular-nums text-right">{r.lost}</td>
+                <td
+                  className={`gx-mono tabular-nums text-right ${
+                    gd > 0 ? "text-[#34d399]" : gd < 0 ? "text-rose-400" : "text-slate-400"
+                  }`}
+                >
+                  {gd > 0 ? `+${gd}` : gd}
+                </td>
+                <td className="gx-mono tabular-nums text-right font-bold text-[#34d399]">
+                  {r.points}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -81,19 +117,70 @@ function PlayPanel({ comp, clubId, lineup, setLineup }: any) {
   if (comp.status === "finished") return <p className="text-sm text-slate-400">Competition finished. Prizes were paid to club treasuries via the ledger (held if under integrity review).</p>;
   return (
     <div data-testid="play-panel" className="space-y-4">
-      <p className="text-sm text-slate-300">{next ? `Next: ${next.home_name} vs ${next.away_name} (Round ${next.round})` : comp.status === "open" ? "Kick-off fills remaining slots with AI clubs and generates the schedule." : "No fixture for your club this round."}</p>
+      <div className="rounded-md border border-[#162638] bg-[#050c15] px-3.5 py-2.5 text-sm text-slate-300">
+        {next ? (
+          <span>
+            Next: <b className="text-white">{next.home_name}</b> vs{" "}
+            <b className="text-white">{next.away_name}</b>{" "}
+            <span className="gx-mono tabular-nums text-xs text-[#34d399]">
+              (Round {next.round})
+            </span>
+          </span>
+        ) : comp.status === "open" ? (
+          "Kick-off fills remaining slots with AI clubs and generates the schedule."
+        ) : (
+          "No fixture for your club this round."
+        )}
+      </div>
       <div>
         <p className="gx-label">Mentality (light owner control)</p>
-        <div className="flex gap-1">{["defensive", "balanced", "attacking"].map((m) => <button key={m} data-testid={`mentality-${m}`} onClick={() => setMentality(m)} className={`gx-btn ${mentality === m ? "gx-btn-primary" : "gx-btn-secondary"}`}>{m}</button>)}</div>
+        <div className="mt-1 flex flex-wrap gap-1.5">
+          {["defensive", "balanced", "attacking"].map((m) => (
+            <button
+              key={m}
+              data-testid={`mentality-${m}`}
+              onClick={() => setMentality(m)}
+              className={`gx-btn ${mentality === m ? "gx-btn-primary" : "gx-btn-secondary"}`}
+            >
+              {m}
+            </button>
+          ))}
+        </div>
       </div>
       <div>
         <p className="gx-label">Lineup</p>
-        <div className="flex gap-1">{["strongest", "rotate"].map((m) => <button key={m} data-testid={`lineup-${m}`} onClick={() => setLineup(m)} className={`gx-btn ${lineup === m ? "gx-btn-primary" : "gx-btn-secondary"}`}>{m}</button>)}</div>
-        {lineup === "rotate" && comp.prize_sensitive && <p className="mt-2 text-xs text-amber-300">Rotating in a prize-sensitive competition is monitored. Repeated weakening (or against a sister club) triggers an integrity review.</p>}
+        <div className="mt-1 flex flex-wrap gap-1.5">
+          {["strongest", "rotate"].map((m) => (
+            <button
+              key={m}
+              data-testid={`lineup-${m}`}
+              onClick={() => setLineup(m)}
+              className={`gx-btn ${lineup === m ? "gx-btn-primary" : "gx-btn-secondary"}`}
+            >
+              {m}
+            </button>
+          ))}
+        </div>
+        {lineup === "rotate" && comp.prize_sensitive && (
+          <p className="mt-2 text-xs text-[#d4a24c]">
+            Rotating in a prize-sensitive competition is monitored. Repeated weakening (or against a
+            sister club) triggers an integrity review.
+          </p>
+        )}
       </div>
-      <div className="flex gap-2">
-        <Btn onClick={play} disabled={busy || (!next && comp.status !== "open")} data-testid="play-next-button">{busy ? "Simulating…" : "Play next match"}</Btn>
-        {next && <Btn variant="danger" onClick={forfeit} data-testid="forfeit-button">Forfeit</Btn>}
+      <div className="flex flex-wrap gap-2 border-t border-[#162638] pt-3">
+        <Btn
+          onClick={play}
+          disabled={busy || (!next && comp.status !== "open")}
+          data-testid="play-next-button"
+        >
+          {busy ? "Simulating…" : "Play next match"}
+        </Btn>
+        {next && (
+          <Btn variant="danger" onClick={forfeit} data-testid="forfeit-button">
+            Forfeit
+          </Btn>
+        )}
       </div>
     </div>
   );
@@ -168,9 +255,32 @@ export default function CompetitionDetail() {
   };
 
   return (
-    <div data-testid="competition-detail-page" className="space-y-6">
-      <PageHeader eyebrow={`${comp.host_type === "gtex" ? "GTEX-hosted" : "User-hosted"} · ${comp.format}`} title={comp.name} sub={comp.description}
-        action={<div className="flex gap-4"><div><p className="text-[10px] uppercase text-slate-500">Prize pool</p><Coin amount={comp.prize_pool} /></div><div><p className="text-[10px] uppercase text-slate-500">Round</p><span className="gx-mono text-white">{comp.current_round}/{comp.total_rounds || "-"}</span></div></div>} />
+    <div data-testid="competition-detail-page" className="min-w-0 space-y-6 overflow-x-hidden">
+      <PageHeader
+        eyebrow={`${comp.host_type === "gtex" ? "GTEX-hosted" : "User-hosted"} · ${comp.format}`}
+        title={comp.name}
+        sub={comp.description}
+        action={
+          <div className="flex divide-x divide-[#162638] overflow-hidden rounded-lg border border-[#162638] bg-[#050c15]">
+            <div className="px-3 py-2">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Entry</p>
+              <span className="gx-mono tabular-nums text-sm font-bold text-[#34d399]">FREE</span>
+            </div>
+            <div className="px-3 py-2">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                Prize pool
+              </p>
+              <Coin amount={comp.prize_pool} className="tabular-nums" />
+            </div>
+            <div className="px-3 py-2">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Round</p>
+              <span className="gx-mono tabular-nums text-sm font-bold text-white">
+                {comp.current_round}/{comp.total_rounds || "-"}
+              </span>
+            </div>
+          </div>
+        }
+      />
       <GtexSceneViewport
         sceneId="competition_final"
         compact
@@ -219,91 +329,182 @@ export default function CompetitionDetail() {
           </Panel>
         )}
         {/* Ecosystem Waterfall & Prize Settlement Desk */}
-        <Panel eyebrow="Ecosystem Economics & Prize Settlement" title="TV Rights, Podium Payouts & Settlement Waterfall" className="lg:col-span-12" testid="competition-waterfall-panel">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-gtex-graphite bg-gtex-midnight/70 p-4">
-              <p className="text-[10px] uppercase font-bold text-slate-400">Competition Prize Pool</p>
-              <p className="gx-mono text-xl font-black text-amber-300 mt-1">{fmt(comp.prize_pool)} <span className="text-xs">GTX</span></p>
-              <p className="text-[10px] text-slate-400 mt-0.5">
-                {comp.host_type === "gtex" ? "Funded by GTEX. Entry is free." : "Entry is free. The purse is the amount the host filed."}
+        <Panel
+          eyebrow="Ecosystem Economics & Prize Settlement"
+          title="TV Rights, Podium Payouts & Settlement Waterfall"
+          className="lg:col-span-12"
+          testid="competition-waterfall-panel"
+        >
+          <div className="grid grid-cols-1 divide-y divide-[#162638] overflow-hidden rounded-lg border border-[#162638] bg-[#050c15] sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+            <div className="p-4">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                Competition Prize Pool
+              </p>
+              <p className="gx-mono tabular-nums mt-1 text-xl font-bold text-[#d4a24c]">
+                {fmt(comp.prize_pool)} <span className="text-xs">GTX</span>
+              </p>
+              <p className="mt-0.5 text-[10px] text-slate-400">
+                {comp.host_type === "gtex"
+                  ? "Funded by GTEX. Entry is free."
+                  : "Entry is free. The purse is the amount the host filed."}
               </p>
             </div>
-            <div className="rounded-xl border border-gtex-graphite bg-gtex-midnight/70 p-4">
-              <p className="text-[10px] uppercase font-bold text-slate-400">TV & Broadcast Rights</p>
-              <p className="gx-mono text-xl font-black text-cyan-300 mt-1">{comp.broadcast_pool == null ? "Not filed" : <>{fmt(comp.broadcast_pool)} <span className="text-xs">GTX</span></>}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">Recorded rights fee</p>
+            <div className="p-4">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                TV & Broadcast Rights
+              </p>
+              <p className="gx-mono tabular-nums mt-1 text-xl font-bold text-cyan-300">
+                {comp.broadcast_pool == null ? (
+                  "Not filed"
+                ) : (
+                  <>
+                    {fmt(comp.broadcast_pool)} <span className="text-xs">GTX</span>
+                  </>
+                )}
+              </p>
+              <p className="mt-0.5 text-[10px] text-slate-400">Recorded rights fee</p>
             </div>
-            <div className="rounded-xl border border-gtex-graphite bg-gtex-midnight/70 p-4">
-              <p className="text-[10px] uppercase font-bold text-slate-400">Participation Grants</p>
-              <p className="gx-mono text-xl font-black text-emerald-300 mt-1">{comp.participation_grant == null ? "None" : <>{fmt(comp.participation_grant)} <span className="text-xs">GTX / club</span></>}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">No entry fee is charged</p>
+            <div className="p-4">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                Participation Grants
+              </p>
+              <p className="gx-mono tabular-nums mt-1 text-xl font-bold text-[#34d399]">
+                {comp.participation_grant == null ? (
+                  "None"
+                ) : (
+                  <>
+                    {fmt(comp.participation_grant)} <span className="text-xs">GTX / club</span>
+                  </>
+                )}
+              </p>
+              <p className="mt-0.5 text-[10px] text-slate-400">No entry fee is charged</p>
             </div>
-            <div className="rounded-xl border border-gtex-graphite bg-gtex-midnight/70 p-4">
-              <p className="text-[10px] uppercase font-bold text-slate-400">Jackpot Contribution</p>
-              <p className="gx-mono text-xl font-black text-purple-300 mt-1">{comp.jackpot_contribution == null ? "Not filed" : <>{fmt(comp.jackpot_contribution)} <span className="text-xs">GTX</span></>}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">Only a filed contribution is shown</p>
+            <div className="p-4">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                Jackpot Contribution
+              </p>
+              <p className="gx-mono tabular-nums mt-1 text-xl font-bold text-slate-200">
+                {comp.jackpot_contribution == null ? (
+                  "Not filed"
+                ) : (
+                  <>
+                    {fmt(comp.jackpot_contribution)} <span className="text-xs">GTX</span>
+                  </>
+                )}
+              </p>
+              <p className="mt-0.5 text-[10px] text-slate-400">
+                Only a filed contribution is shown
+              </p>
             </div>
           </div>
 
           {/* Podium Settlement Split */}
           <div className="mt-4 grid gap-3 sm:grid-cols-3" data-testid="competition-settlement-tiers">
-            <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 p-3.5 flex items-center justify-between">
-              <div>
-                <p className="text-[10px] font-black uppercase text-amber-300 flex items-center gap-1"><Crown size={12} /> 1st Place Champion (50%)</p>
-                <p className="text-xs font-bold text-white mt-0.5">{leaderClub}</p>
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-[#d4a24c]/40 bg-[#050c15] p-3.5">
+              <div className="min-w-0">
+                <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#d4a24c]">
+                  <Crown size={12} /> 1st Place Champion (50%)
+                </p>
+                <p className="mt-0.5 truncate text-xs font-bold text-white">{leaderClub}</p>
               </div>
-              <span className="gx-mono text-base font-black text-amber-300">{fmt(firstPrize)} GTX</span>
+              <span className="gx-mono tabular-nums shrink-0 text-base font-bold text-[#d4a24c]">
+                {fmt(firstPrize)} GTX
+              </span>
             </div>
-            <div className="rounded-xl border border-slate-400/25 bg-slate-800/40 p-3.5 flex items-center justify-between">
-              <div>
-                <p className="text-[10px] font-black uppercase text-slate-300 flex items-center gap-1"><Medal size={12} /> 2nd Place Runner-Up (30%)</p>
-                <p className="text-xs font-bold text-white mt-0.5">{runnerUpClub}</p>
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-[#162638] bg-[#050c15] p-3.5">
+              <div className="min-w-0">
+                <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-300">
+                  <Medal size={12} /> 2nd Place Runner-Up (30%)
+                </p>
+                <p className="mt-0.5 truncate text-xs font-bold text-white">{runnerUpClub}</p>
               </div>
-              <span className="gx-mono text-base font-black text-slate-200">{fmt(runnerUpPrize)} GTX</span>
+              <span className="gx-mono tabular-nums shrink-0 text-base font-bold text-slate-200">
+                {fmt(runnerUpPrize)} GTX
+              </span>
             </div>
-            <div className="rounded-xl border border-amber-700/35 bg-amber-950/20 p-3.5 flex items-center justify-between">
-              <div>
-                <p className="text-[10px] font-black uppercase text-amber-400 flex items-center gap-1"><Trophy size={12} /> 3rd / Semi-Finalist (20%)</p>
-                <p className="text-xs font-bold text-white mt-0.5">{thirdClub}</p>
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-[#162638] bg-[#050c15] p-3.5">
+              <div className="min-w-0">
+                <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#34d399]">
+                  <Trophy size={12} /> 3rd / Semi-Finalist (20%)
+                </p>
+                <p className="mt-0.5 truncate text-xs font-bold text-white">{thirdClub}</p>
               </div>
-              <span className="gx-mono text-base font-black text-amber-400">{fmt(thirdPrize)} GTX</span>
+              <span className="gx-mono tabular-nums shrink-0 text-base font-bold text-[#34d399]">
+                {fmt(thirdPrize)} GTX
+              </span>
             </div>
           </div>
 
-          <div className="mt-4 rounded-xl border border-dashed border-emerald-500/30 bg-emerald-950/20 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-emerald-200">
+          <div className="mt-4 flex flex-col justify-between gap-2 rounded-lg border border-[#162638] border-l-2 border-l-[#34d399] bg-[#050c15] p-3 text-xs text-slate-200 sm:flex-row sm:items-center">
             <div className="flex items-center gap-2">
-              <Sparkles size={15} className="text-emerald-400 shrink-0" />
+              <Sparkles size={15} className="shrink-0 text-[#34d399]" />
               <span>
-                Settlement Status: <b className="uppercase text-white">{label(comp.status === "finished" ? "settled_to_ledger" : "prize_pending")}</b> · Podium split 50% / 30% / 20% of the filed prize
+                Settlement Status:{" "}
+                <b className="uppercase text-white">
+                  {label(comp.status === "finished" ? "settled_to_ledger" : "prize_pending")}
+                </b>{" "}
+                · Podium split <span className="gx-mono tabular-nums">50% / 30% / 20%</span> of the
+                filed prize
               </span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {comp.status !== "finished" && (
-                <span className="inline-flex items-center gap-1 text-[11px] text-emerald-300" data-testid="auto-settlement-note">
-                  <CheckCircle2 size={13} /> Prizes auto-settle to club treasuries when the final fixture is played.
+                <span
+                  className="inline-flex items-center gap-1 text-[11px] text-[#34d399]"
+                  data-testid="auto-settlement-note"
+                >
+                  <CheckCircle2 size={13} /> Prizes auto-settle to club treasuries when the final
+                  fixture is played.
                 </span>
               )}
-              <Link to="/app/jackpot" className="gx-btn gx-btn-secondary text-[11px] py-1 px-3 w-fit">
+              <Link to="/app/jackpot" className="gx-btn gx-btn-secondary w-fit px-3 py-1 text-[11px]">
                 View Global Jackpot →
               </Link>
             </div>
           </div>
         </Panel>
         <Panel eyebrow="Schedule" title="Fixtures" className="lg:col-span-12" testid="fixtures-panel">
-          <input className="gx-input mb-3" placeholder="Filter by club or opponent" value={fixtureQuery} onChange={(e) => setFixtureQuery(e.target.value)} data-testid="fixture-filter" />
+          <input
+            className="gx-input mb-4"
+            placeholder="Filter by club or opponent"
+            value={fixtureQuery}
+            onChange={(e) => setFixtureQuery(e.target.value)}
+            data-testid="fixture-filter"
+          />
           <div className="grid gap-4 md:grid-cols-3">
             {Object.entries(rounds).map(([r, ms]) => (
-              <div key={r}>
-                <p className="gx-eyebrow mb-2">Round {r}</p>
-                {ms.map((m: any) => (
-                  <Link key={m.id} to={`/app/match/${m.id}?club=${myClub || ""}`} className="mb-1 flex justify-between rounded-sm border border-white/5 px-3 py-2 text-sm hover:border-emerald-500/30" data-testid={`fixture-${m.id}`}>
-                    <span className="truncate">{m.home_name} – {m.away_name}</span>
-                    <span className="gx-mono text-emerald-300">{m.status === "scheduled" ? "vs" : `${m.home_goals}-${m.away_goals}`}</span>
-                  </Link>
-                ))}
+              <div
+                key={r}
+                className="overflow-hidden rounded-lg border border-[#162638] bg-[#050c15]"
+              >
+                <div className="flex items-center justify-between border-b border-[#162638] bg-[#07111c] px-3 py-2">
+                  <p className="gx-eyebrow gx-mono tabular-nums">Round {r}</p>
+                  <span className="gx-mono tabular-nums text-[10px] text-slate-400">
+                    {ms.length} {ms.length === 1 ? "match" : "matches"}
+                  </span>
+                </div>
+                <div className="divide-y divide-[#162638]">
+                  {ms.map((m: any) => (
+                    <Link
+                      key={m.id}
+                      to={`/app/match/${m.id}?club=${myClub || ""}`}
+                      className="flex items-center justify-between gap-2 px-3 py-2 text-sm text-slate-200 transition-colors hover:bg-[#07111c] hover:text-white"
+                      data-testid={`fixture-${m.id}`}
+                    >
+                      <span className="truncate">
+                        {m.home_name} – {m.away_name}
+                      </span>
+                      <span className="gx-mono tabular-nums shrink-0 font-bold text-[#34d399]">
+                        {m.status === "scheduled" ? "vs" : `${m.home_goals}-${m.away_goals}`}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
               </div>
             ))}
-            {comp.fixtures.length === 0 && <p className="text-sm text-slate-500">Schedule is generated at kick-off.</p>}
+            {comp.fixtures.length === 0 && (
+              <p className="text-sm text-slate-500">Schedule is generated at kick-off.</p>
+            )}
           </div>
         </Panel>
       </div>

@@ -16,4 +16,6 @@
 | **2D Overhaul: Recruitment (`Market`, `TransferHub`)** | Yes | Yes (15/15 suite) | Yes | Pending auth capture | Pending | Legend 1-of-1 & 200-share invariants preserved |
 | **2D Overhaul: Coin Economy (`Finance`, `CoinTraders`)** | Yes | Yes (5/5 suite) | Yes | Pending auth capture | Pending | Zero changes to rates, spreads, KYC, or settlement |
 | **Protected Matchday Stack (`MatchCenter`, `MatchPitchLiveScene`, `CinematicGiftingEngine`)** | Preserved | Untouched / Protected | Yes | N/A | N/A | Backend authority & match engine strictly preserved |
-| **Remaining 2D Domains (`Squad`, `Lineup`, `StaffMarket`, `Academy`, `Competitions`, `Community`, `PublicClubProfile`)** | Queued | Existing suites | Yes | Queued | Queued | Next autonomous wave |
+| **2D Overhaul: Squad, Lineup & Staff (`Squad`, `Lineup`, `StaffMarket`)** | Yes | Yes (6/6 suite) | Yes | Pending auth capture | Pending | Owner ≠ Manager boundaries preserved |
+| **2D Overhaul: Academy & Competitions (`Academy`, `Competitions`, `CompetitionDetail`)** | Yes | Yes (22/22 suites) | Yes | Pending auth capture | Pending | Free competition entry & GTEX-funded prize pools strictly preserved |
+| **2D Overhaul: Supporter & Public Showcase (`Community`, `PublicClubProfile`)** | Yes | Yes (10/10 suite) | Yes | Pending auth capture | Pending | Added honest legacy showroom fallback notice |

@@ -9,4 +9,5 @@
 3. **`cb900cbf4`** — `feat(gtex): calibrate ClubTakeoverScene visuals, add dedicated TunnelWalkoutScene, eliminate preserve-3d cards, and publish full inventories`
 4. **`854438694`** — `feat(gtex): add dedicated CeremonyScene & AcademyGroundScene, guard admin advertising routes, and verify mobile ClubTakeoverScene FOV`
 5. **`4fda2a499`** — `feat(gtex): complete dedicated 3D presentation migration (StadiumCampus & SponsorshipBowl) and redesign ControlCenter executive ownership workspace`
-6. **Pending commit (Wave 4)** — `MyClubs.tsx`, `Market.tsx`, `TransferHub.tsx`, `Finance.tsx`, `CoinTraders.tsx` executive 2D overhauls + production build verification + updated acceptance matrix & release log.
+6. **`f08629497`** — `feat(gtex): executive 2D overhaul of MyClubs, Market, TransferHub, Finance, and CoinTraders + green production build`
+7. **Pending commit (Wave 5)** — Executive 2D overhaul of `Squad.tsx`, `Lineup.tsx`, `StaffMarket.tsx`, `Academy.tsx`, `Competitions.tsx`, `CompetitionDetail.tsx`, `Community.tsx`, and `PublicClubProfile.tsx` + green production build.
