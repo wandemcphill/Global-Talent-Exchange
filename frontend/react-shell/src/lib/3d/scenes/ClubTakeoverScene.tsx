@@ -200,70 +200,22 @@ export function createClubTakeoverController(identity: {
         lighting.setIntensity(1.1);
       }
 
-      // 1. Hero Stadium Bowl
-      const stadium = await loadFramedModel(STADIUM_GLB, ctx.renderer, 200);
-      if (ctx.aborted()) return;
-      ctx.scene.add(stadium);
-
-      // 2. Club Headquarters on the Executive Concourse Apron
-      try {
-        const clubHq = await loadFramedModel(CLUB_HQ_GLB, ctx.renderer, 38);
-        if (!ctx.aborted()) {
-          clubHq.position.set(118, 0, 48);
-          clubHq.rotation.y = -Math.PI * 0.35;
-          ctx.scene.add(clubHq);
-        }
-      } catch {
-        // Optional Club HQ model must not block stadium render.
-      }
-
-      // 3. Four Architectural Corner Floodlight Towers + Atmospheric Light Cones
-      const towerPositions: Array<[number, number, number]> = [
-        [-78, 0, -54],
-        [78, 0, -54],
-        [-78, 0, 54],
-        [78, 0, 54],
-      ];
-      const coneGeo = track(new THREE.ConeGeometry(14, 72, 20, 1, true));
-      const coneMat = track(
-        new THREE.MeshBasicMaterial({
-          color: 0xe6f0ff,
-          transparent: true,
-          opacity: 0.045,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending,
-          side: THREE.DoubleSide,
+      // 1. Immediate First-Frame Architecture: Stadium Plaza, Integrated Fascia, LED Boards, Center Crest & Floodlight Beams
+      const plazaGeo = track(new THREE.CircleGeometry(210, 64));
+      const plazaMat = track(
+        new THREE.MeshStandardMaterial({
+          color: 0x0d161f,
+          roughness: 0.82,
+          metalness: 0.12,
         })
       );
+      const plaza = new THREE.Mesh(plazaGeo, plazaMat);
+      plaza.rotation.x = -Math.PI / 2;
+      plaza.position.y = -0.04;
+      plaza.receiveShadow = true;
+      ctx.scene.add(plaza);
 
-      for (const [tx, ty, tz] of towerPositions) {
-        // Floodlight lamp point light
-        const floodPoint = new THREE.PointLight(0xf3f7ff, 14, 150, 1.5);
-        floodPoint.position.set(tx * 0.85, 42, tz * 0.85);
-        ctx.scene.add(floodPoint);
-
-        // Subtle atmospheric light beam angling toward pitch center
-        const beam = new THREE.Mesh(coneGeo, coneMat);
-        beam.position.set(tx * 0.45, 22, tz * 0.45);
-        beam.lookAt(0, 0, 0);
-        beam.rotateX(Math.PI / 2);
-        ctx.scene.add(beam);
-
-        try {
-          const tower = await loadFramedModel(FLOODLIGHT_TOWER_GLB, ctx.renderer, 46);
-          if (!ctx.aborted()) {
-            tower.position.set(tx, ty, tz);
-            tower.lookAt(0, 0, 0);
-            ctx.scene.add(tower);
-          }
-        } catch {
-          // Lighting still operates if tower GLB is unavailable.
-        }
-      }
-
-      if (ctx.aborted()) return;
-
-      // 4. Integrated North-Stand Roof Gantry Fascia (mounted on architecture, not floating in sky)
+      // Integrated North-Stand Roof Gantry Fascia (mounted on architecture, not floating in sky)
       const fasciaCanvas = paintIdentityBoard({
         clubName: identity.clubName,
         headline: "OFFICIAL FOUNDING OWNERSHIP CHARTER",
@@ -311,7 +263,7 @@ export function createClubTakeoverController(identity: {
       ctx.scene.add(gantryGroup);
       drawCrestOnBoard(fasciaCanvas, identity.crestUrl, fasciaTex);
 
-      // 5. Pitch-Side LED Perimeter Boards
+      // Pitch-Side LED Perimeter Boards
       const ledCanvas = paintPerimeterLedCanvas(identity.clubName, primaryHex, secondaryHex);
       const ledTex = track(new THREE.CanvasTexture(ledCanvas));
       ledTex.colorSpace = THREE.SRGBColorSpace;
@@ -340,7 +292,7 @@ export function createClubTakeoverController(identity: {
       southLed.rotation.y = Math.PI;
       ctx.scene.add(southLed);
 
-      // 6. Center-Circle Illuminated Club Crest Projection on Pitch
+      // Center-Circle Illuminated Club Crest Projection on Pitch
       const crestCanvas = paintCenterCrestCanvas(identity.clubName, primaryHex, secondaryHex);
       const crestTex = track(new THREE.CanvasTexture(crestCanvas));
       crestTex.colorSpace = THREE.SRGBColorSpace;
@@ -370,22 +322,68 @@ export function createClubTakeoverController(identity: {
       centerDisc.position.y = 0.14;
       ctx.scene.add(centerDisc);
 
-      // 7. Architectural Stadium Plaza Apron
-      const plazaGeo = track(new THREE.CircleGeometry(210, 64));
-      const plazaMat = track(
-        new THREE.MeshStandardMaterial({
-          color: 0x0d161f,
-          roughness: 0.82,
-          metalness: 0.12,
+      // Four Corner Floodlights + Atmospheric Light Cones
+      const towerPositions: Array<[number, number, number]> = [
+        [-78, 0, -54],
+        [78, 0, -54],
+        [-78, 0, 54],
+        [78, 0, 54],
+      ];
+      const coneGeo = track(new THREE.ConeGeometry(14, 72, 20, 1, true));
+      const coneMat = track(
+        new THREE.MeshBasicMaterial({
+          color: 0xe6f0ff,
+          transparent: true,
+          opacity: 0.045,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide,
         })
       );
-      const plaza = new THREE.Mesh(plazaGeo, plazaMat);
-      plaza.rotation.x = -Math.PI / 2;
-      plaza.position.y = -0.04;
-      plaza.receiveShadow = true;
-      ctx.scene.add(plaza);
+
+      for (const [tx, , tz] of towerPositions) {
+        const floodPoint = new THREE.PointLight(0xf3f7ff, 14, 150, 1.5);
+        floodPoint.position.set(tx * 0.85, 42, tz * 0.85);
+        ctx.scene.add(floodPoint);
+
+        const beam = new THREE.Mesh(coneGeo, coneMat);
+        beam.position.set(tx * 0.45, 22, tz * 0.45);
+        beam.lookAt(0, 0, 0);
+        beam.rotateX(Math.PI / 2);
+        ctx.scene.add(beam);
+      }
 
       sampleCamera(0, ctx.camera);
+
+      // 2. Concurrent GLB Streaming: Stadium Bowl + Club HQ + Corner Floodlight Towers
+      const [stadiumRes, hqRes, ...towerResults] = await Promise.allSettled([
+        loadFramedModel(STADIUM_GLB, ctx.renderer, 200),
+        loadFramedModel(CLUB_HQ_GLB, ctx.renderer, 38),
+        ...towerPositions.map(() => loadFramedModel(FLOODLIGHT_TOWER_GLB, ctx.renderer, 46)),
+      ]);
+      if (ctx.aborted()) return;
+
+      if (stadiumRes.status === "fulfilled") {
+        ctx.scene.add(stadiumRes.value);
+      } else {
+        throw stadiumRes.reason;
+      }
+
+      if (hqRes.status === "fulfilled") {
+        const clubHq = hqRes.value;
+        clubHq.position.set(118, 0, 48);
+        clubHq.rotation.y = -Math.PI * 0.35;
+        ctx.scene.add(clubHq);
+      }
+
+      towerResults.forEach((res, idx) => {
+        if (res.status !== "fulfilled") return;
+        const [tx, ty, tz] = towerPositions[idx];
+        const tower = res.value;
+        tower.position.set(tx, ty, tz);
+        tower.lookAt(0, 0, 0);
+        ctx.scene.add(tower);
+      });
     },
 
     update(dt, elapsed) {
