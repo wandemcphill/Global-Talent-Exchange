@@ -74,9 +74,9 @@ function Facilities({ club }: any) {
       testid="facilities-panel"
       className="lg:col-span-12"
     >
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-500/20 bg-sky-950/20 p-4">
-        <div>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-sky-400">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-[#162638] bg-[#050c15] p-4">
+        <div className="min-w-0">
+          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4a24c]">
             Interactive Infrastructure
           </span>
           <p className="mt-1 text-xs text-slate-300">
@@ -87,16 +87,16 @@ function Facilities({ club }: any) {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to={`/app/campus`}
-            className="flex items-center gap-1.5 rounded-lg border border-sky-400/30 bg-sky-500/10 px-3 py-2 text-xs font-bold text-sky-200 transition hover:bg-sky-500/20"
+            className="flex items-center gap-1.5 rounded-sm border border-[#1d3345] bg-[#07111c] px-3 py-2 text-xs font-bold text-slate-200 transition hover:border-[#d4a24c]/50 hover:text-white"
             data-testid="open-campus-builder-link"
           >
-            <Building className="h-3.5 w-3.5" />
+            <Building className="h-3.5 w-3.5 text-[#d4a24c]" />
             <span>3D Campus Builder</span>
-            <ExternalLink className="h-3 w-3" />
+            <ExternalLink className="h-3 w-3 text-slate-400" />
           </Link>
           <Link
             to={`/app/showroom`}
-            className="flex items-center gap-1.5 rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-200 transition hover:bg-amber-500/20"
+            className="flex items-center gap-1.5 rounded-sm border border-[#d4a24c]/40 bg-[#d4a24c]/10 px-3 py-2 text-xs font-bold text-[#d4a24c] transition hover:bg-[#d4a24c]/20"
             data-testid="open-facilities-showroom-link"
           >
             <Sparkles className="h-3.5 w-3.5" />
@@ -105,7 +105,7 @@ function Facilities({ club }: any) {
           </Link>
           <Link
             to={`/app/clubs/${club.club_id}/story`}
-            className="flex items-center gap-1.5 rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-200 transition hover:bg-emerald-500/20"
+            className="flex items-center gap-1.5 rounded-sm border border-emerald-400/30 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/20"
             data-testid="open-club-story-link"
           >
             <BookOpen className="h-3.5 w-3.5" />
@@ -128,7 +128,7 @@ function Facilities({ club }: any) {
             {
               label: "Stadium Tier",
               value: `L${facilities?.stadium?.level ?? 2}/5`,
-              accent: "#38BDF8",
+              accent: "#d4a24c",
             },
             {
               label: "Academy Campus",
@@ -139,29 +139,36 @@ function Facilities({ club }: any) {
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {Object.entries(facilities).map(([k, f]: any) => (
-          <div key={k} className="rounded-xl border border-white/10 bg-slate-950/60 p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="gx-display text-sm font-bold uppercase text-white">{label(k)}</p>
-                <span className="text-[11px] text-slate-400">Campus Asset</span>
+          <div
+            key={k}
+            className="min-w-0 space-y-3 rounded-sm border border-[#162638] bg-[#050c15] p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="gx-display truncate text-sm font-bold uppercase text-white">
+                  {label(k)}
+                </p>
+                <span className="text-[10px] uppercase tracking-wider text-slate-500">
+                  Campus Asset
+                </span>
               </div>
-              <span className="gx-mono text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+              <span className="gx-mono shrink-0 rounded-sm border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-bold tabular-nums text-emerald-400">
                 L{f.level}/5
               </span>
             </div>
 
-            <div className="flex gap-1.5">
+            <div className="flex gap-1">
               {[1, 2, 3, 4, 5].map((n) => (
                 <span
                   key={n}
-                  className={`h-1.5 flex-1 rounded-full ${n <= f.level ? "bg-emerald-400 shadow-sm" : "bg-white/10"}`}
+                  className={`h-1 flex-1 ${n <= f.level ? "bg-emerald-400" : "bg-[#162638]"}`}
                 />
               ))}
             </div>
 
-            <p className="text-[11px] text-slate-400 min-h-[32px]">
+            <p className="min-h-[32px] text-[11px] leading-relaxed text-slate-400">
               {k === "stadium" &&
                 "Expands matchday gate receipts, hospitality suites, and tier capacity."}
               {k === "academy" &&
@@ -178,7 +185,7 @@ function Facilities({ club }: any) {
 
             <Btn
               variant="secondary"
-              className="mt-2 w-full text-xs font-bold"
+              className="mt-2 w-full text-xs font-bold tabular-nums"
               disabled={!f.next_cost || busy === k}
               onClick={() => up(k)}
               data-testid={`upgrade-${k}-button`}
@@ -236,9 +243,9 @@ function OrganisationalStructurePanel({ club }: any) {
       testid="organisational-structure-panel"
       className="lg:col-span-12"
     >
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-500/20 bg-indigo-950/20 p-4">
-        <div>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-indigo-400">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-[#162638] bg-[#050c15] p-4">
+        <div className="min-w-0">
+          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4a24c]">
             Boardroom Hierarchy
           </span>
           <p className="mt-1 text-xs text-slate-300">
@@ -246,25 +253,25 @@ function OrganisationalStructurePanel({ club }: any) {
             power.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
             onClick={() => setActiveTab("hierarchy")}
-            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${activeTab === "hierarchy" ? "bg-indigo-500 text-white" : "border border-slate-700 bg-slate-900 text-slate-400 hover:text-white"}`}
+            className={`rounded-sm px-3 py-1.5 text-xs font-bold transition ${activeTab === "hierarchy" ? "bg-[#d4a24c] text-[#050c15]" : "border border-[#1d3345] bg-[#07111c] text-slate-400 hover:text-white"}`}
           >
             Executive Hierarchy
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("effects")}
-            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${activeTab === "effects" ? "bg-indigo-500 text-white" : "border border-slate-700 bg-slate-900 text-slate-400 hover:text-white"}`}
+            className={`rounded-sm px-3 py-1.5 text-xs font-bold transition ${activeTab === "effects" ? "bg-[#d4a24c] text-[#050c15]" : "border border-[#1d3345] bg-[#07111c] text-slate-400 hover:text-white"}`}
           >
             Staff Synergy Effects
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("candidates")}
-            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${activeTab === "candidates" ? "bg-indigo-500 text-white" : "border border-slate-700 bg-slate-900 text-slate-400 hover:text-white"}`}
+            className={`rounded-sm px-3 py-1.5 text-xs font-bold transition ${activeTab === "candidates" ? "bg-[#d4a24c] text-[#050c15]" : "border border-[#1d3345] bg-[#07111c] text-slate-400 hover:text-white"}`}
           >
             Staff market
           </button>
@@ -276,17 +283,17 @@ function OrganisationalStructurePanel({ club }: any) {
       ) : activeTab === "hierarchy" ? (
         <div className="space-y-4">
           {/* Owner Top Tier */}
-          <div className="rounded-xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-slate-900 to-slate-950 p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-amber-400/40 bg-amber-400/15 text-amber-300">
-                  <Shield className="h-6 w-6" />
+          <div className="rounded-sm border border-[#d4a24c]/40 bg-[#050c15] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-[#d4a24c]/40 bg-[#d4a24c]/10 text-[#d4a24c]">
+                  <Shield className="h-5 w-5" />
                 </div>
-                <div>
-                  <span className="text-[9px] font-black uppercase tracking-wider text-amber-400">
+                <div className="min-w-0">
+                  <span className="text-[9px] font-black uppercase tracking-[0.2em] text-[#d4a24c]">
                     CONTROLLING SHAREHOLDER & OWNER
                   </span>
-                  <h4 className="text-base font-black text-white">
+                  <h4 className="truncate text-base font-black text-white">
                     {club.ownership_group?.label || "Club Owner"}
                   </h4>
                   <p className="text-xs text-slate-400">
@@ -294,14 +301,14 @@ function OrganisationalStructurePanel({ club }: any) {
                   </p>
                 </div>
               </div>
-              <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-300">
+              <span className="gx-mono shrink-0 rounded-sm border border-[#d4a24c]/40 bg-[#d4a24c]/10 px-3 py-1 text-xs font-bold tabular-nums text-[#d4a24c]">
                 100% Voting Rights
               </span>
             </div>
           </div>
 
           {/* Executive Hierarchy Grid */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {ROLES.map(({ key, title, fallbackDesc }) => {
               const staff = appointed[key];
               const isAppointed =
@@ -326,19 +333,19 @@ function OrganisationalStructurePanel({ club }: any) {
                 <div
                   key={key}
                   data-testid={`staff-card-${key}`}
-                  className="rounded-xl border border-slate-800 bg-slate-950/70 p-4 flex flex-col justify-between space-y-3 transition hover:border-slate-700"
+                  className="flex min-w-0 flex-col justify-between space-y-3 rounded-sm border border-[#162638] bg-[#050c15] p-4 transition hover:border-[#1d3345]"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <span className="truncate text-[10px] font-bold uppercase tracking-wider text-slate-400">
                         {title}
                       </span>
                       {isAppointed ? (
-                        <span className="rounded bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                        <span className="shrink-0 rounded-sm border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
                           Appointed
                         </span>
                       ) : (
-                        <span className="rounded bg-rose-500/10 border border-rose-500/30 px-2 py-0.5 text-[10px] font-bold text-rose-300">
+                        <span className="shrink-0 rounded-sm border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] font-bold text-rose-300">
                           Vacant
                         </span>
                       )}
@@ -349,43 +356,43 @@ function OrganisationalStructurePanel({ club }: any) {
                         <img
                           src={staff.portrait_url}
                           alt={name}
-                          className="h-11 w-11 shrink-0 rounded-xl bg-slate-800 object-cover"
+                          className="h-11 w-11 shrink-0 rounded-sm border border-[#1d3345] bg-[#07111c] object-cover"
                         />
                       ) : (
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 font-bold text-white text-base">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-[#1d3345] bg-[#07111c] text-base font-bold text-white">
                           {isAppointed ? name.slice(0, 1) : "?"}
                         </div>
                       )}
                       <div className="min-w-0">
                         <h5 className="truncate text-sm font-extrabold text-white">{name}</h5>
                         {rating && (
-                          <span className="font-mono text-xs font-bold text-amber-300">
+                          <span className="gx-mono text-xs font-bold tabular-nums text-[#d4a24c]">
                             Rating: {rating}/100
                           </span>
                         )}
                       </div>
                     </div>
 
-                    <p className="mt-3 text-xs text-slate-400 line-clamp-2">
+                    <p className="mt-3 line-clamp-2 text-xs text-slate-400">
                       {isAppointed ? staff.bio || fallbackDesc : fallbackDesc}
                     </p>
 
                     {agenda && (
-                      <div className="mt-3 rounded-lg border border-white/5 bg-black/30 p-2 text-[11px]">
-                        <span className="font-bold text-indigo-300">Executive Agenda:</span>{" "}
+                      <div className="mt-3 rounded-sm border border-[#162638] bg-[#07111c] p-2 text-[11px]">
+                        <span className="font-bold text-[#d4a24c]">Executive Agenda:</span>{" "}
                         <span className="text-slate-300">{agenda}</span>
                       </div>
                     )}
 
                     {secretTrait && (
-                      <div className="mt-2 flex items-center gap-1.5 text-[10px] text-amber-200">
+                      <div className="mt-2 flex items-center gap-1.5 text-[10px] text-[#d4a24c]">
                         <Sparkles className="h-3 w-3 shrink-0" />
                         <span>{secretTrait}</span>
                       </div>
                     )}
                   </div>
 
-                  <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[10px]">
+                  <div className="flex items-center justify-between border-t border-[#162638] pt-2 text-[10px]">
                     <span className="text-slate-500">
                       {poachingRisk
                         ? `Poaching Risk: ${poachingRisk.toUpperCase()}`
@@ -396,7 +403,7 @@ function OrganisationalStructurePanel({ club }: any) {
                     <button
                       type="button"
                       onClick={() => setActiveTab("candidates")}
-                      className="text-indigo-400 hover:text-indigo-300 font-bold"
+                      className="font-bold text-[#d4a24c] hover:text-amber-300"
                     >
                       Browse Talent →
                     </button>
@@ -406,7 +413,7 @@ function OrganisationalStructurePanel({ club }: any) {
             })}
           </div>
 
-          <div className="rounded-xl border border-white/5 bg-slate-900/40 p-3 text-[11px] text-slate-400 flex items-center gap-2">
+          <div className="flex items-center gap-2 rounded-sm border border-[#162638] bg-[#050c15] p-3 text-[11px] text-slate-400">
             <LockKeyhole className="h-4 w-4 shrink-0 text-slate-500" />
             <span>
               Executive salaries and contract agreements are confidential boardroom records and are
@@ -416,45 +423,45 @@ function OrganisationalStructurePanel({ club }: any) {
         </div>
       ) : activeTab === "effects" ? (
         <div className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-emerald-500/20 bg-slate-950/60 p-4">
-              <span className="text-[10px] uppercase font-bold text-emerald-400">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-sm border border-[#162638] bg-[#050c15] p-4">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
                 Tactical Synergy
               </span>
-              <div className="mt-1 text-2xl font-black text-white">
+              <div className="gx-mono mt-1 text-2xl font-black tabular-nums text-white">
                 {staffEffects.tactical_synergy == null ? "—" : `+${staffEffects.tactical_synergy}%`}
               </div>
               <p className="mt-1 text-xs text-slate-400">
                 Matchday formation discipline and in-game tactical adjustments.
               </p>
             </div>
-            <div className="rounded-xl border border-sky-500/20 bg-slate-950/60 p-4">
-              <span className="text-[10px] uppercase font-bold text-sky-400">
+            <div className="rounded-sm border border-[#162638] bg-[#050c15] p-4">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
                 Youth Intake Multiplier
               </span>
-              <div className="mt-1 text-2xl font-black text-white">
+              <div className="gx-mono mt-1 text-2xl font-black tabular-nums text-white">
                 {staffEffects.youth_multiplier == null ? "—" : `+${staffEffects.youth_multiplier}%`}
               </div>
               <p className="mt-1 text-xs text-slate-400">
                 Probability of discovering generational wonderkids in the annual intake.
               </p>
             </div>
-            <div className="rounded-xl border border-purple-500/20 bg-slate-950/60 p-4">
-              <span className="text-[10px] uppercase font-bold text-purple-400">
+            <div className="rounded-sm border border-[#162638] bg-[#050c15] p-4">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
                 Physical Recovery Speed
               </span>
-              <div className="mt-1 text-2xl font-black text-white">
+              <div className="gx-mono mt-1 text-2xl font-black tabular-nums text-white">
                 {staffEffects.recovery_bonus == null ? "—" : `+${staffEffects.recovery_bonus}%`}
               </div>
               <p className="mt-1 text-xs text-slate-400">
                 Accelerated player fitness recharge between congested fixtures.
               </p>
             </div>
-            <div className="rounded-xl border border-amber-500/20 bg-slate-950/60 p-4">
-              <span className="text-[10px] uppercase font-bold text-amber-400">
+            <div className="rounded-sm border border-[#162638] bg-[#050c15] p-4">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#d4a24c]">
                 Commercial Pull
               </span>
-              <div className="mt-1 text-2xl font-black text-white">
+              <div className="gx-mono mt-1 text-2xl font-black tabular-nums text-white">
                 {staffEffects.commercial_pull == null ? "—" : `+${staffEffects.commercial_pull}%`}
               </div>
               <p className="mt-1 text-xs text-slate-400">
@@ -549,8 +556,8 @@ function DelegationAuthorityPanel({ club }: any) {
       testid="delegation-authority-panel"
       className="lg:col-span-12"
     >
-      <div className="mb-6 rounded-xl border border-purple-500/20 bg-purple-950/20 p-4">
-        <span className="text-[10px] font-bold uppercase tracking-widest text-purple-400">
+      <div className="mb-5 rounded-sm border border-[#162638] bg-[#050c15] p-4">
+        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4a24c]">
           Delegation Framework
         </span>
         <p className="mt-1 text-xs text-slate-300">
@@ -559,20 +566,20 @@ function DelegationAuthorityPanel({ club }: any) {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3 mb-6">
+      <div className="mb-6 grid gap-3 md:grid-cols-3">
         <button
           type="button"
           onClick={() => selectPreset("hands_on")}
-          className={`rounded-xl border p-4 text-left transition ${
+          className={`rounded-sm border p-4 text-left transition ${
             mode === "hands_on"
-              ? "border-amber-400 bg-amber-500/10 shadow-lg shadow-amber-950/30"
-              : "border-slate-800 bg-slate-950/50 hover:border-slate-700"
+              ? "border-[#d4a24c] bg-[#d4a24c]/10"
+              : "border-[#162638] bg-[#050c15] hover:border-[#1d3345]"
           }`}
           data-testid="preset-hands-on"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-black uppercase text-amber-300">Hands-On Owner</span>
-            {mode === "hands_on" && <CheckCircle className="h-4 w-4 text-amber-300" />}
+            <span className="text-xs font-black uppercase text-[#d4a24c]">Hands-On Owner</span>
+            {mode === "hands_on" && <CheckCircle className="h-4 w-4 text-[#d4a24c]" />}
           </div>
           <p className="mt-2 text-xs text-slate-300">
             You personally approve every transfer negotiation, youth contract, and tactical
@@ -583,16 +590,16 @@ function DelegationAuthorityPanel({ club }: any) {
         <button
           type="button"
           onClick={() => selectPreset("balanced")}
-          className={`rounded-xl border p-4 text-left transition ${
+          className={`rounded-sm border p-4 text-left transition ${
             mode === "balanced"
-              ? "border-sky-400 bg-sky-500/10 shadow-lg shadow-sky-950/30"
-              : "border-slate-800 bg-slate-950/50 hover:border-slate-700"
+              ? "border-[#d4a24c] bg-[#d4a24c]/10"
+              : "border-[#162638] bg-[#050c15] hover:border-[#1d3345]"
           }`}
           data-testid="preset-balanced"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-black uppercase text-sky-300">Balanced Boardroom</span>
-            {mode === "balanced" && <CheckCircle className="h-4 w-4 text-sky-300" />}
+            <span className="text-xs font-black uppercase text-white">Balanced Boardroom</span>
+            {mode === "balanced" && <CheckCircle className="h-4 w-4 text-[#d4a24c]" />}
           </div>
           <p className="mt-2 text-xs text-slate-300">
             Recommended. Executive staff operate autonomously within approved budgets; owner retains
@@ -603,10 +610,10 @@ function DelegationAuthorityPanel({ club }: any) {
         <button
           type="button"
           onClick={() => selectPreset("executive_led")}
-          className={`rounded-xl border p-4 text-left transition ${
+          className={`rounded-sm border p-4 text-left transition ${
             mode === "executive_led"
-              ? "border-emerald-400 bg-emerald-500/10 shadow-lg shadow-emerald-950/30"
-              : "border-slate-800 bg-slate-950/50 hover:border-slate-700"
+              ? "border-emerald-400 bg-emerald-500/10"
+              : "border-[#162638] bg-[#050c15] hover:border-[#1d3345]"
           }`}
           data-testid="preset-executive-led"
         >
@@ -623,13 +630,13 @@ function DelegationAuthorityPanel({ club }: any) {
         </button>
       </div>
 
-      <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-5">
+      <div className="space-y-3 rounded-sm border border-[#162638] bg-[#050c15] p-5">
         <h4 className="text-xs font-black uppercase tracking-wider text-slate-300">
           Granular Autonomy Policies
         </h4>
 
-        <div className="flex items-center justify-between py-2 border-b border-white/5">
-          <div>
+        <div className="flex items-center justify-between gap-4 border-b border-[#162638] py-2">
+          <div className="min-w-0">
             <div className="text-xs font-bold text-white">
               GM Transfer & Release-Clause Autonomy
             </div>
@@ -644,7 +651,7 @@ function DelegationAuthorityPanel({ club }: any) {
               setGmTransfer(next);
               save(mode, next, hoydYouth, mgrTactics);
             }}
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${gmTransfer ? "bg-emerald-500" : "bg-slate-700"}`}
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${gmTransfer ? "bg-emerald-500" : "bg-[#1d3345]"}`}
             data-testid="toggle-gm-autonomy"
           >
             <span
@@ -653,8 +660,8 @@ function DelegationAuthorityPanel({ club }: any) {
           </button>
         </div>
 
-        <div className="flex items-center justify-between py-2 border-b border-white/5">
-          <div>
+        <div className="flex items-center justify-between gap-4 border-b border-[#162638] py-2">
+          <div className="min-w-0">
             <div className="text-xs font-bold text-white">
               HOYD Youth Contracts & Intake Autonomy
             </div>
@@ -670,7 +677,7 @@ function DelegationAuthorityPanel({ club }: any) {
               setHoydYouth(next);
               save(mode, gmTransfer, next, mgrTactics);
             }}
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${hoydYouth ? "bg-emerald-500" : "bg-slate-700"}`}
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${hoydYouth ? "bg-emerald-500" : "bg-[#1d3345]"}`}
             data-testid="toggle-hoyd-autonomy"
           >
             <span
@@ -679,8 +686,8 @@ function DelegationAuthorityPanel({ club }: any) {
           </button>
         </div>
 
-        <div className="flex items-center justify-between py-2">
-          <div>
+        <div className="flex items-center justify-between gap-4 py-2">
+          <div className="min-w-0">
             <div className="text-xs font-bold text-white">
               First-Team Manager Tactics & Lineup Autonomy
             </div>
@@ -696,7 +703,7 @@ function DelegationAuthorityPanel({ club }: any) {
               setMgrTactics(next);
               save(mode, gmTransfer, hoydYouth, next);
             }}
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${mgrTactics ? "bg-emerald-500" : "bg-slate-700"}`}
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${mgrTactics ? "bg-emerald-500" : "bg-[#1d3345]"}`}
             data-testid="toggle-manager-autonomy"
           >
             <span
@@ -722,12 +729,12 @@ function AcademyDevelopmentPanel({ club }: any) {
       testid="academy-development-panel"
       className="lg:col-span-12"
     >
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-emerald-500/20 bg-emerald-950/20 p-5">
-        <div>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-400">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-sm border border-[#162638] bg-[#050c15] p-5">
+        <div className="min-w-0">
+          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-400">
             Homegrown Legacy
           </span>
-          <h4 className="mt-1 text-base font-black text-white">
+          <h4 className="gx-mono mt-1 text-base font-black tabular-nums text-white">
             Academy Tier Level {academyLevel} / 5
           </h4>
           <p className="mt-1 text-xs text-slate-300">
@@ -738,7 +745,7 @@ function AcademyDevelopmentPanel({ club }: any) {
         <div className="flex flex-wrap gap-2">
           <Link
             to="/app/academy"
-            className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-black text-slate-950 transition hover:bg-emerald-400"
+            className="flex items-center gap-1.5 rounded-sm bg-emerald-500 px-4 py-2 text-xs font-black text-[#050c15] transition hover:bg-emerald-400"
             data-testid="launch-academy-hub-link"
           >
             <GraduationCap className="h-4 w-4" />
@@ -746,7 +753,7 @@ function AcademyDevelopmentPanel({ club }: any) {
           </Link>
           <Link
             to="/app/build-a-son"
-            className="flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-400/10 px-4 py-2 text-xs font-black text-amber-200 transition hover:bg-amber-400/20"
+            className="flex items-center gap-1.5 rounded-sm border border-[#d4a24c]/40 bg-[#d4a24c]/10 px-4 py-2 text-xs font-black text-[#d4a24c] transition hover:bg-[#d4a24c]/20"
             data-testid="launch-build-a-son-link"
           >
             <Sparkles className="h-4 w-4" />
@@ -755,32 +762,34 @@ function AcademyDevelopmentPanel({ club }: any) {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-          <span className="text-[10px] uppercase font-bold text-slate-400">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="rounded-sm border border-[#162638] bg-[#050c15] p-4">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
             Intake Quality Rating
           </span>
-          <div className="mt-1 text-2xl font-black text-emerald-400">
+          <div className="gx-mono mt-1 text-2xl font-black tabular-nums text-emerald-400">
             {academyLevel * 18 + 10} / 100
           </div>
           <p className="mt-1 text-[11px] text-slate-400">
             Determines the ceiling potential of new prospects enrolled each season.
           </p>
         </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-          <span className="text-[10px] uppercase font-bold text-slate-400">
+        <div className="rounded-sm border border-[#162638] bg-[#050c15] p-4">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
             Active Academy Squad
           </span>
-          <div className="mt-1 text-2xl font-black text-white">8 Registered Prospects</div>
+          <div className="gx-mono mt-1 text-2xl font-black tabular-nums text-white">
+            8 Registered Prospects
+          </div>
           <p className="mt-1 text-[11px] text-slate-400">
             Under-18 talent receiving daily coaching and physical development.
           </p>
         </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-          <span className="text-[10px] uppercase font-bold text-slate-400">
+        <div className="rounded-sm border border-[#162638] bg-[#050c15] p-4">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
             Next Scheduled Intake
           </span>
-          <div className="mt-1 text-2xl font-black text-amber-300">Spring Cycle</div>
+          <div className="mt-1 text-2xl font-black text-[#d4a24c]">Spring Cycle</div>
           <p className="mt-1 text-[11px] text-slate-400">
             The GTEX youth generation worker evaluates academy facility tier upon arrival.
           </p>
@@ -857,17 +866,17 @@ function ClubIdentityPublishingPanel({ club }: any) {
       className="lg:col-span-12"
     >
       {/* Visibility Status Banner */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-800 bg-slate-950/80 p-5">
-        <div className="flex items-center gap-3">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-sm border border-[#162638] bg-[#050c15] p-5">
+        <div className="flex min-w-0 items-center gap-3">
           <div
-            className={`flex h-12 w-12 items-center justify-center rounded-xl border ${visibility === "public" ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300" : "border-amber-500/40 bg-amber-500/10 text-amber-300"}`}
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border ${visibility === "public" ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300" : "border-[#d4a24c]/40 bg-[#d4a24c]/10 text-[#d4a24c]"}`}
           >
-            {visibility === "public" ? <Eye className="h-6 w-6" /> : <EyeOff className="h-6 w-6" />}
+            {visibility === "public" ? <Eye className="h-5 w-5" /> : <EyeOff className="h-5 w-5" />}
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span
-                className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${visibility === "public" ? "bg-emerald-500/10 text-emerald-300 border border-emerald-500/30" : "bg-amber-500/10 text-amber-300 border border-amber-500/30"}`}
+                className={`rounded-sm px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${visibility === "public" ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border border-[#d4a24c]/30 bg-[#d4a24c]/10 text-[#d4a24c]"}`}
               >
                 {visibility === "public" ? "PUBLIC PROFILE ACTIVE" : "PRIVATE PROFILE (UNLISTED)"}
               </span>
@@ -887,14 +896,14 @@ function ClubIdentityPublishingPanel({ club }: any) {
             className="text-xs"
             data-testid="copy-public-profile-url-button"
           >
-            <Copy className="h-3.5 w-3.5 mr-1" />
+            <Copy className="mr-1 h-3.5 w-3.5" />
             <span>Copy Link</span>
           </Btn>
           <Link
             to={`/club/${club.slug || club.club_id}`}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-slate-900 px-3 py-2 text-xs font-bold text-white transition hover:bg-slate-800"
+            className="flex items-center gap-1.5 rounded-sm border border-[#1d3345] bg-[#07111c] px-3 py-2 text-xs font-bold text-white transition hover:border-[#d4a24c]/50"
             data-testid="view-public-profile-link"
           >
             <ExternalLink className="h-3.5 w-3.5" />
@@ -917,24 +926,24 @@ function ClubIdentityPublishingPanel({ club }: any) {
       </div>
 
       {/* Privacy Policy & Boundaries Card */}
-      <div className="mb-6 rounded-xl border border-sky-500/20 bg-sky-950/20 p-4">
-        <div className="flex items-center gap-2 text-xs font-bold text-sky-300">
+      <div className="mb-5 rounded-sm border border-[#162638] bg-[#050c15] p-4">
+        <div className="flex items-center gap-2 text-xs font-bold text-[#d4a24c]">
           <Shield className="h-4 w-4" />
           <span>Public Profile Privacy & Data Boundaries</span>
         </div>
-        <div className="mt-2 grid gap-3 sm:grid-cols-2 text-xs leading-5">
-          <div className="rounded-lg border border-emerald-500/20 bg-emerald-950/10 p-3">
+        <div className="mt-3 grid gap-3 text-xs leading-5 sm:grid-cols-2">
+          <div className="rounded-sm border border-emerald-500/20 bg-[#07111c] p-3">
             <span className="font-bold text-emerald-300">✓ Public Sporting Records</span>
-            <ul className="mt-1 list-disc list-inside text-slate-300 space-y-0.5">
+            <ul className="mt-1 list-inside list-disc space-y-0.5 text-slate-300">
               <li>Club crest, colors, founded year, and stadium</li>
               <li>Public squad roster and standout player cards</li>
               <li>Club manager, GM, and HOYD appointed names</li>
               <li>Silverware, honours, and transport fleet</li>
             </ul>
           </div>
-          <div className="rounded-lg border border-amber-500/20 bg-amber-950/10 p-3">
-            <span className="font-bold text-amber-300">🔒 Boardroom Confidential</span>
-            <ul className="mt-1 list-disc list-inside text-slate-300 space-y-0.5">
+          <div className="rounded-sm border border-[#d4a24c]/25 bg-[#07111c] p-3">
+            <span className="font-bold text-[#d4a24c]">🔒 Boardroom Confidential</span>
+            <ul className="mt-1 list-inside list-disc space-y-0.5 text-slate-300">
               <li>Club bank treasury balance & cash disbursements</li>
               <li>Player contract wages & confidential release clauses</li>
               <li>Executive salaries & severance terms</li>
@@ -947,7 +956,7 @@ function ClubIdentityPublishingPanel({ club }: any) {
       {/* Identity Form */}
       <form
         onSubmit={handleSaveIdentity}
-        className="space-y-4 rounded-xl border border-slate-800 bg-slate-950/60 p-5"
+        className="space-y-4 rounded-sm border border-[#162638] bg-[#050c15] p-5"
       >
         <h4 className="text-xs font-black uppercase tracking-wider text-slate-300">
           Edit Club Identity & Branding
@@ -962,7 +971,7 @@ function ClubIdentityPublishingPanel({ club }: any) {
               value={shortName}
               onChange={(e) => setShortName(e.target.value)}
               placeholder="e.g. AFC Lagos"
-              className="mt-1 w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-sky-400"
+              className="mt-1 w-full rounded-sm border border-[#1d3345] bg-[#07111c] px-3 py-2 text-xs text-white outline-none focus:border-[#d4a24c]"
               data-testid="input-short-name"
             />
           </div>
@@ -976,7 +985,7 @@ function ClubIdentityPublishingPanel({ club }: any) {
               value={venueName}
               onChange={(e) => setVenueName(e.target.value)}
               placeholder="e.g. Cathedral Arena"
-              className="mt-1 w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-sky-400"
+              className="mt-1 w-full rounded-sm border border-[#1d3345] bg-[#07111c] px-3 py-2 text-xs text-white outline-none focus:border-[#d4a24c]"
               data-testid="input-venue-name"
             />
           </div>
@@ -992,7 +1001,7 @@ function ClubIdentityPublishingPanel({ club }: any) {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Tell the story of your club, football philosophy, and regional identity..."
-            className="mt-1 w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-sky-400"
+            className="mt-1 w-full rounded-sm border border-[#1d3345] bg-[#07111c] px-3 py-2 text-xs text-white outline-none focus:border-[#d4a24c]"
             data-testid="textarea-description"
           />
         </div>
@@ -1007,27 +1016,33 @@ function ClubIdentityPublishingPanel({ club }: any) {
                 type="color"
                 value={primaryColor}
                 onChange={(e) => setPrimaryColor(e.target.value)}
-                className="h-8 w-8 cursor-pointer rounded border border-white/20 bg-transparent"
+                className="h-8 w-8 cursor-pointer rounded-sm border border-[#1d3345] bg-transparent"
               />
-              <span className="text-xs text-slate-300 font-mono">Primary: {primaryColor}</span>
+              <span className="gx-mono text-xs tabular-nums text-slate-300">
+                Primary: {primaryColor}
+              </span>
             </div>
             <div className="flex items-center gap-2">
               <input
                 type="color"
                 value={secondaryColor}
                 onChange={(e) => setSecondaryColor(e.target.value)}
-                className="h-8 w-8 cursor-pointer rounded border border-white/20 bg-transparent"
+                className="h-8 w-8 cursor-pointer rounded-sm border border-[#1d3345] bg-transparent"
               />
-              <span className="text-xs text-slate-300 font-mono">Secondary: {secondaryColor}</span>
+              <span className="gx-mono text-xs tabular-nums text-slate-300">
+                Secondary: {secondaryColor}
+              </span>
             </div>
             <div className="flex items-center gap-2">
               <input
                 type="color"
                 value={accentColor}
                 onChange={(e) => setAccentColor(e.target.value)}
-                className="h-8 w-8 cursor-pointer rounded border border-white/20 bg-transparent"
+                className="h-8 w-8 cursor-pointer rounded-sm border border-[#1d3345] bg-transparent"
               />
-              <span className="text-xs text-slate-300 font-mono">Accent: {accentColor}</span>
+              <span className="gx-mono text-xs tabular-nums text-slate-300">
+                Accent: {accentColor}
+              </span>
             </div>
           </div>
         </div>
@@ -1058,16 +1073,16 @@ function ClubNewsNotificationsPanel({ club }: any) {
       className="lg:col-span-12"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex gap-1">
+        <div className="flex flex-wrap gap-1">
           {["all", "match", "transfer", "infrastructure", "commercial"].map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setCategory(cat)}
-              className={`rounded-lg px-3 py-1 text-xs font-bold uppercase transition ${
+              className={`rounded-sm px-3 py-1 text-xs font-bold uppercase transition ${
                 category === cat
-                  ? "bg-amber-400 text-slate-950"
-                  : "bg-slate-900 text-slate-400 hover:text-white"
+                  ? "bg-[#d4a24c] text-[#050c15]"
+                  : "border border-[#162638] bg-[#050c15] text-slate-400 hover:text-white"
               }`}
             >
               {cat}
@@ -1078,14 +1093,14 @@ function ClubNewsNotificationsPanel({ club }: any) {
           <button
             type="button"
             onClick={() => refetch()}
-            className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-slate-300 hover:text-white"
+            className="flex items-center gap-1 rounded-sm border border-[#1d3345] bg-[#050c15] px-2.5 py-1 text-xs text-slate-300 hover:text-white"
           >
             <RefreshCw className="h-3 w-3" />
             <span>Refresh</span>
           </button>
           <Link
             to="/app/newsroom"
-            className="flex items-center gap-1 text-xs font-bold text-amber-300 hover:text-amber-200"
+            className="flex items-center gap-1 text-xs font-bold text-[#d4a24c] hover:text-amber-300"
           >
             <span>Full Newsroom</span>
             <ArrowRight className="h-3 w-3" />
@@ -1105,9 +1120,9 @@ function ClubNewsNotificationsPanel({ club }: any) {
           {items.map((item: any) => (
             <div
               key={item.id}
-              className="flex items-start gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 transition hover:border-slate-700"
+              className="flex items-start gap-3 rounded-sm border border-[#162638] bg-[#050c15] p-3 transition hover:border-[#1d3345]"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-300">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#d4a24c]/30 bg-[#d4a24c]/10 text-[#d4a24c]">
                 <Newspaper className="h-4 w-4" />
               </div>
               <div className="min-w-0 flex-1">
@@ -1115,11 +1130,11 @@ function ClubNewsNotificationsPanel({ club }: any) {
                   <h5 className="truncate text-xs font-bold text-white">
                     {item.headline || item.title || "Dispatch"}
                   </h5>
-                  <span className="text-[10px] text-slate-500 shrink-0">
+                  <span className="gx-mono shrink-0 text-[10px] tabular-nums text-slate-500">
                     {item.created_at ? new Date(item.created_at).toLocaleDateString() : "Just now"}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-slate-400 line-clamp-2">
+                <p className="mt-1 line-clamp-2 text-xs text-slate-400">
                   {item.summary || item.body || item.content}
                 </p>
               </div>
@@ -1316,12 +1331,12 @@ function ShowroomPanel({ club }: any) {
       testid="showroom-panel"
       className="lg:col-span-12"
     >
-      <div className="mb-5 flex flex-col gap-3 rounded-xl border border-amber-500/20 bg-gradient-to-r from-amber-500/[0.09] via-slate-900/60 to-transparent p-4 sm:flex-row sm:items-center">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-300/30 bg-amber-400/10 text-amber-200">
-          <Sparkles className="h-6 w-6" />
+      <div className="mb-5 flex flex-col gap-3 rounded-sm border border-[#162638] bg-[#050c15] p-4 sm:flex-row sm:items-center">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-[#d4a24c]/40 bg-[#d4a24c]/10 text-[#d4a24c]">
+          <Sparkles className="h-5 w-5" />
         </div>
         <div className="min-w-0">
-          <div className="text-[10px] font-black uppercase tracking-[0.23em] text-amber-200">
+          <div className="text-[10px] font-black uppercase tracking-[0.23em] text-[#d4a24c]">
             The owner's private collection
           </div>
           <p className="mt-1 max-w-3xl text-xs leading-5 text-slate-300">
@@ -1329,28 +1344,28 @@ function ShowroomPanel({ club }: any) {
             and deliver it directly to a registered squad member.
           </p>
         </div>
-        <div className="sm:ml-auto flex items-center gap-3 shrink-0">
-          <div className="shrink-0 rounded-lg border border-amber-500/30 bg-amber-950/40 px-3 py-2">
-            <div className="text-[9px] uppercase tracking-wider text-amber-300 font-bold">
+        <div className="flex flex-wrap items-center gap-2 sm:ml-auto sm:shrink-0">
+          <div className="shrink-0 rounded-sm border border-[#d4a24c]/30 bg-[#07111c] px-3 py-2">
+            <div className="text-[9px] font-bold uppercase tracking-wider text-[#d4a24c]">
               Prestige Rating
             </div>
-            <div className="font-mono text-sm font-black text-amber-200">
+            <div className="gx-mono text-sm font-black tabular-nums text-white">
               {clubPrestige == null ? "Not filed" : `${clubPrestige}/100`}{" "}
               <span className="text-[10px] text-slate-400">· Tier {prestigeTierNum}</span>
             </div>
-            <div className="text-[9px] text-amber-300/80 font-medium">{prestigeTierLabel}</div>
+            <div className="text-[9px] font-medium text-[#d4a24c]/80">{prestigeTierLabel}</div>
           </div>
           <Link
             to="/app/showroom"
-            className="flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-xs font-bold text-amber-200 hover:bg-amber-400/20 transition-colors"
+            className="flex items-center gap-1 rounded-sm border border-[#d4a24c]/40 bg-[#d4a24c]/10 px-3 py-2 text-xs font-bold text-[#d4a24c] transition-colors hover:bg-[#d4a24c]/20"
             data-testid="open-dedicated-showroom-link"
           >
             <span>Dedicated Showroom</span>
             <ExternalLink className="h-3 w-3" />
           </Link>
-          <div className="shrink-0 rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2">
+          <div className="shrink-0 rounded-sm border border-[#1d3345] bg-[#07111c] px-3 py-2">
             <div className="text-[9px] uppercase tracking-wider text-slate-500">Treasury</div>
-            <div className="font-mono text-sm font-bold text-amber-200">
+            <div className="gx-mono text-sm font-bold tabular-nums text-emerald-400">
               {fmt(club.cash || club.economy?.cash_gtex)} GTX
             </div>
           </div>
@@ -1360,8 +1375,8 @@ function ShowroomPanel({ club }: any) {
       {isLoading ? (
         <Loading />
       ) : items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-700 bg-slate-950/40 p-8 text-center">
-          <Gift className="mx-auto mb-3 h-8 w-8 text-amber-300" />
+        <div className="rounded-sm border border-dashed border-[#1d3345] bg-[#050c15] p-8 text-center">
+          <Gift className="mx-auto mb-3 h-8 w-8 text-[#d4a24c]" />
           <div className="text-sm font-bold text-white">Showroom catalogue unavailable</div>
           <p className="mx-auto mt-2 max-w-md text-xs text-slate-400">
             GTEX did not return the luxury catalogue. Refresh the club data before trying to
@@ -1378,27 +1393,26 @@ function ShowroomPanel({ club }: any) {
               <article
                 key={key}
                 data-testid={`showroom-item-${key}`}
-                className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-800 bg-gradient-to-b from-slate-900 to-slate-950 shadow-lg shadow-black/15 transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-400/40 hover:shadow-amber-900/10"
+                className="group flex min-w-0 flex-col overflow-hidden rounded-sm border border-[#162638] bg-[#050c15] transition-colors hover:border-[#d4a24c]/50"
               >
-                <div className="relative h-44 overflow-hidden border-b border-white/5 bg-slate-950">
+                <div className="relative h-44 overflow-hidden border-b border-[#162638] bg-[#07111c]">
                   {assetImage(it) ? (
                     <img
                       src={assetImage(it)}
                       alt={it.name}
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       onError={(e) => {
                         (e.currentTarget as HTMLImageElement).style.opacity = "0";
                       }}
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center bg-gradient-to-br from-slate-900 via-slate-950 to-amber-900/10">
-                      <Building className="h-12 w-12 text-amber-300/70" />
+                    <div className="flex h-full items-center justify-center bg-[#07111c]">
+                      <Building className="h-12 w-12 text-[#d4a24c]/50" />
                     </div>
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/10 to-transparent" />
                   <div className="absolute left-3 top-3">
                     <span
-                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[9px] font-black uppercase tracking-wider ${isJet ? "border-amber-300/40 bg-amber-400/15 text-amber-200" : "border-slate-600 bg-slate-950/80 text-slate-300"}`}
+                      className={`inline-flex items-center gap-1 rounded-sm border px-2 py-1 text-[9px] font-black uppercase tracking-wider ${isJet ? "border-[#d4a24c]/50 bg-[#050c15]/90 text-[#d4a24c]" : "border-[#1d3345] bg-[#050c15]/90 text-slate-300"}`}
                     >
                       {isJet ? (
                         <ExternalLink className="h-3 w-3" />
@@ -1409,10 +1423,10 @@ function ShowroomPanel({ club }: any) {
                     </span>
                   </div>
                   <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
-                    <span className="rounded-md border border-white/10 bg-slate-950/75 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-slate-200">
+                    <span className="rounded-sm border border-[#1d3345] bg-[#050c15]/90 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-slate-200">
                       {rarityFor(it)}
                     </span>
-                    <span className="flex items-center gap-1 rounded-md bg-slate-950/80 px-2 py-1 font-mono text-[11px] font-black text-amber-200">
+                    <span className="gx-mono flex items-center gap-1 rounded-sm border border-[#d4a24c]/30 bg-[#050c15]/90 px-2 py-1 text-[11px] font-black tabular-nums text-[#d4a24c]">
                       <Coins className="h-3 w-3" /> {formatPrice(it)} GTX
                     </span>
                   </div>
@@ -1427,10 +1441,10 @@ function ShowroomPanel({ club }: any) {
                         "A limited prestige asset for your club collection."}
                     </p>
                   </div>
-                  <div className="mt-auto space-y-2 border-t border-slate-800 pt-3">
+                  <div className="mt-auto space-y-2 border-t border-[#162638] pt-3">
                     <div className="flex items-center justify-between gap-2 text-[10px] text-slate-500">
                       <span>Club treasury debit</span>
-                      <span className="font-mono font-bold text-slate-300">
+                      <span className="gx-mono font-bold tabular-nums text-slate-300">
                         {formatPrice(it)} GTX
                       </span>
                     </div>
@@ -1447,7 +1461,7 @@ function ShowroomPanel({ club }: any) {
                         <div className="min-w-0 flex-1">
                           <Btn
                             variant="ghost"
-                            className="w-full border border-purple-400/25 px-3 text-xs text-purple-300 hover:border-purple-300/60 hover:text-purple-200"
+                            className="w-full border border-[#d4a24c]/30 px-3 text-xs text-[#d4a24c] hover:border-[#d4a24c]/60 hover:text-amber-200"
                             disabled={!!busyItem}
                             title={`Gift ${it.name} to player or staff`}
                             onClick={() => {
@@ -1472,13 +1486,13 @@ function ShowroomPanel({ club }: any) {
       {/* Purchase Modal */}
       {acquiringItem && (
         <div
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#050c15]/85 p-4"
           role="dialog"
           aria-modal="true"
           data-testid="showroom-purchase-confirm"
         >
-          <div className="w-full max-w-md overflow-hidden rounded-2xl border border-amber-300/35 bg-gradient-to-br from-slate-900 via-slate-950 to-amber-950/20 shadow-2xl">
-            <div className="relative h-40 bg-slate-950">
+          <div className="w-full max-w-md overflow-hidden rounded-sm border border-[#d4a24c]/40 bg-[#07111c]">
+            <div className="relative h-40 border-b border-[#162638] bg-[#050c15]">
               {assetImage(acquiringItem) && (
                 <img
                   src={assetImage(acquiringItem)}
@@ -1486,16 +1500,15 @@ function ShowroomPanel({ club }: any) {
                   className="h-full w-full object-cover"
                 />
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 to-transparent" />
               <button
                 type="button"
                 onClick={() => setAcquiringItem(null)}
-                className="absolute right-3 top-3 rounded-full border border-white/15 bg-black/60 p-2 text-white"
+                className="absolute right-3 top-3 rounded-sm border border-[#1d3345] bg-[#050c15]/90 p-2 text-white"
               >
                 <X className="h-4 w-4" />
               </button>
-              <div className="absolute bottom-3 left-4 right-4">
-                <div className="text-[9px] font-black uppercase tracking-[0.2em] text-amber-200">
+              <div className="absolute bottom-3 left-4 right-4 bg-[#050c15]/85 p-2">
+                <div className="text-[9px] font-black uppercase tracking-[0.2em] text-[#d4a24c]">
                   Treasury authorisation
                 </div>
                 <h3 className="mt-1 text-lg font-black text-white">{acquiringItem.name}</h3>
@@ -1506,9 +1519,9 @@ function ShowroomPanel({ club }: any) {
                 Confirm this acquisition. GTEX will validate the catalogue item and debit the
                 verified price from your club treasury.
               </p>
-              <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-black/25 px-3 py-3">
+              <div className="flex items-center justify-between rounded-sm border border-[#162638] bg-[#050c15] px-3 py-3">
                 <span className="text-xs text-slate-400">Total price</span>
-                <span className="font-mono text-base font-black text-amber-200">
+                <span className="gx-mono text-base font-black tabular-nums text-[#d4a24c]">
                   {formatPrice(acquiringItem)} GTX
                 </span>
               </div>
@@ -1516,7 +1529,7 @@ function ShowroomPanel({ club }: any) {
                 <button
                   type="button"
                   onClick={() => setAcquiringItem(null)}
-                  className="flex-1 rounded-lg border border-slate-700 px-4 py-3 text-xs font-bold text-slate-300 hover:bg-white/5"
+                  className="flex-1 rounded-sm border border-[#1d3345] px-4 py-3 text-xs font-bold text-slate-300 hover:bg-white/5"
                   disabled={!!busyItem}
                 >
                   Cancel
@@ -1524,7 +1537,7 @@ function ShowroomPanel({ club }: any) {
                 <button
                   type="button"
                   onClick={() => handlePurchase(acquiringItem)}
-                  className="flex-1 rounded-lg bg-amber-300 px-4 py-3 text-xs font-black text-slate-950 transition hover:bg-amber-200 disabled:opacity-50"
+                  className="gx-mono flex-1 rounded-sm bg-[#d4a24c] px-4 py-3 text-xs font-black tabular-nums text-[#050c15] transition hover:bg-amber-300 disabled:opacity-50"
                   disabled={!!busyItem}
                 >
                   {busyItem ? "Processing..." : `Confirm · ${formatPrice(acquiringItem)} GTX`}
@@ -1538,13 +1551,13 @@ function ShowroomPanel({ club }: any) {
       {/* Gift Modal */}
       {giftingItem && (
         <div
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#050c15]/85 p-4"
           role="dialog"
           aria-modal="true"
           data-testid="showroom-gift-confirm"
         >
-          <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-purple-400/30 bg-gradient-to-br from-slate-900 via-slate-950 to-purple-950/25 shadow-2xl">
-            <div className="relative h-44 bg-slate-950">
+          <div className="w-full max-w-lg overflow-hidden rounded-sm border border-[#d4a24c]/40 bg-[#07111c]">
+            <div className="relative h-44 border-b border-[#162638] bg-[#050c15]">
               {assetImage(giftingItem) && (
                 <img
                   src={assetImage(giftingItem)}
@@ -1552,37 +1565,36 @@ function ShowroomPanel({ club }: any) {
                   className="h-full w-full object-cover opacity-90"
                 />
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/10 to-transparent" />
               <button
                 type="button"
                 onClick={() => setGiftingItem(null)}
-                className="absolute right-3 top-3 rounded-full border border-white/15 bg-black/60 p-2 text-white"
+                className="absolute right-3 top-3 rounded-sm border border-[#1d3345] bg-[#050c15]/90 p-2 text-white"
               >
                 <X className="h-4 w-4" />
               </button>
-              <div className="absolute bottom-3 left-4 right-4">
-                <div className="flex items-center gap-1 text-[9px] font-black uppercase tracking-[0.2em] text-purple-200">
+              <div className="absolute bottom-3 left-4 right-4 bg-[#050c15]/85 p-2">
+                <div className="flex items-center gap-1 text-[9px] font-black uppercase tracking-[0.2em] text-[#d4a24c]">
                   <Gift className="h-3 w-3" /> A personal club reward
                 </div>
                 <h3 className="mt-1 text-lg font-black text-white">{giftingItem.name}</h3>
-                <div className="mt-1 font-mono text-xs font-bold text-amber-200">
+                <div className="gx-mono mt-1 text-xs font-bold tabular-nums text-[#d4a24c]">
                   {formatPrice(giftingItem)} GTX · charged to club treasury
                 </div>
               </div>
             </div>
             <form onSubmit={handleGift} className="space-y-4 p-5">
-              <div className="flex rounded-lg border border-purple-500/30 bg-purple-950/40 p-1">
+              <div className="flex rounded-sm border border-[#162638] bg-[#050c15] p-1">
                 <button
                   type="button"
                   onClick={() => setRecipientType("player")}
-                  className={`flex-1 rounded-md py-1.5 text-xs font-bold transition ${recipientType === "player" ? "bg-purple-600 text-white" : "text-purple-300"}`}
+                  className={`flex-1 rounded-sm py-1.5 text-xs font-bold transition ${recipientType === "player" ? "bg-[#d4a24c] text-[#050c15]" : "text-slate-400 hover:text-white"}`}
                 >
                   Squad Player / Regen
                 </button>
                 <button
                   type="button"
                   onClick={() => setRecipientType("staff")}
-                  className={`flex-1 rounded-md py-1.5 text-xs font-bold transition ${recipientType === "staff" ? "bg-purple-600 text-white" : "text-purple-300"}`}
+                  className={`flex-1 rounded-sm py-1.5 text-xs font-bold transition ${recipientType === "staff" ? "bg-[#d4a24c] text-[#050c15]" : "text-slate-400 hover:text-white"}`}
                 >
                   Coach / Executive Staff
                 </button>
@@ -1599,16 +1611,16 @@ function ShowroomPanel({ club }: any) {
                         type="button"
                         key={p.id}
                         onClick={() => setSelectedPlayerId(p.id)}
-                        className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${selectedPlayerId === p.id ? "border-purple-300/70 bg-purple-400/10" : "border-slate-800 bg-slate-950/50 hover:border-slate-600"}`}
+                        className={`flex items-center gap-3 rounded-sm border p-3 text-left transition ${selectedPlayerId === p.id ? "border-[#d4a24c] bg-[#d4a24c]/10" : "border-[#162638] bg-[#050c15] hover:border-[#1d3345]"}`}
                       >
                         <div className="min-w-0 flex-1">
                           <div className="truncate text-xs font-extrabold text-white">{p.name}</div>
-                          <div className="mt-0.5 text-[10px] text-slate-500">
+                          <div className="gx-mono mt-0.5 text-[10px] tabular-nums text-slate-500">
                             {p.position || "Squad player"} · OVR {p.rating ?? "—"}
                           </div>
                         </div>
                         {selectedPlayerId === p.id && (
-                          <CheckCircle className="h-4 w-4 shrink-0 text-purple-200" />
+                          <CheckCircle className="h-4 w-4 shrink-0 text-[#d4a24c]" />
                         )}
                       </button>
                     ))}
@@ -1625,14 +1637,14 @@ function ShowroomPanel({ club }: any) {
                         type="button"
                         key={s.role}
                         onClick={() => setSelectedStaffRole(s.role)}
-                        className={`flex w-full items-center justify-between rounded-xl border p-3 text-left transition ${selectedStaffRole === s.role ? "border-purple-300/70 bg-purple-400/10" : "border-slate-800 bg-slate-950/50"}`}
+                        className={`flex w-full items-center justify-between rounded-sm border p-3 text-left transition ${selectedStaffRole === s.role ? "border-[#d4a24c] bg-[#d4a24c]/10" : "border-[#162638] bg-[#050c15]"}`}
                       >
                         <div>
                           <div className="text-xs font-bold text-white">{s.name}</div>
-                          <div className="text-[10px] text-purple-300">{s.effect}</div>
+                          <div className="text-[10px] text-emerald-400">{s.effect}</div>
                         </div>
                         {selectedStaffRole === s.role && (
-                          <CheckCircle className="h-4 w-4 text-purple-200" />
+                          <CheckCircle className="h-4 w-4 text-[#d4a24c]" />
                         )}
                       </button>
                     ))}
@@ -1650,7 +1662,7 @@ function ShowroomPanel({ club }: any) {
                   value={giftNote}
                   onChange={(e) => setGiftNote(e.target.value)}
                   placeholder="A reward for the performance. A message from the owner."
-                  className="mt-1 w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-3 text-xs text-white outline-none focus:border-purple-300/60"
+                  className="mt-1 w-full rounded-sm border border-[#1d3345] bg-[#050c15] px-3 py-3 text-xs text-white outline-none focus:border-[#d4a24c]"
                 />
               </div>
 
@@ -1658,7 +1670,7 @@ function ShowroomPanel({ club }: any) {
                 <button
                   type="button"
                   onClick={() => setGiftingItem(null)}
-                  className="flex-1 rounded-lg border border-slate-700 px-4 py-3 text-xs font-bold text-slate-300 hover:bg-white/5"
+                  className="flex-1 rounded-sm border border-[#1d3345] px-4 py-3 text-xs font-bold text-slate-300 hover:bg-white/5"
                   disabled={!!busyItem}
                 >
                   Cancel
@@ -1670,7 +1682,7 @@ function ShowroomPanel({ club }: any) {
                     (recipientType === "staff" && !selectedStaffRole) ||
                     !!busyItem
                   }
-                  className="flex-1 rounded-lg bg-purple-500 px-4 py-3 text-xs font-black text-white transition hover:bg-purple-400 disabled:opacity-50"
+                  className="gx-mono flex-1 rounded-sm bg-[#d4a24c] px-4 py-3 text-xs font-black tabular-nums text-[#050c15] transition hover:bg-amber-300 disabled:opacity-50"
                 >
                   {busyItem === `gift:${keyOf(giftingItem)}`
                     ? "Delivering..."
@@ -1685,12 +1697,12 @@ function ShowroomPanel({ club }: any) {
       {/* Purchase Receipt */}
       {purchaseReceipt && (
         <div
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#050c15]/85 p-4"
           role="dialog"
           aria-modal="true"
           data-testid="showroom-purchase-receipt"
         >
-          <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-amber-300/50 bg-slate-950 p-6 text-center shadow-2xl">
+          <div className="relative w-full max-w-md overflow-hidden rounded-sm border border-[#d4a24c]/50 bg-[#07111c] p-6 text-center">
             <CheckCircle className="mx-auto h-12 w-12 text-emerald-400" />
             <h3 className="mt-3 text-xl font-black text-white">
               {purchaseReceipt.result?.asset?.custom_name || purchaseReceipt.item.name}
@@ -1702,7 +1714,7 @@ function ShowroomPanel({ club }: any) {
             <button
               type="button"
               onClick={() => setPurchaseReceipt(null)}
-              className="mt-5 w-full rounded-lg bg-amber-300 px-4 py-3 text-xs font-black text-slate-950 hover:bg-amber-200"
+              className="mt-5 w-full rounded-sm bg-[#d4a24c] px-4 py-3 text-xs font-black text-[#050c15] hover:bg-amber-300"
             >
               Return to showroom
             </button>
@@ -1713,13 +1725,13 @@ function ShowroomPanel({ club }: any) {
       {/* Gift Receipt */}
       {giftReceipt && (
         <div
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#050c15]/85 p-4"
           role="dialog"
           aria-modal="true"
           data-testid="showroom-gift-receipt"
         >
-          <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-purple-300/50 bg-slate-950 p-6 text-center shadow-2xl">
-            <Gift className="mx-auto h-12 w-12 text-purple-300" />
+          <div className="relative w-full max-w-md overflow-hidden rounded-sm border border-[#d4a24c]/50 bg-[#07111c] p-6 text-center">
+            <Gift className="mx-auto h-12 w-12 text-[#d4a24c]" />
             <h3 className="mt-3 text-xl font-black text-white">{giftReceipt.item.name}</h3>
             <p className="mt-2 text-xs text-slate-300">
               A personal gift from the club owner to {giftReceipt.player?.name || "Recipient"}.
@@ -1727,7 +1739,7 @@ function ShowroomPanel({ club }: any) {
             <button
               type="button"
               onClick={() => setGiftReceipt(null)}
-              className="mt-5 w-full rounded-lg bg-purple-400 px-4 py-3 text-xs font-black text-slate-950 hover:bg-purple-300"
+              className="mt-5 w-full rounded-sm bg-[#d4a24c] px-4 py-3 text-xs font-black text-[#050c15] hover:bg-amber-300"
             >
               Return to the club
             </button>
@@ -1877,15 +1889,15 @@ function Commercial({ club }: any) {
             {sponsors.map((s: any) => (
               <div
                 key={s.id}
-                className="flex items-center justify-between rounded-sm border border-white/5 p-3 text-sm"
+                className="flex items-center justify-between gap-2 rounded-sm border border-[#162638] bg-[#050c15] p-3 text-sm"
               >
-                <div>
-                  <p className="text-white">{s.sponsor}</p>
-                  <p className="text-xs text-slate-500">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-white">{s.sponsor}</p>
+                  <p className="gx-mono text-xs tabular-nums text-slate-500">
                     {s.slot} · {s.matches_remaining} matches left
                   </p>
                 </div>
-                <div className="text-right">
+                <div className="shrink-0 text-right tabular-nums">
                   <Coin amount={s.club_share} />
                   <p className="text-[10px] text-slate-500">club share / match</p>
                 </div>
@@ -1974,20 +1986,22 @@ function HQOverview({ club, onSelectTab }: { club: any; onSelectTab: (tabId: str
   const visibility = club.visibility || "public";
 
   return (
-    <div className="space-y-6">
-      {/* Operational Readiness Status Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-sky-500/20 bg-slate-950/70 p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase font-bold text-sky-400">Stadium Arena</span>
-            <span className="rounded bg-sky-500/10 px-2 py-0.5 text-[10px] font-bold text-sky-300">
+    <div className="space-y-5">
+      {/* Operational Readiness Status Ledger */}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="min-w-0 rounded-sm border border-[#162638] bg-[#07111c] p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#d4a24c]">
+              Stadium Arena
+            </span>
+            <span className="gx-mono rounded-sm border border-[#1d3345] bg-[#050c15] px-2 py-0.5 text-[10px] font-bold tabular-nums text-slate-200">
               L{stadiumLevel}/5
             </span>
           </div>
-          <div className="mt-2 text-base font-black text-white">
+          <div className="mt-2 truncate text-base font-black text-white">
             {club.home_venue_name || "Not filed"}
           </div>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="gx-mono mt-1 text-xs tabular-nums text-slate-400">
             {club.stadium_capacity == null
               ? "Capacity not filed"
               : `Capacity ${club.stadium_capacity}`}
@@ -1995,44 +2009,44 @@ function HQOverview({ club, onSelectTab }: { club: any; onSelectTab: (tabId: str
           <button
             type="button"
             onClick={() => onSelectTab("facilities")}
-            className="mt-3 text-xs font-bold text-sky-400 hover:text-sky-300 flex items-center gap-1"
+            className="mt-3 flex items-center gap-1 text-xs font-bold text-[#d4a24c] hover:text-amber-300"
           >
             <span>Campus Blueprint</span> →
           </button>
         </div>
 
-        <div className="rounded-xl border border-emerald-500/20 bg-slate-950/70 p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase font-bold text-emerald-400">
+        <div className="min-w-0 rounded-sm border border-[#162638] bg-[#07111c] p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
               Academy Pipeline
             </span>
-            <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+            <span className="gx-mono rounded-sm border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold tabular-nums text-emerald-300">
               L{academyLevel}/5
             </span>
           </div>
-          <div className="mt-2 text-base font-black text-white">Active Regen Pipeline</div>
+          <div className="mt-2 truncate text-base font-black text-white">Active Regen Pipeline</div>
           <p className="mt-1 text-xs text-slate-400">
             Youth recruitment ceiling active · Next intake prepared
           </p>
           <button
             type="button"
             onClick={() => onSelectTab("academy")}
-            className="mt-3 text-xs font-bold text-emerald-400 hover:text-emerald-300 flex items-center gap-1"
+            className="mt-3 flex items-center gap-1 text-xs font-bold text-emerald-400 hover:text-emerald-300"
           >
             <span>Youth Pipeline</span> →
           </button>
         </div>
 
-        <div className="rounded-xl border border-indigo-500/20 bg-slate-950/70 p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase font-bold text-indigo-400">
+        <div className="min-w-0 rounded-sm border border-[#162638] bg-[#07111c] p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
               Boardroom Hierarchy
             </span>
-            <span className="rounded bg-indigo-500/10 px-2 py-0.5 text-[10px] font-bold text-indigo-300">
+            <span className="rounded-sm border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
               Staff Active
             </span>
           </div>
-          <div className="mt-2 text-base font-black text-white">
+          <div className="mt-2 truncate text-base font-black text-white">
             {club.manager?.name || "Manager Appointed"}
           </div>
           <p className="mt-1 text-xs text-slate-400">
@@ -2041,22 +2055,26 @@ function HQOverview({ club, onSelectTab }: { club: any; onSelectTab: (tabId: str
           <button
             type="button"
             onClick={() => onSelectTab("organisation")}
-            className="mt-3 text-xs font-bold text-indigo-400 hover:text-indigo-300 flex items-center gap-1"
+            className="mt-3 flex items-center gap-1 text-xs font-bold text-[#d4a24c] hover:text-amber-300"
           >
             <span>Executive Staff</span> →
           </button>
         </div>
 
-        <div className="rounded-xl border border-amber-500/20 bg-slate-950/70 p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase font-bold text-amber-400">Public Profile</span>
+        <div className="min-w-0 rounded-sm border border-[#162638] bg-[#07111c] p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#d4a24c]">
+              Public Profile
+            </span>
             <span
-              className={`rounded px-2 py-0.5 text-[10px] font-bold ${visibility === "public" ? "bg-emerald-500/10 text-emerald-300" : "bg-amber-500/10 text-amber-300"}`}
+              className={`rounded-sm px-2 py-0.5 text-[10px] font-bold ${visibility === "public" ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border border-[#d4a24c]/30 bg-[#d4a24c]/10 text-[#d4a24c]"}`}
             >
               {visibility.toUpperCase()}
             </span>
           </div>
-          <div className="mt-2 text-base font-black text-white">Global Sporting Identity</div>
+          <div className="mt-2 truncate text-base font-black text-white">
+            Global Sporting Identity
+          </div>
           <p className="mt-1 text-xs text-slate-400">
             {visibility === "public"
               ? "Web profile published & verified"
@@ -2065,7 +2083,7 @@ function HQOverview({ club, onSelectTab }: { club: any; onSelectTab: (tabId: str
           <button
             type="button"
             onClick={() => onSelectTab("identity")}
-            className="mt-3 text-xs font-bold text-amber-400 hover:text-amber-300 flex items-center gap-1"
+            className="mt-3 flex items-center gap-1 text-xs font-bold text-[#d4a24c] hover:text-amber-300"
           >
             <span>Publishing Hub</span> →
           </button>
@@ -2073,49 +2091,49 @@ function HQOverview({ club, onSelectTab }: { club: any; onSelectTab: (tabId: str
       </div>
 
       {/* Quick Launchpad */}
-      <div className="rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900 via-slate-950 to-slate-900 p-6">
-        <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 mb-4">
+      <div className="rounded-sm border border-[#162638] bg-[#07111c] p-5">
+        <h4 className="mb-3 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
           Command Action Launcher
         </h4>
         <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
           <Link
             to="/app/campus"
-            className="flex items-center gap-3 rounded-xl border border-white/5 bg-slate-950/60 p-3.5 transition hover:border-sky-500/40 hover:bg-sky-500/5"
+            className="flex min-w-0 items-center gap-3 rounded-sm border border-[#162638] bg-[#050c15] p-3.5 transition hover:border-[#d4a24c]/50"
             data-testid="quick-link-campus"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-500/10 text-sky-300">
-              <Building className="h-5 w-5" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#1d3345] bg-[#07111c] text-[#d4a24c]">
+              <Building className="h-4 w-4" />
             </div>
-            <div>
-              <div className="text-xs font-extrabold text-white">3D Campus</div>
+            <div className="min-w-0">
+              <div className="truncate text-xs font-extrabold text-white">3D Campus</div>
               <span className="text-[10px] text-slate-400">Cathedral architect</span>
             </div>
           </Link>
 
           <Link
             to="/app/showroom"
-            className="flex items-center gap-3 rounded-xl border border-white/5 bg-slate-950/60 p-3.5 transition hover:border-amber-500/40 hover:bg-amber-500/5"
+            className="flex min-w-0 items-center gap-3 rounded-sm border border-[#162638] bg-[#050c15] p-3.5 transition hover:border-[#d4a24c]/50"
             data-testid="quick-link-showroom"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-300">
-              <Sparkles className="h-5 w-5" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#d4a24c]/30 bg-[#d4a24c]/10 text-[#d4a24c]">
+              <Sparkles className="h-4 w-4" />
             </div>
-            <div>
-              <div className="text-xs font-extrabold text-white">Showroom Fleet</div>
+            <div className="min-w-0">
+              <div className="truncate text-xs font-extrabold text-white">Showroom Fleet</div>
               <span className="text-[10px] text-slate-400">Jets & prestige collection</span>
             </div>
           </Link>
 
           <Link
             to="/app/academy"
-            className="flex items-center gap-3 rounded-xl border border-white/5 bg-slate-950/60 p-3.5 transition hover:border-emerald-500/40 hover:bg-emerald-500/5"
+            className="flex min-w-0 items-center gap-3 rounded-sm border border-[#162638] bg-[#050c15] p-3.5 transition hover:border-emerald-500/40"
             data-testid="quick-link-academy"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-300">
-              <GraduationCap className="h-5 w-5" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-emerald-500/30 bg-emerald-500/10 text-emerald-300">
+              <GraduationCap className="h-4 w-4" />
             </div>
-            <div>
-              <div className="text-xs font-extrabold text-white">Youth Academy</div>
+            <div className="min-w-0">
+              <div className="truncate text-xs font-extrabold text-white">Youth Academy</div>
               <span className="text-[10px] text-slate-400">Regens & wonderkids</span>
             </div>
           </Link>
@@ -2124,14 +2142,14 @@ function HQOverview({ club, onSelectTab }: { club: any; onSelectTab: (tabId: str
             to={`/club/${club.slug || club.club_id}`}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-3 rounded-xl border border-white/5 bg-slate-950/60 p-3.5 transition hover:border-purple-500/40 hover:bg-purple-500/5"
+            className="flex min-w-0 items-center gap-3 rounded-sm border border-[#162638] bg-[#050c15] p-3.5 transition hover:border-[#d4a24c]/50"
             data-testid="quick-link-public-profile"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-500/10 text-purple-300">
-              <Eye className="h-5 w-5" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#1d3345] bg-[#07111c] text-slate-200">
+              <Eye className="h-4 w-4" />
             </div>
-            <div>
-              <div className="text-xs font-extrabold text-white">Public Profile</div>
+            <div className="min-w-0">
+              <div className="truncate text-xs font-extrabold text-white">Public Profile</div>
               <span className="text-[10px] text-slate-400">Live fan showcase</span>
             </div>
           </Link>
@@ -2162,9 +2180,9 @@ export default function MyClubs() {
   ];
 
   return (
-    <div data-testid="my-clubs-page" className="space-y-6 pb-12">
+    <div data-testid="my-clubs-page" className="min-w-0 space-y-6 overflow-x-hidden pb-12">
       <PageHeader
-        eyebrow="Club HQ"
+        eyebrow="Club HQ · Executive Ownership"
         title={club?.club_name || "Club Operations"}
         sub={club?.ownership_group?.label || "Multi-Club Ownership Group"}
         action={
@@ -2173,23 +2191,23 @@ export default function MyClubs() {
               <>
                 <Link
                   to={`/club/${club.slug || club.club_id}`}
-                  className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-sky-400/40 bg-sky-500/10 text-sky-200 font-bold text-xs transition hover:bg-sky-500/20"
+                  className="flex items-center space-x-1.5 rounded-sm border border-[#1d3345] bg-[#07111c] px-3 py-1.5 text-xs font-bold text-slate-200 transition hover:border-[#d4a24c]/50 hover:text-white"
                   data-testid="header-public-profile-link"
                 >
-                  <Eye className="w-3.5 h-3.5" />
+                  <Eye className="h-3.5 w-3.5 text-[#d4a24c]" />
                   <span>Public Profile</span>
                 </Link>
                 <Link
                   to={`/app/clubs/${club.club_id}/story`}
-                  className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors"
+                  className="flex items-center space-x-1.5 rounded-sm bg-[#d4a24c] px-3 py-1.5 text-xs font-bold text-[#050c15] transition-colors hover:bg-amber-300"
                   data-testid="header-club-story-link"
                 >
-                  <BookOpen className="w-3.5 h-3.5" />
+                  <BookOpen className="h-3.5 w-3.5" />
                   <span>Club Story</span>
                 </Link>
               </>
             )}
-            <div className="flex gap-1">
+            <div className="flex flex-wrap gap-1">
               {clubs.map((c: any) => (
                 <button
                   key={c.club_id}
@@ -2208,17 +2226,24 @@ export default function MyClubs() {
       {isLoading || !club ? (
         <Loading />
       ) : (
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {/* Executive Summary Banner */}
           <Panel className="lg:col-span-12" testid="club-summary">
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-6">
+            <div className="grid grid-cols-2 gap-4 tabular-nums md:grid-cols-6">
               <Stat label="Club value" value={<Coin amount={club.value} />} />
-              <Stat label="Fans" value={fmt(club.health?.fans)} />
+              <Stat label="Fans" value={<span className="gx-mono tabular-nums">{fmt(club.health?.fans)}</span>} />
               <Stat
                 label="Prestige"
-                value={club.health?.prestige == null ? "—" : club.health.prestige}
+                value={
+                  <span className="gx-mono tabular-nums">
+                    {club.health?.prestige == null ? "—" : club.health.prestige}
+                  </span>
+                }
               />
-              <Stat label="Squad" value={club.health?.squad_size ?? 0} />
+              <Stat
+                label="Squad"
+                value={<span className="gx-mono tabular-nums">{club.health?.squad_size ?? 0}</span>}
+              />
               <Stat
                 label="Manager"
                 value={
@@ -2242,7 +2267,7 @@ export default function MyClubs() {
 
           {/* Tabbed Navigation Bar */}
           <div
-            className="flex overflow-x-auto gap-1 border-b border-white/10 pb-2 scrollbar-none"
+            className="flex gap-1 overflow-x-auto border-b border-[#162638] pb-2 scrollbar-none"
             data-testid="club-hq-tabs"
           >
             {TABS.map((tab) => {
@@ -2254,13 +2279,13 @@ export default function MyClubs() {
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
                   data-testid={`tab-${tab.id}`}
-                  className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all ${
+                  className={`flex shrink-0 items-center gap-2 rounded-sm px-3.5 py-2 text-xs font-bold transition-colors ${
                     isActive
-                      ? "bg-amber-400 text-slate-950 shadow-md font-extrabold"
-                      : "text-slate-400 hover:bg-white/5 hover:text-white"
+                      ? "bg-[#d4a24c] font-extrabold text-[#050c15]"
+                      : "border border-transparent text-slate-400 hover:border-[#1d3345] hover:bg-[#07111c] hover:text-white"
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-3.5 w-3.5" />
                   <span>{tab.label}</span>
                 </button>
               );

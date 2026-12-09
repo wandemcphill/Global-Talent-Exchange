@@ -51,10 +51,10 @@ function SisterTransfer({ clubs, club }: any) {
     );
   }
   return (
-    <div className="grid gap-4 md:grid-cols-4" data-testid="sister-transfer-form">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-4 min-w-0" data-testid="sister-transfer-form">
       <select
         data-testid="sister-player-select"
-        className="gx-input md:col-span-2"
+        className="gx-input min-w-0 md:col-span-2"
         value={playerId}
         onChange={(e) => {
           setPlayerId(e.target.value);
@@ -70,7 +70,7 @@ function SisterTransfer({ clubs, club }: any) {
       </select>
       <select
         data-testid="sister-target-select"
-        className="gx-input"
+        className="gx-input min-w-0"
         value={to}
         onChange={(e) => {
           setTo(e.target.value);
@@ -86,7 +86,7 @@ function SisterTransfer({ clubs, club }: any) {
       </select>
       <input
         data-testid="sister-fee-input"
-        className="gx-input"
+        className="gx-input gx-mono tabular-nums min-w-0"
         placeholder="Fee (GTX)"
         value={fee}
         onChange={(e) => {
@@ -94,7 +94,7 @@ function SisterTransfer({ clubs, club }: any) {
           setCheck(null);
         }}
       />
-      <div className="flex gap-2 md:col-span-4">
+      <div className="flex flex-wrap gap-2 md:col-span-4">
         <Btn variant="secondary" disabled={!playerId || !to} onClick={runCheck} data-testid="sister-check-button">
           Check fair-value rules
         </Btn>
@@ -103,9 +103,15 @@ function SisterTransfer({ clubs, club }: any) {
         </Btn>
       </div>
       {check && (
-        <div className="md:col-span-4 rounded-xl border border-[#25354B] bg-[#0E1A2C] p-4 text-sm" data-testid="sister-check-result">
-          <p className="mb-2 text-slate-200">
-            Fair value {fmt(check.fair_value)} · allowed band {fmt(check.band[0])}–{fmt(check.band[1])}
+        <div
+          className="md:col-span-4 rounded-lg border border-[#162638] bg-[#050c15] p-3.5 text-sm"
+          data-testid="sister-check-result"
+        >
+          <p className="mb-2 text-slate-200 gx-mono tabular-nums text-xs">
+            Fair value <span className="text-[#d4a24c] font-semibold">{fmt(check.fair_value)}</span> · allowed band{" "}
+            <span className="text-white font-semibold">
+              {fmt(check.band[0])}–{fmt(check.band[1])}
+            </span>
           </p>
           <div className="flex flex-wrap gap-2">
             {Object.entries(check.rules).map(([k, v]: any) => (
@@ -115,7 +121,7 @@ function SisterTransfer({ clubs, club }: any) {
             ))}
           </div>
           {check.shuffle_flag_risk && (
-            <p className="mt-2 text-[#E5B63F]">
+            <p className="mt-2 text-xs text-[#d4a24c]">
               Warning: this would be a repeated related-party move. It will be flagged and the player's morale will drop.
             </p>
           )}
@@ -136,7 +142,7 @@ export default function Market() {
   );
 
   return (
-    <div data-testid="market-page" className="space-y-6">
+    <div data-testid="market-page" className="space-y-5 overflow-x-hidden min-w-0">
       <PageHeader
         eyebrow="Marketplace & Player Transfers"
         title="Squad Signings & Share Trading"
@@ -153,29 +159,33 @@ export default function Market() {
         }
       />
 
-      {/* Distinction Callout Banner */}
-      <div className="rounded-2xl border border-[#42B9EC]/30 bg-gradient-to-r from-[#0E1A2C] via-[#14243A] to-[#080F1C] p-4 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#42B9EC]/15 border border-[#42B9EC]/30 text-[#42B9EC]">
-            <Info size={18} />
+      {/* Executive Market Ledger & Distinction Strip */}
+      <div className="rounded-lg border border-[#162638] bg-[#07111c] px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-[#050c15] border border-[#1d3345] text-[#d4a24c]">
+            <Info size={16} />
           </div>
-          <div className="text-xs">
-            <span className="font-bold text-white uppercase tracking-wider">Direct Player Signings vs Investment Shares</span>
-            <p className="text-slate-300 mt-0.5">
+          <div className="text-xs min-w-0">
+            <span className="font-semibold text-white uppercase tracking-wider">
+              Direct Player Signings vs Investment Shares
+            </span>
+            <p className="text-slate-400 mt-0.5 leading-relaxed">
               Direct transfers register the athlete to your club roster using club cash. Player Shares are tradable liquid shares that pay dividends.
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2 text-xs">
-          <span className="text-slate-400">Club Cash:</span>
-          <span className="gx-mono font-bold text-[#00E8A8]">{fmt(club?.economy?.cash_gtex)} GTX</span>
+        <div className="flex items-center gap-2.5 shrink-0 border-t sm:border-t-0 sm:border-l border-[#162638] pt-2 sm:pt-0 sm:pl-4 w-full sm:w-auto justify-between sm:justify-end">
+          <span className="text-[11px] uppercase tracking-wider text-slate-400">Club Cash</span>
+          <span className="gx-mono tabular-nums text-sm font-bold text-[#34d399]">
+            {fmt(club?.economy?.cash_gtex)} <span className="text-[11px] font-semibold text-[#34d399]/80">GTX</span>
+          </span>
         </div>
       </div>
 
       {position && <Chip tone="cyan" testid="manager-request-filter">Manager request: {position}</Chip>}
 
-      {/* Navigation Sub-Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-[#25354B] pb-3">
+      {/* Segmented Workspace Navigation */}
+      <div className="rounded-lg border border-[#162638] bg-[#050c15] p-1 flex flex-wrap gap-1">
         {[
           { id: "transfers", label: "Buy Players", icon: ArrowLeftRight },
           { id: "shares", label: "Player Shares", icon: ShoppingBag },
@@ -187,14 +197,15 @@ export default function Market() {
           return (
             <button
               key={tab.id}
+              type="button"
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition-colors ${
                 isActive
-                  ? "bg-[#00C991] text-slate-950 font-black shadow-[0_0_14px_rgba(0,201,145,0.4)]"
-                  : "border border-[#25354B] bg-[#14243A]/80 text-slate-300 hover:border-[#00C991]/50 hover:text-white"
+                  ? "bg-[#07111c] text-[#34d399] border border-[#34d399]/40"
+                  : "border border-transparent text-slate-400 hover:bg-[#07111c]/70 hover:text-slate-200"
               }`}
             >
-              <Icon size={14} />
+              <Icon size={14} className={isActive ? "text-[#34d399]" : "text-slate-500"} />
               {tab.label}
             </button>
           );

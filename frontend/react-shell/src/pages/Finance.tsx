@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Flame, Megaphone, ShieldAlert, Sparkles, Tv, Trophy } from "lucide-react";
+import { Megaphone, ShieldAlert } from "lucide-react";
 import { api, errMsg } from "@/lib/api";
 import { publicUrl } from "@/lib/publicPath";
 import { fmt, label, useRefreshOwner } from "@/lib/owner";
@@ -39,15 +39,23 @@ function Balances({ w, rates }: any) {
           currency="GTX"
         />
       </div>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-8">
+      <div className="grid grid-cols-2 gap-3 border-t border-[#162638] pt-4 md:grid-cols-4 lg:grid-cols-8">
         <Stat
           label="GTEX Coin total"
-          value={<Coin amount={w.gtex_total} />}
+          value={
+            <span className="gx-mono tabular-nums text-emerald-400">
+              <Coin amount={w.gtex_total} />
+            </span>
+          }
           testid="balance-gtex-total"
         />
         <Stat
           label="Fan Coin"
-          value={<Coin amount={w.fan_total} currency="FAN" />}
+          value={
+            <span className="gx-mono tabular-nums text-amber-300">
+              <Coin amount={w.fan_total} currency="FAN" />
+            </span>
+          }
           testid="balance-fan-total"
         />
         {rows.map(([k, l, tone]) => (
@@ -55,8 +63,9 @@ function Balances({ w, rates }: any) {
             key={k}
             label={l}
             value={
-              <span>
-                {fmt(w[k])} GTX <span className="text-slate-400">{nairaText(w[k], "GTEX")}</span>
+              <span className="gx-mono tabular-nums">
+                {fmt(w[k])} <span className="text-emerald-400">GTX</span>{" "}
+                <span className="text-slate-400">{nairaText(w[k], "GTEX")}</span>
               </span>
             }
             tone={tone}
@@ -64,14 +73,18 @@ function Balances({ w, rates }: any) {
           />
         ))}
       </div>
-      <p className="mt-4 text-xs text-slate-500">
-        1 GTX = ₦{fmt(nairaPerGtex)} and 1 FAN = ₦{fmt(nairaPerFan, 2)}. {fmt(live.fanPerGtex)} Fan
-        Coin equals 1 GTEX Coin. Player wages and staff salaries are paid in Fan Coin. GTEX Coin
-        buys players, facilities, and shares. Fan Coin is never withdrawable. Promotional GTX can be
-        spent but not withdrawn. GTEX Coin total is your personal wallet. A credit from GTEX appears
-        in that total. Club cash further down is a separate balance. Buying and selling through coin
-        traders guarantees more value for money.
-      </p>
+      <div className="mt-4 border-t border-[#162638] pt-3 text-xs leading-5 text-slate-400">
+        <span className="gx-mono tabular-nums text-emerald-400">1 GTX = ₦{fmt(nairaPerGtex)}</span>{" "}
+        and{" "}
+        <span className="gx-mono tabular-nums text-amber-300">1 FAN = ₦{fmt(nairaPerFan, 2)}</span>.{" "}
+        <span className="gx-mono tabular-nums text-amber-300">{fmt(live.fanPerGtex)} Fan Coin</span>{" "}
+        equals <span className="gx-mono tabular-nums text-emerald-400">1 GTEX Coin</span>. Player
+        wages and staff salaries are paid in Fan Coin. GTEX Coin buys players, facilities, and
+        shares. Fan Coin is never withdrawable. Promotional GTX can be spent but not withdrawn. GTEX
+        Coin total is your personal wallet. A credit from GTEX appears in that total. Club cash
+        further down is a separate balance. Buying and selling through coin traders guarantees more
+        value for money.
+      </div>
     </Panel>
   );
 }
@@ -151,7 +164,13 @@ function Deposit({ configured, rates, mode }: any) {
             type="button"
             data-testid={`deposit-currency-${item}`}
             onClick={() => setCurrency(item)}
-            className={`gx-btn flex-1 py-1 text-xs ${currency === item ? "gx-btn-primary" : "gx-btn-secondary"}`}
+            className={`gx-btn flex-1 py-1 text-xs ${
+              currency === item
+                ? item === "gtex"
+                  ? "border border-emerald-400/50 bg-emerald-500/15 text-emerald-300"
+                  : "border border-[#d4a24c]/50 bg-[#d4a24c]/15 text-amber-300"
+                : "gx-btn-secondary"
+            }`}
           >
             {label}
           </button>
@@ -160,23 +179,43 @@ function Deposit({ configured, rates, mode }: any) {
       <label className="gx-label">Amount (₦)</label>
       <input
         data-testid="deposit-amount-input"
-        className="gx-input"
+        className="gx-input gx-mono tabular-nums"
         type="number"
         min={100}
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
       />
       <p className="mt-2 text-xs text-slate-400" data-testid="deposit-preview">
-        This payment buys <b className="text-white">{fmt(gtxCoins, 2)} GTX</b> at ₦{fmt(rate)} per
-        GTEX Coin, or{" "}
-        <b className="text-white">{fanRate > 0 ? `${fmt(fanCoins, 2)} FAN` : "Fan Coin once a rate is set"}</b>
-        {fanRate > 0 ? ` at ₦${fmt(fanRate, 2)} per Fan Coin` : ""}. You selected{" "}
-        {buyingFan ? "Fan Coin" : "GTEX Coin"}. {mode === "live" && <Chip tone="red">Live payments</Chip>}
+        This payment buys{" "}
+        <b className="gx-mono tabular-nums text-emerald-400">{fmt(gtxCoins, 2)} GTX</b> at{" "}
+        <span className="gx-mono tabular-nums">₦{fmt(rate)}</span> per GTEX Coin, or{" "}
+        <b className="gx-mono tabular-nums text-amber-300">
+          {fanRate > 0 ? `${fmt(fanCoins, 2)} FAN` : "Fan Coin once a rate is set"}
+        </b>
+        {fanRate > 0 ? (
+          <>
+            {" "}
+            at <span className="gx-mono tabular-nums">₦{fmt(fanRate, 2)}</span> per Fan Coin
+          </>
+        ) : (
+          ""
+        )}
+        . You selected{" "}
+        <span className={buyingFan ? "font-semibold text-amber-300" : "font-semibold text-emerald-400"}>
+          {buyingFan ? "Fan Coin" : "GTEX Coin"}
+        </span>
+        . {mode === "live" && <Chip tone="red">Live payments</Chip>}
       </p>
-      <p className="mt-2 text-xs leading-5 text-amber-200" data-testid="deposit-trader-value">
+      <p
+        className="mt-2 border border-[#d4a24c]/30 bg-[#050c15] p-2.5 text-xs leading-5 text-amber-200"
+        data-testid="deposit-trader-value"
+      >
         Buying and selling through verified coin traders guarantees more value for money. Coin
-        traders buy GTEX Coin at ₦50, and a ₦500,000 purchase includes 300 extra coins. A ₦1,000,000
-        purchase includes 700 extra coins.
+        traders buy GTEX Coin at <span className="gx-mono tabular-nums">₦50</span>, and a{" "}
+        <span className="gx-mono tabular-nums">₦500,000</span> purchase includes{" "}
+        <span className="gx-mono tabular-nums">300</span> extra coins. A{" "}
+        <span className="gx-mono tabular-nums">₦1,000,000</span> purchase includes{" "}
+        <span className="gx-mono tabular-nums">700</span> extra coins.
       </p>
       <Btn
         className="mt-3 w-full"
@@ -237,10 +276,10 @@ function Withdraw({ rates }: any) {
       testid="withdraw-panel"
       className="lg:col-span-8"
     >
-      <div className="grid gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4">
         <input
           data-testid="withdraw-amount-input"
-          className="gx-input"
+          className="gx-input gx-mono tabular-nums"
           placeholder="Amount (GTX)"
           value={f.amount_coin}
           onChange={(e) => setF({ ...f, amount_coin: e.target.value })}
@@ -254,7 +293,7 @@ function Withdraw({ rates }: any) {
         />
         <input
           data-testid="withdraw-account-number-input"
-          className="gx-input"
+          className="gx-input gx-mono tabular-nums"
           placeholder="10-digit NUBAN"
           value={f.account_number}
           onChange={(e) => setF({ ...f, account_number: e.target.value })}
@@ -268,20 +307,27 @@ function Withdraw({ rates }: any) {
         />
       </div>
       {elig && (
-        <div className="mt-4 flex flex-wrap gap-2" data-testid="withdraw-eligibility">
+        <div
+          className="mt-4 flex flex-wrap gap-2 border-t border-[#162638] pt-3"
+          data-testid="withdraw-eligibility"
+        >
           {Object.entries(elig.checks).map(([k, v]: any) => (
             <Chip key={k} tone={v ? "emerald" : "red"}>
               {label(k)}
             </Chip>
           ))}
-          <Chip tone="blue">Integrity {elig.integrity_score}</Chip>
+          <Chip tone="blue">
+            <span className="gx-mono tabular-nums">Integrity {elig.integrity_score}</span>
+          </Chip>
           <Chip>
-            KYC {elig.kyc_status} · required above {fmt(elig.kyc_threshold)}
+            <span className="gx-mono tabular-nums">
+              KYC {elig.kyc_status} · required above {fmt(elig.kyc_threshold)}
+            </span>
           </Chip>
         </div>
       )}
       <Btn
-        className="mt-4"
+        className="mt-4 gx-mono tabular-nums"
         disabled={!elig?.eligible || !f.amount_coin}
         onClick={submit}
         data-testid="withdraw-submit-button"
@@ -351,23 +397,30 @@ function SupportUnits({ data }: any) {
         </select>
         <input
           data-testid="support-units-input"
-          className="gx-input w-24"
+          className="gx-input gx-mono tabular-nums w-24"
           type="number"
           min={1}
           value={units}
           onChange={(e) => setUnits(e.target.value)}
         />
-        <Btn variant="gold" disabled={!club} onClick={buy} data-testid="support-buy-button">
+        <Btn
+          variant="gold"
+          disabled={!club}
+          onClick={buy}
+          data-testid="support-buy-button"
+          className="gx-mono tabular-nums"
+        >
           Support · {fmt(Number(units) * data.support_unit_price)} GTX
         </Btn>
       </div>
-      <div className="mt-4 space-y-2">
+      <div className="mt-4 divide-y divide-[#162638] border border-[#162638] bg-[#050c15]">
         {data.support_units.map((h: any) => (
-          <div key={h.club_id} className="rounded-sm border border-white/5 p-3 text-sm">
+          <div key={h.club_id} className="p-3 text-sm">
             <p className="text-white">
-              {h.club_name} · {h.units} units <Chip tone="gold">{h.tier}</Chip>
+              {h.club_name} · <span className="gx-mono tabular-nums">{h.units} units</span>{" "}
+              <Chip tone="gold">{h.tier}</Chip>
             </p>
-            <p className="text-xs text-slate-500">{h.benefits.join(" · ")}</p>
+            <p className="mt-1 text-xs text-slate-400">{h.benefits.join(" · ")}</p>
           </div>
         ))}
       </div>
@@ -395,14 +448,18 @@ function FanCoin({ data }: any) {
       className="lg:col-span-6"
     >
       <p className="mb-3 text-sm text-slate-400">
-        Convert GTEX Coin to Fan Coin at 1 GTX = {data.fan_coin_per_gtex} FAN (
-        {nairaText(1, "GTEX")} = {nairaText(data.fan_coin_per_gtex, "FAN")}). Wages are paid from
-        Fan Coin. Fan Coin is non-withdrawable.
+        Convert <span className="font-semibold text-emerald-400">GTEX Coin</span> to{" "}
+        <span className="font-semibold text-amber-300">Fan Coin</span> at{" "}
+        <span className="gx-mono tabular-nums text-emerald-400">1 GTX</span> ={" "}
+        <span className="gx-mono tabular-nums text-amber-300">{data.fan_coin_per_gtex} FAN</span> (
+        <span className="gx-mono tabular-nums">{nairaText(1, "GTEX")}</span> ={" "}
+        <span className="gx-mono tabular-nums">{nairaText(data.fan_coin_per_gtex, "FAN")}</span>).
+        Wages are paid from Fan Coin. Fan Coin is non-withdrawable.
       </p>
       <div className="flex gap-2">
         <input
           data-testid="fan-coin-amount-input"
-          className="gx-input"
+          className="gx-input gx-mono tabular-nums"
           type="number"
           min={1}
           value={amt}
@@ -427,7 +484,7 @@ function LedgerTable({ rows }: any) {
       {rows.length === 0 ? (
         <Empty title="No ledger events yet" />
       ) : (
-        <div className="gx-scroll max-h-[520px] overflow-auto">
+        <div className="gx-scroll max-h-[520px] overflow-auto border border-[#162638] bg-[#050c15]">
           <table className="gx-table w-full min-w-[980px]">
             <thead>
               <tr>
@@ -445,7 +502,7 @@ function LedgerTable({ rows }: any) {
             <tbody>
               {rows.map((e: any) => (
                 <tr key={e.id} data-testid={`ledger-row-${e.id}`}>
-                  <td className="gx-mono text-xs text-slate-500">
+                  <td className="gx-mono tabular-nums text-xs text-slate-500">
                     {new Date(e.created_at).toLocaleString("en-NG")}
                   </td>
                   <td className="capitalize text-white">
@@ -456,13 +513,19 @@ function LedgerTable({ rows }: any) {
                     {e.source_account.split(":")[0]} → {e.destination_account.split(":")[0]}
                   </td>
                   <td>
-                    <Chip tone={e.currency === "FAN_COIN" ? "gold" : "blue"}>
+                    <Chip tone={e.currency === "FAN_COIN" ? "gold" : "emerald"}>
                       {e.currency === "FAN_COIN" ? "FAN" : "GTX"}
                     </Chip>
                   </td>
-                  <td className="gx-mono">{fmt(e.gross_amount, 2)}</td>
-                  <td className="gx-mono text-slate-500">{fmt(e.platform_fee, 2)}</td>
-                  <td className="gx-mono text-white">{fmt(e.net_amount, 2)}</td>
+                  <td className="gx-mono tabular-nums">{fmt(e.gross_amount, 2)}</td>
+                  <td className="gx-mono tabular-nums text-slate-500">{fmt(e.platform_fee, 2)}</td>
+                  <td
+                    className={`gx-mono tabular-nums font-semibold ${
+                      e.currency === "FAN_COIN" ? "text-amber-300" : "text-emerald-400"
+                    }`}
+                  >
+                    {fmt(e.net_amount, 2)}
+                  </td>
                   <td className="text-xs capitalize">{label(e.balance_class)}</td>
                   <td>
                     <Chip
@@ -584,27 +647,31 @@ function SponsorNegotiationDesk({ clubs }: { clubs: any[] }) {
       {isLoading || !sponsorData ? (
         <Loading label="Loading sponsorship contracts" />
       ) : (
-        <div className="mt-4 space-y-6">
+        <div className="mt-4 space-y-5">
           {sponsorData.active_deals && sponsorData.active_deals.length > 0 && (
-            <div className="rounded-xl border border-white/10 bg-black/30 p-4">
-              <h5 className="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">
+            <div className="border border-[#162638] bg-[#050c15] p-4">
+              <h5 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-300">
                 Active Sponsorship Contracts
               </h5>
               <div className="grid gap-2 sm:grid-cols-2">
                 {sponsorData.active_deals.map((deal: any) => (
                   <div
                     key={deal.id}
-                    className="flex items-center justify-between rounded-lg border border-white/5 bg-slate-900/40 p-2.5 text-xs"
+                    className="flex items-center justify-between border border-[#162638] bg-[#07111c] p-2.5 text-xs"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <p className="font-semibold text-white">{deal.sponsor_name}</p>
                       <p className="text-[11px] text-slate-400">
-                        {deal.slot} · {fmt(deal.per_match_gross)} GTX / match
+                        {deal.slot} ·{" "}
+                        <span className="gx-mono tabular-nums text-emerald-400">
+                          {fmt(deal.per_match_gross)} GTX
+                        </span>{" "}
+                        / match
                       </p>
                     </div>
-                    <div className="text-right">
+                    <div className="shrink-0 text-right">
                       <Chip tone="emerald">{deal.status}</Chip>
-                      <p className="text-[10px] text-slate-400 mt-1">
+                      <p className="gx-mono tabular-nums mt-1 text-[10px] text-slate-400">
                         {deal.matches_remaining} matches left
                       </p>
                     </div>
@@ -616,11 +683,11 @@ function SponsorNegotiationDesk({ clubs }: { clubs: any[] }) {
 
           {/* Canonical Stadium Ad Surfaces & Sponsored Broadcast Feed */}
           <div
-            className="rounded-xl border border-white/10 bg-slate-950/60 p-4 space-y-3"
+            className="space-y-3 border border-[#162638] bg-[#050c15] p-4"
             data-testid="stadium-ad-placements"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+              <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-300">
                 <Megaphone size={14} /> Canonical Stadium Surface Ad Placements
                 (/sponsorship/placements)
               </span>
@@ -629,17 +696,17 @@ function SponsorNegotiationDesk({ clubs }: { clubs: any[] }) {
             {!(stadiumPlacements && stadiumPlacements.length > 0) ? (
               <p className="text-xs text-slate-400">No stadium surfaces are booked.</p>
             ) : null}
-            <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-4 text-xs">
+            <div className="grid gap-2 text-xs sm:grid-cols-2 md:grid-cols-4">
               {(stadiumPlacements || []).map((pl: any, idx: number) => (
                 <div
                   key={`${pl.surface}-${idx}`}
-                  className="rounded-lg border border-white/10 bg-black/40 p-2.5"
+                  className="border border-[#162638] bg-[#07111c] p-2.5"
                 >
-                  <p className="text-[10px] uppercase font-bold text-slate-400">
+                  <p className="text-[10px] font-bold uppercase text-slate-400">
                     {label(pl.surface)}
                   </p>
-                  <p className="font-bold text-white mt-0.5">{pl.sponsor_name}</p>
-                  <p className="gx-mono text-[10px] text-emerald-300 mt-0.5">
+                  <p className="mt-0.5 font-bold text-white">{pl.sponsor_name}</p>
+                  <p className="gx-mono tabular-nums mt-0.5 text-[10px] text-emerald-400">
                     {pl.campaign_code} · {label(pl.source || "active")}
                   </p>
                 </div>
@@ -647,8 +714,9 @@ function SponsorNegotiationDesk({ clubs }: { clubs: any[] }) {
             </div>
             {sponsoredFeed?.items?.length > 0 && (
               <p className="text-[11px] text-slate-400">
-                Sponsored Broadcast Feed Active: {sponsoredFeed.items.length} promoted highlight
-                clips generating matchday ad impressions.
+                Sponsored Broadcast Feed Active:{" "}
+                <span className="gx-mono tabular-nums text-white">{sponsoredFeed.items.length}</span>{" "}
+                promoted highlight clips generating matchday ad impressions.
               </p>
             )}
           </div>
@@ -763,10 +831,13 @@ function ClubShareholderDesk({ clubs }: { clubs: any[] }) {
           {shData && (
             <span className="text-xs text-slate-300">
               Valuation:{" "}
-              <b className="text-white">
+              <b className="gx-mono tabular-nums text-emerald-400">
                 {fmt(canonicalValuation?.estimated_valuation_coin ?? shData.valuation_gtex)} GTX
               </b>{" "}
-              · Prestige {shData.prestige} ({shData.prestige_tier})
+              · Prestige{" "}
+              <span className="gx-mono tabular-nums text-amber-300">
+                {shData.prestige} ({shData.prestige_tier})
+              </span>
             </span>
           )}
         </div>
@@ -806,21 +877,23 @@ function ClubShareholderDesk({ clubs }: { clubs: any[] }) {
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="rounded-xl border border-white/10 bg-slate-950/60 p-4 space-y-3">
+            <div className="space-y-3 border border-[#162638] bg-[#050c15] p-4">
               <div>
                 <h5 className="text-sm font-bold text-white">Distribute Seasonal Dividend</h5>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="mt-0.5 text-xs text-slate-400">
                   Distribute funds from the accrued TV rights and prize pool (
-                  {fmt(shData.accrued_dividend_pool_gtex)} GTX) proportionally to all minority
-                  shareholders.
+                  <span className="gx-mono tabular-nums text-emerald-400">
+                    {fmt(shData.accrued_dividend_pool_gtex)} GTX
+                  </span>
+                  ) proportionally to all minority shareholders.
                 </p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
                 <input
                   type="number"
                   min={100}
                   max={25000}
-                  className="gx-input flex-1"
+                  className="gx-input gx-mono tabular-nums flex-1"
                   placeholder={`Amount (defaults to ${fmt(shData.accrued_dividend_pool_gtex)} GTX)`}
                   value={dividendAmount}
                   onChange={(e) => setDividendAmount(e.target.value)}
@@ -837,23 +910,26 @@ function ClubShareholderDesk({ clubs }: { clubs: any[] }) {
               </div>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-slate-950/60 p-4 space-y-3">
+            <div className="space-y-3 border border-[#162638] bg-[#050c15] p-4">
               <div>
                 <h5 className="text-sm font-bold text-white">
                   Acquire Minority Stake / Takeover Units
                 </h5>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="mt-0.5 text-xs text-slate-400">
                   Purchase additional minority equity units to increase your dividend entitlement
-                  and work toward the {shData.minority_takeover_threshold_units}-unit co-chair
-                  takeover threshold.
+                  and work toward the{" "}
+                  <span className="gx-mono tabular-nums text-white">
+                    {shData.minority_takeover_threshold_units}-unit
+                  </span>{" "}
+                  co-chair takeover threshold.
                 </p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
                 <input
                   type="number"
                   min={1}
                   max={500}
-                  className="gx-input w-28"
+                  className="gx-input gx-mono tabular-nums sm:w-28"
                   value={takeoverUnits}
                   onChange={(e) => setTakeoverUnits(e.target.value)}
                   data-testid="takeover-units-input"
@@ -871,12 +947,12 @@ function ClubShareholderDesk({ clubs }: { clubs: any[] }) {
             </div>
           </div>
 
-          <div className="rounded-xl border border-gtex-graphite bg-gtex-midnight/70 p-4">
-            <h5 className="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3">
+          <div className="border border-[#162638] bg-[#050c15] p-4">
+            <h5 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-300">
               Club Shareholder Registry ({shData.shareholders?.length || 0} Investors)
             </h5>
             {!shData.shareholders || shData.shareholders.length === 0 ? (
-              <p className="text-xs text-slate-400 py-3 text-center">
+              <p className="py-3 text-center text-xs text-slate-400">
                 No minority shareholders registered yet.
               </p>
             ) : (
@@ -895,16 +971,16 @@ function ClubShareholderDesk({ clubs }: { clubs: any[] }) {
                     {shData.shareholders.map((sh: any) => (
                       <tr key={sh.user_id} data-testid={`shareholder-row-${sh.user_id}`}>
                         <td className="font-semibold text-white">{sh.username}</td>
-                        <td className="gx-mono">{fmt(sh.units)}</td>
-                        <td className="gx-mono text-cyan-300">{sh.share_pct}%</td>
+                        <td className="gx-mono tabular-nums">{fmt(sh.units)}</td>
+                        <td className="gx-mono tabular-nums text-cyan-300">{sh.share_pct}%</td>
                         <td>
                           {sh.tier ? (
                             <Chip tone="gold">{sh.tier}</Chip>
                           ) : (
-                            <span className="text-slate-500 text-xs">—</span>
+                            <span className="text-xs text-slate-500">—</span>
                           )}
                         </td>
-                        <td className="gx-mono text-emerald-300">
+                        <td className="gx-mono tabular-nums text-emerald-400">
                           {fmt(sh.estimated_dividend_gtex)} GTX
                         </td>
                       </tr>
@@ -934,13 +1010,13 @@ export default function Finance() {
   }
   if (isLoading || !data) return <Loading label="Reading the ledger" />;
   return (
-    <div data-testid="finance-page">
+    <div data-testid="finance-page" className="min-w-0 overflow-x-hidden">
       <PageHeader
-        eyebrow="Finance"
+        eyebrow="Finance · Treasury & Settlement Ledger"
         title="Money, clearly labelled"
         sub="Every coin amount shows its naira value. Wages are Fan Coin. Transfer fees and shares stay in GTEX Coin."
       />
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid min-w-0 gap-6 lg:grid-cols-12">
         <Balances w={data.wallet} rates={data} />
         {data.ecosystem_waterfall && (
           <Panel
@@ -999,24 +1075,39 @@ export default function Finance() {
               <Stat label="Distributable" value={<Coin amount={c.distributable} />} />
               <Stat label="Held payouts" value={<Coin amount={c.pending_payouts} />} />
             </div>
-            <div className="mt-3 grid grid-cols-3 gap-2 border-t border-white/10 pt-3">
+            <div className="mt-3 grid grid-cols-3 gap-2 border-t border-[#162638] pt-3">
               <Stat
                 label="Deposited"
-                value={fmt(c.deposited ?? c.funding_breakdown?.deposited ?? 0)}
+                value={
+                  <span className="gx-mono tabular-nums">
+                    {fmt(c.deposited ?? c.funding_breakdown?.deposited ?? 0)}
+                  </span>
+                }
                 tone="good"
               />
               <Stat
                 label="Promotional"
-                value={fmt(c.promotional ?? c.funding_breakdown?.promotional ?? 0)}
+                value={
+                  <span className="gx-mono tabular-nums">
+                    {fmt(c.promotional ?? c.funding_breakdown?.promotional ?? 0)}
+                  </span>
+                }
                 tone="warn"
               />
-              <Stat label="Earned" value={fmt(c.earned ?? c.funding_breakdown?.earned ?? 0)} />
+              <Stat
+                label="Earned"
+                value={
+                  <span className="gx-mono tabular-nums">
+                    {fmt(c.earned ?? c.funding_breakdown?.earned ?? 0)}
+                  </span>
+                }
+              />
             </div>
-            <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
+            <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-1.5 border-t border-[#162638] pt-3 text-sm">
               {Object.entries(c.earnings_sources).map(([k, v]: any) => (
-                <div key={k} className="flex justify-between">
-                  <span className="capitalize text-slate-400">{label(k)}</span>
-                  <span className="gx-mono">{fmt(v)}</span>
+                <div key={k} className="flex justify-between gap-2">
+                  <span className="truncate capitalize text-slate-400">{label(k)}</span>
+                  <span className="gx-mono tabular-nums shrink-0 text-emerald-400">{fmt(v)}</span>
                 </div>
               ))}
             </div>
@@ -1037,18 +1128,26 @@ export default function Finance() {
             className="lg:col-span-12"
             testid="withdrawals-history"
           >
-            {data.withdrawals.map((w: any) => (
-              <p key={w.id} className="text-sm text-slate-300">
-                {fmt(w.amount_coin)} GTX → {w.bank_name} ****{w.account_last4}{" "}
-                <Chip
-                  tone={
-                    w.status === "approved" ? "emerald" : w.status === "rejected" ? "red" : "gold"
-                  }
+            <div className="divide-y divide-[#162638] border border-[#162638] bg-[#050c15]">
+              {data.withdrawals.map((w: any) => (
+                <p
+                  key={w.id}
+                  className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-sm text-slate-300"
                 >
-                  {label(w.status)}
-                </Chip>
-              </p>
-            ))}
+                  <span className="gx-mono tabular-nums">
+                    <span className="font-semibold text-emerald-400">{fmt(w.amount_coin)} GTX</span>{" "}
+                    → {w.bank_name} ****{w.account_last4}
+                  </span>
+                  <Chip
+                    tone={
+                      w.status === "approved" ? "emerald" : w.status === "rejected" ? "red" : "gold"
+                    }
+                  >
+                    {label(w.status)}
+                  </Chip>
+                </p>
+              ))}
+            </div>
           </Panel>
         )}
         <LedgerTable rows={data.ledger} />
