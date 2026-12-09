@@ -36,6 +36,123 @@ from app.services.player_lifecycle_service import (
 )
 
 
+_QUALITATIVE_INSTRUCTION = {
+    "very_low": 24,
+    "low": 32,
+    "deep": 32,
+    "narrow": 36,
+    "slow": 38,
+    "medium": 55,
+    "normal": 55,
+    "balanced": 55,
+    "standard": 55,
+    "high": 78,
+    "wide": 72,
+    "fast": 76,
+    "aggressive": 74,
+    "very_high": 88,
+}
+
+_ENGINE_MENTALITY = {
+    "defensive": "defensive",
+    "cautious": "defensive",
+    "pragmatic": "defensive",
+    "low_block": "defensive",
+    "balanced": "balanced",
+    "attacking": "attacking",
+    "pressing": "attacking",
+    "high_press": "attacking",
+    "gegenpress": "attacking",
+}
+
+
+def filed_instruction_number(value: object) -> int | None:
+    """Turn a saved tactic into the 0–100 number the match engine actually reads."""
+
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, (int, float)):
+        return max(0, min(100, int(value)))
+    text = str(value).strip().lower().replace(" ", "_").replace("-", "_")
+    if not text:
+        return None
+    if text.isdigit():
+        return max(0, min(100, int(text)))
+    return _QUALITATIVE_INSTRUCTION.get(text)
+
+
+def valid_outfield_formation(value: object) -> str | None:
+    text = str(value or "").strip()
+    try:
+        lines = [int(part) for part in text.split("-")]
+    except ValueError:
+        return None
+    if len(lines) < 2 or any(line <= 0 for line in lines) or sum(lines) != 10:
+        return None
+    return text
+
+
+def merge_ratified_matchday_profile(
+    profile: dict[str, object],
+    facilities: dict | None,
+    *,
+    effective_mentality: str | None = None,
+) -> dict[str, object]:
+    """Copy the club's ratified tactical setup into the profile the match engine reads.
+
+    The tactics screen stores pressing, width, and the defensive line as words
+    such as "high" or "deep". The simulator ignores those words. This converts
+    them into the integers ``filed_shift`` consumes, and keeps a shape the
+    manager has already filed on the matchday sheet in the allowed list so
+    kickoff does not rebuild that sheet into a different formation.
+    """
+
+    merged = dict(profile)
+    facilities_json = dict(facilities or {})
+    setup = {
+        **dict(facilities_json.get("_tactical_setup") or {}),
+        **dict(facilities_json.get("_tactical_config") or {}),
+    }
+    selection = dict(facilities_json.get("_last_manager_matchday_selection") or {})
+    filed_numbers = False
+    for key in ("pressing", "tempo", "aggression", "width", "defensive_line"):
+        number = filed_instruction_number(setup.get(key))
+        if number is None:
+            number = filed_instruction_number(selection.get(key))
+        if number is not None:
+            merged[key] = number
+            filed_numbers = True
+    mentality_key = str(
+        effective_mentality or selection.get("mentality") or setup.get("mentality") or ""
+    ).strip().lower()
+    mentality_key = mentality_key.replace(" ", "_").replace("-", "_")
+    mapped_mentality = _ENGINE_MENTALITY.get(mentality_key)
+    if mapped_mentality:
+        merged["mentality"] = mapped_mentality
+    ratified_shape = valid_outfield_formation(setup.get("formation"))
+    sheet_shape = valid_outfield_formation(selection.get("formation"))
+    if ratified_shape:
+        merged["preferred_formation"] = ratified_shape
+    elif sheet_shape and not valid_outfield_formation(merged.get("preferred_formation")):
+        merged["preferred_formation"] = sheet_shape
+    allowed: list[str] = []
+    for candidate in (ratified_shape, sheet_shape, *(setup.get("formations") or [])):
+        text = valid_outfield_formation(candidate)
+        if text and text not in allowed:
+            allowed.append(text)
+    existing = merged.get("preferred_formations")
+    if isinstance(existing, list):
+        for item in existing:
+            text = valid_outfield_formation(item)
+            if text and text not in allowed:
+                allowed.append(text)
+    if allowed:
+        merged["preferred_formations"] = allowed
+    if filed_numbers:
+        merged["team_instructions_filed"] = True
+    return merged
+
+
 @dataclass(slots=True)
 class SyntheticSquadFactory:
     session_factory: sessionmaker[Session] | None = None
@@ -882,6 +999,7 @@ class SyntheticSquadFactory:
                 game_management = self._adjust_filed(game_management, 3)
         return TeamTacticalPlanInput(
             style=style,
+            mentality=style,
             pressing=pressing,
             tempo=tempo,
             aggression=aggression,
@@ -997,24 +1115,36 @@ class SyntheticSquadFactory:
                     tactical_quality = self._clamp(rating + coach_tactical_bonus)
                     adaptability = self._clamp(50 + flex_skill * 2 + coach_tactical_bonus)
                     game_management = self._clamp(rating + (2 if med_exp >= 15 else 0))
-                    return {
-                        "display_name": str(mgr.get("name") or mgr.get("display_name") or "First-Team Manager"),
-                        "name": str(mgr.get("name") or mgr.get("display_name") or "First-Team Manager"),
-                        "mentality": mentality,
-                        "tactics": [style_raw] if style_raw else [],
-                        "traits": traits,
-                        "rarity": rarity,
-                        "philosophy_summary": mgr.get("personal_agenda") or mgr.get("bio") or mgr.get("style"),
-                        "substitution_tendency": "proactive" if flex_skill >= 15 else "balanced",
-                        "manager_impact": rating,
-                        "tactical_quality": tactical_quality,
-                        "adaptability": adaptability,
-                        "game_management": game_management,
-                        "coach_fitness_bonus": coach_fitness_bonus,
-                        "medical_expertise": med_exp,
-                        "preferred_formation": mgr.get("preferred_formation"),
-                        "preferred_formations": mgr.get("preferred_formations"),
-                    }
+                    effective_mentality = ""
+                    try:
+                        from app.owner_console.autonomous_staff_engine import resolve_manager_mentality_decision
+
+                        authority = resolve_manager_mentality_decision(state)
+                        effective_mentality = str(authority.get("effective_mentality") or "")
+                    except Exception:
+                        effective_mentality = ""
+                    return merge_ratified_matchday_profile(
+                        {
+                            "display_name": str(mgr.get("name") or mgr.get("display_name") or "First-Team Manager"),
+                            "name": str(mgr.get("name") or mgr.get("display_name") or "First-Team Manager"),
+                            "mentality": mentality,
+                            "tactics": [style_raw] if style_raw else [],
+                            "traits": traits,
+                            "rarity": rarity,
+                            "philosophy_summary": mgr.get("personal_agenda") or mgr.get("bio") or mgr.get("style"),
+                            "substitution_tendency": "proactive" if flex_skill >= 15 else "balanced",
+                            "manager_impact": rating,
+                            "tactical_quality": tactical_quality,
+                            "adaptability": adaptability,
+                            "game_management": game_management,
+                            "coach_fitness_bonus": coach_fitness_bonus,
+                            "medical_expertise": med_exp,
+                            "preferred_formation": mgr.get("preferred_formation"),
+                            "preferred_formations": mgr.get("preferred_formations"),
+                        },
+                        facs,
+                        effective_mentality=effective_mentality,
+                    )
         except Exception:
             pass
         return None

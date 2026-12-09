@@ -1,0 +1,32 @@
+# GTEX End-To-End Test Results
+
+Updated: 2026-12-09
+
+## Automated
+
+Command:
+
+```text
+python -m pytest backend/tests/test_matchday_tactical_snapshot.py backend/tests/manager_marketplace/test_service.py::test_hired_manager_formation_reaches_the_match_profile backend/tests/owner_console/test_stage1_staff_identity_and_manager_authority.py -q
+```
+
+Result: 10 passed in 23.16s.
+
+Covered:
+
+- Saved pressing, tempo, width, and defensive-line labels become the integers the match engine uses.
+- A ratified 5-3-2 is the kickoff shape. A stray 4-3-3 is not substituted in.
+- A sheet the manager has already filed as 4-3-3 is kept when that shape is allowed.
+- A defensive authority decision overrides a stale attacking sheet, and the low press value still changes `filed_shift`.
+- The kickoff snapshot keeps the request after the club default is different.
+- The hired marketplace manager formation test still passes.
+- The owner mentality route still returns the manager's decision, including a rejected attacking request.
+
+Earlier in the same session, `backend/tests/test_classic_match_shape.py` passed together with the marketplace formation test (16 passed). That run was before the mentality-authority overlay. Those tests do not call the new overlay.
+
+## Not run
+
+- Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.
+- Flutter widget or device runs for the lineup screen.
+- A full match simulation asserting that two seeds with different press values finish with different event streams. The test proves the rating input changes. It does not replay a 90-minute match.
+- Payment provider sandbox calls.

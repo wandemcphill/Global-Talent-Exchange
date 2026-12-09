@@ -1,0 +1,33 @@
+# GTEX Financial Integrity
+
+Updated: 2026-12-09
+
+No wallet balance was changed in this session. No payment was sent.
+
+## What was inspected
+
+`backend/app/owner_console/money.py`
+
+- `paystack_init` creates an `OwnerDepositIntent` in `pending` and does not credit coins.
+- `paystack_verify` refuses another user's reference (`deposit_user_conflict`).
+- A reference that is already `credited` returns the existing ledger event.
+- `_credit_deposit` credits the provider amount, not a figure supplied by the page.
+- Fan Coin and GTEX Coin are chosen from the reference prefix (`fan_` versus `gtex_`) and written to different currencies and balance classes (`non_withdrawable` versus `deposited`).
+- The claim update from `pending` to `crediting` is the lock against two credits. A replay finds the ledger row by provider, reference, user, and event type `deposit`.
+
+`backend/app/wallets/service.py`
+
+- `verify_payment_event` refuses an event that is already verified or already linked to a ledger transaction.
+- Its idempotency key is `payment-event:{id}:verify`.
+- This method is not the owner-console deposit path. Demo bootstrap calls it. The owner checkout path is `money.py`.
+
+## What was not done
+
+- No sandbox Paystack or Korapay payment.
+- No concurrent double-submit test was added.
+- Trader acquisition prices, club-sale settlement, transfer settlement, jackpot prizes, and competition prize wallets were not re-executed.
+- The economic constitution in `Docs/architecture/GTEX_ECONOMIC_CONSTITUTION.md` was not rewritten. Fan Coin stays non-withdrawable on the deposit path that was read. GTEX Coin stays the deposited currency.
+
+## Prices that were not re-coded
+
+The mission's trader and platform prices were not changed. This session did not find a code path to edit, and it did not confirm those prices against a running market.

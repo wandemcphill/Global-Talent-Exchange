@@ -656,11 +656,25 @@ def set_mentality(
     from app.owner_console import autonomous_staff_engine
 
     def go():
+        from sqlalchemy.orm.attributes import flag_modified
+
         state = service.require_state(session, club_id, user.id)
         state.mentality = body.mentality
         decision = autonomous_staff_engine.evaluate_manager_mentality_authority(
             session, state, requested_mentality=body.mentality
         )
+        effective = str(decision.get("effective_mentality") or body.mentality)
+        facilities = dict(state.facilities_json or {})
+        setup = dict(facilities.get("_tactical_setup") or {})
+        setup["mentality"] = effective
+        facilities["_tactical_setup"] = setup
+        selection = dict(facilities.get("_last_manager_matchday_selection") or {})
+        if selection:
+            selection["mentality"] = effective
+            selection["mentality_authority"] = decision
+            facilities["_last_manager_matchday_selection"] = selection
+        state.facilities_json = facilities
+        flag_modified(state, "facilities_json")
         return {
             "mentality": decision["effective_mentality"],
             "owner_requested_mentality": decision["owner_requested_mentality"],

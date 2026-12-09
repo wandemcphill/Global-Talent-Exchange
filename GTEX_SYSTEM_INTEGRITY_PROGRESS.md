@@ -1,0 +1,30 @@
+# GTEX System Integrity Progress
+
+Updated: 2026-12-09
+
+Status: in progress. The product is not fully integrated. This checkpoint records one repaired chain and the work that is still open.
+
+## Done in this checkpoint
+
+The manager's saved tactics now reach the match engine, and the kickoff snapshot keeps the shape and numbers that will be played.
+
+- `backend/app/match_engine/services/team_factory.py`
+- `backend/app/services/canonical_live_execution_service.py`
+- `backend/app/owner_console/router.py`
+- `backend/tests/test_matchday_tactical_snapshot.py`
+
+Detail is in `GTEX_MATCH_AND_TACTICAL_INTEGRITY.md`.
+
+## Verified
+
+- `python -m pytest backend/tests/test_matchday_tactical_snapshot.py backend/tests/manager_marketplace/test_service.py::test_hired_manager_formation_reaches_the_match_profile backend/tests/owner_console/test_stage1_staff_identity_and_manager_authority.py -q`
+- Result: 10 passed.
+- An earlier run of `backend/tests/test_classic_match_shape.py` with the formation and `_build_tactics` changes also passed (16 passed, including the marketplace formation test).
+
+## Not verified
+
+Browser journeys, Flutter on a device, sandbox payments, club sale, player transfer settlement, jackpot draws, advertising delivery, direct messages, and admin actions were not played in this session.
+
+## Next
+
+Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.

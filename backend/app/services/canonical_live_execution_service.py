@@ -154,6 +154,52 @@ def _resolve_simulation_mentality(raw_mentality: str) -> TacticalStyle:
     return TacticalStyle(normalized)
 
 
+def kickoff_team_sheet_entry(
+    *,
+    side: str,
+    team: Any,
+    selection: dict[str, Any] | None,
+    context_manager: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """The match-day snapshot the engine will play.
+
+    Formation and tactical numbers come from the simulation request, not from
+    whatever the club's default setup says at a later moment. A club that
+    changes its standing tactics after this entry is built does not rewrite it.
+    """
+
+    filed = dict(selection or {})
+    preference = dict(filed.get("owner_preference_evaluation") or {})
+    manager = dict(context_manager or {})
+    tactics = team.tactics
+    return {
+        "side": side,
+        "formation": team.formation,
+        "starting_player_ids": [player.player_id for player in team.starters],
+        "starter_roles": [player.role.value for player in team.starters],
+        "bench_player_ids": [player.player_id for player in team.bench],
+        "owner_preferred_player_ids": list(filed.get("owner_preferred_player_ids") or []),
+        "declined_starter_ids": list(preference.get("declined_starter_ids") or []),
+        "decision_outcome": filed.get("decision_outcome"),
+        "verdict_reason": filed.get("verdict_reason"),
+        "tactics": {
+            "style": tactics.style.value,
+            "mentality": tactics.mentality.value,
+            "pressing": tactics.pressing,
+            "tempo": tactics.tempo,
+            "aggression": tactics.aggression,
+            "width": tactics.width,
+            "defensive_line": tactics.defensive_line,
+        },
+        "manager": {
+            "manager_id": filed.get("selected_by_manager_id") or manager.get("manager_id"),
+            "manager_name": filed.get("selected_by_manager_name")
+            or manager.get("name")
+            or manager.get("display_name"),
+        },
+    }
+
+
 def _extract_tactics_snapshot(state: TeamRuntimeState, revision: int) -> dict[str, Any]:
     adjustments = state.tactics.game_state_adjustments if isinstance(state.tactics.game_state_adjustments, dict) else {}
     mentality_label = str(adjustments.get("mentality_label") or state.tactics.mentality.value)
@@ -352,7 +398,7 @@ class CanonicalLiveExecutionService:
         )
 
     def _copy_kickoff_team_sheet(self, match: CompetitionMatch, sim_request: MatchSimulationRequest) -> None:
-        """Freeze the manager XI, declined owner ids, and kickoff manager onto the fixture."""
+        """Freeze the manager XI, shape, tactics, and kickoff manager onto the fixture."""
         from app.owner_console.models import OwnerClubState
 
         club_ids = [str(match.home_club_id), str(match.away_club_id)]
@@ -371,24 +417,13 @@ class CanonicalLiveExecutionService:
             selection = {}
             if state is not None:
                 selection = dict((state.facilities_json or {}).get("_last_manager_matchday_selection") or {})
-            preference = dict(selection.get("owner_preference_evaluation") or {})
             side_context = dict(institutional.get(side) or {})
-            context_manager = dict(side_context.get("manager") or {})
-            sheets[club_id] = {
-                "side": side,
-                "starting_player_ids": [player.player_id for player in team.starters],
-                "bench_player_ids": [player.player_id for player in team.bench],
-                "owner_preferred_player_ids": list(selection.get("owner_preferred_player_ids") or []),
-                "declined_starter_ids": list(preference.get("declined_starter_ids") or []),
-                "decision_outcome": selection.get("decision_outcome"),
-                "verdict_reason": selection.get("verdict_reason"),
-                "manager": {
-                    "manager_id": selection.get("selected_by_manager_id") or context_manager.get("manager_id"),
-                    "manager_name": selection.get("selected_by_manager_name")
-                    or context_manager.get("name")
-                    or context_manager.get("display_name"),
-                },
-            }
+            sheets[club_id] = kickoff_team_sheet_entry(
+                side=side,
+                team=team,
+                selection=selection,
+                context_manager=dict(side_context.get("manager") or {}),
+            )
         metadata["kickoff_team_sheet"] = sheets
         match.metadata_json = metadata
 
