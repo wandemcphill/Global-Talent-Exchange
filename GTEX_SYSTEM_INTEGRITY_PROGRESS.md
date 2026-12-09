@@ -59,6 +59,10 @@ A signed-in user's dispute list no longer includes the number of disputes other 
 
 Missing campus metrics are labeled "Not filed" instead of a fixed stadium size or bonus. Evidence: 2 passed in `frontend/react-shell/src/lib/filedMetric.test.ts`.
 
+## Squad sale price
+
+Instant sales, listings, and loan fees are capped by the filed squad value. A missing value is rejected. Evidence: 3 passed in `backend/tests/test_squad_sale_price.py`.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.

@@ -4951,6 +4951,52 @@ def place_on_squad_sheet(session: Session, user_id: str, club_id: str, player_id
     return result
 
 
+def filed_squad_value(value_coin) -> int:
+    """The squad value the server will use. A missing value is not replaced."""
+
+    if value_coin is None or str(value_coin).strip() == "":
+        raise OwnerError("player_value_not_filed", 400, "This player does not have a filed squad value yet.")
+    try:
+        filed = Decimal(str(value_coin))
+    except Exception as exc:
+        raise OwnerError("player_value_not_filed", 400, "This player does not have a filed squad value yet.") from exc
+    if filed <= 0:
+        raise OwnerError("player_value_not_filed", 400, "This player does not have a filed squad value yet.")
+    return max(50, int(filed))
+
+
+def listed_asking_price(value_coin, asking_price_gtex) -> int:
+    """A listing price cannot exceed 150% of the filed squad value."""
+
+    base = filed_squad_value(value_coin)
+    ceiling = int(base * Decimal("1.5"))
+    if asking_price_gtex is None:
+        return base
+    try:
+        asked = int(round(float(asking_price_gtex)))
+    except (TypeError, ValueError):
+        return base
+    if asked <= 0:
+        return base
+    return min(max(25, asked), ceiling)
+
+
+def loan_fee_amount(value_coin, loan_fee_gtex) -> int:
+    """A loan fee cannot exceed 15% of the filed squad value."""
+
+    base = filed_squad_value(value_coin)
+    server_fee = max(25, int(round(base * Decimal("0.15"))))
+    if loan_fee_gtex is None:
+        return server_fee
+    try:
+        asked = int(round(float(loan_fee_gtex)))
+    except (TypeError, ValueError):
+        return server_fee
+    if asked < 0:
+        return server_fee
+    return min(asked, server_fee)
+
+
 def sell_squad_player(
     session: Session,
     user_id: str,
@@ -4967,12 +5013,8 @@ def sell_squad_player(
     target = _find_squad_player(session, club_id, player_id)
     normalized_mode = str(mode or "instant").strip().lower()
     pers = dict(target.personality_json or {})
-    base_value = max(50, int(Decimal(target.value_coin or 100)))
-    price = (
-        max(25, int(round(float(asking_price_gtex))))
-        if asking_price_gtex is not None and float(asking_price_gtex) > 0
-        else base_value
-    )
+    base_value = filed_squad_value(target.value_coin)
+    price = base_value if normalized_mode == "instant" else listed_asking_price(target.value_coin, asking_price_gtex)
     bidder = engine.AI_CLUBS[abs(hash(f"sell:{club_id}:{target.id}:{state.world_day}")) % len(engine.AI_CLUBS)]
 
     if normalized_mode == "unlist":
@@ -5119,12 +5161,7 @@ def loan_squad_player(
         if destination_club and str(destination_club).strip()
         else engine.AI_CLUBS[abs(hash(f"loan:{club_id}:{target.id}")) % len(engine.AI_CLUBS)]
     )
-    default_fee = max(25, int(round(float(target.value_coin or 100) * 0.15)))
-    fee = (
-        max(0, int(round(float(loan_fee_gtex))))
-        if loan_fee_gtex is not None and float(loan_fee_gtex) >= 0
-        else default_fee
-    )
+    fee = loan_fee_amount(target.value_coin, loan_fee_gtex)
     if fee > 0 and pers.get("loan_status") != "loaned_out":
         ledger.record(
             session,

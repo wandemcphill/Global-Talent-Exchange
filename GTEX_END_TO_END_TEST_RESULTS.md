@@ -120,6 +120,18 @@ Result: 2 passed.
 
 A missing capacity stays "Not filed" rather than 30,000 seats. A filed capacity of 18,500 stays 18,500. Zero stays 0 seats.
 
+## Squad sale price
+
+Command:
+
+```text
+python -m pytest backend/tests/test_squad_sale_price.py -q
+```
+
+Result: 3 passed in 13.02s.
+
+A filed value of 240 stays 240. A value of 10 is floored at 50. A missing value is rejected. A listing ask of 10,000 against a value of 200 is capped at 300. A loan fee of 9,999 against 200 is capped at 30.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.

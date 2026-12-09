@@ -13,19 +13,17 @@ function ClubOwnerTransferDesk({ player, onClose }: { player: any; onClose: () =
   const refresh = useRefreshOwner();
   const clubId = player?.club_id || active?.club_id;
   const squadPlayerId = player?.id;
-  const defaultPrice = Math.max(
-    50,
-    Math.round(Number(player?.asking_price_gtex || player?.value_coin || 150)),
-  );
-  const [askingPrice, setAskingPrice] = useState<string>(String(defaultPrice));
+  const filedValue = Number(player?.asking_price_gtex || player?.value_coin);
+  const defaultPrice =
+    Number.isFinite(filedValue) && filedValue > 0 ? Math.max(50, Math.round(filedValue)) : null;
+  const [askingPrice, setAskingPrice] = useState<string>(defaultPrice == null ? "" : String(defaultPrice));
   const [loanClub, setLoanClub] = useState<string>(String(player?.loan_club || ""));
   const [busyAction, setBusyAction] = useState<string>("");
 
   useEffect(() => {
+    const nextFiled = Number(player?.asking_price_gtex || player?.value_coin);
     setAskingPrice(
-      String(
-        Math.max(50, Math.round(Number(player?.asking_price_gtex || player?.value_coin || 150))),
-      ),
+      Number.isFinite(nextFiled) && nextFiled > 0 ? String(Math.max(50, Math.round(nextFiled))) : "",
     );
     setLoanClub(String(player?.loan_club || ""));
   }, [player?.id, player?.asking_price_gtex, player?.value_coin, player?.loan_club]);
@@ -36,16 +34,21 @@ function ClubOwnerTransferDesk({ player, onClose }: { player: any; onClose: () =
   const isLoaned =
     player?.loan_status === "loaned_out" || player?.personality?.loan_status === "loaned_out";
   const currentLoanClub = player?.loan_club || player?.personality?.loan_club;
-  const estLoanFee = Math.max(25, Math.round(Number(player?.value_coin || 100) * 0.15));
+  const loanBase = Number(player?.value_coin);
+  const estLoanFee =
+    Number.isFinite(loanBase) && loanBase > 0
+      ? Math.max(25, Math.round(Math.max(50, loanBase) * 0.15))
+      : null;
 
   const handleSell = async (mode: "instant" | "list" | "unlist") => {
     setBusyAction(mode);
     try {
-      const priceNum = Number(askingPrice) || defaultPrice;
-      const { data } = await api.post(`/owner/clubs/${clubId}/squad/${squadPlayerId}/sell`, {
-        mode,
-        asking_price_gtex: priceNum,
-      });
+      const priceNum = Number(askingPrice);
+      const body: { mode: "instant" | "list" | "unlist"; asking_price_gtex?: number } = { mode };
+      if (mode === "list" && Number.isFinite(priceNum) && priceNum > 0) {
+        body.asking_price_gtex = priceNum;
+      }
+      const { data } = await api.post(`/owner/clubs/${clubId}/squad/${squadPlayerId}/sell`, body);
       if (mode === "instant") {
         toast.success(
           `Sold ${player.name} to ${data.buyer_club} for ${fmt(data.gross_gtex)} GTX (${fmt(data.net_gtex)} GTX net added to club cash).`,
@@ -162,7 +165,11 @@ function ClubOwnerTransferDesk({ player, onClose }: { player: any; onClose: () =
           data-testid="drawer-instant-sell-btn"
           className="rounded border border-emerald-400/50 bg-emerald-500/20 px-2.5 py-2 text-xs font-bold uppercase tracking-wide text-emerald-200 hover:bg-emerald-500/30 disabled:opacity-50"
         >
-          {busyAction === "instant" ? "Selling…" : `Instant Sell (${fmt(askingPrice)} GTX)`}
+          {busyAction === "instant"
+            ? "Selling…"
+            : Number.isFinite(Number(player?.value_coin)) && Number(player?.value_coin) > 0
+              ? `Instant Sell (${fmt(Math.max(50, Math.round(Number(player.value_coin))))} GTX)`
+              : "Instant Sell"}
         </button>
         <button
           type="button"
@@ -188,7 +195,9 @@ function ClubOwnerTransferDesk({ player, onClose }: { player: any; onClose: () =
             ? "Processing…"
             : isLoaned
               ? "Recall from Loan"
-              : `Loan Out (+${fmt(estLoanFee)} GTX)`}
+              : estLoanFee == null
+                ? "Loan Out"
+                : `Loan Out (+${fmt(estLoanFee)} GTX)`}
         </button>
         <button
           type="button"

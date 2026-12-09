@@ -122,7 +122,12 @@ function SheetMove({
   const quickSell = async (event: React.MouseEvent) => {
     event.stopPropagation();
     if (!clubId || !player?.id) return;
-    const estPrice = Math.max(50, Math.round(Number(player?.value_coin || 150)));
+    const filedValue = Number(player?.value_coin);
+    if (!Number.isFinite(filedValue) || filedValue <= 0) {
+      toast.error(`${player.name} does not have a filed squad value yet.`);
+      return;
+    }
+    const estPrice = Math.max(50, Math.round(filedValue));
     if (
       !window.confirm(
         `Sell ${player.name} now for ${fmt(estPrice)} GTX (80% net added to club cash)?`,
@@ -133,7 +138,6 @@ function SheetMove({
     try {
       const { data } = await api.post(`/owner/clubs/${clubId}/squad/${player.id}/sell`, {
         mode: "instant",
-        asking_price_gtex: estPrice,
       });
       toast.success(
         `Sold ${player.name} to ${data.buyer_club} for ${fmt(data.gross_gtex)} GTX (${fmt(data.net_gtex)} GTX net).`,

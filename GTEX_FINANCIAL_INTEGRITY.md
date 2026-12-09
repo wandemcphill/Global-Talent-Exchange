@@ -21,6 +21,10 @@ No wallet balance was changed in this session. No payment was sent.
 - Its idempotency key is `payment-event:{id}:verify`.
 - This method is not the owner-console deposit path. Demo bootstrap calls it. The owner checkout path is `money.py`.
 
+## Squad sale price
+
+An instant squad sale uses the filed `value_coin`, with a floor of 50. A client asking price does not raise it. A transfer listing cannot exceed 150% of that filed value. A loan fee cannot exceed 15% of it. A player with no filed value cannot be sold or loaned for an invented price. Evidence: `backend/tests/test_squad_sale_price.py`, 3 passed.
+
 ## Jackpot source retry
 
 `contribute_from_wallet` now passes a stable idempotency key when a source id is present. A repeated call for that source returns the existing contribution. If the contribution row is missing but the wallet posting already exists, the retry does not debit the wallet again. Evidence: `test_the_same_jackpot_source_debits_the_wallet_once`, 1 passed. A contribution with no source id can still be recorded more than once.
