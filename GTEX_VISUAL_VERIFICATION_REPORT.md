@@ -19,11 +19,14 @@
   - **Desktop `1440×900` (`page-2026-12-09T13-46-30-541Z.png`):** Verified live WebGL render — balanced night-match lighting, detailed tiered stadium seating bowl, metallic roof trusses, floodlight tower + soft volumetric cones, lush green pitch + glowing touchline LEDs, and crisp emerald/gold `"Harbour Athletic · OFFICIAL FOUNDING OWNERSHIP CHARTER"` fascia anchored on structural struts. **Status: Browser-Verified & Visually Accepted (Desktop).**
   - **Mobile `390×844` (`page-2026-12-09T14-01-12-533Z.png`):** Re-verified after adding responsive `58°` portrait FOV — entire `"Harbour Athletic · OFFICIAL FOUNDING OWNERSHIP CHARTER"` fascia, center-circle `"HA"` emblem, and both touchline LED boards frame cleanly inside the 390px viewport with zero right-edge clipping. **Status: Browser-Verified & Visually Accepted (Desktop + Mobile).**
 
-## 2. `AcademyGroundScene` (`/visual-review?scene=academy`)
-- **Status:** Implemented, Unit-Tested (5/5 Jest tests), and **Live Browser CDP Verified** (`wonderkid_emergence` + `academy_upgrade` both mounted `702×810` WebGL canvases; `kloofendal_43d_clear_puresky_2k.hdr`, `elite_academy_complex.glb`, and `cc0_training_corner.glb` all returned HTTP `200`).
+## 2. `AcademyGroundScene` (`/visual-review?scene=academy` — Production Build)
+- **Desktop `1440×900` (`page-2026-12-09T14-57-02-692Z.png`):** Verified live in compiled production build (`http://127.0.0.1:4175/visual-review?scene=academy`). Both `wonderkid_emergence` (left: Mixamo footballer, striped pitch, `elite_academy_complex.glb`, `"GTEX FC · ACADEMY PRODIGY"` fascia) and `academy_upgrade` (right: elevated youth complex, drill cones, agility poles, `cc0_training_corner.glb`, animated youth player) rendered cleanly with HTTP `200` on all 11 GLB/HDR requests. **Status: Browser-Verified & Visually Accepted (Production Build).**
 
-## 3. `CeremonyScene` (`world_gala`, `competition_final`, `trophy_podium`) & `TunnelWalkoutScene` (`signing_walkout`)
-- **Status:** Implemented & Unit-Tested (Ceremony: 5/5 tests; TunnelWalkout: 4/4 tests); wired into `PRODUCT_SCENE_LOADERS`. Pending foreground browser screenshot verification.
+## 3. `AdminRouteGuard` (`/admin/advertising` — Production Build)
+- **Live Browser Verification:** Navigating unauthenticated to `http://127.0.0.1:4175/admin/advertising` displayed `"Verifying GTEX Admin Access..."` and redirected immediately to `/login`. **Status: Browser-Verified (Production Build).**
 
-## 4. `PlayerCard.tsx` & `ApexWidgets.tsx` (Pseudo-3D Elimination)
+## 4. `CeremonyScene` (`world_gala`, `competition_final`, `trophy_podium`), `TunnelWalkoutScene` (`signing_walkout`), `StadiumCampusScene` (`facility_upgrade`) & `SponsorshipBowlScene` (`stadium_sponsor`)
+- **Status:** Implemented, Unit-Tested (23/23 tests), and compiled cleanly into lazy production chunks via `npm run build`. Pending foreground browser screenshot capture.
+
+## 5. `PlayerCard.tsx` & `ApexWidgets.tsx` (Pseudo-3D Elimination)
 - **Status:** Implemented & Unit-Tested (8/8 Jest tests passing); all `preserve-3d` / `translateZ` / `rotateX` / `rotateY` transforms removed and replaced with 2D editorial elevation + pointer sheen. `ICON · 1 OF 1` legend badge preserved. Pending live `/app/market` screenshot verification.
