@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../ui_gtex/theme/gtex_colors.dart';
+
 class GtexJackpotWinNotificationScreenV2 extends StatelessWidget {
   const GtexJackpotWinNotificationScreenV2({
     super.key,
     this.clubName = 'Lagos Phoenix FC',
-    this.amountLabel = '₵8,400,000',
+    this.amountLabel = '8,400,000 GTX',
     this.roundLabel = 'Weekend GTEX Jackpot',
   });
 
@@ -16,7 +18,7 @@ class GtexJackpotWinNotificationScreenV2 extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF070B12),
+      backgroundColor: GtexNavyColors.bgBase,
       body: SafeArea(
         child: Center(
           child: Container(
@@ -26,20 +28,20 @@ class GtexJackpotWinNotificationScreenV2 extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 colors: [
-                  Color(0xFF201428),
-                  Color(0xFF0D241B),
-                  Color(0xFF070B12),
+                  GtexNavyColors.bgOverlay,
+                  GtexNavyColors.bgRaised,
+                  GtexNavyColors.bgBase,
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(34),
               border: Border.all(
-                color: const Color(0xFFFFD166).withOpacity(.4),
+                color: GtexNavyColors.gold500.withValues(alpha: .45),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFFFD166).withOpacity(.14),
+                  color: GtexNavyColors.gold500.withValues(alpha: .16),
                   blurRadius: 60,
                   offset: const Offset(0, 28),
                 ),
@@ -54,14 +56,14 @@ class GtexJackpotWinNotificationScreenV2 extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: const Color(0xFFFFD166).withOpacity(.14),
+                    color: GtexNavyColors.gold500.withValues(alpha: .14),
                     border: Border.all(
-                      color: const Color(0xFFFFD166).withOpacity(.5),
+                      color: GtexNavyColors.gold500.withValues(alpha: .5),
                     ),
                   ),
                   child: const Icon(
                     Icons.emoji_events_rounded,
-                    color: Color(0xFFFFD166),
+                    color: GtexNavyColors.gold500,
                     size: 62,
                   ),
                 ),
@@ -69,7 +71,7 @@ class GtexJackpotWinNotificationScreenV2 extends StatelessWidget {
                 const Text(
                   'JACKPOT WON',
                   style: TextStyle(
-                    color: Color(0xFFFFD166),
+                    color: GtexNavyColors.gold500,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 3,
                   ),
@@ -79,9 +81,10 @@ class GtexJackpotWinNotificationScreenV2 extends StatelessWidget {
                   amountLabel,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: GtexNavyColors.textPrimary,
                     fontSize: 48,
                     fontWeight: FontWeight.w900,
+                    fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -89,7 +92,7 @@ class GtexJackpotWinNotificationScreenV2 extends StatelessWidget {
                   '$clubName has won the $roundLabel.',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: Colors.white70,
+                    color: GtexNavyColors.textSecondary,
                     fontSize: 18,
                     height: 1.35,
                   ),
@@ -111,8 +114,8 @@ class GtexJackpotWinNotificationScreenV2 extends StatelessWidget {
                       icon: const Icon(Icons.account_balance_wallet_rounded),
                       label: const Text('Review claim'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF2DFF87),
-                        foregroundColor: const Color(0xFF06100B),
+                        backgroundColor: GtexNavyColors.gold500,
+                        foregroundColor: GtexNavyColors.textInverse,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 22,
                           vertical: 16,

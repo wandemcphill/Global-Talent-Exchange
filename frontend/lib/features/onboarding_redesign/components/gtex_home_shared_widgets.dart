@@ -11,9 +11,9 @@ const Color kNavyLineStrong = GtexNavyColors.lineStrong; // #2F4C75
 
 const Color kGoldPrimary = GtexNavyColors.gold500; // #D4AF37
 const Color kGoldLight = GtexNavyColors.gold300; // #E8C766
-const Color kPitchGreen = Color(0xFF22C55E);
-const Color kPitchGreenBright = Color(0xFF36E38A);
-const Color kSkyBlue = Color(0xFF38BDF8);
+const Color kPitchGreen = GtexNavyColors.success; // #22C58B
+const Color kPitchGreenBright = GtexNavyColors.success; // #22C58B
+const Color kSkyBlue = GtexNavyColors.info; // #4E8DF5
 
 const Color kTextPrimary = GtexNavyColors.textPrimary; // #F2F4F8
 const Color kTextSecondary = GtexNavyColors.textSecondary; // #9AA7BD
@@ -117,7 +117,7 @@ class GtexGlowButton extends StatefulWidget {
     this.icon,
     this.large = false,
     this.glowColor = kGoldPrimary,
-    this.textColor = const Color(0xFF0B1626),
+    this.textColor = GtexNavyColors.textInverse,
   });
 
   final String label;

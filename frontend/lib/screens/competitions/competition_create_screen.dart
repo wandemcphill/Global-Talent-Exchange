@@ -6,7 +6,7 @@ import 'package:gte_frontend/screens/competitions/competition_rule_builder_scree
 import 'package:gte_frontend/widgets/competitions/competition_financial_breakdown_card.dart';
 import 'package:gte_frontend/widgets/competitions/competition_payout_card.dart';
 import 'package:gte_frontend/widgets/competitions/competition_type_picker.dart';
-import 'package:gte_frontend/widgets/gte_formatters.dart';
+import 'package:gte_frontend/widgets/gte_shell_theme.dart';
 import 'package:gte_frontend/widgets/gte_state_panel.dart';
 import 'package:gte_frontend/widgets/gte_surface_panel.dart';
 
@@ -92,7 +92,7 @@ class _CompetitionCreateScreenState extends State<CompetitionCreateScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Choose a format, set entry requirements, publish the rules, and preview the payout before sharing.',
+                      'Choose a format, set capacity and rules, and publish your free-to-enter competition.',
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   ],
@@ -213,52 +213,46 @@ class _CompetitionCreateScreenState extends State<CompetitionCreateScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'Financial setup',
+                      'Entry & prize pool',
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'User competition buy-ins and prize pools settle in Fan Coin.',
+                      'FREE ENTRY · GTEX PRIZE POOL. Every GTEX competition is free to enter with zero buy-in, zero entry fee, and prizes funded by GTEX.',
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 16),
-                    _SliderField(
-                      title: 'Entry fee',
-                      subtitle:
-                          '${gteFormatCompetitionAmount(draft.entryFee, draft.currency)} per player',
-                      value: draft.entryFee,
-                      min: 0,
-                      max: 100,
-                      divisions: 20,
-                      onChanged: widget.controller.updateDraftEntryFee,
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: GteShellTheme.tokensOf(context).panelElevated,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: GteShellTheme.tokensOf(
+                            context,
+                          ).positive.withValues(alpha: 0.45),
+                        ),
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          Icon(
+                            Icons.verified_outlined,
+                            color: GteShellTheme.tokensOf(context).positive,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Entry fee locked at 0 · No platform or host deductions from entrants.',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    _SliderField(
-                      title: 'Platform service fee',
-                      subtitle:
-                          '${(draft.platformFeePct * 100).toStringAsFixed(0)}% of collected entry fees',
-                      value: draft.platformFeePct * 100,
-                      min: 0,
-                      max: 20,
-                      divisions: 20,
-                      onChanged: (double pct) {
-                        widget.controller.updateDraftPlatformFee(pct / 100);
-                      },
-                    ),
-                    _SliderField(
-                      title: 'Host fee',
-                      subtitle:
-                          '${(draft.hostFeePct * 100).toStringAsFixed(0)}% of collected entry fees',
-                      value: draft.hostFeePct * 100,
-                      min: 0,
-                      max: 15,
-                      divisions: 15,
-                      onChanged: (double pct) {
-                        widget.controller.updateDraftHostFee(pct / 100);
-                      },
-                    ),
+                    const SizedBox(height: 16),
                     _SliderField(
                       title: 'Capacity',
-                      subtitle: '${draft.capacity} players',
+                      subtitle: '${draft.capacity} clubs',
                       value: draft.capacity.toDouble(),
                       min: 2,
                       max: 64,
@@ -322,22 +316,20 @@ class _CompetitionCreateScreenState extends State<CompetitionCreateScreen> {
               ),
               const SizedBox(height: 16),
               CompetitionFinancialBreakdownCard(
-                title: 'Projected fee summary',
-                entryFee: widget.controller.previewFinancials.entryFee,
+                title: 'Competition prize summary',
+                entryFee: 0,
                 participantCount:
                     widget.controller.previewFinancials.participantCount,
-                platformFeePct: draft.platformFeePct,
-                platformFeeAmount:
-                    widget.controller.previewFinancials.platformFeeAmount,
-                hostFeePct: draft.hostFeePct,
-                hostFeeAmount:
-                    widget.controller.previewFinancials.hostFeeAmount,
+                platformFeePct: 0,
+                platformFeeAmount: 0,
+                hostFeePct: 0,
+                hostFeeAmount: 0,
                 prizePool: widget.controller.previewFinancials.prizePool,
                 currency: draft.currency,
                 matchType: widget.controller.previewSummary.matchType,
                 projected: true,
                 lockNotice:
-                    'After the first paid entry clears, fee settings and payout structure lock for participant safety.',
+                    'Entry is always free. Prize rules and standings structure lock at kickoff for participant fairness.',
               ),
               const SizedBox(height: 16),
               if (widget.controller.draftErrors.isNotEmpty)

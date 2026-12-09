@@ -355,7 +355,7 @@ class _JackpotMechanicsBlock extends StatelessWidget {
         ),
         SizedBox(height: 8),
         _TriggerRow(
-          title: '1. Threshold Trigger (500.00 GTC)',
+          title: '1. Threshold Trigger (500.00 GTX)',
           description: 'Automatically triggers payout the moment pool hits the verified threshold balance.',
           icon: Icons.trending_up_rounded,
         ),

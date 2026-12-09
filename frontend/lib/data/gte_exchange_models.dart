@@ -257,6 +257,9 @@ class GteMarketPlayerListItem {
     this.imageUrl,
     this.avatar,
     this.attributes,
+    this.realPlayerTier,
+    this.totalShares,
+    this.legendaryProfileId,
   });
 
   final String playerId;
@@ -316,6 +319,30 @@ class GteMarketPlayerListItem {
   /// FIFA-style PAC–PHY plate. Null when the list payload omitted attributes.
   final GteMarketPlayerAttributes? attributes;
 
+  /// Canonical tier (`legend`, `marquee`, `standard`, etc.).
+  final String? realPlayerTier;
+
+  /// Total issued shares in the player share market (1 for 1-of-1 legends,
+  /// 200 for active marquee superstars).
+  final int? totalShares;
+
+  /// Non-null only for canonical Legend profiles.
+  final String? legendaryProfileId;
+
+  /// Strict GTEX Legend governance: `ICON · 1 OF 1` applies exclusively to
+  /// `real_player_tier == 'legend'` 1-of-1 assets and never to active
+  /// 200-share marquee players.
+  bool get isLegend {
+    final String tier = (realPlayerTier ?? '').trim().toLowerCase();
+    if (tier != 'legend') {
+      return false;
+    }
+    if (totalShares != null && totalShares != 1) {
+      return false;
+    }
+    return true;
+  }
+
   bool get isRising => (movementPct ?? 0) > 0;
 
   /// This listing with the tradable price replaced by the server's latest.
@@ -366,6 +393,9 @@ class GteMarketPlayerListItem {
       imageUrl: imageUrl,
       avatar: avatar,
       attributes: attributes,
+      realPlayerTier: realPlayerTier,
+      totalShares: totalShares,
+      legendaryProfileId: legendaryProfileId,
     );
   }
 
@@ -527,6 +557,18 @@ class GteMarketPlayerListItem {
         'is_tradable',
         'isTradable',
       ], fallback: true),
+      realPlayerTier: GteJson.stringOrNull(json, <String>[
+        'real_player_tier',
+        'realPlayerTier',
+      ]),
+      totalShares: _nullableInteger(json, <String>[
+        'total_shares',
+        'totalShares',
+      ]),
+      legendaryProfileId: GteJson.stringOrNull(json, <String>[
+        'legendary_profile_id',
+        'legendaryProfileId',
+      ]),
       salaryAmount: _nullableNumber(json, <String>[
         'salary_amount',
         'salaryAmount',

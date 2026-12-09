@@ -890,12 +890,12 @@ class _CoinTraderToolbar extends StatelessWidget {
           segments: const <ButtonSegment<String>>[
             ButtonSegment<String>(
               value: 'COIN',
-              label: Text('GTC'),
+              label: Text('GTX'),
               icon: Icon(Icons.hexagon_outlined),
             ),
             ButtonSegment<String>(
               value: 'CREDIT',
-              label: Text('FNC'),
+              label: Text('FAN'),
               icon: Icon(Icons.stars_outlined),
             ),
           ],
@@ -1382,7 +1382,7 @@ class _CreateCoinTradeOrderSheetState
     final bool rateRestricted = rate?.isRestricted == true;
     final bool userSells = widget.direction == 'user_sells';
     final bool isCredit = widget.coinUnit.trim().toUpperCase() == 'CREDIT';
-    final String coinLabel = rate?.coinLabel ?? (isCredit ? 'FNC' : 'GTC');
+    final String coinLabel = rate?.coinLabel ?? (isCredit ? 'FAN' : 'GTX');
     final String fiatCurrency = rate?.fiatCurrency ?? 'NGN';
     return SafeArea(
       child: Padding(
@@ -1669,7 +1669,7 @@ class _TraderApplyPanelState extends State<_TraderApplyPanel> {
         GtexPanel(
           title: 'Become a coin trader',
           subtitle:
-              'Apply to operate a live GTC/FNC desk. Admin approval unlocks marketplace visibility.',
+              'Apply to operate a live GTX/FAN desk. Admin approval unlocks marketplace visibility.',
           accent: GtexColors.gold,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1718,7 +1718,7 @@ class _TraderApplyPanelState extends State<_TraderApplyPanel> {
                 children: <Widget>[
                   FilterChip(
                     selected: _preferredCoinUnits.contains('COIN'),
-                    label: const Text('GTC'),
+                    label: const Text('GTX'),
                     avatar: const Icon(Icons.hexagon_outlined, size: 16),
                     onSelected:
                         (bool selected) =>
@@ -1726,7 +1726,7 @@ class _TraderApplyPanelState extends State<_TraderApplyPanel> {
                   ),
                   FilterChip(
                     selected: _preferredCoinUnits.contains('CREDIT'),
-                    label: const Text('FNC'),
+                    label: const Text('FAN'),
                     avatar: const Icon(Icons.stars_outlined, size: 16),
                     onSelected:
                         (bool selected) =>
@@ -2021,12 +2021,12 @@ class _RateEditorPanelState extends State<_RateEditorPanel> {
             segments: const <ButtonSegment<String>>[
               ButtonSegment<String>(
                 value: 'COIN',
-                label: Text('GTC'),
+                label: Text('GTX'),
                 icon: Icon(Icons.hexagon_outlined),
               ),
               ButtonSegment<String>(
                 value: 'CREDIT',
-                label: Text('FNC'),
+                label: Text('FAN'),
                 icon: Icon(Icons.stars_outlined),
               ),
             ],
@@ -2105,7 +2105,7 @@ class _RateEditorPanelState extends State<_RateEditorPanel> {
 
   List<String> _guardrailLabels(GtexCoinTraderRate? rate) {
     if (_coinUnit != 'COIN') {
-      return const <String>['FNC rates are separate from GTC'];
+      return const <String>['FAN rates are separate from GTX'];
     }
     final List<String> labels = <String>[];
     final GtexCoinTraderRate? selectedRate = rate;
@@ -2465,7 +2465,7 @@ class _AdminLiquidityTransferSheetState
     final bool issuing = widget.flow == 'issue';
     return _OrderActionSheetFrame(
       title: issuing ? 'Issue trader liquidity' : 'Redeem trader liquidity',
-      subtitle: '${widget.trader.displayName} · GTC or FNC treasury ledger',
+      subtitle: '${widget.trader.displayName} · GTX or FAN treasury ledger',
       error: _error,
       submitting: _submitting,
       submitLabel: issuing ? 'Issue liquidity' : 'Redeem liquidity',
@@ -2476,8 +2476,8 @@ class _AdminLiquidityTransferSheetState
         children: <Widget>[
           SegmentedButton<String>(
             segments: const <ButtonSegment<String>>[
-              ButtonSegment<String>(value: 'COIN', label: Text('GTC')),
-              ButtonSegment<String>(value: 'CREDIT', label: Text('FNC')),
+              ButtonSegment<String>(value: 'COIN', label: Text('GTX')),
+              ButtonSegment<String>(value: 'CREDIT', label: Text('FAN')),
             ],
             selected: <String>{_coinUnit},
             onSelectionChanged: (Set<String> value) {
@@ -2489,7 +2489,7 @@ class _AdminLiquidityTransferSheetState
             controller: _amountController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
-              labelText: 'Amount (${_coinUnit == 'CREDIT' ? 'FNC' : 'GTC'})',
+              labelText: 'Amount (${_coinUnit == 'CREDIT' ? 'FAN' : 'GTX'})',
               prefixIcon: const Icon(Icons.toll_outlined),
             ),
           ),
@@ -3552,7 +3552,7 @@ class _CoinLaneStrip extends StatelessWidget {
       spacing: 4,
       children: labels
           .map((String label) {
-            final bool fan = label == 'FNC';
+            final bool fan = label == 'FAN' || label == 'FNC';
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
               decoration: BoxDecoration(
@@ -3859,7 +3859,7 @@ String _traderActionLabel({
 }
 
 String _fallbackCoinLabel(String coinUnit) {
-  return coinUnit == 'CREDIT' ? 'FNC' : 'GTC';
+  return coinUnit == 'CREDIT' ? 'FAN' : 'GTX';
 }
 
 String _initials(String value) {

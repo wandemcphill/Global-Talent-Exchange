@@ -4,6 +4,7 @@ import 'package:gte_frontend/data/national_team_api.dart';
 import 'package:gte_frontend/features/national_team_rental_redesign/national_team_rental_redesign.dart';
 import 'package:gte_frontend/models/national_team_models.dart';
 import 'package:gte_frontend/providers/gte_exchange_controller.dart';
+import 'package:gte_frontend/ui_gtex/theme/gtex_colors.dart';
 
 class GtexNationalTeamRentalScreenV2 extends StatefulWidget {
   const GtexNationalTeamRentalScreenV2({
@@ -81,7 +82,7 @@ class _GtexNationalTeamRentalScreenV2State
   Widget build(BuildContext context) {
     if (!_hasLiveDependencies) {
       return Scaffold(
-        backgroundColor: const Color(0xFF050B08),
+        backgroundColor: GtexNavyColors.bgBase,
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -93,7 +94,7 @@ class _GtexNationalTeamRentalScreenV2State
                   children: <Widget>[
                     const Icon(
                       Icons.public_outlined,
-                      color: Color(0xFF39FF88),
+                      color: GtexNavyColors.currencyGtx,
                       size: 42,
                     ),
                     const SizedBox(height: 14),
@@ -399,7 +400,7 @@ class _GtexNationalTeamRentalScreenV2State
       seasonLabel: competition.seasonLabel,
       ageBand: _ageBandLabel(competition.ageBand),
       status: competition.status,
-      entryFeeLabel: 'Live pool',
+      entryFeeLabel: 'Free entry · Squad rental only',
       description: competition.notes,
     );
   }

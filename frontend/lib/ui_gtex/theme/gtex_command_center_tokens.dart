@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'gtex_colors.dart';
+
 /// Semantic tokens for GTEX's football-universe command surfaces.
 ///
 /// These extend the base palette instead of competing with it: `pitch` owns
@@ -8,17 +10,17 @@ import 'package:flutter/material.dart';
 class GtexCommandTokens {
   const GtexCommandTokens._();
 
-  static const Color pitch = Color(0xFF00C46A);
-  static const Color coin = Color(0xFFFFB800);
-  static const Color fan = Color(0xFF3D7EFF);
-  static const Color prestige = Color(0xFFE6D4A2);
-  static const Color reward = Color(0xFFFFA63D);
-  static const Color ownership = Color(0xFF69D6A3);
-  static const Color competition = Color(0xFF4CA5FF);
-  static const Color live = pitch;
-  static const Color pending = Color(0xFFFF9500);
-  static const Color settled = Color(0xFF8A93A2);
-  static const Color risk = Color(0xFFFF4D4D);
+  static const Color pitch = GtexNavyColors.success;
+  static const Color coin = GtexNavyColors.gold500;
+  static const Color fan = GtexNavyColors.gold300;
+  static const Color prestige = GtexNavyColors.gold300;
+  static const Color reward = GtexNavyColors.warning;
+  static const Color ownership = GtexNavyColors.success;
+  static const Color competition = GtexNavyColors.info;
+  static const Color live = GtexNavyColors.live;
+  static const Color pending = GtexNavyColors.warning;
+  static const Color settled = GtexNavyColors.textSecondary;
+  static const Color risk = GtexNavyColors.danger;
 
   static const double actionHeight = 44;
   static const double compactActionHeight = 36;

@@ -160,6 +160,9 @@ class GtexMarketPlayerView {
   /// that a buy or sell settles at, and the only one the card quotes.
   String get sharePriceLabel => GtexMarketFormatters.coin(sharePriceCoin);
 
+  /// Strict GTEX Legend governance: true only for 1-of-1 `legend` assets.
+  bool get isLegend => raw.isLegend;
+
   /// The canonical valuation, preferring the ingested EUR figure and falling
   /// back to the value engine's credits. Null when neither exists - an
   /// unknown valuation is never rendered as zero.

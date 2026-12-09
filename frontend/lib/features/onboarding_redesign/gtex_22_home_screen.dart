@@ -121,7 +121,7 @@ class _Gtex22HomeScreenState extends State<Gtex22HomeScreen> {
       String label = 'Jackpot';
       String? balanceStr;
       if (balance != null) {
-        balanceStr = '$balance GTC';
+        balanceStr = '$balance GTX';
         label = 'Jackpot $balance';
       }
       final DateTime? due = rawFailsafe == null

@@ -98,7 +98,7 @@ class _CompetitionShareScreenState extends State<CompetitionShareScreen> {
     CompetitionInviteView invite,
   ) {
     return 'Join my ${competition.safeFormatLabel.toLowerCase()} "${competition.name}". '
-        'Entry fee: ${_formatAmount(competition.entryFee, competition.currency)}. '
+        'Entry: FREE ENTRY · GTEX PRIZE POOL. '
         'Prize pool: ${_formatAmount(competition.prizePool, competition.currency)}. '
         'Invite code: ${invite.inviteCode}. '
         'Rules and transparent payout are published before join.';

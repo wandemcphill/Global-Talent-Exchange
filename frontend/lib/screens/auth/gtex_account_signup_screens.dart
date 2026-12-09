@@ -7,6 +7,7 @@ import 'package:gte_frontend/data/gte_api_repository.dart';
 import 'package:gte_frontend/data/gte_exchange_api_client.dart';
 import 'package:gte_frontend/data/gte_models.dart';
 import 'package:gte_frontend/providers/gte_exchange_controller.dart';
+import 'package:gte_frontend/ui_gtex/theme/gtex_colors.dart';
 import 'package:gte_frontend/widgets/gte_shell_theme.dart';
 import 'package:gte_frontend/widgets/turnstile_challenge.dart';
 
@@ -35,26 +36,26 @@ class GtexAccountSelectorScreen extends StatelessWidget {
         'USER ACCOUNT',
         'Create a normal GTEX member account. You can create a club any time after signing in. Creator promotion is available only when you no longer own any clubs; sell or transfer every club you still own first.',
         Icons.person_outline_rounded,
-        Color(0xFFB9FF3D),
+        GtexNavyColors.success,
         '/auth/signup/user',
       ),
       const _AccountRole(
         'CREATOR ACCOUNT',
         'Register directly into a dedicated Creator account for publishing and creator tools. Creator accounts cannot switch back to User or Club Owner.',
         Icons.campaign_outlined,
-        Color(0xFFFF7BC5),
+        GtexNavyColors.info,
         '/auth/signup/creator',
       ),
       const _AccountRole(
         'COIN TRADER ACCOUNT',
         'A dedicated lane for Coin Trader desk activity using this account. It cannot switch to User, Club Owner, or Creator.',
         Icons.candlestick_chart_rounded,
-        Color(0xFFFFD166),
+        GtexNavyColors.gold500,
         '/auth/signup/trader',
       ),
     ];
     return Scaffold(
-      backgroundColor: const Color(0xFF050709),
+      backgroundColor: GtexNavyColors.bgBase,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -88,7 +89,7 @@ class GtexAccountSelectorScreen extends StatelessWidget {
                     'CREATE YOUR\nGTEX ID.',
                     style: TextStyle(
                       fontFamily: 'BarlowCondensed',
-                      color: Color(0xFFF4F7F8),
+                      color: GtexNavyColors.textPrimary,
                       fontSize: 70,
                       height: .83,
                       fontWeight: FontWeight.w700,
@@ -100,7 +101,7 @@ class GtexAccountSelectorScreen extends StatelessWidget {
                     child: Text(
                       'Choose one dedicated account type: User, Creator, or Coin Trader. User accounts may create clubs after signing in. Creator promotion from an existing User account is only allowed when no club remains under that account\'s ownership.',
                       style: TextStyle(
-                        color: Color(0xFF93A0AA),
+                        color: GtexNavyColors.textSecondary,
                         fontSize: 16,
                         height: 1.55,
                       ),
@@ -144,15 +145,15 @@ class GtexAccountSelectorScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(17),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0A0F13),
+                      color: GtexNavyColors.bgRaised,
                       borderRadius: BorderRadius.circular(15),
-                      border: Border.all(color: const Color(0xFF1C2830)),
+                      border: Border.all(color: GtexNavyColors.lineSubtle),
                     ),
                     child: const Row(
                       children: <Widget>[
                         Icon(
                           Icons.verified_user_rounded,
-                          color: Color(0xFF36E38A),
+                          color: GtexNavyColors.success,
                           size: 19,
                         ),
                         SizedBox(width: 11),
@@ -160,7 +161,7 @@ class GtexAccountSelectorScreen extends StatelessWidget {
                           child: Text(
                             'Secure identity, protected sessions and role-aware onboarding. KYC is requested where the platform actually needs it.',
                             style: TextStyle(
-                              color: Color(0xFF93A0AA),
+                              color: GtexNavyColors.textSecondary,
                               fontSize: 12,
                               height: 1.45,
                             ),
@@ -196,7 +197,7 @@ class _AccountRoleCard extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: const Color(0xFF0A0F13),
+        color: GtexNavyColors.bgRaised,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: role.accent.withValues(alpha: .28)),
       ),
@@ -226,7 +227,7 @@ class _AccountRoleCard extends StatelessWidget {
           Text(
             role.body,
             style: const TextStyle(
-              color: Color(0xFFF4F7F8),
+              color: GtexNavyColors.textPrimary,
               fontSize: 13,
               height: 1.4,
             ),
@@ -237,7 +238,7 @@ class _AccountRoleCard extends StatelessWidget {
               Text(
                 'CONTINUE',
                 style: TextStyle(
-                  color: Color(0xFF93A0AA),
+                  color: GtexNavyColors.textSecondary,
                   fontFamily: 'DMMono',
                   fontSize: 9,
                   letterSpacing: 1,
@@ -246,7 +247,7 @@ class _AccountRoleCard extends StatelessWidget {
               Spacer(),
               Icon(
                 Icons.arrow_forward_rounded,
-                color: Color(0xFF93A0AA),
+                color: GtexNavyColors.textSecondary,
                 size: 17,
               ),
             ],
@@ -455,7 +456,7 @@ class _GtexCreatorSignupScreenState extends State<GtexCreatorSignupScreen> {
       _sectionLabel(context, '03', 'Monetization'),
       const Text(
         'Donations • Fan Coin Revenue • Paid Streams • Sponsorships',
-        style: TextStyle(color: Color(0xFF93A0AA), fontSize: 12),
+        style: TextStyle(color: GtexNavyColors.textSecondary, fontSize: 12),
       ),
       const SizedBox(height: 8),
       TurnstileChallenge(
@@ -581,7 +582,7 @@ class _GtexTraderSignupScreenState extends State<GtexTraderSignupScreen> {
       _sectionLabel(context, '03', 'Required desk coverage'),
       const Text(
         'GTEX Coin, Fan Coin, P2P, and Escrow are included with every coin trader desk.',
-        style: TextStyle(color: Color(0xFF93A0AA), fontSize: 12),
+        style: TextStyle(color: GtexNavyColors.textSecondary, fontSize: 12),
       ),
       _field(_walletLabel, 'Wallet Label'),
       const SizedBox(height: 8),
@@ -656,7 +657,7 @@ class _SignupScaffold extends StatelessWidget {
   final List<Widget> children;
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFF050709),
+    backgroundColor: GtexNavyColors.bgBase,
     body: SafeArea(
       child: Center(
         child: SingleChildScrollView(
@@ -687,9 +688,9 @@ class _SignupScaffold extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0A0F13),
+                      color: GtexNavyColors.bgRaised,
                       borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: const Color(0xFF1C2830)),
+                      border: Border.all(color: GtexNavyColors.lineSubtle),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -700,12 +701,12 @@ class _SignupScaffold extends StatelessWidget {
                               width: 48,
                               height: 48,
                               decoration: BoxDecoration(
-                                color: const Color(
-                                  0xFFB9FF3D,
-                                ).withValues(alpha: .1),
+                                color: GtexNavyColors.gold500.withValues(
+                                  alpha: .14,
+                                ),
                                 borderRadius: BorderRadius.circular(14),
                               ),
-                              child: Icon(icon, color: const Color(0xFFB9FF3D)),
+                              child: Icon(icon, color: GtexNavyColors.gold500),
                             ),
                             const SizedBox(width: 14),
                             Expanded(
@@ -716,7 +717,7 @@ class _SignupScaffold extends StatelessWidget {
                                     title,
                                     style: const TextStyle(
                                       fontFamily: 'BarlowCondensed',
-                                      color: Color(0xFFF4F7F8),
+                                      color: GtexNavyColors.textPrimary,
                                       fontSize: 34,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -725,7 +726,7 @@ class _SignupScaffold extends StatelessWidget {
                                   Text(
                                     subtitle,
                                     style: const TextStyle(
-                                      color: Color(0xFF93A0AA),
+                                      color: GtexNavyColors.textSecondary,
                                       fontSize: 12,
                                     ),
                                   ),
@@ -740,7 +741,7 @@ class _SignupScaffold extends StatelessWidget {
                             child: Text(
                               error!,
                               style: const TextStyle(
-                                color: Color(0xFFFF6B7A),
+                                color: GtexNavyColors.danger,
                                 fontSize: 11,
                               ),
                             ),
@@ -756,8 +757,8 @@ class _SignupScaffold extends StatelessWidget {
                         FilledButton.icon(
                           onPressed: submitting ? null : onSubmit,
                           style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFFB9FF3D),
-                            foregroundColor: const Color(0xFF08100A),
+                            backgroundColor: GtexNavyColors.gold500,
+                            foregroundColor: GtexNavyColors.textInverse,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 20,
                               vertical: 16,
@@ -812,23 +813,26 @@ Widget _field(
   controller: controller,
   obscureText: obscure,
   keyboardType: keyboardType,
-  style: const TextStyle(color: Color(0xFFF4F7F8), fontSize: 13),
+  style: const TextStyle(color: GtexNavyColors.textPrimary, fontSize: 13),
   decoration: InputDecoration(
     labelText: label,
-    labelStyle: const TextStyle(color: Color(0xFF66737D), fontSize: 12),
+    labelStyle: const TextStyle(
+      color: GtexNavyColors.textSecondary,
+      fontSize: 12,
+    ),
     filled: true,
-    fillColor: const Color(0xFF070B0F),
+    fillColor: GtexNavyColors.bgInset,
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(10),
-      borderSide: const BorderSide(color: Color(0xFF1C2830)),
+      borderSide: const BorderSide(color: GtexNavyColors.lineSubtle),
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(10),
-      borderSide: const BorderSide(color: Color(0xFF1C2830)),
+      borderSide: const BorderSide(color: GtexNavyColors.lineSubtle),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(10),
-      borderSide: const BorderSide(color: Color(0xFF36E38A)),
+      borderSide: const BorderSide(color: GtexNavyColors.gold500),
     ),
   ),
   validator: (String? value) {
@@ -851,7 +855,7 @@ Widget _sectionLabel(BuildContext context, String label, String title) =>
             label,
             style: const TextStyle(
               fontFamily: 'DMMono',
-              color: Color(0xFFB9FF3D),
+              color: GtexNavyColors.gold500,
               fontSize: 9,
               letterSpacing: 1.3,
             ),
@@ -862,7 +866,7 @@ Widget _sectionLabel(BuildContext context, String label, String title) =>
               title,
               style: const TextStyle(
                 fontFamily: 'BarlowCondensed',
-                color: Color(0xFFF4F7F8),
+                color: GtexNavyColors.textPrimary,
                 fontSize: 21,
                 fontWeight: FontWeight.w600,
               ),
@@ -879,20 +883,23 @@ Widget _dropdown(
   ValueChanged<String> onChanged,
 ) => DropdownButtonFormField<String>(
   value: value,
-  dropdownColor: const Color(0xFF0A0F13),
-  style: const TextStyle(color: Color(0xFFF4F7F8), fontSize: 13),
+  dropdownColor: GtexNavyColors.bgRaised,
+  style: const TextStyle(color: GtexNavyColors.textPrimary, fontSize: 13),
   decoration: InputDecoration(
     labelText: label,
-    labelStyle: const TextStyle(color: Color(0xFF66737D), fontSize: 12),
+    labelStyle: const TextStyle(
+      color: GtexNavyColors.textSecondary,
+      fontSize: 12,
+    ),
     filled: true,
-    fillColor: const Color(0xFF070B0F),
+    fillColor: GtexNavyColors.bgInset,
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(10),
-      borderSide: const BorderSide(color: Color(0xFF1C2830)),
+      borderSide: const BorderSide(color: GtexNavyColors.lineSubtle),
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(10),
-      borderSide: const BorderSide(color: Color(0xFF1C2830)),
+      borderSide: const BorderSide(color: GtexNavyColors.lineSubtle),
     ),
   ),
   items:

@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../../../ui_gtex/theme/gtex_colors.dart';
 import '../models/gtex_admin_command_models.dart';
 
 Color gtexAdminSeverityColor(GtexAdminSeverity severity) {
   switch (severity) {
     case GtexAdminSeverity.calm:
-      return const Color(0xFF2DFF87);
+      return GtexNavyColors.success;
     case GtexAdminSeverity.watch:
-      return const Color(0xFFFFD166);
+      return GtexNavyColors.gold300;
     case GtexAdminSeverity.warning:
-      return const Color(0xFFFF8A3D);
+      return GtexNavyColors.warning;
     case GtexAdminSeverity.critical:
-      return const Color(0xFFFF4D6D);
+      return GtexNavyColors.danger;
   }
 }
 
@@ -30,9 +31,9 @@ class GtexAdminPanel extends StatelessWidget {
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: const Color(0xFF0E1624),
+        color: GtexNavyColors.bgRaised,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withOpacity(.08)),
+        border: Border.all(color: GtexNavyColors.lineSubtle),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(.24),

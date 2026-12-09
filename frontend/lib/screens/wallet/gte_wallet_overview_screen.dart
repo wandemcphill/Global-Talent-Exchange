@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/gte_models.dart';
 import '../../providers/gte_exchange_controller.dart';
+import '../../ui_gtex/theme/gtex_colors.dart';
 import '../../widgets/gte_formatters.dart';
 import '../../widgets/gte_shell_theme.dart';
 import '../../widgets/gte_state_panel.dart';
@@ -170,7 +171,7 @@ class _GteWalletOverviewScreenState extends State<GteWalletOverviewScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Two live balances, two jobs: GTC moves football capital, FNC powers fan activity, gifts, and community play.',
+                        'Personal wallet balances are separate from club treasury cash. GTX moves football capital; non-withdrawable FAN powers fan activity, gifts, and community rewards.',
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                       const SizedBox(height: 16),
@@ -183,26 +184,26 @@ class _GteWalletOverviewScreenState extends State<GteWalletOverviewScreen> {
                           final List<Widget> cards = <Widget>[
                             _CoinBalanceCard(
                               title: 'GTEX Coin',
-                              code: 'GTC',
+                              code: 'GTX',
                               icon: Icons.monetization_on_outlined,
                               summary: coinSummary,
-                              accent: GteShellTheme.accentCapital,
+                              accent: GtexNavyColors.currencyGtx,
                               description:
                                   'Transfer bids, player purchases, trader settlement, and withdrawals.',
                               primaryActionLabel: 'Deposit',
-                              secondaryActionLabel: 'Withdraw GTC',
+                              secondaryActionLabel: 'Withdraw GTX',
                               onPrimaryAction: _openDeposit,
                               onSecondaryAction: _openWithdrawals,
                             ),
                             _CoinBalanceCard(
                               title: 'Fan Coin',
-                              code: 'FNC',
+                              code: 'FAN',
                               icon: Icons.stars_outlined,
                               summary: fanSummary,
-                              accent: const Color(0xFF3D7EFF),
+                              accent: GtexNavyColors.currencyFan,
                               description:
-                                  'Gifting, reactions, community entry fees, and fan economy rewards.',
-                              primaryActionLabel: 'View FNC history',
+                                  'Gifting, reactions, community play, and non-withdrawable fan economy rewards.',
+                              primaryActionLabel: 'View FAN history',
                               secondaryActionLabel: 'Not withdrawable',
                               onPrimaryAction: _openTransactions,
                               onSecondaryAction: null,
@@ -241,8 +242,8 @@ class _GteWalletOverviewScreenState extends State<GteWalletOverviewScreen> {
                           final bool stacked = constraints.maxWidth < 560;
                           final List<Widget> metrics = <Widget>[
                             _MetricTile(
-                              label: 'Withdrawable GTC',
-                              value: gteFormatGtc(eligibility.withdrawableNow),
+                              label: 'Withdrawable GTX',
+                              value: gteFormatGtx(eligibility.withdrawableNow),
                             ),
                             _MetricTile(
                               label: 'Funding rail',
@@ -307,7 +308,7 @@ class _GteWalletOverviewScreenState extends State<GteWalletOverviewScreen> {
                             onPressed: _openDeposit,
                           ),
                           _WalletQuickAction(
-                            label: 'Withdraw GTC',
+                            label: 'Withdraw GTX',
                             detail: _railLabel(overview.withdrawalMode),
                             icon: Icons.outbox_outlined,
                             accent: GteShellTheme.positive,
@@ -537,9 +538,10 @@ class _CoinBalanceCard extends StatelessWidget {
               summary.availableBalance,
               summary.currency,
             ),
-            style: Theme.of(
-              context,
-            ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900),
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.w900,
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+            ),
           ),
           const SizedBox(height: 8),
           Text(description, style: Theme.of(context).textTheme.bodySmall),
@@ -655,7 +657,12 @@ class _MetricTile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(value, style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+            ),
+          ),
         ],
       ),
     );
@@ -755,10 +762,13 @@ class _WalletTransactionTile extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              gteFormatGtc(isCredit ? transaction.amount : -transaction.amount),
+              gteFormatGtx(isCredit ? transaction.amount : -transaction.amount),
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                 color:
-                    isCredit ? GteShellTheme.positive : GteShellTheme.negative,
+                    isCredit
+                        ? GtexNavyColors.currencyGtx
+                        : GtexNavyColors.danger,
+                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
               ),
             ),
           ],

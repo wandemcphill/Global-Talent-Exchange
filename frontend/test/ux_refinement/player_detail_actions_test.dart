@@ -312,7 +312,7 @@ void main() {
     }
 
     expect(
-      find.textContaining('GTC'),
+      find.textContaining('GTX'),
       findsWidgets,
       reason: 'this player is priced - the guard must not be the price guard',
     );

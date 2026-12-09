@@ -550,7 +550,7 @@ class _GteFundWalletScreenState extends State<GteFundWalletScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'GTC and FNC stay separate. KoraPay follows the selected live wallet unit; manual bank transfer credits GTC only after admin review.',
+                    'GTX and FAN stay separate. KoraPay follows the selected live wallet unit; manual bank transfer credits GTX only after admin review.',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 12),
@@ -566,7 +566,7 @@ class _GteFundWalletScreenState extends State<GteFundWalletScreen> {
                       ),
                       _FundingRailChip(
                         label: 'Manual bank transfer',
-                        value: 'GTC credited after review',
+                        value: 'GTX credited after review',
                         icon: Icons.account_balance_outlined,
                         accent: GteShellTheme.accentWarm,
                       ),
@@ -637,11 +637,11 @@ class _GteFundWalletScreenState extends State<GteFundWalletScreen> {
                     items: const <DropdownMenuItem<GteLedgerUnit>>[
                       DropdownMenuItem<GteLedgerUnit>(
                         value: GteLedgerUnit.coin,
-                        child: Text('GTEX Coin (GTC)'),
+                        child: Text('GTEX Coin (GTX)'),
                       ),
                       DropdownMenuItem<GteLedgerUnit>(
                         value: GteLedgerUnit.credit,
-                        child: Text('Fan Coin (FNC)'),
+                        child: Text('Fan Coin (FAN)'),
                       ),
                     ],
                     onChanged:
@@ -795,9 +795,9 @@ class _GteFundWalletScreenState extends State<GteFundWalletScreen> {
                     ),
                     enabled: !_isCreatingManualDeposit,
                     decoration: const InputDecoration(
-                      labelText: 'GTC amount requested',
+                      labelText: 'GTX amount requested',
                       helperText:
-                          'Manual bank transfer credits GTC after admin review.',
+                          'Manual bank transfer credits GTX after admin review.',
                       prefixIcon: Icon(Icons.account_balance_outlined),
                     ),
                   ),
@@ -862,7 +862,7 @@ class _GteFundWalletScreenState extends State<GteFundWalletScreen> {
                       'Amount: ${gteFormatFiat(activeDeposit.amountFiat, currency: activeDeposit.currencyCode)}',
                     ),
                     Text(
-                      'GTC on approval: ${gteFormatGtc(activeDeposit.amountCoin)}',
+                      'GTX on approval: ${gteFormatGtx(activeDeposit.amountCoin)}',
                     ),
                     Text('Status: ${_titleCase(activeDeposit.status.name)}'),
                     const SizedBox(height: 8),
@@ -1016,9 +1016,9 @@ class _FundingRailChip extends StatelessWidget {
 String _fundingUnitDescription(GteLedgerUnit unit) {
   switch (unit) {
     case GteLedgerUnit.coin:
-      return 'GTC is the capital coin for transfers, trader settlement, player purchases, and withdrawals.';
+      return 'GTX is the capital coin for transfers, trader settlement, player purchases, and withdrawals.';
     case GteLedgerUnit.credit:
-      return 'FNC is the fan-economy coin for gifts, reactions, community entries, and activity rewards.';
+      return 'FAN is the non-withdrawable fan-economy coin for gifts, reactions, and community rewards.';
     case GteLedgerUnit.unknown:
       return 'Select a live wallet unit before creating a payment session.';
   }
@@ -1033,7 +1033,7 @@ String _manualDepositReviewMessage(GteDepositRequest deposit) {
     case GteDepositStatus.underReview:
       return 'Under review by GTEX treasury. Review state comes from the live backend.';
     case GteDepositStatus.confirmed:
-      return 'Approved. GTC should be reflected in the wallet ledger.';
+      return 'Approved. GTX should be reflected in the wallet ledger.';
     case GteDepositStatus.rejected:
       return deposit.adminNotes ??
           'Rejected by admin review. You can create a new request if needed.';

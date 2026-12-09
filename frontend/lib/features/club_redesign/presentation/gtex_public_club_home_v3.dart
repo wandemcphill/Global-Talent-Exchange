@@ -23,10 +23,10 @@ Color _clubColor(String? value, Color fallback) {
 String _valueLabel(String? raw, {String currency = 'GTX'}) {
   if (raw == null || raw.trim().isEmpty) return 'Not disclosed';
   final double? value = double.tryParse(raw);
-  if (value == null) return raw + ' ' + currency;
-  if (value.abs() >= 1000000) return (value / 1000000).toStringAsFixed(1) + 'M ' + currency;
-  if (value.abs() >= 1000) return (value / 1000).toStringAsFixed(1) + 'K ' + currency;
-  return value.toStringAsFixed(value % 1 == 0 ? 0 : 2) + ' ' + currency;
+  if (value == null) return '$raw $currency';
+  if (value.abs() >= 1000000) return '${(value / 1000000).toStringAsFixed(1)}M $currency';
+  if (value.abs() >= 1000) return '${(value / 1000).toStringAsFixed(1)}K $currency';
+  return '${value.toStringAsFixed(value % 1 == 0 ? 0 : 2)} $currency';
 }
 
 String? _mediaUrl(String? value, String? baseUrl) {
@@ -92,7 +92,7 @@ class GtexPublicClubHomeV3 extends StatelessWidget {
                         _Metric(label: 'SQUAD', value: profile.squadPlayerCount.toString(), icon: Icons.groups_2_outlined, accent: accent),
                         _Metric(label: 'ACADEMY PROSPECTS', value: (profile.academy['prospect_count'] ?? 0).toString(), icon: Icons.school_outlined, accent: accent),
                         _Metric(label: 'HONOURS', value: profile.trophies.length.toString(), icon: Icons.emoji_events_outlined, accent: GtexColors.gold),
-                        _Metric(label: 'STADIUM', value: profile.stadium['level'] == null ? 'Unrated' : 'Level ' + profile.stadium['level'].toString(), icon: Icons.stadium_outlined, accent: accent),
+                        _Metric(label: 'STADIUM', value: profile.stadium['level'] == null ? 'Unrated' : 'Level ${profile.stadium['level']}', icon: Icons.stadium_outlined, accent: accent),
                       ],
                     ),
                     const SizedBox(height: 14),
@@ -217,7 +217,7 @@ class _ClubHero extends StatelessWidget {
                     const SizedBox(width: 15),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: <Widget>[
-                        Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5), decoration: BoxDecoration(color: secondary.withValues(alpha: 0.18), border: Border.all(color: secondary.withValues(alpha: 0.75)), borderRadius: BorderRadius.circular(5)), child: Text('GTEX CLUB DOSSIER' + (profile.foundedYear == null ? '' : '  ·  EST. ' + profile.foundedYear.toString()), style: TextStyle(color: secondary, fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.w900))),
+                        Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5), decoration: BoxDecoration(color: secondary.withValues(alpha: 0.18), border: Border.all(color: secondary.withValues(alpha: 0.75)), borderRadius: BorderRadius.circular(5)), child: Text('GTEX CLUB DOSSIER${profile.foundedYear == null ? '' : '  ·  EST. ${profile.foundedYear}'}', style: TextStyle(color: secondary, fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.w900))),
                         const SizedBox(height: 8),
                         Text(profile.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, height: 0.98, letterSpacing: -0.4)),
                         const SizedBox(height: 7),
@@ -320,9 +320,9 @@ class _StadiumFeature extends StatelessWidget {
             Text(name, style: Theme.of(context).textTheme.titleLarge?.copyWith(color: GtexColors.text, fontWeight: FontWeight.w900)),
             const SizedBox(height: 12),
             Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
-              _Tag(label: capacity == null ? 'Capacity not recorded' : 'Capacity ' + capacity.toString()),
-              _Tag(label: level == null ? 'Level not recorded' : 'Stadium level ' + level.toString()),
-              if (profile.stadium['theme_key'] != null) _Tag(label: profile.stadium['theme_key'].toString() + ' theme'),
+              _Tag(label: capacity == null ? 'Capacity not recorded' : 'Capacity $capacity'),
+              _Tag(label: level == null ? 'Level not recorded' : 'Stadium level $level'),
+              if (profile.stadium['theme_key'] != null) _Tag(label: '${profile.stadium['theme_key']} theme'),
             ]),
             const SizedBox(height: 13),
             const Text('Venue imagery is a GTEX showcase illustration until a club-specific stadium gallery is attached.', style: TextStyle(color: GtexColors.textMuted, fontSize: 11, height: 1.4)),
@@ -583,7 +583,7 @@ class _PlayerFeature extends StatelessWidget {
                 const SizedBox(height: 7),
                 Text(person.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: GtexColors.text, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 4),
-                Text(<String?>[person.position, if (person.age != null) 'Age ' + person.age.toString(), if (person.isRegen) 'Regen'].whereType<String>().join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: GtexColors.textMuted, fontSize: 11)),
+                Text(<String?>[person.position, if (person.age != null) 'Age ${person.age}', if (person.isRegen) 'Regen'].whereType<String>().join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: GtexColors.textMuted, fontSize: 11)),
                 const SizedBox(height: 9),
                 Row(children: <Widget>[
                   if (person.rating != null) _Grade(label: 'RAT', value: person.rating.toString(), accent: GtexColors.text),
@@ -667,10 +667,10 @@ class _AcademyAndFacilities extends StatelessWidget {
           Expanded(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
             const Text('YOUTH DEVELOPMENT', style: TextStyle(color: GtexColors.gold, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w900)),
             const SizedBox(height: 6),
-            Text(profile.academy['level'] == null ? 'Academy level not recorded' : 'Academy level ' + profile.academy['level'].toString(), style: Theme.of(context).textTheme.titleMedium?.copyWith(color: GtexColors.text, fontWeight: FontWeight.w900)),
+            Text(profile.academy['level'] == null ? 'Academy level not recorded' : 'Academy level ${profile.academy['level']}', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: GtexColors.text, fontWeight: FontWeight.w900)),
             const SizedBox(height: 3),
-            Text((profile.academy['prospect_count'] ?? 0).toString() + ' active prospects in the academy record', style: const TextStyle(color: GtexColors.textMuted, fontSize: 11)),
-            if (profile.academy['capacity'] != null) Text('Capacity ' + profile.academy['capacity'].toString(), style: const TextStyle(color: GtexColors.textSecondary, fontSize: 11)),
+            Text('${profile.academy['prospect_count'] ?? 0} active prospects in the academy record', style: const TextStyle(color: GtexColors.textMuted, fontSize: 11)),
+            if (profile.academy['capacity'] != null) Text('Capacity ${profile.academy['capacity']}', style: const TextStyle(color: GtexColors.textSecondary, fontSize: 11)),
           ]))),
         ]),
       ),
@@ -688,7 +688,7 @@ class _AcademyAndFacilities extends StatelessWidget {
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
                   Text(item.$1, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: GtexColors.textMuted, fontSize: 10)),
                   const SizedBox(height: 3),
-                  Text(item.$2 == null ? 'Not recorded' : 'Level ' + item.$2.toString(), style: const TextStyle(color: GtexColors.text, fontSize: 12, fontWeight: FontWeight.w900)),
+                  Text(item.$2 == null ? 'Not recorded' : 'Level ${item.$2}', style: const TextStyle(color: GtexColors.text, fontSize: 12, fontWeight: FontWeight.w900)),
                 ])),
               ]),
             )),
@@ -705,9 +705,9 @@ class _AcademyAndFacilities extends StatelessWidget {
             decoration: BoxDecoration(color: GtexColors.panelStrong, borderRadius: BorderRadius.circular(7)),
             child: Row(children: <Widget>[
               Expanded(child: Text((prospect['name'] ?? 'Academy prospect').toString(), style: const TextStyle(color: GtexColors.text, fontWeight: FontWeight.w800))),
-              Text((prospect['position'] ?? '—').toString() + ' · ' + (prospect['age'] ?? '—').toString() + ' yrs', style: const TextStyle(color: GtexColors.textMuted, fontSize: 11)),
+              Text('${prospect['position'] ?? '—'} · ${prospect['age'] ?? '—'} yrs', style: const TextStyle(color: GtexColors.textMuted, fontSize: 11)),
               const SizedBox(width: 9),
-              Text('POT ' + (prospect['potential'] ?? '—').toString(), style: TextStyle(color: accent, fontWeight: FontWeight.w900, fontSize: 11)),
+              Text('POT ${prospect['potential'] ?? '—'}', style: TextStyle(color: accent, fontWeight: FontWeight.w900, fontSize: 11)),
             ]),
           ),
       ],
@@ -725,11 +725,13 @@ class _CoachFleet extends StatelessWidget {
   final Color accent;
   @override
   Widget build(BuildContext context) {
-    if (profile.coachBuses.isEmpty) return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: GtexColors.panel, borderRadius: BorderRadius.circular(9), border: Border.all(color: GtexColors.line)),
-      child: const Row(children: <Widget>[Icon(Icons.directions_bus_outlined, color: GtexColors.textMuted, size: 28), SizedBox(width: 11), Expanded(child: Text('No club-owned coach buses are recorded yet.', style: TextStyle(color: GtexColors.textMuted)))]),
-    );
+    if (profile.coachBuses.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: GtexColors.panel, borderRadius: BorderRadius.circular(9), border: Border.all(color: GtexColors.line)),
+        child: const Row(children: <Widget>[Icon(Icons.directions_bus_outlined, color: GtexColors.textMuted, size: 28), SizedBox(width: 11), Expanded(child: Text('No club-owned coach buses are recorded yet.', style: TextStyle(color: GtexColors.textMuted)))]),
+      );
+    }
     return LayoutBuilder(builder: (BuildContext context, BoxConstraints constraints) {
       final double width = constraints.maxWidth < 560 ? constraints.maxWidth : (constraints.maxWidth - 10) / 2;
       return Wrap(spacing: 10, runSpacing: 10, children: <Widget>[
@@ -765,7 +767,7 @@ class _OwnerSpotlight extends StatelessWidget {
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
               Text(owner.displayName, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: GtexColors.text, fontWeight: FontWeight.w900)),
               const SizedBox(height: 3),
-              Text(owner.clubCount.toString() + ' clubs owned · ' + owner.luxuryAssetCount.toString() + ' personal luxury assets', style: const TextStyle(color: GtexColors.textMuted, fontSize: 11)),
+              Text('${owner.clubCount} clubs owned · ${owner.luxuryAssetCount} personal luxury assets', style: const TextStyle(color: GtexColors.textMuted, fontSize: 11)),
             ])),
             const Icon(Icons.arrow_forward_rounded, color: GtexColors.gold),
           ]),
@@ -846,7 +848,7 @@ class _AssetFeature extends StatelessWidget {
         const SizedBox(height: 5),
         Text(asset.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: GtexColors.text, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
-        Text('Edition ' + (asset.editionNumber?.toString() ?? '—'), style: const TextStyle(color: GtexColors.textMuted, fontSize: 11)),
+        Text('Edition ${asset.editionNumber ?? '—'}', style: const TextStyle(color: GtexColors.textMuted, fontSize: 11)),
       ]))),
     ]),
   );
@@ -914,7 +916,7 @@ class _GtexPublicOwnerProfileScreenState extends State<GtexPublicOwnerProfileScr
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
                 Container(
                   padding: const EdgeInsets.all(22),
-                  decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: <Color>[Color(0xFF172740), Color(0xFF0A1323)]), borderRadius: BorderRadius.circular(14), border: Border.all(color: GtexColors.gold.withValues(alpha: 0.55))),
+                  decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: <Color>[GtexNavyColors.bgOverlay, GtexNavyColors.bgBase]), borderRadius: BorderRadius.circular(14), border: Border.all(color: GtexNavyColors.gold500.withValues(alpha: 0.55))),
                   child: Row(children: <Widget>[
                     Container(width: 66, height: 66, decoration: BoxDecoration(color: GtexColors.surfaceBase, borderRadius: BorderRadius.circular(12), border: Border.all(color: GtexColors.gold)), child: const Icon(Icons.workspace_premium_outlined, color: GtexColors.gold, size: 37)),
                     const SizedBox(width: 15),
@@ -923,7 +925,7 @@ class _GtexPublicOwnerProfileScreenState extends State<GtexPublicOwnerProfileScr
                       const SizedBox(height: 6),
                       Text(owner.displayName, style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: GtexColors.text, fontWeight: FontWeight.w900)),
                       const SizedBox(height: 4),
-                      Text(owner.clubCount.toString() + ' clubs owned · ' + owner.luxuryAssetCount.toString() + ' personal assets', style: const TextStyle(color: GtexColors.textMuted)),
+                      Text('${owner.clubCount} clubs owned · ${owner.luxuryAssetCount} personal assets', style: const TextStyle(color: GtexColors.textMuted)),
                     ])),
                   ]),
                 ),
@@ -941,7 +943,7 @@ class _GtexPublicOwnerProfileScreenState extends State<GtexPublicOwnerProfileScr
                         color: GtexColors.panel,
                         borderRadius: BorderRadius.circular(10),
                         child: InkWell(
-                          key: Key('gtex-owner-open-club-' + club.id),
+                          key: Key('gtex-owner-open-club-${club.id}'),
                           borderRadius: BorderRadius.circular(10),
                           onTap: () async {
                             try {
@@ -1015,11 +1017,11 @@ class _OwnerAssetTile extends StatelessWidget {
         const SizedBox(height: 5),
         Text(asset.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: GtexColors.text, fontWeight: FontWeight.w900)),
         const SizedBox(height: 5),
-        Text('Edition ' + (asset.editionNumber?.toString() ?? '—'), style: const TextStyle(color: GtexColors.textMuted, fontSize: 11)),
+        Text('Edition ${asset.editionNumber ?? '—'}', style: const TextStyle(color: GtexColors.textMuted, fontSize: 11)),
         if (asset.catalogPrice != null) ...<Widget>[
           const SizedBox(height: 5),
           Text(
-            'Catalogue price · ' + _valueLabel(asset.catalogPrice),
+            'Catalogue price · ${_valueLabel(asset.catalogPrice)}',
             style: const TextStyle(
               color: GtexColors.textSecondary,
               fontSize: 11,

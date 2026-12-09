@@ -358,7 +358,10 @@ class _PreMatchTacticalWorkspace extends StatelessWidget {
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: <Color>[Color(0xFF172638), Color(0xFF0B131E)],
+                colors: <Color>[
+                  GtexMatchVisualTokens.surfaceOverlay,
+                  GtexMatchVisualTokens.surfaceBase,
+                ],
               ),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: _GtexMatchColors.border),
@@ -567,7 +570,7 @@ class _RightLivePanel extends StatelessWidget {
                     '(Press: ${instruction.pressIntensity}%, Line: ${instruction.defensiveLine}%)',
                   ),
                   duration: const Duration(seconds: 3),
-                  backgroundColor: const Color(0xFF0F172A),
+                  backgroundColor: GtexMatchVisualTokens.surfaceRaised,
                   behavior: SnackBarBehavior.floating,
                 ),
               );

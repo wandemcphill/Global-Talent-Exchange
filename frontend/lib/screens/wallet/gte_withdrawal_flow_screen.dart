@@ -307,7 +307,7 @@ class _GteWithdrawalRequestScreenState
       context: context,
       builder:
           (BuildContext context) => AlertDialog(
-            title: const Text('Confirm GTC withdrawal'),
+            title: const Text('Confirm GTX withdrawal'),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -543,7 +543,7 @@ class _GteWithdrawalRequestScreenState
                     decimal: true,
                   ),
                   decoration: const InputDecoration(
-                    labelText: 'Amount (GTC)',
+                    labelText: 'Amount (GTX)',
                     prefixIcon: Icon(Icons.payments_outlined),
                   ),
                 ),
@@ -733,7 +733,7 @@ class _GteWithdrawalRequestScreenState
                     child: Text(
                       _isSubmitting
                           ? 'Submitting...'
-                          : 'Confirm GTC withdrawal',
+                          : 'Confirm GTX withdrawal',
                     ),
                   ),
                 ),

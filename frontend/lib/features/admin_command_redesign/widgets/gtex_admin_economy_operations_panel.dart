@@ -107,7 +107,7 @@ class _GtexAdminEconomyOperationsPanelState
       setState(() => _creditResult = result);
       AppFeedback.showSuccess(
         context,
-        'Credited ${result.amount} ${_creditUnit == 'coin' ? 'GTC' : 'FNC'} (${result.balanceBefore} -> ${result.balanceAfter}).',
+        'Credited ${result.amount} ${_creditUnit == 'coin' ? 'GTX' : 'FAN'} (${result.balanceBefore} -> ${result.balanceAfter}).',
       );
       await widget.onCompleted?.call();
     } catch (error) {
@@ -152,7 +152,7 @@ class _GtexAdminEconomyOperationsPanelState
       setState(() => _transferResult = result);
       AppFeedback.showSuccess(
         context,
-        'Transferred ${result.amount} ${_transferUnit == 'coin' ? 'GTC' : 'FNC'}.',
+        'Transferred ${result.amount} ${_transferUnit == 'coin' ? 'GTX' : 'FAN'}.',
       );
       await widget.onCompleted?.call();
     } catch (error) {
@@ -241,7 +241,7 @@ class _GtexAdminEconomyOperationsPanelState
               ),
               const SizedBox(height: 6),
               const Text(
-                'Double-entry God Mode credit for GTEX Coin (GTC) or Fan Coin (FNC). Searches accounts by email, username or ID.',
+                'Double-entry God Mode credit for GTEX Coin (GTX) or Fan Coin (FAN). Searches accounts by email, username or ID.',
               ),
               const SizedBox(height: 12),
               _AdminUserSearchPicker(
@@ -274,7 +274,7 @@ class _GtexAdminEconomyOperationsPanelState
                 label: Text(
                   _runningCredit
                       ? 'Crediting...'
-                      : 'Credit ${_creditUnit == 'coin' ? 'GTEX Coin (GTC)' : 'Fan Coin (FNC)'}',
+                      : 'Credit ${_creditUnit == 'coin' ? 'GTEX Coin (GTX)' : 'Fan Coin (FAN)'}',
                 ),
               ),
               if (_creditResult != null) ...<Widget>[
@@ -298,7 +298,7 @@ class _GtexAdminEconomyOperationsPanelState
               ),
               const SizedBox(height: 6),
               const Text(
-                'Atomic double-entry transfer between user wallets for GTEX Coin (GTC) or Fan Coin (FNC).',
+                'Atomic double-entry transfer between user wallets for GTEX Coin (GTX) or Fan Coin (FAN).',
               ),
               const SizedBox(height: 12),
               _AdminUserSearchPicker(
@@ -338,7 +338,7 @@ class _GtexAdminEconomyOperationsPanelState
                 label: Text(
                   _runningTransfer
                       ? 'Transferring...'
-                      : 'Transfer ${_transferUnit == 'coin' ? 'GTEX Coin (GTC)' : 'Fan Coin (FNC)'}',
+                      : 'Transfer ${_transferUnit == 'coin' ? 'GTEX Coin (GTX)' : 'Fan Coin (FAN)'}',
                 ),
               ),
               if (_transferResult != null) ...<Widget>[
@@ -447,10 +447,10 @@ class _CoinUnitDropdown extends StatelessWidget {
       value: value,
       decoration: const InputDecoration(labelText: 'Currency unit'),
       items: const <DropdownMenuItem<String>>[
-        DropdownMenuItem<String>(value: 'coin', child: Text('GTEX Coin (GTC)')),
+        DropdownMenuItem<String>(value: 'coin', child: Text('GTEX Coin (GTX)')),
         DropdownMenuItem<String>(
           value: 'credit',
-          child: Text('Fan Coin (FNC)'),
+          child: Text('Fan Coin (FAN)'),
         ),
       ],
       onChanged: (String? next) {

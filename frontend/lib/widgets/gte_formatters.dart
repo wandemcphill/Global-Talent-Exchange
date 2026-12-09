@@ -45,19 +45,27 @@ String gteFormatFanCoins(double value) {
 }
 
 String gteFormatGtc(double value) {
-  return _gteFormatUnitAmount(value, 'GTC');
+  return _gteFormatUnitAmount(value, 'GTX');
+}
+
+String gteFormatGtx(double value) {
+  return _gteFormatUnitAmount(value, 'GTX');
 }
 
 String gteFormatFnc(double value) {
-  return _gteFormatUnitAmount(value, 'FNC');
+  return _gteFormatUnitAmount(value, 'FAN');
+}
+
+String gteFormatFan(double value) {
+  return _gteFormatUnitAmount(value, 'FAN');
 }
 
 String gteFormatShortAmountForUnit(double value, GteLedgerUnit unit) {
   switch (unit) {
     case GteLedgerUnit.coin:
-      return gteFormatGtc(value);
+      return gteFormatGtx(value);
     case GteLedgerUnit.credit:
-      return gteFormatFnc(value);
+      return gteFormatFan(value);
     case GteLedgerUnit.unknown:
       return _gteFormatUnitAmount(value, 'Unit');
   }
@@ -70,9 +78,9 @@ String gteFormatFanCoin(double value) {
 String gteLedgerUnitCode(GteLedgerUnit unit) {
   switch (unit) {
     case GteLedgerUnit.credit:
-      return 'FNC';
+      return 'FAN';
     case GteLedgerUnit.coin:
-      return 'GTC';
+      return 'GTX';
     case GteLedgerUnit.unknown:
       return 'UNIT';
   }

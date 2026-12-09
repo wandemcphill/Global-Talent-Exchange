@@ -31,7 +31,7 @@ extension GtexWorkspaceKindX on GtexWorkspaceKind {
     return switch (this) {
       GtexWorkspaceKind.explore => 'Spectator / Explore',
       GtexWorkspaceKind.fan => 'Fan Workspace',
-      GtexWorkspaceKind.club => 'Club Owner / Manager',
+      GtexWorkspaceKind.club => 'Club Ownership',
       GtexWorkspaceKind.scouting => 'Talent Scout / Agent',
       GtexWorkspaceKind.trader => 'Investor / Trader',
       GtexWorkspaceKind.creator => 'Creator Studio',

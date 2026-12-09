@@ -84,7 +84,7 @@ class _GtexReferralHubScreenV2State extends State<GtexReferralHubScreenV2> {
                       ),
                       const SizedBox(height: 20),
                       const Text(
-                        'Invite managers into GTEX',
+                        'Invite club owners into GTEX',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: Colors.white,
@@ -221,7 +221,7 @@ class _ReferralStat extends StatelessWidget {
       width: 190,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF101B2C),
+        color: gtexCreatorPanel2,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(

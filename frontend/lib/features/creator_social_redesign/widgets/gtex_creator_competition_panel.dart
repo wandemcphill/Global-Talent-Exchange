@@ -124,7 +124,7 @@ class _CompetitionTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF101B2C),
+        color: gtexCreatorPanel2,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Colors.white.withOpacity(.06)),
       ),

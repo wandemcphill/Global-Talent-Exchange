@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../ui_gtex/theme/gtex_colors.dart';
 import '../models/gtex_competition_models.dart';
 
 /// Horizontal progress rail across a competition's life:
@@ -49,7 +50,7 @@ class GtexCompetitionLifecycleRail extends StatelessWidget {
                       color:
                           _stages[index].rank <= current.rank
                               ? _accentFor(current)
-                              : const Color(0xFF2A3440),
+                              : GtexNavyColors.lineSubtle,
                     ),
                   ),
                 _StageDot(
@@ -75,14 +76,14 @@ class GtexCompetitionLifecycleRail extends StatelessWidget {
               if (summary.isAwaitingSettlement)
                 const _Pill(
                   label: 'Prize settlement pending',
-                  accent: Color(0xFFFFB800),
+                  accent: GtexNavyColors.warning,
                   icon: Icons.hourglass_bottom_outlined,
                 ),
               if (summary.winnerClubName != null &&
                   summary.winnerClubName!.trim().isNotEmpty)
                 _Pill(
                   label: 'Winner: ${summary.winnerClubName!.trim()}',
-                  accent: const Color(0xFFFFD66B),
+                  accent: GtexNavyColors.gold300,
                   icon: Icons.emoji_events_outlined,
                 ),
               if (summary.viewerOutcomeLabel != null)
@@ -101,15 +102,15 @@ class GtexCompetitionLifecycleRail extends StatelessWidget {
   static Color _accentFor(GtexCompetitionLifecycleStage stage) {
     switch (stage) {
       case GtexCompetitionLifecycleStage.upcoming:
-        return const Color(0xFF8A97A8);
+        return GtexNavyColors.textSecondary;
       case GtexCompetitionLifecycleStage.registration:
-        return const Color(0xFF2F80ED);
+        return GtexNavyColors.info;
       case GtexCompetitionLifecycleStage.live:
-        return const Color(0xFF00E87A);
+        return GtexNavyColors.success;
       case GtexCompetitionLifecycleStage.completed:
-        return const Color(0xFFB26DFF);
+        return GtexNavyColors.gold500;
       case GtexCompetitionLifecycleStage.settlement:
-        return const Color(0xFFFFD66B);
+        return GtexNavyColors.gold300;
     }
   }
 
@@ -131,16 +132,16 @@ class GtexCompetitionLifecycleRail extends StatelessWidget {
   static Color _outcomeAccent(GtexCompetitionViewerOutcome outcome) {
     switch (outcome) {
       case GtexCompetitionViewerOutcome.winner:
-        return const Color(0xFFFFD66B);
+        return GtexNavyColors.gold300;
       case GtexCompetitionViewerOutcome.eliminated:
-        return const Color(0xFFFF3D3D);
+        return GtexNavyColors.danger;
       case GtexCompetitionViewerOutcome.active:
-        return const Color(0xFF00E87A);
+        return GtexNavyColors.success;
       case GtexCompetitionViewerOutcome.registered:
-        return const Color(0xFF2F80ED);
+        return GtexNavyColors.info;
       case GtexCompetitionViewerOutcome.notEntered:
       case GtexCompetitionViewerOutcome.unknown:
-        return const Color(0xFF8A97A8);
+        return GtexNavyColors.textSecondary;
     }
   }
 
@@ -184,9 +185,9 @@ class _StageDot extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: reached ? accent : const Color(0xFF2A3440),
+          color: reached ? accent : GtexNavyColors.lineSubtle,
           border: Border.all(
-            color: reached ? accent : const Color(0xFF3A4654),
+            color: reached ? accent : GtexNavyColors.lineStrong,
             width: isCurrent ? 2 : 1,
           ),
         ),

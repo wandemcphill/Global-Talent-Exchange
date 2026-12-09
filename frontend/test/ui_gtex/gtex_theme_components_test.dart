@@ -24,8 +24,8 @@ void main() {
       ),
     );
 
-    expect(find.text('1,240.00 GTC'), findsOneWidget);
-    expect(find.text('3,400 FNC'), findsOneWidget);
+    expect(find.text('1,240.00 GTX'), findsOneWidget);
+    expect(find.text('3,400 FAN'), findsOneWidget);
     expect(find.byType(GtexCoinIcon), findsNWidgets(2));
     expect(GtexColors.coinGtex, isNot(GtexColors.coinFan));
   });

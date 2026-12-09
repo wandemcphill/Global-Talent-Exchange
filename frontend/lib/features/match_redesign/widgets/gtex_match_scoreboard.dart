@@ -60,6 +60,9 @@ class GtexMatchScoreboard extends StatelessWidget {
                     fontWeight: FontWeight.w900,
                     fontFamily: 'Barlow Condensed',
                     letterSpacing: 0,
+                    fontFeatures: const <FontFeature>[
+                      FontFeature.tabularFigures(),
+                    ],
                   ),
                 ),
               ),
@@ -110,13 +113,13 @@ class _LiveStatusBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color:
             live
-                ? const Color(0x2200E87A)
+                ? GtexMatchVisualTokens.liveSignal.withValues(alpha: 0.14)
                 : GtexMatchVisualTokens.surfaceOverlay,
         borderRadius: BorderRadius.circular(4),
         border: Border.all(
           color:
               live
-                  ? const Color(0x6600E87A)
+                  ? GtexMatchVisualTokens.liveSignal.withValues(alpha: 0.45)
                   : GtexMatchVisualTokens.borderStrong,
         ),
       ),
@@ -128,7 +131,7 @@ class _LiveStatusBadge extends StatelessWidget {
               width: 7,
               height: 7,
               decoration: const BoxDecoration(
-                color: GtexMatchVisualTokens.live,
+                color: GtexMatchVisualTokens.liveSignal,
                 shape: BoxShape.circle,
               ),
             ),
@@ -141,6 +144,7 @@ class _LiveStatusBadge extends StatelessWidget {
               fontFamily: 'JetBrains Mono',
               fontSize: 12,
               fontWeight: FontWeight.w700,
+              fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
             ),
           ),
         ],

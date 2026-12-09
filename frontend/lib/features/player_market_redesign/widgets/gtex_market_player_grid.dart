@@ -321,6 +321,7 @@ class _GtexMarketPlayerGridState extends State<GtexMarketPlayerGrid> {
                       valuationLabel: player.valueBadgeLabel,
                       availabilityLabel: player.availabilityTypeLabel,
                       interestLabel: player.interestLabel,
+                      isLegend: player.isLegend,
                       isOwned: widget.ownedPlayerIds.contains(player.playerId),
                       badges: <Widget>[
                         if (player.isOpportunity)

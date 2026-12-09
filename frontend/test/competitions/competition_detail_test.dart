@@ -38,10 +38,10 @@ void main() {
       300,
     );
     expect(find.text('Transparent payout'), findsOneWidget);
-    expect(find.textContaining('secure escrow'), findsWidgets);
-    expect(find.textContaining('Platform service fee'), findsOneWidget);
-    expect(find.textContaining('Host fee'), findsOneWidget);
-    expect(find.textContaining('Prize pool'), findsOneWidget);
+    expect(find.textContaining('FREE ENTRY'), findsWidgets);
+    expect(find.textContaining('Platform service fee'), findsNothing);
+    expect(find.textContaining('Host fee'), findsNothing);
+    expect(find.textContaining('GTEX Prize Pool'), findsWidgets);
   });
 
   testWidgets('detail screen explains a failed competition load', (

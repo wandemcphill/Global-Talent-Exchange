@@ -129,7 +129,7 @@ class LiveGtexCompetitionRepositoryAdapter
     controller.updateDraftName(draft.title);
     controller.updateDraftFormat(_formatFromV2(draft.kind));
     controller.updateDraftVisibility(_visibilityFromV2(draft.visibility));
-    controller.updateDraftEntryFee(draft.entryFeeCredits.toDouble());
+    controller.updateDraftEntryFee(0);
     controller.updateDraftCapacity(draft.maxClubs);
     controller.updateDraftRules(
       live_rules.CompetitionRuleSet.defaults(_formatFromV2(draft.kind)),
@@ -146,7 +146,7 @@ class LiveGtexCompetitionRepositoryAdapter
       kind: _kindFromLive(item),
       status: _statusFromLive(item.status),
       regionLabel: item.hostSummary,
-      entryFeeCredits: item.entryFee.round(),
+      entryFeeCredits: 0,
       prizePoolCredits: item.prizePool.round(),
       registeredClubs: item.participantCount,
       maxClubs: item.capacity,

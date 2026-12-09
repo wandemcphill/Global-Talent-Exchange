@@ -93,7 +93,7 @@ class _GtePolicyComplianceCenterScreenState
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF0B1020),
+      backgroundColor: GteShellTheme.tokensOf(context).panelElevated,
       builder: (BuildContext context) {
         return SafeArea(
           child: Padding(

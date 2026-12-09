@@ -13,23 +13,23 @@ import 'package:gte_frontend/widgets/gte_shell_theme.dart';
 void main() {
   group('Phase A2 — GTEX Navy tokens & reversible theme migration', () {
     test('GtexNavyColors and GtexColors.navy expose canonical Document F3 hex palette', () {
-      expect(GtexNavyColors.bgBase, const Color(0xFF0B1626));
-      expect(GtexNavyColors.bgRaised, const Color(0xFF13233A));
-      expect(GtexNavyColors.bgOverlay, const Color(0xFF1A2E4A));
-      expect(GtexNavyColors.bgInset, const Color(0xFF081120));
-      expect(GtexNavyColors.lineSubtle, const Color(0xFF22385A));
-      expect(GtexNavyColors.lineStrong, const Color(0xFF2F4C75));
-      expect(GtexNavyColors.textPrimary, const Color(0xFFF2F4F8));
-      expect(GtexNavyColors.textSecondary, const Color(0xFF9AA7BD));
-      expect(GtexNavyColors.textTertiary, const Color(0xFF6B7A93));
+      expect(GtexNavyColors.bgBase, const Color(0xFF08111E));
+      expect(GtexNavyColors.bgRaised, const Color(0xFF0F1C30));
+      expect(GtexNavyColors.bgOverlay, const Color(0xFF162742));
+      expect(GtexNavyColors.bgInset, const Color(0xFF050B14));
+      expect(GtexNavyColors.lineSubtle, const Color(0xFF1E3250));
+      expect(GtexNavyColors.lineStrong, const Color(0xFF2E4A73));
+      expect(GtexNavyColors.textPrimary, const Color(0xFFF2F5FA));
+      expect(GtexNavyColors.textSecondary, const Color(0xFF9BAAC2));
+      expect(GtexNavyColors.textTertiary, const Color(0xFF6B7E9B));
       expect(GtexNavyColors.gold500, const Color(0xFFD4AF37));
       expect(GtexNavyColors.gold300, const Color(0xFFE8C766));
       expect(GtexNavyColors.gold700, const Color(0xFFA8862A));
-      expect(GtexNavyColors.info, const Color(0xFF5B8DEF));
-      expect(GtexNavyColors.success, const Color(0xFF3DBE8B));
-      expect(GtexNavyColors.warning, const Color(0xFFF0A93B));
+      expect(GtexNavyColors.info, const Color(0xFF4E8DF5));
+      expect(GtexNavyColors.success, const Color(0xFF22C58B));
+      expect(GtexNavyColors.warning, const Color(0xFFEFA83B));
       expect(GtexNavyColors.danger, const Color(0xFFE5534B));
-      expect(GtexNavyColors.live, const Color(0xFFFF5B3A));
+      expect(GtexNavyColors.live, const Color(0xFFF0523A));
 
       expect(GtexColors.navy.bgBase, GtexNavyColors.bgBase);
       expect(GtexColors.navy.bgRaised, GtexNavyColors.bgRaised);
@@ -38,7 +38,9 @@ void main() {
       expect(GtexColors.navy.lineSubtle, GtexNavyColors.lineSubtle);
       expect(GtexColors.navy.lineStrong, GtexNavyColors.lineStrong);
       expect(GtexColors.navy.gold500, GtexNavyColors.gold500);
-      expect(GtexColors.navy.coinGtc, GtexNavyColors.info);
+      expect(GtexColors.navy.coinGtx, GtexNavyColors.success);
+      expect(GtexColors.navy.coinGtc, GtexNavyColors.success);
+      expect(GtexColors.navy.coinFan, GtexNavyColors.gold300);
       expect(GtexColors.navy.coinFnc, GtexNavyColors.gold300);
     });
 

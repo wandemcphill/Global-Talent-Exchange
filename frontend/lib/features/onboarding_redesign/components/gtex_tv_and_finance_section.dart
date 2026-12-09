@@ -18,7 +18,7 @@ class _GtexTvAndFinanceSectionState extends State<GtexTvAndFinanceSection> {
       tierName: 'Foundation Tier',
       developmentScore: '< 20 Pts',
       tvRatePercentage: 30,
-      annualRevenueEstimate: '180,000 GTC',
+      annualRevenueEstimate: '180,000 GTX',
       tvRevenue: 54000,
       sponsorshipRevenue: 45000,
       matchdayRevenue: 36000,
@@ -30,7 +30,7 @@ class _GtexTvAndFinanceSectionState extends State<GtexTvAndFinanceSection> {
       tierName: 'Growing Contender',
       developmentScore: '20–39 Pts',
       tvRatePercentage: 40,
-      annualRevenueEstimate: '520,000 GTC',
+      annualRevenueEstimate: '520,000 GTX',
       tvRevenue: 208000,
       sponsorshipRevenue: 130000,
       matchdayRevenue: 78000,
@@ -42,7 +42,7 @@ class _GtexTvAndFinanceSectionState extends State<GtexTvAndFinanceSection> {
       tierName: 'Established Club',
       developmentScore: '40–59 Pts',
       tvRatePercentage: 50,
-      annualRevenueEstimate: '1,650,000 GTC',
+      annualRevenueEstimate: '1,650,000 GTX',
       tvRevenue: 825000,
       sponsorshipRevenue: 412500,
       matchdayRevenue: 165000,
@@ -54,7 +54,7 @@ class _GtexTvAndFinanceSectionState extends State<GtexTvAndFinanceSection> {
       tierName: 'Elite Contender',
       developmentScore: '60–79 Pts',
       tvRatePercentage: 60,
-      annualRevenueEstimate: '5,400,000 GTC',
+      annualRevenueEstimate: '5,400,000 GTX',
       tvRevenue: 3240000,
       sponsorshipRevenue: 1080000,
       matchdayRevenue: 432000,
@@ -66,7 +66,7 @@ class _GtexTvAndFinanceSectionState extends State<GtexTvAndFinanceSection> {
       tierName: 'Legacy Institution',
       developmentScore: '80+ Pts',
       tvRatePercentage: 70,
-      annualRevenueEstimate: '18,500,000 GTC',
+      annualRevenueEstimate: '18,500,000 GTX',
       tvRevenue: 12950000,
       sponsorshipRevenue: 2775000,
       matchdayRevenue: 1110000,
@@ -310,7 +310,7 @@ class _GtexTvAndFinanceSectionState extends State<GtexTvAndFinanceSection> {
                 // 4 Revenue Stream Progress Bars
                 _RevenueBar(
                   streamName: 'Television & Match Broadcasts (${activeTier.tvRatePercentage}%)',
-                  amountLabel: '${activeTier.tvRevenue} GTC',
+                  amountLabel: '${activeTier.tvRevenue} GTX',
                   percentage: (activeTier.tvRevenue / _totalRevenue(activeTier)),
                   barColor: kPitchGreenBright,
                   icon: Icons.tv_rounded,
@@ -319,7 +319,7 @@ class _GtexTvAndFinanceSectionState extends State<GtexTvAndFinanceSection> {
 
                 _RevenueBar(
                   streamName: 'Commercial Sponsorships & LED Pitch-Side',
-                  amountLabel: '${activeTier.sponsorshipRevenue} GTC',
+                  amountLabel: '${activeTier.sponsorshipRevenue} GTX',
                   percentage: (activeTier.sponsorshipRevenue / _totalRevenue(activeTier)),
                   barColor: kGoldPrimary,
                   icon: Icons.handshake_rounded,
@@ -328,7 +328,7 @@ class _GtexTvAndFinanceSectionState extends State<GtexTvAndFinanceSection> {
 
                 _RevenueBar(
                   streamName: 'Player Trading & Regen Value Gains',
-                  amountLabel: '${activeTier.playerTradingRevenue} GTC',
+                  amountLabel: '${activeTier.playerTradingRevenue} GTX',
                   percentage: (activeTier.playerTradingRevenue / _totalRevenue(activeTier)),
                   barColor: kSkyBlue,
                   icon: Icons.trending_up_rounded,
@@ -337,7 +337,7 @@ class _GtexTvAndFinanceSectionState extends State<GtexTvAndFinanceSection> {
 
                 _RevenueBar(
                   streamName: 'Matchday Gate Receipts & Penthouse Hospitality',
-                  amountLabel: '${activeTier.matchdayRevenue} GTC',
+                  amountLabel: '${activeTier.matchdayRevenue} GTX',
                   percentage: (activeTier.matchdayRevenue / _totalRevenue(activeTier)),
                   barColor: const Color(0xFFA855F7),
                   icon: Icons.confirmation_number_rounded,

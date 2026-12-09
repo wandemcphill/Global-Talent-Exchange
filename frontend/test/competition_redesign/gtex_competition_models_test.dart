@@ -20,7 +20,8 @@ void main() {
     );
 
     expect(summary.isJoinable, isTrue);
-    expect(summary.entryFeeLabel, '100 coins');
+    expect(summary.entryFeeLabel, 'Free entry');
+    expect(summary.prizePoolLabel, '1600 GTX');
     expect(summary.capacityLabel, '4/16 clubs');
   });
 }

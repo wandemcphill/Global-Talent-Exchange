@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../ui_gtex/theme/gtex_colors.dart';
 import '../models/gtex_admin_command_models.dart';
 import 'gtex_admin_visuals.dart';
 
@@ -54,14 +55,14 @@ class GtexAdminQueuePanel extends StatelessWidget {
                     decoration: BoxDecoration(
                       color:
                           selected
-                              ? const Color(0xFF142A25)
-                              : const Color(0xFF0B1220),
+                              ? GtexNavyColors.bgOverlay
+                              : GtexNavyColors.bgBase,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color:
                             selected
-                                ? const Color(0xFF2DFF87).withOpacity(.4)
-                                : Colors.white.withOpacity(.06),
+                                ? GtexNavyColors.gold500.withValues(alpha: .45)
+                                : GtexNavyColors.lineSubtle,
                       ),
                     ),
                     child: Row(
@@ -155,9 +156,9 @@ class _SelectedQueueDetail extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF101B2B),
+        color: GtexNavyColors.bgOverlay,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withOpacity(.07)),
+        border: Border.all(color: GtexNavyColors.lineSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,7 +213,7 @@ class _AdminActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = danger ? const Color(0xFFFF8A3D) : const Color(0xFF2DFF87);
+    final color = danger ? GtexNavyColors.warning : GtexNavyColors.success;
     return ElevatedButton.icon(
       onPressed: onTap,
       icon: Icon(icon, size: 18),
@@ -236,7 +237,7 @@ class _AdminActionNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isError ? const Color(0xFFFF4D6D) : const Color(0xFF2DFF87);
+    final color = isError ? GtexNavyColors.danger : GtexNavyColors.success;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),

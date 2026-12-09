@@ -586,7 +586,7 @@ class _GteNavigationShellScreenState extends State<GteNavigationShellScreen> {
       return 'Payments, competitions, queues, traders, and settlement pressure';
     }
     if (_isCoinTraderSession) {
-      return 'GTC and FNC liquidity, offers, wallet state, and buyer pressure';
+      return 'GTX and FAN liquidity, offers, wallet state, and buyer pressure';
     }
     if (_isCreatorSession) {
       return 'Newsroom, reactions, match stories, and creator wallet movement';
@@ -810,7 +810,7 @@ class _GteNavigationShellScreenState extends State<GteNavigationShellScreen> {
           message:
               'Creator Hub keeps invites, referral milestones, and community momentum in one live lane. Sign in to load the data behind it.',
           icon: Icons.groups_outlined,
-          accentColor: const Color(0xFF5FE3A1),
+          accentColor: GtexNavyColors.currencyGtx,
           actionLabel: 'Sign in',
           onAction:
               () => _openLogin(targetRoute: const GteNavigationRoute.hub()),
@@ -1257,7 +1257,7 @@ class _GteNavigationShellScreenState extends State<GteNavigationShellScreen> {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: GtexColors.panel,
+      backgroundColor: GtexNavyColors.bgOverlay,
       builder:
           (BuildContext context) => GtexGlobalSearchSheet(
             controller: GtexGlobalSearchController(
@@ -1461,7 +1461,10 @@ class _GteNavigationShellScreenState extends State<GteNavigationShellScreen> {
         IconButton(
           tooltip: 'Creator access request',
           onPressed: () => _pushCreatorAccessRequest(context),
-          icon: const Icon(Icons.how_to_reg_outlined, color: GtexColors.text),
+          icon: const Icon(
+            Icons.how_to_reg_outlined,
+            color: GtexNavyColors.textPrimary,
+          ),
         ),
       );
     }
@@ -1470,7 +1473,10 @@ class _GteNavigationShellScreenState extends State<GteNavigationShellScreen> {
         IconButton(
           tooltip: 'Creator community',
           onPressed: () => _openPrimaryDestination(GtePrimaryDestination.hub),
-          icon: const Icon(Icons.campaign_outlined, color: GtexColors.text),
+          icon: const Icon(
+            Icons.campaign_outlined,
+            color: GtexNavyColors.textPrimary,
+          ),
         ),
       );
     }

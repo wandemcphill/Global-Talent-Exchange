@@ -521,7 +521,9 @@ bool _notBlank(String? value) => value != null && value.trim().isNotEmpty;
 
 String _ledgerUnit(String value) {
   final String normalized = value.trim().toLowerCase();
-  return normalized == 'credit' ? 'credit' : 'coin';
+  return (normalized == 'credit' || normalized == 'fan' || normalized == 'fnc')
+      ? 'credit'
+      : 'coin';
 }
 
 GteApiException _fixtureMissingProfile() {

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/jackpot_admin_api.dart';
 import '../../features/admin_command_redesign/widgets/gtex_admin_visuals.dart';
 import '../../features/admin_command_redesign/widgets/gtex_jackpot_admin_panel.dart';
+import '../../ui_gtex/theme/gtex_colors.dart';
 
 class GtexAdminJackpotScreenV2 extends StatelessWidget {
   const GtexAdminJackpotScreenV2({super.key, this.api});
@@ -14,13 +15,13 @@ class GtexAdminJackpotScreenV2 extends StatelessWidget {
   Widget build(BuildContext context) {
     return Theme(
       data: Theme.of(context).copyWith(
-        scaffoldBackgroundColor: const Color(0xFF070B12),
+        scaffoldBackgroundColor: GtexNavyColors.bgBase,
         textTheme: Theme.of(
           context,
         ).textTheme.apply(bodyColor: Colors.white, displayColor: Colors.white),
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFF070B12),
+        backgroundColor: GtexNavyColors.bgBase,
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.all(22),

@@ -287,8 +287,8 @@ class _PaymentReview extends StatelessWidget {
           GtexPanel(
             title: 'Squad rental summary',
             subtitle:
-                'Review selected players before GTEX creates the rental entry and attaches rental contracts.',
-            accent: GtexColors.gold,
+                'Competition entry is free — squad rental is the only cost. Review selected players before attaching rental contracts.',
+            accent: GtexNavyColors.gold500,
             child: Column(
               children: <Widget>[
                 _PaymentRow(
@@ -299,8 +299,12 @@ class _PaymentReview extends StatelessWidget {
                   label: 'Rental subtotal',
                   value: basketState.totalLabel,
                 ),
+                const _PaymentRow(
+                  label: 'Competition entry fee',
+                  value: 'Free (GTEX funded)',
+                ),
                 _PaymentRow(
-                  label: 'Competition entry',
+                  label: 'Competition',
                   value: selectedCompetition?.title ?? 'Select competition',
                 ),
                 _PaymentRow(
@@ -309,18 +313,18 @@ class _PaymentReview extends StatelessWidget {
                 ),
                 const _PaymentRow(
                   label: 'Settlement',
-                  value: 'Wallet / GTEX Coin',
+                  value: 'Wallet / GTX',
                 ),
               ],
             ),
           ),
           const SizedBox(height: GtexSpacing.md),
           GtexPanel(
-            accent: GtexColors.cyan,
+            accent: GtexNavyColors.currencyGtx,
             child: const Text(
-              'GTEX will create or reuse a national-team entry, then attach each selected player through the live rental endpoint.',
+              'Competition entry is free. Squad rental is the only cost — GTEX will create or reuse your national-team entry and attach each selected player.',
               style: TextStyle(
-                color: GtexColors.textMuted,
+                color: GtexNavyColors.textSecondary,
                 fontWeight: FontWeight.w700,
               ),
             ),

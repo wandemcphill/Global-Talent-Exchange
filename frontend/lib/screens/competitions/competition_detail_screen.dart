@@ -97,11 +97,9 @@ class _CompetitionDetailScreenState extends State<CompetitionDetailScreen> {
             }
 
             final String lockNotice =
-                competition.isLockedForPaidEntryEdits
-                    ? 'Paid entries have begun. Entry fee, platform service fee, host fee, and payout settings are now locked for participant safety.'
-                    : competition.isFreeToJoin
-                    ? 'This community competition is free to join, so no fee lock is required.'
-                    : 'Once the first paid entry clears, fee settings lock to protect participants.';
+                competition.isNationalCompetition
+                    ? 'FREE ENTRY · GTEX PRIZE POOL. Entering this national competition is free; only national squad rental carries a cost.'
+                    : 'FREE ENTRY · GTEX PRIZE POOL. Every GTEX competition is free to enter and prize pools are funded by GTEX.';
             final bool isGtexCompetition = competition.creatorLabel
                 .toLowerCase()
                 .contains('gtex');
@@ -391,20 +389,20 @@ class _CompetitionDetailScreenState extends State<CompetitionDetailScreen> {
                   const GtexSectionHeader(
                     eyebrow: 'ARENA ECONOMICS',
                     title:
-                        'The stake, fee split, and payout path should feel transparent at a glance.',
+                        'FREE ENTRY · GTEX PRIZE POOL — transparent at a glance.',
                     description:
-                        'Competition detail now treats joinability, payout clarity, and participant protection as first-class match-center information.',
+                        'Every GTEX competition is free to enter with prize coin funded by GTEX and settled through verified match results.',
                     accent: GteShellTheme.accentArena,
                   ),
                   const SizedBox(height: 14),
                   CompetitionFinancialBreakdownCard(
                     title: 'Transparent financials',
-                    entryFee: financials.entryFee,
+                    entryFee: 0,
                     participantCount: financials.participantCount,
-                    platformFeePct: competition.platformFeePct,
-                    platformFeeAmount: financials.platformFeeAmount,
-                    hostFeePct: competition.hostFeePct,
-                    hostFeeAmount: financials.hostFeeAmount,
+                    platformFeePct: 0,
+                    platformFeeAmount: 0,
+                    hostFeePct: 0,
+                    hostFeeAmount: 0,
                     prizePool: financials.prizePool,
                     currency: financials.currency,
                     matchType: competition.matchType,

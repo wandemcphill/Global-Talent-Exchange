@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../ui_gtex/theme/gtex_colors.dart';
 import '../models/gtex_admin_command_models.dart';
 import 'gtex_admin_visuals.dart';
 
@@ -28,9 +29,9 @@ class GtexSystemHealthPanel extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: 9),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0B1220),
+                color: GtexNavyColors.bgBase,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.white.withOpacity(.06)),
+                border: Border.all(color: GtexNavyColors.lineSubtle),
               ),
               child: Row(
                 children: [

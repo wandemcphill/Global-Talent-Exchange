@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gte_frontend/data/public_pulse_api.dart';
 
 import 'gtex_home_models.dart';
@@ -47,13 +46,39 @@ class GtexHomeNav extends StatelessWidget implements PreferredSizeWidget {
           ),
           child: Row(
             children: <Widget>[
-              // GTEX Brand Mark
+              // GTEX Brand Lockup (Dark Navy & Gold monogram + single wordmark)
               InkWell(
                 onTap: () => onScrollToSection?.call('hero'),
                 borderRadius: BorderRadius.circular(6),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
+                    if (isTablet) ...<Widget>[
+                      Container(
+                        width: 28,
+                        height: 28,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: kNavyOverlay,
+                          borderRadius: BorderRadius.circular(7),
+                          border: Border.all(
+                            color: kGoldPrimary.withValues(alpha: 0.7),
+                            width: 1.2,
+                          ),
+                        ),
+                        child: const Text(
+                          'G',
+                          style: TextStyle(
+                            color: kGoldPrimary,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                            height: 1,
+                            fontFamily: kFontCondensed,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
                     const Text(
                       'GTEX',
                       style: TextStyle(
@@ -64,15 +89,6 @@ class GtexHomeNav extends StatelessWidget implements PreferredSizeWidget {
                         fontFamily: kFontCondensed,
                       ),
                     ),
-                    if (isTablet) ...<Widget>[
-                      const SizedBox(width: 8),
-                      SvgPicture.asset(
-                        'assets/branding/gtex_wordmark_22.svg',
-                        width: 90,
-                        height: 22,
-                        semanticsLabel: 'GTEX 2027',
-                      ),
-                    ],
                   ],
                 ),
               ),

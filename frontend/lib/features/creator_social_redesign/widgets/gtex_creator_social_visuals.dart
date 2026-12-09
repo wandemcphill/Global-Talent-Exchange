@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
-const gtexCreatorBg = Color(0xFF070B12);
-const gtexCreatorPanel = Color(0xFF0B1320);
-const gtexCreatorPanel2 = Color(0xFF101B2C);
-const gtexCreatorGreen = Color(0xFF23F58A);
-const gtexCreatorGold = Color(0xFFFFC857);
-const gtexCreatorTextSoft = Color(0xFFB8C5D8);
+import '../../../ui_gtex/theme/gtex_colors.dart';
+
+const gtexCreatorBg = GtexNavyColors.bgBase;
+const gtexCreatorPanel = GtexNavyColors.bgRaised;
+const gtexCreatorPanel2 = GtexNavyColors.bgOverlay;
+const gtexCreatorGreen = GtexNavyColors.success;
+const gtexCreatorGold = GtexNavyColors.gold500;
+const gtexCreatorTextSoft = GtexNavyColors.textSecondary;
 
 BoxDecoration gtexCreatorPanelDecoration({bool selected = false}) {
   return BoxDecoration(

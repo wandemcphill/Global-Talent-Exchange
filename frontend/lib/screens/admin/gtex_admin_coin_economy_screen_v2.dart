@@ -4,6 +4,7 @@ import '../../features/admin_command_redesign/models/gtex_admin_command_models.d
 import '../../features/admin_command_redesign/widgets/gtex_admin_metric_grid.dart';
 import '../../features/admin_command_redesign/widgets/gtex_admin_visuals.dart';
 import '../../features/admin_command_redesign/widgets/gtex_coin_economy_panel.dart';
+import '../../ui_gtex/theme/gtex_colors.dart';
 
 class GtexAdminCoinEconomyScreenV2 extends StatelessWidget {
   const GtexAdminCoinEconomyScreenV2({super.key});
@@ -13,13 +14,13 @@ class GtexAdminCoinEconomyScreenV2 extends StatelessWidget {
     final snapshot = GtexAdminCommandSnapshot.liveUnavailable();
     return Theme(
       data: Theme.of(context).copyWith(
-        scaffoldBackgroundColor: const Color(0xFF070B12),
+        scaffoldBackgroundColor: GtexNavyColors.bgBase,
         textTheme: Theme.of(
           context,
         ).textTheme.apply(bodyColor: Colors.white, displayColor: Colors.white),
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFF070B12),
+        backgroundColor: GtexNavyColors.bgBase,
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.all(22),
@@ -65,8 +66,8 @@ class GtexAdminCoinEconomyScreenV2 extends StatelessWidget {
                       subtitle:
                           'Every balance-impacting action must go through ledger/audit APIs.',
                     ),
-                    const SizedBox(height: 12),
-                    const Text(
+                    SizedBox(height: 12),
+                    Text(
                       'Wallet and personal reward balances are governed exclusively by audited ledger APIs. Every credit, transfer, or point grant validates admin capabilities server-side and returns the committed balance snapshot.',
                       style: TextStyle(color: Colors.white70, height: 1.45),
                     ),
