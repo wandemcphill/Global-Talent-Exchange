@@ -53,7 +53,10 @@ def create_dispute(payload: DisputeCreateRequest, user: User = Depends(get_curre
 def my_disputes(user: User = Depends(get_current_user), session: Session = Depends(get_session)) -> DisputeListResponse:
     service = DisputeEngineService(session)
     disputes = service.list_for_user(user_id=user.id)
-    return DisputeListResponse(disputes=[_dispute_view(item) for item in disputes], total_open=service.open_count())
+    return DisputeListResponse(
+        disputes=[_dispute_view(item) for item in disputes],
+        total_open=service.open_count_for_user(user_id=user.id),
+    )
 
 
 @router.get("/{dispute_id}", response_model=DisputeDetailResponse)

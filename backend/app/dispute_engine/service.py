@@ -43,14 +43,18 @@ class DisputeEngineService:
         return list(self.session.scalars(stmt).all())
 
     def open_count(self) -> int:
-        return int(
-            self.session.scalar(
-                select(func.count(Dispute.id)).where(
-                    Dispute.status.in_([DisputeStatus.OPEN, DisputeStatus.AWAITING_ADMIN, DisputeStatus.AWAITING_USER])
-                )
-            )
-            or 0
+        return self._open_count()
+
+    def open_count_for_user(self, *, user_id: str) -> int:
+        return self._open_count(user_id=user_id)
+
+    def _open_count(self, *, user_id: str | None = None) -> int:
+        stmt = select(func.count(Dispute.id)).where(
+            Dispute.status.in_([DisputeStatus.OPEN, DisputeStatus.AWAITING_ADMIN, DisputeStatus.AWAITING_USER])
         )
+        if user_id is not None:
+            stmt = stmt.where(Dispute.user_id == user_id)
+        return int(self.session.scalar(stmt) or 0)
 
     def create_dispute(
         self,

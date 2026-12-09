@@ -51,6 +51,10 @@ The same jackpot source no longer debits twice when the contribution row is miss
 
 A repeated `idempotency_key` or `event_id` does not increase a sponsored clip's impressions or clicks a second time. The last 200 keys are kept on the clip. Evidence: 1 passed in `backend/tests/ads_engine/test_impression_idempotency.py`.
 
+## Dispute list
+
+A signed-in user's dispute list no longer includes the number of disputes other people have open. Evidence: 1 passed in `backend/tests/dispute_engine/test_user_open_count.py`.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.

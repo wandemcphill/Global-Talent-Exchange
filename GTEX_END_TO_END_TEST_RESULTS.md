@@ -96,6 +96,18 @@ Result: 1 passed in 8.51s.
 
 The same impression key left `impressions_served` at 1. The same click event id left `clicks` at 1.
 
+## Dispute open count
+
+Command:
+
+```text
+python -m pytest backend/tests/dispute_engine/test_user_open_count.py -q
+```
+
+Result: 1 passed in 8.03s.
+
+Two open disputes belonged to different users. The platform count was 2. Each user's count was 1. A closed dispute for the first user was not included.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.
