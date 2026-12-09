@@ -64,6 +64,26 @@ SEED = (
 PRIZE_SPLIT = (Decimal("0.5"), Decimal("0.3"), Decimal("0.2"))
 
 
+def prize_amounts(pot, places: int) -> list[Decimal]:
+    """Split a prize pot without paying out more than it holds.
+
+    Each share is rounded to cents. Rounding up on every place can exceed the
+    pot, and the ledger will still post those credits. Later places are reduced
+    so the cents paid stay inside the escrowed balance.
+    """
+
+    remaining = ledger.D(pot)
+    if remaining <= 0 or places <= 0:
+        return []
+    shares = PRIZE_SPLIT[:places]
+    amounts: list[Decimal] = []
+    for share in shares:
+        amount = min(ledger.D(pot * share), remaining)
+        remaining = ledger.D(remaining - amount)
+        amounts.append(amount)
+    return amounts
+
+
 def comp_account(competition_id: str) -> str:
     return f"competition:{competition_id}"
 
@@ -1652,8 +1672,8 @@ def _finalize(session: Session, comp: OwnerCompetition) -> None:
     for pos, e in enumerate(rows, start=1):
         e.final_position = pos
     pot = ledger.balance(session, comp_account(comp.id), ledger.GTEX)
-    for share, e in zip(PRIZE_SPLIT, rows[:3]):
-        amount = ledger.D(pot * share)
+    amounts = prize_amounts(pot, min(3, len(rows)))
+    for amount, e in zip(amounts, rows[:3]):
         if amount <= 0:
             continue
         if e.is_ai:

@@ -71,6 +71,10 @@ The inbox action and the academy button name the Fan Coin amount the contract wi
 
 Creating a user-hosted competition with a prize moves that amount from the host's GTEX Coin into the competition pot. The listed prize is that pot, not an unfunded declaration. Evidence: 1 passed in `backend/tests/owner_console/test_competition_entry_cannot_mint.py::test_a_hosted_prize_is_escrowed_and_not_displayed_before_it_is_funded`.
 
+## Prize rounding
+
+Competition prize shares no longer round above the escrowed pot. Evidence: 3 passed in `backend/tests/test_prize_amounts.py`.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.

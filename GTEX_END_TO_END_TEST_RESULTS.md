@@ -157,6 +157,18 @@ Result: 1 passed in 120.22s.
 
 A prize larger than the host's GTEX Coin balance was rejected. After a 250 GTEX Coin grant, hosting a 250 prize returned the wallet to its previous balance and put 250 in the competition pot. Raising the stored declaration to 999,999 left the displayed prize at 250.
 
+## Prize split rounding
+
+Command:
+
+```text
+python -m pytest backend/tests/test_prize_amounts.py -q
+```
+
+Result: 3 passed in 23.43s.
+
+A 0.03 pot split three ways pays 0.02, 0.01, and 0.00, which sums to 0.03. A 250 pot pays 125, 75, and 50. One placed club receives 125 from that pot.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.

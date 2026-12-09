@@ -21,6 +21,10 @@ No wallet balance was changed in this session. No payment was sent.
 - Its idempotency key is `payment-event:{id}:verify`.
 - This method is not the owner-console deposit path. Demo bootstrap calls it. The owner checkout path is `money.py`.
 
+## Prize split rounding
+
+First, second, and third still take 50%, 30%, and 20%. Each share is rounded to cents, then reduced so the cents paid cannot exceed the escrowed pot. A single placed club still receives half, and the rest stays in the pot. Evidence: `backend/tests/test_prize_amounts.py`, 3 passed.
+
 ## Hosted competition prize
 
 A user-hosted prize is escrowed from the host's GTEX Coin when the competition is created. Entry stays free. If the host cannot cover the prize, creation fails and no coin is minted. The public prize figure is the escrowed balance. A larger number written onto the competition record does not increase what is shown. Evidence: `test_a_hosted_prize_is_escrowed_and_not_displayed_before_it_is_funded`, 1 passed.
