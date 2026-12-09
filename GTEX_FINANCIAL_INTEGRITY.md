@@ -21,6 +21,10 @@ No wallet balance was changed in this session. No payment was sent.
 - Its idempotency key is `payment-event:{id}:verify`.
 - This method is not the owner-console deposit path. Demo bootstrap calls it. The owner checkout path is `money.py`.
 
+## Jackpot source retry
+
+`contribute_from_wallet` now passes a stable idempotency key when a source id is present. A repeated call for that source returns the existing contribution. If the contribution row is missing but the wallet posting already exists, the retry does not debit the wallet again. Evidence: `test_the_same_jackpot_source_debits_the_wallet_once`, 1 passed. A contribution with no source id can still be recorded more than once.
+
 ## Re-check on 2026-12-09
 
 `_credit_deposit` was read again while fixing lineup parity. A credited intent with a ledger event returns that event. A concurrent caller must update the intent from `pending` to `crediting`, so the second request does not insert another deposit. No code change was made.

@@ -43,6 +43,10 @@ A marketplace contract no longer drops a formation the matchday sheet already fi
 
 When a player is sold, loaned, released, or moved by recruitment, the selling club's filed sheet and `ClubMatchPlan` lose both the squad id and the canonical player id. The lineup read then cannot fall back to a plan that still names the departed player. Evidence: 1 passed in `backend/tests/test_transfer_leaves_seller_sheet.py`.
 
+## Jackpot debit
+
+The same jackpot source no longer debits twice when the contribution row is missing on retry. Evidence: 1 passed in `backend/tests/gtex/test_jackpot_fancoin_and_eligibility.py::test_the_same_jackpot_source_debits_the_wallet_once`.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.

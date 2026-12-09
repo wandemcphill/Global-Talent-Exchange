@@ -72,6 +72,18 @@ Result: 1 passed in 6.74s.
 
 After dropping `sold-squad` and `sold-ref`, the lineup read and the stored plan both kept only `stay`. The seller's matchday sheet, bench, and owner preference no longer named the sold player.
 
+## Jackpot single debit
+
+Command:
+
+```text
+python -m pytest backend/tests/gtex/test_jackpot_fancoin_and_eligibility.py::test_the_same_jackpot_source_debits_the_wallet_once -q
+```
+
+Result: 1 passed in 26.61s.
+
+A 50 GTEX Coin balance fell to 40 after one 10-coin contribution. A second call returned the same contribution. After that row was removed, a retry created a new contribution row and the balance stayed 40.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.

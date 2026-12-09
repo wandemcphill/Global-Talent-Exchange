@@ -492,6 +492,7 @@ class JackpotService(GtexBaseService):
                 transaction_type=LedgerTransactionType.MATCH_ENTRY_FEE,
                 reference=stable_reference,
                 description="GTEX jackpot contribution",
+                idempotency_key=stable_reference if normalized_source_id else None,
                 actor=actor,
             )
         except InsufficientBalanceError as exc:

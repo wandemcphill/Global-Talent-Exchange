@@ -147,6 +147,71 @@ def test_fancoin_jackpot_pool_uses_credit_unit(session) -> None:
     assert user_coin_balance == Decimal("0.0000")
 
 
+def test_the_same_jackpot_source_debits_the_wallet_once(session) -> None:
+    wallet_service = WalletService()
+    settings = load_gtex_settings({"GTEX_JACKPOT_CONTRIBUTION_RATE": "1"})
+    jackpot_service = JackpotService(
+        settings=settings,
+        wallet_service=wallet_service,
+        state_store=InMemoryStateStore(),
+    )
+    user = _create_user(session, email="jackpot-once@example.com", username="jackpot-once")
+    operations = wallet_service.ensure_operations_account(session, LedgerUnit.COIN)
+    user_account = wallet_service.get_user_account(session, user, LedgerUnit.COIN)
+    wallet_service.append_transaction(
+        session,
+        postings=[
+            LedgerPosting(account=operations, amount=-Decimal("50.0000")),
+            LedgerPosting(account=user_account, amount=Decimal("50.0000")),
+        ],
+        reason=LedgerEntryReason.ADJUSTMENT,
+        source_tag=LedgerSourceTag.ADMIN_ADJUSTMENT,
+        reference="seed-jackpot-once",
+        description="Seed GTEX Coin for one jackpot entry",
+    )
+    session.commit()
+
+    first = jackpot_service.contribute_from_wallet(
+        session,
+        actor=user,
+        source_type=GtexContributionSourceType.PLATFORM_ACTIVITY,
+        source_id="ticket-once",
+        entry_fee=Decimal("10.0000"),
+        contribution_amount=Decimal("10.0000"),
+        eligibility_score=Decimal("1.0000"),
+    )
+    session.commit()
+    second = jackpot_service.contribute_from_wallet(
+        session,
+        actor=user,
+        source_type=GtexContributionSourceType.PLATFORM_ACTIVITY,
+        source_id="ticket-once",
+        entry_fee=Decimal("10.0000"),
+        contribution_amount=Decimal("10.0000"),
+        eligibility_score=Decimal("1.0000"),
+    )
+    session.commit()
+
+    assert second.id == first.id
+    assert wallet_service.get_balance(session, user_account) == Decimal("40.0000")
+
+    session.delete(first)
+    session.commit()
+    retried = jackpot_service.contribute_from_wallet(
+        session,
+        actor=user,
+        source_type=GtexContributionSourceType.PLATFORM_ACTIVITY,
+        source_id="ticket-once",
+        entry_fee=Decimal("10.0000"),
+        contribution_amount=Decimal("10.0000"),
+        eligibility_score=Decimal("1.0000"),
+    )
+    session.commit()
+
+    assert retried.id != first.id
+    assert wallet_service.get_balance(session, user_account) == Decimal("40.0000")
+
+
 def test_eligibility_score_clamping_and_schema_validation(session) -> None:
     wallet_service = WalletService()
     state_store = InMemoryStateStore()
