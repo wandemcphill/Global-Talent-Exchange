@@ -1083,7 +1083,7 @@ def buy_squad_player_from_club(
         raise OwnerError(str(exc), 402) from exc
 
     if seller_state is not None:
-        _drop_from_filed_selection(seller_state, str(player.id))
+        _drop_from_filed_selection(seller_state, str(player.id), player.player_ref, session=session)
     player.club_id = buying_club_id
     player.status = "active"
     player.acquired_via = "club_transfer"
@@ -3417,7 +3417,7 @@ def resolve_item(session: Session, user_id: str, item_id: str, action: str) -> O
             )
             player.status = "sold"
             if state is not None:
-                _drop_from_filed_selection(state, str(player.id))
+                _drop_from_filed_selection(state, str(player.id), player.player_ref, session=session)
             pref = manager.get("transfer_preference")
             mood(-6 if pref in ("proven-veterans", "system-fits") else 2)
             outcome = f"{player.name} sold for {bid:,} (20% platform fee). Funds added to club cash."
@@ -4712,7 +4712,11 @@ def _sheet_label(sheet: str) -> str:
     return {"first_team": "first team", "reserve": "reserve", "academy": "academy"}.get(sheet, sheet)
 
 
-def _drop_from_filed_selection(state: OwnerClubState, *player_ids: str | None) -> None:
+def _drop_from_filed_selection(
+    state: OwnerClubState,
+    *player_ids: str | None,
+    session: Session | None = None,
+) -> None:
     from sqlalchemy.orm.attributes import flag_modified
 
     drop_set = {str(pid).strip() for pid in player_ids if pid and str(pid).strip()}
@@ -4730,6 +4734,18 @@ def _drop_from_filed_selection(state: OwnerClubState, *player_ids: str | None) -
             kept = [item for item in ids if item not in drop_set]
             if kept != ids:
                 updated_sel[key] = kept
+                sel_changed = True
+        for key in ("starting_xi", "bench"):
+            rows = selection.get(key)
+            if not isinstance(rows, list):
+                continue
+            kept_rows = [
+                row
+                for row in rows
+                if not (isinstance(row, dict) and str(row.get("id") or "") in drop_set)
+            ]
+            if len(kept_rows) != len(rows):
+                updated_sel[key] = kept_rows
                 sel_changed = True
         if sel_changed:
             facilities["_last_manager_matchday_selection"] = updated_sel
@@ -4749,10 +4765,25 @@ def _drop_from_filed_selection(state: OwnerClubState, *player_ids: str | None) -
             facilities["_owner_lineup_preference"] = updated_pref
             changed = True
 
-    if not changed:
+    if changed:
+        state.facilities_json = facilities
+        flag_modified(state, "facilities_json")
+    if session is None:
         return
-    state.facilities_json = facilities
-    flag_modified(state, "facilities_json")
+    from app.models.club_match_plan import ClubMatchPlan
+
+    plan = session.scalar(select(ClubMatchPlan).where(ClubMatchPlan.club_id == state.club_id))
+    if plan is None:
+        return
+    starters = [str(item) for item in (plan.starter_player_ids_json or [])]
+    bench = [str(item) for item in (plan.bench_player_ids_json or [])]
+    kept_starters = [item for item in starters if item not in drop_set]
+    kept_bench = [item for item in bench if item not in drop_set]
+    if kept_starters == starters and kept_bench == bench:
+        return
+    plan.starter_player_ids_json = kept_starters
+    plan.bench_player_ids_json = kept_bench
+    session.flush()
 
 
 def _apply_squad_sheet(
@@ -4804,7 +4835,7 @@ def _apply_squad_sheet(
             verified_price_gtex=Decimal("0"),
         )
     if previous == "first_team" and target != "first_team":
-        _drop_from_filed_selection(state, player.id)
+        _drop_from_filed_selection(state, player.id, player.player_ref, session=session)
         session.flush()
     return {"status": "placed", "sheet": target, "player": player_dict(player, session)}
 
@@ -5015,7 +5046,7 @@ def sell_squad_player(
         memo=f"Sold {target.name} to {bidder}",
     )
     target.status = "sold"
-    _drop_from_filed_selection(state, str(target.id), target.player_ref)
+    _drop_from_filed_selection(state, str(target.id), target.player_ref, session=session)
     try:
         from app.owner_console import living_institution
 
@@ -5118,7 +5149,7 @@ def loan_squad_player(
     flag_modified(target, "personality_json")
     target.morale = min(100, int(target.morale or 70) + 8)
     target.minutes = int(target.minutes or 0) + 90
-    _drop_from_filed_selection(state, str(target.id), target.player_ref)
+    _drop_from_filed_selection(state, str(target.id), target.player_ref, session=session)
     _mirror_sheet_membership(session, target, "reserve", user_id)
 
     try:
@@ -5165,7 +5196,7 @@ def release_squad_player(session: Session, user_id: str, club_id: str, player_id
     if _is_goalkeeper(target.position) and sum(1 for p in current if _is_goalkeeper(p.position)) <= 1:
         raise OwnerError("last_goalkeeper", 400, "You cannot release your only goalkeeper.")
 
-    _drop_from_filed_selection(state, str(target.id), target.player_ref)
+    _drop_from_filed_selection(state, str(target.id), target.player_ref, session=session)
     if target.acquired_via in ("market", "share"):
         res = unsign_market_player(session, user_id, club_id, target.id)
         res["status"] = "released"

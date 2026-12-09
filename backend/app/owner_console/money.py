@@ -717,7 +717,7 @@ def internal_transfer(session: Session, user_id: str, player_id: str, to_club: s
     if seller_state is not None:
         from app.owner_console.service import _drop_from_filed_selection
 
-        _drop_from_filed_selection(seller_state, str(player.id))
+        _drop_from_filed_selection(seller_state, str(player.id), player.player_ref, session=session)
     player.club_id = to_club
     player.morale = max(0, player.morale - 5)
     notes = ["Disclosed in both clubs' history."]

@@ -60,6 +60,18 @@ Result: 2 passed in 7.40s.
 
 After reassignment, `club-sold` belongs to `buyer` and the seller's remaining operating club is `seller-other`. A missing operating record does not create one.
 
+## Transfer leaves the seller sheet
+
+Command:
+
+```text
+python -m pytest backend/tests/test_transfer_leaves_seller_sheet.py -q
+```
+
+Result: 1 passed in 6.74s.
+
+After dropping `sold-squad` and `sold-ref`, the lineup read and the stored plan both kept only `stay`. The seller's matchday sheet, bench, and owner preference no longer named the sold player.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.

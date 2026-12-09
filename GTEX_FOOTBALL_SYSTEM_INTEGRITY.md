@@ -29,3 +29,4 @@ Squad, lineup, team sheet, tactics, and match configuration are one chain. This 
 - Player roles and individual instructions are not a full instruction set on the kickoff snapshot. The snapshot stores line roles (`GK`, `DF`, `MF`, `FW`) from the formation, not a richer per-player duty.
 - Competition standings, player ratings, and spectator payloads were not re-played end to end in this session.
 - The lineup GET shows a shorter filed sheet instead of an older eleven. Kicking off a match still requires 11 eligible players in the match factory.
+- A player who leaves the club is removed from the seller's matchday sheet and from `ClubMatchPlan`.

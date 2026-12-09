@@ -2997,6 +2997,16 @@ def execute_authorized_recruitment_signing(
             moved_player = None
 
     if moved_player is not None:
+        seller_state = db.scalar(select(OwnerClubState).where(OwnerClubState.club_id == selling_club_id))
+        if seller_state is not None:
+            from app.owner_console.service import _drop_from_filed_selection
+
+            _drop_from_filed_selection(
+                seller_state,
+                str(moved_player.id),
+                moved_player.player_ref,
+                session=db,
+            )
         moved_player.club_id = state.club_id
         moved_player.status = "active"
         moved_player.acquired_via = "staff_recruitment"

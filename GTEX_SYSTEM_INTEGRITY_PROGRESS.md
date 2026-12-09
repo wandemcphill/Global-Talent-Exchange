@@ -39,6 +39,10 @@ A marketplace contract no longer drops a formation the matchday sheet already fi
 
 `execute_transfer` updates `ClubProfile.owner_user_id` and now also `OwnerClubState.owner_user_id`. The seller's other clubs stay put. A club with no operating record is left alone. Evidence: 2 passed in `backend/tests/test_club_sale_operator_reassignment.py`.
 
+## Transfer and the seller sheet
+
+When a player is sold, loaned, released, or moved by recruitment, the selling club's filed sheet and `ClubMatchPlan` lose both the squad id and the canonical player id. The lineup read then cannot fall back to a plan that still names the departed player. Evidence: 1 passed in `backend/tests/test_transfer_leaves_seller_sheet.py`.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.
