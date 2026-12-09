@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../ui_gtex/theme/gtex_colors.dart';
 import '../models/gtex_admin_command_models.dart';
 import 'gtex_admin_visuals.dart';
 
@@ -40,14 +41,14 @@ class GtexAdminModuleList extends StatelessWidget {
             decoration: BoxDecoration(
               color:
                   isSelected
-                      ? const Color(0xFF142A25)
-                      : const Color(0xFF0E1624),
+                      ? GtexNavyColors.bgOverlay
+                      : GtexNavyColors.bgRaised,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 color:
                     isSelected
-                        ? const Color(0xFF2DFF87).withOpacity(.55)
-                        : Colors.white.withOpacity(.07),
+                        ? GtexNavyColors.gold500.withValues(alpha: .55)
+                        : GtexNavyColors.lineSubtle,
               ),
             ),
             child: Row(

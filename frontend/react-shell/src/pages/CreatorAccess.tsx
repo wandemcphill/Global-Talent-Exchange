@@ -193,23 +193,22 @@ export default function CreatorAccess() {
     <div className="space-y-6 p-4 sm:p-8" data-testid="creator-access-screen">
       <Link
         to="/app"
-        className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white"
+        className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#9BAAC2] hover:text-[#F2F5FA]"
       >
         <ArrowLeft size={14} /> Back to GTEX
       </Link>
 
-      <section className="relative overflow-hidden rounded-3xl border border-pink-400/25 bg-gradient-to-br from-[#241020] via-[#101522] to-[#070B11] p-6 sm:p-9">
+      <section className="rounded-[10px] border border-[#1E3250] bg-[#0F1C30] p-6 sm:p-7">
         <div className="flex items-start gap-4">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-pink-400/10 text-pink-300">
-            <Video size={24} />
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-[10px] border border-[#D4AF37]/35 bg-[#050B14] text-[#D4AF37]">
+            <Video size={22} />
           </span>
           <div>
-            <p className="gx-eyebrow mb-2 text-pink-300">Creator account promotion</p>
-            <h1 className="gx-display text-3xl font-black uppercase text-white sm:text-4xl">
-              Turn your football voice into a platform.
+            <h1 className="gx-h2 text-[#F2F5FA]">
+              Turn Your Football Voice Into a Platform
             </h1>
-            <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">
-              Apply for Creator status with at least <strong>20,000 followers</strong> on TikTok,
+            <p className="mt-2.5 max-w-3xl text-sm leading-6 text-[#9BAAC2]">
+              Apply for Creator status with at least <strong className="text-[#F2F5FA]">20,000 followers</strong> on TikTok,
               Instagram, Twitch, YouTube, or X. All Creator applications undergo manual audience
               review before approval. Government identity documents (BVN/NIN) are never collected
               for Creator verification.
@@ -464,14 +463,14 @@ export default function CreatorAccess() {
               />
             </label>
 
-            <div className="block md:col-span-2 rounded-xl border border-gtex-graphite bg-gtex-slate/70 p-4">
+            <div className="block md:col-span-2 rounded-[10px] border border-[#1E3250] bg-[#050B14] p-4">
               <span className="gx-label block mb-2">Live selfie capture (application camera)</span>
-              <p className="text-xs text-slate-400 mb-3">
+              <p className="text-xs text-[#9BAAC2] mb-3">
                 Capture a live selfie from your device camera to compare against your public creator
                 profile during review.
               </p>
               <div className="flex items-center gap-4">
-                <label className="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-pink-500/40 bg-pink-500/10 px-4 py-2 text-xs font-semibold text-pink-300 hover:bg-pink-500/20">
+                <label className="cursor-pointer inline-flex items-center gap-2 rounded-[10px] border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-4 py-2 text-xs font-semibold text-[#E8C766] hover:bg-[#D4AF37]/20">
                   <Camera size={16} />
                   <span>
                     {uploadingSelfie

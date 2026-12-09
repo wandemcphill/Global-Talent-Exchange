@@ -126,15 +126,15 @@ class GtexMatchTimeline extends StatelessWidget {
   Color _eventAccent(GtexPitchEventType type) {
     switch (type) {
       case GtexPitchEventType.goal:
-        return const Color(0xFF00E87A);
+        return GtexMatchVisualTokens.live;
       case GtexPitchEventType.yellowCard:
-        return const Color(0xFFFFB800);
+        return GtexMatchVisualTokens.gold;
       case GtexPitchEventType.redCard:
       case GtexPitchEventType.foul:
-        return const Color(0xFFFF3D3D);
+        return GtexMatchVisualTokens.liveSignal;
       case GtexPitchEventType.substitution:
       case GtexPitchEventType.tacticalChange:
-        return const Color(0xFF52A8FF);
+        return GtexMatchVisualTokens.blue;
       case GtexPitchEventType.kickoff:
       case GtexPitchEventType.shot:
       case GtexPitchEventType.pass:
@@ -147,15 +147,15 @@ class GtexMatchTimeline extends StatelessWidget {
   Color _eventBackground(GtexPitchEventType type) {
     switch (type) {
       case GtexPitchEventType.goal:
-        return const Color(0xFF00E87A).withOpacity(.09);
+        return GtexMatchVisualTokens.live.withValues(alpha: .09);
       case GtexPitchEventType.yellowCard:
-        return const Color(0xFFFFB800).withOpacity(.09);
+        return GtexMatchVisualTokens.gold.withValues(alpha: .09);
       case GtexPitchEventType.redCard:
       case GtexPitchEventType.foul:
-        return const Color(0xFFFF3D3D).withOpacity(.08);
+        return GtexMatchVisualTokens.liveSignal.withValues(alpha: .08);
       case GtexPitchEventType.substitution:
       case GtexPitchEventType.tacticalChange:
-        return const Color(0xFF52A8FF).withOpacity(.08);
+        return GtexMatchVisualTokens.blue.withValues(alpha: .08);
       case GtexPitchEventType.kickoff:
       case GtexPitchEventType.shot:
       case GtexPitchEventType.pass:

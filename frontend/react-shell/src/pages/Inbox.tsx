@@ -436,20 +436,19 @@ export default function InboxPage() {
   return (
     <div data-testid="inbox-page" className="space-y-6">
       <PageHeader
-        eyebrow="GTEX Unified Club Communications"
         title="Command, Threads & Decisions"
         sub="Persistent communication network connecting Club Owners, First-Team Managers, Executive Staff, and Squad Players with real permissions and actionable decisions."
         action={
           <div className="flex flex-wrap items-center gap-2">
             <Link
               to="/app/governance"
-              className="px-3 py-1.5 rounded-lg border border-white/15 text-xs font-bold text-slate-200"
+              className="rounded-[10px] border border-[#2E4A73] bg-[#162742] px-3 py-1.5 text-xs font-bold text-[#F2F5FA] hover:border-[#D4AF37]/60"
             >
               Authority
             </Link>
             <Link
               to="/app/campus"
-              className="px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold flex items-center gap-1"
+              className="flex items-center gap-1 rounded-[10px] border border-[#22C58B]/35 bg-[#22C58B]/10 px-3 py-1.5 text-xs font-bold text-[#22C58B]"
             >
               <Compass className="w-3.5 h-3.5" /> 3D Campus
             </Link>
@@ -458,7 +457,7 @@ export default function InboxPage() {
               <select
                 value={selectedClubId}
                 onChange={(e) => setSelectedClubId(e.target.value)}
-                className="bg-slate-900 border border-slate-800 text-xs text-white rounded px-2.5 py-1.5 focus:outline-none focus:border-amber-400"
+                className="rounded-[10px] border border-[#1E3250] bg-[#050B14] px-2.5 py-1.5 text-xs text-[#F2F5FA] focus:border-[#D4AF37] focus:outline-none"
               >
                 <option value="all">All Clubs</option>
                 {clubs.map((c) => (
@@ -474,10 +473,10 @@ export default function InboxPage() {
               data-testid="inbox-filter-unread"
               aria-pressed={unreadOnly}
               onClick={() => setUnreadOnly((current) => !current)}
-              className={`flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-semibold border transition-colors ${
+              className={`flex items-center gap-1.5 rounded-[10px] border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                 unreadOnly
-                  ? "bg-amber-500 text-slate-950 border-amber-400"
-                  : "bg-slate-900 text-slate-400 border-slate-800 hover:text-white"
+                  ? "border-[#D4AF37] bg-[#D4AF37] text-[#08111E]"
+                  : "border-[#1E3250] bg-[#050B14] text-[#9BAAC2] hover:text-[#F2F5FA]"
               }`}
             >
               <CheckCheck className="w-3.5 h-3.5" />
@@ -486,16 +485,16 @@ export default function InboxPage() {
 
             {/* Status Toggles (hidden in archive view) */}
             {!isArchiveCategory && (
-              <div className="flex gap-1 bg-slate-900/60 p-1 rounded-lg border border-slate-800">
+              <div className="flex gap-1 rounded-[10px] border border-[#1E3250] bg-[#050B14] p-1">
                 {["open", "resolved", "all"].map((s) => (
                   <button
                     key={s}
                     data-testid={`inbox-filter-${s}`}
                     onClick={() => setStatus(s)}
-                    className={`px-3 py-1 rounded text-xs font-semibold uppercase tracking-wider transition-colors ${
+                    className={`rounded-md px-3 py-1 text-xs font-semibold uppercase tracking-wider transition-colors ${
                       status === s
-                        ? "bg-amber-500 text-slate-950 font-bold shadow"
-                        : "text-slate-400 hover:text-white"
+                        ? "bg-[#D4AF37] font-bold text-[#08111E]"
+                        : "text-[#9BAAC2] hover:text-[#F2F5FA]"
                     }`}
                   >
                     {s}
@@ -508,7 +507,10 @@ export default function InboxPage() {
       />
 
       {/* Scope banner: private club comms are always scoped to exactly one club */}
-      <div data-testid="inbox-scope-banner" className="rounded-xl border border-white/10 bg-slate-900/80 px-4 py-2 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
+      <div
+        data-testid="inbox-scope-banner"
+        className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] px-4 py-2.5 text-xs text-[#9BAAC2]"
+      >
         <span>
           {effectiveClubId
             ? `Scope: ${clubs.find((c: any) => c.club_id === effectiveClubId)?.club_name || "Selected club"} — private to this club's owner.`
@@ -517,17 +519,17 @@ export default function InboxPage() {
         {effectiveClubId && (
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" />
+              <Search className="w-3.5 h-3.5 text-[#6B7E9B] absolute left-2.5 top-2" />
               <input
                 type="search"
                 value={commsSearch}
                 onChange={(e) => setCommsSearch(e.target.value)}
                 placeholder="Search club messages..."
                 aria-label="Search club communications"
-                className="rounded-lg bg-slate-950 border border-white/15 pl-8 pr-3 py-1 text-xs text-white placeholder:text-slate-500"
+                className="rounded-[10px] border border-[#1E3250] bg-[#050B14] py-1 pl-8 pr-3 text-xs text-[#F2F5FA] placeholder:text-[#6B7E9B] focus:border-[#D4AF37] focus:outline-none"
               />
             </div>
-            <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+            <label className="inline-flex items-center gap-1.5 text-[11px] text-[#9BAAC2] cursor-pointer">
               <input
                 type="checkbox"
                 checked={includeArchived}
@@ -591,7 +593,7 @@ export default function InboxPage() {
       )}
 
       {/* 8-Destination Club Communications Navigation Bar */}
-      <div className="flex flex-wrap gap-2 p-2 rounded-2xl bg-slate-950/90 border border-white/10">
+      <div className="flex flex-wrap gap-1.5 rounded-[10px] border border-[#1E3250] bg-[#050B14] p-2">
         {DESTINATIONS.map((d) => {
           const Icon = d.icon;
           const isCurrent = destinationState === d.id;
@@ -607,18 +609,18 @@ export default function InboxPage() {
                   setSelectedCategory("all");
                 }
               }}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition ${
+              className={`flex items-center gap-2 rounded-[10px] border px-3.5 py-2 text-xs font-bold transition-colors ${
                 isCurrent
-                  ? "bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20"
-                  : "bg-slate-900/80 text-slate-300 hover:bg-slate-800 border border-white/5"
+                  ? "border-[#D4AF37] bg-[#D4AF37] text-[#08111E]"
+                  : "border-[#1E3250] bg-[#0F1C30] text-[#9BAAC2] hover:border-[#2E4A73] hover:text-[#F2F5FA]"
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
               <span>{d.label}</span>
               {Boolean(d.badge && d.badge > 0) && (
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
-                    isCurrent ? "bg-slate-950 text-emerald-300" : "bg-amber-500/20 text-amber-300"
+                  className={`gx-mono rounded-full px-1.5 py-0.5 text-[10px] font-black tabular-nums ${
+                    isCurrent ? "bg-[#08111E] text-[#E8C766]" : "bg-[#D4AF37]/15 text-[#E8C766]"
                   }`}
                 >
                   {d.badge}
@@ -703,7 +705,7 @@ export default function InboxPage() {
       {destination === "direct" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Directory of Staff & Players */}
-          <div className="lg:col-span-4 rounded-2xl border border-white/10 bg-slate-900/90 p-4 space-y-4 max-h-[640px] overflow-y-auto">
+          <div className="lg:col-span-4 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] p-4 space-y-4 max-h-[640px] overflow-y-auto">
             <div>
               <input
                 type="search"
@@ -804,7 +806,7 @@ export default function InboxPage() {
           </div>
 
           {/* Right Active Conversation Thread */}
-          <div className="lg:col-span-8 rounded-2xl border border-white/10 bg-slate-900/95 flex flex-col min-h-[640px]">
+          <div className="lg:col-span-8 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] flex flex-col min-h-[640px]">
             <div className="p-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 {currentThread?.portrait_url && (

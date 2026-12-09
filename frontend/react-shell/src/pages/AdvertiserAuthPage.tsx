@@ -86,34 +86,32 @@ export default function AdvertiserAuthPage({
 
   return (
     <div
-      className="min-h-screen bg-[#050811] text-slate-100 flex flex-col justify-between p-4 sm:p-8"
+      className="min-h-screen bg-[#08111E] text-[#F2F5FA] flex flex-col justify-between p-4 sm:p-8"
       data-testid="advertiser-auth-page"
     >
       <div className="mx-auto w-full max-w-6xl flex items-center justify-between">
         <Link
           to="/advertise"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-300 hover:text-white"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[#9BAAC2] hover:text-[#F2F5FA]"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to GTEX Commercial Network
         </Link>
-        <div className="text-xs font-bold uppercase tracking-widest text-emerald-400">
-          Dedicated Commercial Portal • NGN (₦)
+        <div className="gx-mono text-xs font-semibold text-[#E8C766]">
+          Dedicated Commercial Portal · NGN (₦)
         </div>
       </div>
 
-      <div className="mx-auto my-8 w-full max-w-xl rounded-3xl border border-white/10 bg-slate-900/80 p-6 sm:p-10 shadow-2xl">
+      <div className="mx-auto my-8 w-full max-w-xl rounded-[10px] border border-[#1E3250] bg-[#0F1C30] p-6 sm:p-10">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 font-black text-slate-950">
+          <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#D4AF37] font-black text-[#08111E]">
             GTEX
           </div>
           <div>
-            <div className="text-xs font-bold uppercase tracking-widest text-emerald-400">
-              GTEX COMMERCIAL NETWORK
-            </div>
-            <h1 className="text-2xl font-bold text-white">
+            <h1 className="gx-h2 text-[#F2F5FA]">
               {isRegister ? "Register Advertiser Workspace" : "Advertiser Sign In"}
             </h1>
+            <p className="text-xs font-medium text-[#9BAAC2]">GTEX Commercial Network</p>
           </div>
         </div>
 

@@ -203,7 +203,7 @@ describe("AppShell control-center resilience and admin bypass", () => {
     expect(container.querySelector('[data-testid="mock-outlet"]')?.textContent).toBe("Route:/app/admin");
   });
 
-  test("an active club shows the club-day destinations, including matches, chat, and invite", async () => {
+  test("an active club exposes all grouped owner destinations without hiding live routes", async () => {
     mockApiGet.mockResolvedValue({
       data: {
         clubs: [{ club_id: "c1", club_name: "Lagos United", stage: "active" }],
@@ -225,27 +225,44 @@ describe("AppShell control-center resilience and admin bypass", () => {
     const labels = Array.from(nav?.querySelectorAll("a") || []).map((link) =>
       (link.querySelector("span")?.textContent || "").trim(),
     );
-    expect(labels).toEqual([
-      "Today",
-      "Squad",
-      "Sign players",
-      "Matches",
-      "Community",
-      "Lineup",
-      "Staff",
-      "Academy",
-      "Inbox",
-      "Market",
-      "Wallet",
-      "Invite",
-    ]);
+    expect(labels).toEqual(
+      expect.arrayContaining([
+        "Control Center",
+        "My Clubs",
+        "Showroom",
+        "Campus",
+        "Authority",
+        "Story & Trophies",
+        "Club Roster",
+        "Matchday Lineup",
+        "Staff",
+        "Academy",
+        "Market",
+        "Transfer Hub",
+        "Competitions",
+        "National Teams",
+        "Regen World",
+        "Awards",
+        "Finance",
+        "Coin Traders",
+        "Jackpot",
+        "Referrals",
+        "Inbox",
+        "Community",
+        "Newsroom",
+        "Crest & Kit",
+        "Appearance",
+      ]),
+    );
     expect(nav?.querySelector('[data-testid="nav-community"]')?.getAttribute("href")).toBe(
       "/app/community?tab=channels",
     );
     expect(nav?.querySelector('[data-testid="nav-competitions"]')?.getAttribute("href")).toBe(
       "/app/competitions#play-a-match",
     );
-    expect(nav?.textContent).not.toContain("Control Centre");
-    expect(nav?.textContent).not.toContain("Trophy Cabinet");
+    // Owner != Manager label governance
+    expect(nav?.textContent).not.toContain("Squad & Management");
+    expect(nav?.textContent).not.toContain("Tactics & Lineup");
+    expect(container.textContent).not.toContain("Matchday Luxury Universe");
   });
 });

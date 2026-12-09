@@ -13,13 +13,13 @@ export const ClubOwnershipSection: React.FC = () => {
   const currentAsset: ShowroomAssetItem = kShowroomAssets[selectedAssetIndex];
 
   return (
-    <section id="ownership" className="border-b border-[#22385A] bg-[#0B1626] py-20 sm:py-28">
+    <section id="ownership" className="border-b border-[#1E3250] bg-[#08111E] py-20 sm:py-28">
       <div className="mx-auto max-w-[1440px] px-6 sm:px-12">
         {/* Section Masthead */}
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8">
           <div className="max-w-3xl">
             <div className="flex items-center gap-2.5">
-              <span className="h-2 w-2 rounded-full bg-[#D4AF37] shadow-[0_0_8px_#D4AF37]"></span>
+              <span className="h-2 w-2 rounded-full bg-[#D4AF37]"></span>
               <p className="font-['Barlow_Condensed'] text-xs font-bold uppercase tracking-[0.2em] text-[#D4AF37]">
                 Club Ownership & Simulation Life
               </p>
@@ -35,7 +35,7 @@ export const ClubOwnershipSection: React.FC = () => {
           </div>
 
           {/* Portfolio Limit Badge */}
-          <div className="flex flex-col rounded-xl border border-[#D4AF37]/40 bg-[#13233A] p-4 lg:min-w-[240px]">
+          <div className="flex flex-col rounded-xl border border-[#D4AF37]/40 bg-[#0F1C30] p-4 lg:min-w-[240px]">
             <span className="font-['Barlow_Condensed'] text-[11px] font-extrabold uppercase tracking-wider text-[#D4AF37]">
               PORTFOLIO LIMIT
             </span>
@@ -57,8 +57,8 @@ export const ClubOwnershipSection: React.FC = () => {
                   onClick={() => setSelectedStageIndex(idx)}
                   className={`flex flex-col items-start rounded-xl border p-4 text-left transition-all duration-200 ${
                     isSelected
-                      ? "bg-[#1A2E4A] shadow-[0_4px_20px_rgba(0,0,0,0.4)]"
-                      : "border-[#22385A] bg-[#13233A] hover:border-[#2F4C75]"
+                      ? "bg-[#162742]"
+                      : "border-[#1E3250] bg-[#0F1C30] hover:border-[#2F4C75]"
                   }`}
                   style={{
                     borderColor: isSelected ? stage.badgeColor : undefined,
@@ -89,7 +89,7 @@ export const ClubOwnershipSection: React.FC = () => {
 
         {/* Active Stage Detail Card */}
         <div
-          className="mt-6 rounded-2xl border bg-[#13233A] p-6 sm:p-8"
+          className="mt-6 rounded-2xl border bg-[#0F1C30] p-6 sm:p-8"
           style={{ borderColor: `${currentStage.badgeColor}80` }}
         >
           <div className="flex flex-wrap items-center gap-3">
@@ -110,7 +110,7 @@ export const ClubOwnershipSection: React.FC = () => {
 
           <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
             {/* Facilities */}
-            <div className="rounded-xl border border-[#22385A] bg-[#0B1626]/60 p-4">
+            <div className="rounded-xl border border-[#1E3250] bg-[#08111E]/60 p-4">
               <div className="flex items-center gap-2 text-[#9AA7BD]">
                 <Building2 size={16} />
                 <span className="font-['Barlow_Condensed'] text-xs font-bold uppercase tracking-wider">
@@ -126,7 +126,7 @@ export const ClubOwnershipSection: React.FC = () => {
             </div>
 
             {/* Television Distribution */}
-            <div className="rounded-xl border border-[#22385A] bg-[#0B1626]/60 p-4">
+            <div className="rounded-xl border border-[#1E3250] bg-[#08111E]/60 p-4">
               <div className="flex items-center gap-2 text-[#36E38A]">
                 <Tv size={16} />
                 <span className="font-['Barlow_Condensed'] text-xs font-bold uppercase tracking-wider">
@@ -142,7 +142,7 @@ export const ClubOwnershipSection: React.FC = () => {
             </div>
 
             {/* Fleet & Luxury */}
-            <div className="rounded-xl border border-[#22385A] bg-[#0B1626]/60 p-4">
+            <div className="rounded-xl border border-[#1E3250] bg-[#08111E]/60 p-4">
               <div className="flex items-center gap-2 text-[#D4AF37]">
                 <Plane size={16} />
                 <span className="font-['Barlow_Condensed'] text-xs font-bold uppercase tracking-wider">
@@ -161,7 +161,7 @@ export const ClubOwnershipSection: React.FC = () => {
 
         {/* Luxury Showroom Showcase */}
         <div className="mt-14">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#22385A] pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#1E3250] pb-4">
             <div className="flex items-center gap-2">
               <Diamond size={20} className="text-[#D4AF37]" />
               <h3 className="font-['Barlow_Condensed'] text-base font-extrabold uppercase tracking-widest text-[#D4AF37]">
@@ -200,8 +200,8 @@ export const ClubOwnershipSection: React.FC = () => {
                       onClick={() => setSelectedAssetIndex(idx)}
                       className={`group overflow-hidden rounded-xl border text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
                         isSelected
-                          ? "border-[#D4AF37] bg-[#D4AF37]/10 shadow-[0_0_18px_rgba(212,175,55,0.12)]"
-                          : "border-[#22385A] bg-[#13233A] hover:border-[#D4AF37]/60"
+                          ? "border-[#D4AF37] bg-[#D4AF37]/10"
+                          : "border-[#1E3250] bg-[#0F1C30] hover:border-[#D4AF37]/60"
                       }`}
                     >
                       <div className="relative flex h-28 items-center justify-center overflow-hidden bg-[#081120] p-2">
@@ -234,7 +234,7 @@ export const ClubOwnershipSection: React.FC = () => {
                 })}
               </div>
 
-              <div className="mt-5 border-t border-[#22385A] pt-4">
+              <div className="mt-5 border-t border-[#1E3250] pt-4">
                 <div className="font-['Barlow_Condensed'] text-xs font-extrabold uppercase tracking-[0.16em] text-[#9AA7BD]">
                   Club infrastructure
                 </div>
@@ -251,7 +251,7 @@ export const ClubOwnershipSection: React.FC = () => {
                         className={`rounded-lg border px-3 py-2 text-left text-xs font-bold transition-colors ${
                           isSelected
                             ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#E8C766]"
-                            : "border-[#22385A] bg-[#13233A] text-[#9AA7BD] hover:border-[#2F4C75]"
+                            : "border-[#1E3250] bg-[#0F1C30] text-[#9AA7BD] hover:border-[#2F4C75]"
                         }`}
                       >
                         {asset.category}: {asset.name}
@@ -265,14 +265,14 @@ export const ClubOwnershipSection: React.FC = () => {
             {/* Featured Asset Showcase */}
             <div className="mt-8 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
               <div
-                className={`relative overflow-hidden rounded-xl border bg-[#0B1626] lg:col-span-6 ${
+                className={`relative overflow-hidden rounded-xl border bg-[#08111E] lg:col-span-6 ${
                   currentAsset.imageFile.includes("sovereign_900x_jet")
-                    ? "border-[#D4AF37]/70 shadow-[0_0_24px_rgba(212,175,55,0.12)]"
-                    : "border-[#22385A]"
+                    ? "border-[#D4AF37]/70"
+                    : "border-[#1E3250]"
                 }`}
               >
                 {currentAsset.imageFile.includes("sovereign_900x_jet") && (
-                  <span className="absolute left-3 top-3 z-10 rounded border border-[#D4AF37]/60 bg-[#0B1626]/80 px-2.5 py-1 font-['Barlow_Condensed'] text-[11px] font-extrabold uppercase tracking-[0.15em] text-[#D4AF37] backdrop-blur-sm">
+                  <span className="absolute left-3 top-3 z-10 rounded border border-[#D4AF37]/60 bg-[#050B14] px-2.5 py-1 font-['Barlow_Condensed'] text-[11px] font-extrabold uppercase tracking-[0.15em] text-[#D4AF37]">
                     GTEX AVIATION / OWNER ASSET
                   </span>
                 )}
@@ -288,7 +288,7 @@ export const ClubOwnershipSection: React.FC = () => {
                   <span className="rounded bg-[#D4AF37]/15 px-2.5 py-1 font-['Barlow_Condensed'] text-xs font-bold uppercase text-[#D4AF37] border border-[#D4AF37]/30">
                     {currentAsset.tag}
                   </span>
-                  <span className="rounded bg-[#13233A] px-2.5 py-1 text-xs text-[#9AA7BD]">
+                  <span className="rounded bg-[#0F1C30] px-2.5 py-1 text-xs text-[#9AA7BD]">
                     {currentAsset.category}
                   </span>
                 </div>
@@ -304,7 +304,7 @@ export const ClubOwnershipSection: React.FC = () => {
                   {currentAsset.description}
                 </p>
 
-                <div className="mt-6 grid grid-cols-2 gap-4 rounded-xl border border-[#22385A] bg-[#13233A] p-4">
+                <div className="mt-6 grid grid-cols-2 gap-4 rounded-xl border border-[#1E3250] bg-[#0F1C30] p-4">
                   <div>
                     <span className="text-[10px] uppercase tracking-wider text-[#6B7A93]">
                       ASSET ACQUISITION

@@ -5,14 +5,14 @@ export const HowItWorksSection: React.FC = () => {
   const ledgers = [
     {
       title: "Sporting Operations",
-      subtitle: "GTC & FNC Ledgers",
+      subtitle: "GTX & FAN Ledgers",
       description:
-        "Powering on-pitch sporting operations. GTC credits fund player contracts, youth scouting, and transfer fees. FNC coins power matchday fan engagement.",
+        "Powering on-pitch sporting operations. GTX credits fund player contracts, youth scouting, and transfer fees. FAN coins power matchday fan engagement.",
       badge: "SPORTING LEDGER",
       badgeColor: "#38BDF8",
       points: [
-        "GTC Credits for player market trading",
-        "FNC Fan Coins for matchday votes",
+        "GTX Credits for player market trading",
+        "FAN Fan Coins for matchday votes",
         "In-game simulation assets",
       ],
     },
@@ -45,12 +45,12 @@ export const HowItWorksSection: React.FC = () => {
   ];
 
   return (
-    <section className="border-b border-[#22385A] bg-[#0B1626] py-20 sm:py-28">
+    <section className="border-b border-[#1E3250] bg-[#08111E] py-20 sm:py-28">
       <div className="mx-auto max-w-[1440px] px-6 sm:px-12">
         {/* Section Masthead */}
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="h-2 w-2 rounded-full bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]"></span>
+            <span className="h-2 w-2 rounded-full bg-[#4E8DF5]"></span>
             <p className="font-['Barlow_Condensed'] text-xs font-bold uppercase tracking-[0.2em] text-[#38BDF8]">
               Platform Architecture & Mechanics
             </p>
@@ -68,7 +68,7 @@ export const HowItWorksSection: React.FC = () => {
           {ledgers.map((l) => (
             <div
               key={l.badge}
-              className="flex flex-col justify-between rounded-2xl border border-[#22385A] bg-[#13233A] p-6 sm:p-8"
+              className="flex flex-col justify-between rounded-2xl border border-[#1E3250] bg-[#0F1C30] p-6 sm:p-8"
             >
               <div>
                 <span
@@ -97,7 +97,7 @@ export const HowItWorksSection: React.FC = () => {
                 </p>
               </div>
 
-              <div className="mt-6 space-y-2 border-t border-[#22385A] pt-4 text-xs text-[#9AA7BD]">
+              <div className="mt-6 space-y-2 border-t border-[#1E3250] pt-4 text-xs text-[#9AA7BD]">
                 {l.points.map((pt, i) => (
                   <div key={i} className="flex items-center gap-2">
                     <CheckCircle2 size={13} style={{ color: l.badgeColor }} />

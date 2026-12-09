@@ -409,10 +409,10 @@ export function TransferHub() {
   return (
     <div className="space-y-5 p-3 sm:p-5 lg:p-6 overflow-x-hidden min-w-0" data-testid="transfer-hub-screen">
       {/* Transfer Command Header */}
-      <section className="rounded-lg border border-[#162638] bg-[#07111c] p-4 sm:p-5">
+      <section className="rounded-lg border border-[#1E3250] bg-[#0F1C30] p-4 sm:p-5">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-1.5 rounded border border-[#34d399]/30 bg-[#050c15] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#34d399]">
+            <div className="inline-flex items-center gap-1.5 rounded border border-[#22C58B]/30 bg-[#050B14] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#22C58B]">
               <ArrowLeftRight size={11} /> SPORTING TRANSFERS WORKSPACE
             </div>
             <h1 className="gx-display mt-2 text-2xl sm:text-3xl font-black uppercase tracking-tight text-white leading-tight">
@@ -424,16 +424,16 @@ export function TransferHub() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs w-full lg:w-auto">
-            <div className="flex-1 sm:flex-none rounded-md border border-[#162638] bg-[#050c15] px-3 py-2 min-w-[130px]">
+            <div className="flex-1 sm:flex-none rounded-md border border-[#1E3250] bg-[#050B14] px-3 py-2 min-w-[130px]">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Transfer Budget</p>
-              <p className="gx-mono tabular-nums text-base font-bold text-[#34d399]">
-                {activeClub?.transfer_budget != null ? fmt(activeClub.transfer_budget) : "—"} <span className="text-[10px] text-[#34d399]/80">GTX</span>
+              <p className="gx-mono tabular-nums text-base font-bold text-[#22C58B]">
+                {activeClub?.transfer_budget != null ? fmt(activeClub.transfer_budget) : "—"} <span className="text-[10px] text-[#22C58B]/80">GTX</span>
               </p>
             </div>
-            <div className="flex-1 sm:flex-none rounded-md border border-[#162638] bg-[#050c15] px-3 py-2 min-w-[130px]">
+            <div className="flex-1 sm:flex-none rounded-md border border-[#1E3250] bg-[#050B14] px-3 py-2 min-w-[130px]">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Wage Room</p>
-              <p className="gx-mono tabular-nums text-base font-bold text-[#d4a24c]">
-                {activeClub?.wage_budget != null ? coinWithNaira(activeClub.wage_budget, "FAN") : "—"} <span className="text-[10px] text-[#d4a24c]/80">/w</span>
+              <p className="gx-mono tabular-nums text-base font-bold text-[#E8C766]">
+                {activeClub?.wage_budget != null ? coinWithNaira(activeClub.wage_budget, "FAN") : "—"} <span className="text-[10px] text-[#E8C766]/80">/w</span>
               </p>
             </div>
             <button
@@ -457,30 +457,30 @@ export function TransferHub() {
 
         {/* Transfer Drama, Super-Agent Rumors & Coach Demands Strip */}
         <div
-          className="mt-4 grid gap-3 md:grid-cols-3 rounded-md border border-[#162638] bg-[#050c15] p-3 text-xs"
+          className="mt-4 grid gap-3 md:grid-cols-3 rounded-md border border-[#1E3250] bg-[#050B14] p-3 text-xs"
           data-testid="transfer-drama-strip"
         >
           <div className="flex items-start gap-2.5 min-w-0">
-            <Flame size={15} className="text-[#d4a24c] shrink-0 mt-0.5" />
+            <Flame size={15} className="text-[#D4AF37] shrink-0 mt-0.5" />
             <div className="min-w-0">
-              <p className="font-bold uppercase tracking-wider text-[#d4a24c] text-[10px]">Window Drama & Rumor Mill</p>
+              <p className="font-bold uppercase tracking-wider text-[#D4AF37] text-[10px]">Window Drama & Rumor Mill</p>
               <p className="text-slate-300 mt-0.5 leading-relaxed">
                 Super-agent <b className="text-white">Mino Sterling</b> is briefing media that rival clubs are preparing late release-clause raids before the deadline.
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5 min-w-0 md:border-l md:border-[#162638] md:pl-3">
-            <Megaphone size={15} className="text-[#34d399] shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2.5 min-w-0 md:border-l md:border-[#1E3250] md:pl-3">
+            <Megaphone size={15} className="text-[#22C58B] shrink-0 mt-0.5" />
             <div className="min-w-0">
-              <p className="font-bold uppercase tracking-wider text-[#34d399] text-[10px]">Manager Priority Target</p>
+              <p className="font-bold uppercase tracking-wider text-[#22C58B] text-[10px]">Manager Priority Target</p>
               <p className="text-slate-300 mt-0.5 leading-relaxed">
                 First-Team Manager requests a high-pressing spine signing to maintain dressing-room ambition.
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center md:justify-end gap-2 md:border-l md:border-[#162638] md:pl-3">
+          <div className="flex flex-wrap items-center md:justify-end gap-2 md:border-l md:border-[#1E3250] md:pl-3">
             <button
               type="button"
               onClick={() => handleSyncTeamDynamics("ST")}
@@ -503,7 +503,7 @@ export function TransferHub() {
         {/* Active Journey Filter Pill (carried canonical ID) */}
         {targetPlayerId && (
           <div
-            className="mt-3 inline-flex items-center gap-2 rounded-md border border-[#d4a24c]/40 bg-[#050c15] px-3 py-1.5 text-xs text-[#d4a24c]"
+            className="mt-3 inline-flex items-center gap-2 rounded-md border border-[#D4AF37]/40 bg-[#050B14] px-3 py-1.5 text-xs text-[#D4AF37]"
             data-testid="target-player-filter-banner"
           >
             <span>
@@ -523,7 +523,7 @@ export function TransferHub() {
 
       {/* Five Lanes Segmented Workspace Navigation */}
       <nav
-        className="rounded-lg border border-[#162638] bg-[#050c15] p-1 flex flex-wrap gap-1"
+        className="rounded-lg border border-[#1E3250] bg-[#050B14] p-1 flex flex-wrap gap-1"
         data-testid="transfer-hub-lanes"
       >
         {[
@@ -543,16 +543,16 @@ export function TransferHub() {
               data-testid={`lane-${item.id}`}
               className={`flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition-colors ${
                 active
-                  ? "bg-[#07111c] text-[#34d399] border border-[#34d399]/40"
-                  : "border border-transparent text-slate-400 hover:bg-[#07111c]/70 hover:text-slate-200"
+                  ? "bg-[#0F1C30] text-[#22C58B] border border-[#22C58B]/40"
+                  : "border border-transparent text-slate-400 hover:bg-[#0F1C30]/70 hover:text-slate-200"
               }`}
             >
-              <Icon size={14} className={active ? "text-[#34d399]" : "text-slate-500"} />
+              <Icon size={14} className={active ? "text-[#22C58B]" : "text-slate-500"} />
               {item.label}
               {item.count != null && item.count > 0 && (
                 <span
                   className={`gx-mono tabular-nums rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                    active ? "bg-[#34d399]/15 text-[#34d399]" : "bg-[#162638] text-slate-300"
+                    active ? "bg-[#22C58B]/15 text-[#22C58B]" : "bg-[#1E3250] text-slate-300"
                   }`}
                 >
                   {item.count}
@@ -567,7 +567,7 @@ export function TransferHub() {
       {lane === "listings" && (
         <div className="space-y-4 min-w-0" data-testid="lane-listings-view">
           {/* Filters Bar */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 bg-[#07111c] p-3 rounded-lg border border-[#162638]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 bg-[#0F1C30] p-3 rounded-lg border border-[#1E3250]">
             <div className="relative sm:col-span-2">
               <Search className="absolute left-3 top-3 size-4 text-slate-500" />
               <input
@@ -601,14 +601,14 @@ export function TransferHub() {
           {loadingListings ? (
             <Loading label="Querying transfer market listings..." />
           ) : listingsError ? (
-            <div className="rounded-lg border border-rose-500/30 bg-[#07111c] p-5 text-center">
+            <div className="rounded-lg border border-rose-500/30 bg-[#0F1C30] p-5 text-center">
               <p className="gx-display text-lg font-bold uppercase text-white">Market listings unavailable</p>
               <p className="text-sm text-slate-300 mt-1">{errMsg(listingsError)}</p>
               <button type="button" onClick={() => refetchListings()} className="gx-btn gx-btn-secondary mt-3 text-xs">Retry</button>
             </div>
           ) : filteredListings.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-[#162638] bg-[#07111c] p-8 text-center">
-              <ArrowLeftRight className="mx-auto size-9 text-[#34d399]/60 mb-2.5" />
+            <div className="rounded-lg border border-dashed border-[#1E3250] bg-[#0F1C30] p-8 text-center">
+              <ArrowLeftRight className="mx-auto size-9 text-[#22C58B]/60 mb-2.5" />
               <p className="gx-display text-lg font-bold uppercase text-white">No active transfer listings</p>
               <p className="text-sm text-slate-400 mt-1">
                 {targetPlayerId
@@ -633,7 +633,7 @@ export function TransferHub() {
                 const rating = p.gsi_rating == null && p.rating == null ? null : Number(p.gsi_rating || p.rating);
                 const tier = rating == null ? "standard" : rating >= 85 ? "legendary" : rating >= 75 ? "elite" : "standard";
                 const tierNorm = String(p.real_player_tier || "").toLowerCase();
-                const isLegend = tierNorm === "legend" || tierNorm === "icon";
+                const isLegend = tierNorm === "legend";
 
                 return (
                   <div key={listing.id} className="flex flex-col w-full max-w-[310px] items-center min-w-0">
@@ -695,7 +695,7 @@ export function TransferHub() {
         <div className="space-y-4 min-w-0" data-testid="lane-offers-view">
           {activeClub?.club_id && (
             <form
-              className="flex flex-wrap items-end gap-2.5 rounded-lg border border-[#162638] bg-[#07111c] p-3.5"
+              className="flex flex-wrap items-end gap-2.5 rounded-lg border border-[#1E3250] bg-[#0F1C30] p-3.5"
               onSubmit={(event) => {
                 event.preventDefault();
                 void handleListPlayer();
@@ -741,20 +741,20 @@ export function TransferHub() {
           {loadingOffers ? (
             <Loading label="Gathering offer transactions..." />
           ) : !activeClub?.club_id ? (
-            <div className="rounded-lg border border-dashed border-[#162638] bg-[#07111c] p-8 text-center">
-              <Handshake className="mx-auto size-9 text-[#34d399]/60 mb-2.5" />
+            <div className="rounded-lg border border-dashed border-[#1E3250] bg-[#0F1C30] p-8 text-center">
+              <Handshake className="mx-auto size-9 text-[#22C58B]/60 mb-2.5" />
               <p className="gx-display text-lg font-bold uppercase text-white">Choose an active club</p>
-              <p className="text-sm text-slate-400 mt-1">Offers are scoped to a club you are authorized to manage.</p>
+              <p className="text-sm text-slate-400 mt-1">Offers are scoped to a club you are authorized to operate.</p>
             </div>
           ) : offersError ? (
-            <div className="rounded-lg border border-rose-500/30 bg-[#07111c] p-5 text-center">
+            <div className="rounded-lg border border-rose-500/30 bg-[#0F1C30] p-5 text-center">
               <p className="gx-display text-lg font-bold uppercase text-white">Transfer offers unavailable</p>
               <p className="text-sm text-slate-300 mt-1">{errMsg(offersError)}</p>
               <button type="button" onClick={() => refetchOffers()} className="gx-btn gx-btn-secondary mt-3 text-xs">Retry</button>
             </div>
           ) : filteredOffers.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-[#162638] bg-[#07111c] p-8 text-center">
-              <Handshake className="mx-auto size-9 text-[#34d399]/60 mb-2.5" />
+            <div className="rounded-lg border border-dashed border-[#1E3250] bg-[#0F1C30] p-8 text-center">
+              <Handshake className="mx-auto size-9 text-[#22C58B]/60 mb-2.5" />
               <p className="gx-display text-lg font-bold uppercase text-white">No open transfer offers</p>
               <p className="text-sm text-slate-400 mt-1">
                 Browse listings to make an offer, or list squad players to invite bids.
@@ -776,15 +776,15 @@ export function TransferHub() {
                 return (
                   <div
                     key={offer.id}
-                    className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-lg border border-[#162638] bg-[#07111c] p-3.5"
+                    className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-lg border border-[#1E3250] bg-[#0F1C30] p-3.5"
                     data-testid={`transfer-offer-row-${offer.id}`}
                   >
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className={`rounded px-2 py-0.5 text-[10px] font-bold uppercase ${
                           isIncoming
-                            ? "border border-[#d4a24c]/30 bg-[#050c15] text-[#d4a24c]"
-                            : "border border-[#34d399]/30 bg-[#050c15] text-[#34d399]"
+                            ? "border border-[#D4AF37]/30 bg-[#050B14] text-[#D4AF37]"
+                            : "border border-[#22C58B]/30 bg-[#050B14] text-[#22C58B]"
                         }`}>
                           {isIncoming ? "Incoming Offer" : "Outgoing Offer"}
                         </span>
@@ -797,7 +797,7 @@ export function TransferHub() {
                         {offerPlayerName}
                       </h4>
                       <p className="text-xs text-slate-300">
-                        Offered: <b className="text-[#d4a24c] gx-mono tabular-nums">{coinWithNaira(offer.cash_amount, "GTEX")}</b> · Proposed Wage:{" "}
+                        Offered: <b className="text-[#D4AF37] gx-mono tabular-nums">{coinWithNaira(offer.cash_amount, "GTEX")}</b> · Proposed Wage:{" "}
                         <b className="text-white gx-mono tabular-nums">
                           {offer.conditional_terms?.proposed_weekly_wage != null
                             ? `${coinWithNaira(offer.conditional_terms.proposed_weekly_wage, "FAN")}/w`
@@ -859,7 +859,7 @@ export function TransferHub() {
                       )}
 
                       <span className="gx-mono text-xs font-bold uppercase">
-                        Status: <b className={offerStatusView.tone === "emerald" ? "text-[#34d399]" : offerStatusView.tone === "red" ? "text-rose-400" : "text-white"}>{offerStatusView.label}</b>
+                        Status: <b className={offerStatusView.tone === "emerald" ? "text-[#22C58B]" : offerStatusView.tone === "red" ? "text-rose-400" : "text-white"}>{offerStatusView.label}</b>
                       </span>
                     </div>
                   </div>
@@ -876,13 +876,13 @@ export function TransferHub() {
           {loadingNegotiations ? (
             <Loading label="Loading persisted transfer negotiations..." />
           ) : !activeClub?.club_id ? (
-            <div className="rounded-lg border border-dashed border-[#162638] bg-[#07111c] p-8 text-center">
-              <MessageSquare className="mx-auto size-9 text-[#34d399]/60 mb-2.5" />
+            <div className="rounded-lg border border-dashed border-[#1E3250] bg-[#0F1C30] p-8 text-center">
+              <MessageSquare className="mx-auto size-9 text-[#22C58B]/60 mb-2.5" />
               <p className="gx-display text-lg font-bold uppercase text-white">Choose an active club</p>
-              <p className="text-sm text-slate-400 mt-1">Negotiations are scoped to a club you are authorized to manage.</p>
+              <p className="text-sm text-slate-400 mt-1">Negotiations are scoped to a club you are authorized to operate.</p>
             </div>
           ) : negotiationsError ? (
-            <div className="rounded-lg border border-rose-500/30 bg-[#07111c] p-5 text-center">
+            <div className="rounded-lg border border-rose-500/30 bg-[#0F1C30] p-5 text-center">
               <p className="gx-display text-lg font-bold uppercase text-white">Negotiations unavailable</p>
               <p className="text-sm text-slate-300 mt-1">{errMsg(negotiationsError)}</p>
               <button
@@ -894,8 +894,8 @@ export function TransferHub() {
               </button>
             </div>
           ) : filteredNegotiations.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-[#162638] bg-[#07111c] p-8 text-center">
-              <MessageSquare className="mx-auto size-9 text-[#34d399]/60 mb-2.5" />
+            <div className="rounded-lg border border-dashed border-[#1E3250] bg-[#0F1C30] p-8 text-center">
+              <MessageSquare className="mx-auto size-9 text-[#22C58B]/60 mb-2.5" />
               <p className="gx-display text-lg font-bold uppercase text-white">No accessible active negotiations</p>
               <p className="text-sm text-slate-400 mt-1">
                 {targetPlayerId
@@ -916,21 +916,21 @@ export function TransferHub() {
                 return (
                   <div
                     key={negotiation.id}
-                    className="rounded-lg border border-[#162638] bg-[#07111c] p-4 space-y-3.5"
+                    className="rounded-lg border border-[#1E3250] bg-[#0F1C30] p-4 space-y-3.5"
                     data-testid={`negotiation-card-${negotiation.id}`}
                   >
                     {/* Header */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#162638] pb-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E3250] pb-2.5">
                       <div className="flex items-center gap-2">
                         <span
                           className={`rounded px-2 py-0.5 text-[10px] font-bold uppercase ${
                             statusView.tone === "emerald"
-                              ? "border border-[#34d399]/30 bg-[#050c15] text-[#34d399]"
+                              ? "border border-[#22C58B]/30 bg-[#050B14] text-[#22C58B]"
                               : statusView.tone === "cyan"
-                              ? "border border-cyan-500/30 bg-[#050c15] text-cyan-300"
+                              ? "border border-cyan-500/30 bg-[#050B14] text-cyan-300"
                               : statusView.tone === "red"
-                              ? "border border-rose-500/30 bg-[#050c15] text-rose-300"
-                              : "border border-[#d4a24c]/30 bg-[#050c15] text-[#d4a24c]"
+                              ? "border border-rose-500/30 bg-[#050B14] text-rose-300"
+                              : "border border-[#D4AF37]/30 bg-[#050B14] text-[#D4AF37]"
                           }`}
                         >
                           {statusView.label}
@@ -959,16 +959,16 @@ export function TransferHub() {
                     {/* DECISION LOOP BREAKDOWN: Player, Coach, Agent */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1">
                       {/* Player Decision */}
-                      <div className="rounded-md border border-[#162638] bg-[#050c15] p-3 space-y-1.5">
+                      <div className="rounded-md border border-[#1E3250] bg-[#050B14] p-3 space-y-1.5">
                         <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Player Decision</p>
                         {negotiation.player_decision ? (
                           <>
                             <div className="flex items-center justify-between">
                               <span className="text-xs font-bold text-white capitalize">{negotiation.player_decision.interest_level || "Neutral"}</span>
-                              <span className="gx-mono tabular-nums text-xs font-semibold text-[#34d399]">{negotiation.player_decision.decision_score?.toFixed(0)}/100</span>
+                              <span className="gx-mono tabular-nums text-xs font-semibold text-[#22C58B]">{negotiation.player_decision.decision_score?.toFixed(0)}/100</span>
                             </div>
                             {negotiation.player_decision.concerns?.length > 0 && (
-                              <p className="text-[11px] text-[#d4a24c]">
+                              <p className="text-[11px] text-[#D4AF37]">
                                 Concerns: {negotiation.player_decision.concerns.join(", ")}
                               </p>
                             )}
@@ -979,13 +979,13 @@ export function TransferHub() {
                       </div>
 
                       {/* Coach Opinion */}
-                      <div className="rounded-md border border-[#162638] bg-[#050c15] p-3 space-y-1.5">
+                      <div className="rounded-md border border-[#1E3250] bg-[#050B14] p-3 space-y-1.5">
                         <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Coach Tactical Opinion</p>
                         {negotiation.coach_opinion ? (
                           <>
                             <span className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
                               negotiation.coach_opinion.stance === "approve"
-                                ? "bg-[#34d399]/15 text-[#34d399]"
+                                ? "bg-[#22C58B]/15 text-[#22C58B]"
                                 : negotiation.coach_opinion.stance === "reject"
                                 ? "bg-rose-950 text-rose-300"
                                 : "bg-slate-800 text-slate-300"
@@ -1000,13 +1000,13 @@ export function TransferHub() {
                       </div>
 
                       {/* Agent Negotiation */}
-                      <div className="rounded-md border border-[#162638] bg-[#050c15] p-3 space-y-1.5">
+                      <div className="rounded-md border border-[#1E3250] bg-[#050B14] p-3 space-y-1.5">
                         <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Agent Clause Demands</p>
                         {negotiation.agent_negotiation ? (
                           <>
                             <span className="text-xs font-bold text-white uppercase">{negotiation.agent_negotiation.action}</span>
                             {negotiation.agent_negotiation.demands?.length > 0 ? (
-                              <p className="text-[11px] text-[#d4a24c]">
+                              <p className="text-[11px] text-[#D4AF37]">
                                 Demands: {negotiation.agent_negotiation.demands.join(", ")}
                               </p>
                             ) : (
@@ -1021,9 +1021,9 @@ export function TransferHub() {
 
                     {/* Completion banner or Action bar */}
                     {isCompleted ? (
-                      <div className="rounded-md border border-[#34d399]/35 bg-[#050c15] p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                      <div className="rounded-md border border-[#22C58B]/35 bg-[#050B14] p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
-                          <CheckCircle2 size={17} className="text-[#34d399] shrink-0" />
+                          <CheckCircle2 size={17} className="text-[#22C58B] shrink-0" />
                           <div>
                             <p className="text-xs font-bold text-white">Transfer & Contract Finalized</p>
                             <p className="text-[11px] text-slate-300">
@@ -1055,7 +1055,7 @@ export function TransferHub() {
                         </div>
                       </div>
                     ) : (
-                      <div className="pt-2.5 border-t border-[#162638] flex flex-wrap gap-2">
+                      <div className="pt-2.5 border-t border-[#1E3250] flex flex-wrap gap-2">
                         <button
                           type="button"
                           onClick={() => setSelectedPlayerId(negotiation.player_id)}
@@ -1093,18 +1093,18 @@ export function TransferHub() {
       {/* Lane 4: Persisted market bids */}
       {lane === "bids" && (
         <div className="space-y-4 min-w-0" data-testid="lane-bids-view">
-          <div className="rounded-lg border border-[#d4a24c]/30 bg-[#07111c] px-3.5 py-2.5 text-xs text-[#d4a24c] flex items-center gap-2">
+          <div className="rounded-lg border border-[#D4AF37]/30 bg-[#0F1C30] px-3.5 py-2.5 text-xs text-[#D4AF37] flex items-center gap-2">
             <Clock size={15} className="shrink-0" /> Bids below or equal to the current highest bid are rejected by the market.
           </div>
           {!activeClub?.club_id ? (
-            <div className="rounded-lg border border-dashed border-[#162638] bg-[#07111c] p-8 text-center">
-              <Clock className="mx-auto size-9 text-[#34d399]/60 mb-2.5" />
+            <div className="rounded-lg border border-dashed border-[#1E3250] bg-[#0F1C30] p-8 text-center">
+              <Clock className="mx-auto size-9 text-[#22C58B]/60 mb-2.5" />
               <p className="gx-display text-lg font-bold uppercase text-white">Choose an active club</p>
-              <p className="text-sm text-slate-400 mt-1">Bids can only be submitted for a club you are authorized to manage.</p>
+              <p className="text-sm text-slate-400 mt-1">Bids can only be submitted for a club you are authorized to operate.</p>
             </div>
           ) : bidListings.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-[#162638] bg-[#07111c] p-8 text-center">
-              <Clock className="mx-auto size-9 text-[#34d399]/60 mb-2.5" />
+            <div className="rounded-lg border border-dashed border-[#1E3250] bg-[#0F1C30] p-8 text-center">
+              <Clock className="mx-auto size-9 text-[#22C58B]/60 mb-2.5" />
               <p className="gx-display text-lg font-bold uppercase text-white">No open transfer listings</p>
               <p className="text-sm text-slate-400 mt-1">Open transfer listings will appear here when the market has eligible players available to bid on.</p>
             </div>
@@ -1118,7 +1118,7 @@ export function TransferHub() {
                   && Number.isFinite(Number(enteredAmount))
                   && Number(enteredAmount) > bidThreshold;
                 return (
-                  <div key={listing.id} className="flex flex-col gap-3 rounded-lg border border-[#162638] bg-[#07111c] p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                  <div key={listing.id} className="flex flex-col gap-3 rounded-lg border border-[#1E3250] bg-[#0F1C30] p-3.5 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                       <h4 className="gx-display text-base font-bold uppercase text-white truncate">
                         {listing.player?.full_name || listing.player_id}
@@ -1127,7 +1127,7 @@ export function TransferHub() {
                         Highest bidder: {listing.current_bid?.club_name || "Name unavailable"}
                         {" · "}Time remaining: {Math.ceil(Number(listing.time_remaining || 0) / 60)} min
                       </p>
-                      <p className="gx-mono tabular-nums mt-1 text-sm font-bold text-[#d4a24c]">
+                      <p className="gx-mono tabular-nums mt-1 text-sm font-bold text-[#D4AF37]">
                         {currentHighest > 0
                           ? `Current highest bid: ${fmt(currentHighest)} GTX`
                           : `No bids yet · Opening bid must exceed ${fmt(listing.base_price)} GTX`}
@@ -1172,7 +1172,7 @@ export function TransferHub() {
         <div className="space-y-4 min-w-0" data-testid="lane-shortlist-view">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="gx-eyebrow text-[#34d399]">Club Scouting Shortlist</p>
+              <p className="text-xs font-bold text-[#22C58B]">Club Scouting Shortlist</p>
               <p className="text-xs text-slate-400 mt-0.5">Players saved by scouting actions for the active club.</p>
             </div>
             <span className="gx-mono tabular-nums text-xs text-slate-400">
@@ -1182,20 +1182,20 @@ export function TransferHub() {
           {loadingShortlist ? (
             <Loading label="Loading the club's persisted scouting shortlist..." />
           ) : !activeClub?.club_id ? (
-            <div className="rounded-lg border border-dashed border-[#162638] bg-[#07111c] p-8 text-center">
-              <Sparkles className="mx-auto size-9 text-[#34d399]/60 mb-2.5" />
+            <div className="rounded-lg border border-dashed border-[#1E3250] bg-[#0F1C30] p-8 text-center">
+              <Sparkles className="mx-auto size-9 text-[#22C58B]/60 mb-2.5" />
               <p className="gx-display text-lg font-bold uppercase text-white">Choose an active club</p>
               <p className="text-sm text-slate-400 mt-1">Shortlist entries are private to the authenticated club context.</p>
             </div>
           ) : shortlistError ? (
-            <div className="rounded-lg border border-rose-500/30 bg-[#07111c] p-5 text-center">
+            <div className="rounded-lg border border-rose-500/30 bg-[#0F1C30] p-5 text-center">
               <p className="gx-display text-lg font-bold uppercase text-white">Could not load shortlist</p>
               <p className="text-sm text-slate-300 mt-1">{errMsg(shortlistError)}</p>
               <button type="button" onClick={() => refetchShortlist()} className="gx-btn gx-btn-secondary mt-3 text-xs">Retry</button>
             </div>
           ) : filteredShortlist.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-[#162638] bg-[#07111c] p-8 text-center">
-              <Sparkles className="mx-auto size-9 text-[#34d399]/60 mb-2.5" />
+            <div className="rounded-lg border border-dashed border-[#1E3250] bg-[#0F1C30] p-8 text-center">
+              <Sparkles className="mx-auto size-9 text-[#22C58B]/60 mb-2.5" />
               <p className="gx-display text-lg font-bold uppercase text-white">No saved scouting targets</p>
               <p className="text-sm text-slate-400 mt-1">
                 Open a prospect's dossier and click Shortlist. Saved targets appear here after the backend confirms the write.
@@ -1208,13 +1208,13 @@ export function TransferHub() {
                 const listing = entry.active_listing;
                 const hasListing = Boolean(listing?.id);
                 return (
-                  <div key={entry.id} className="rounded-lg border border-[#162638] bg-[#07111c] p-3.5 space-y-2.5 min-w-0">
+                  <div key={entry.id} className="rounded-lg border border-[#1E3250] bg-[#0F1C30] p-3.5 space-y-2.5 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="gx-mono text-xs font-bold text-[#34d399]">
+                      <span className="gx-mono text-xs font-bold text-[#22C58B]">
                         {player.normalized_position || "Position not recorded"}
                       </span>
                       {listing ? (
-                        <span className="gx-mono tabular-nums text-xs font-bold text-[#d4a24c]">
+                        <span className="gx-mono tabular-nums text-xs font-bold text-[#D4AF37]">
                           {fmt(listing.base_price)} GTX
                         </span>
                       ) : (
@@ -1234,7 +1234,7 @@ export function TransferHub() {
                       </p>
                     )}
                     <p className="text-xs text-slate-500">Saved via {entry.source || "scouting"}.</p>
-                    <div className="pt-2 border-t border-[#162638] flex gap-2">
+                    <div className="pt-2 border-t border-[#1E3250] flex gap-2">
                       <button
                         type="button"
                         onClick={() => setSelectedPlayerId(entry.player_id)}
@@ -1267,12 +1267,12 @@ export function TransferHub() {
       {/* Offer Modal */}
       {offerListing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-4 overflow-y-auto">
-          <div className="w-full max-w-xl rounded-lg border border-[#34d399]/35 bg-[#07111c] p-5 space-y-4 my-auto">
+          <div className="w-full max-w-xl rounded-lg border border-[#22C58B]/35 bg-[#0F1C30] p-5 space-y-4 my-auto">
             <h3 className="gx-display text-xl font-black uppercase text-white">
               Submit Sporting Transfer Offer
             </h3>
             <p className="text-xs text-slate-300">
-              Offering from: <b className="text-[#34d399]">{activeClub?.club_name}</b>
+              Offering from: <b className="text-[#22C58B]">{activeClub?.club_name}</b>
             </p>
 
             <GtexSceneViewport
@@ -1319,7 +1319,7 @@ export function TransferHub() {
               </div>
             </div>
 
-            <div className="flex gap-3 pt-2 border-t border-[#162638]">
+            <div className="flex gap-3 pt-2 border-t border-[#1E3250]">
               <button
                 type="button"
                 onClick={() => setOfferListing(null)}
@@ -1344,7 +1344,7 @@ export function TransferHub() {
       {/* Contract negotiation modal */}
       {contractOfferNegotiation && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-4 overflow-y-auto">
-          <div className="w-full max-w-xl rounded-lg border border-[#34d399]/35 bg-[#07111c] p-5 space-y-4 my-auto">
+          <div className="w-full max-w-xl rounded-lg border border-[#22C58B]/35 bg-[#0F1C30] p-5 space-y-4 my-auto">
             <h3 className="gx-display text-xl font-black uppercase text-white">
               Submit Contract Terms
             </h3>
@@ -1408,7 +1408,7 @@ export function TransferHub() {
                 />
               </div>
             </div>
-            <div className="flex gap-3 pt-2 border-t border-[#162638]">
+            <div className="flex gap-3 pt-2 border-t border-[#1E3250]">
               <button
                 type="button"
                 onClick={() => setContractOfferNegotiation(null)}
@@ -1438,9 +1438,9 @@ export function TransferHub() {
           aria-modal="true"
           data-testid="new-signing-presentation-modal"
         >
-          <div className="w-full max-w-2xl rounded-lg border border-[#d4a24c]/40 bg-[#07111c] p-5 space-y-4 my-auto">
-            <div className="flex items-center justify-between border-b border-[#162638] pb-3">
-              <span className="inline-flex items-center gap-1.5 rounded border border-[#d4a24c]/30 bg-[#050c15] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#d4a24c]">
+          <div className="w-full max-w-2xl rounded-lg border border-[#D4AF37]/40 bg-[#0F1C30] p-5 space-y-4 my-auto">
+            <div className="flex items-center justify-between border-b border-[#1E3250] pb-3">
+              <span className="inline-flex items-center gap-1.5 rounded border border-[#D4AF37]/30 bg-[#050B14] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#D4AF37]">
                 <Camera size={12} /> Official 3D Club Signing Presentation
               </span>
               <button type="button" onClick={() => setUnveilingPlayer(null)} className="text-slate-400 hover:text-white">
@@ -1529,12 +1529,12 @@ export function TransferHub() {
                     onClick={() => setUnveilTheme(tier.id as any)}
                     className={`rounded-md border p-2.5 text-left text-xs transition-colors ${
                       unveilTheme === tier.id
-                        ? "border-[#d4a24c] bg-[#050c15] text-white"
-                        : "border-[#162638] bg-[#050c15]/60 text-slate-300 hover:border-[#1d3345]"
+                        ? "border-[#D4AF37] bg-[#050B14] text-white"
+                        : "border-[#1E3250] bg-[#050B14]/60 text-slate-300 hover:border-[#2E4A73]"
                     }`}
                   >
                     <p className="font-bold">{tier.label}</p>
-                    <p className="gx-mono tabular-nums text-[10px] text-[#34d399] mt-0.5">{tier.bonus}</p>
+                    <p className="gx-mono tabular-nums text-[10px] text-[#22C58B] mt-0.5">{tier.bonus}</p>
                   </button>
                 ))}
               </div>
@@ -1551,7 +1551,7 @@ export function TransferHub() {
               />
             </div>
 
-            <div className="flex gap-3 pt-2 border-t border-[#162638]">
+            <div className="flex gap-3 pt-2 border-t border-[#1E3250]">
               <button type="button" onClick={() => setUnveilingPlayer(null)} className="gx-btn gx-btn-secondary flex-1">
                 Cancel
               </button>
@@ -1576,7 +1576,7 @@ export function TransferHub() {
           aria-modal="true"
           data-testid="signing-unveiled-receipt"
         >
-          <div className="w-full max-w-xl rounded-lg border border-[#34d399]/40 bg-[#07111c] p-5 text-center space-y-4 my-auto">
+          <div className="w-full max-w-xl rounded-lg border border-[#22C58B]/40 bg-[#0F1C30] p-5 text-center space-y-4 my-auto">
             <GtexSceneViewport
               sceneId="signing_walkout"
               qualityTier="medium"
@@ -1590,7 +1590,7 @@ export function TransferHub() {
               overallRating={Number(unveiledReceipt.player.rating ?? 0)}
               quote={unveiledReceipt.quote}
               stats={[
-                { label: "Shirt Surge", value: `+${fmt(unveiledReceipt.shirtSalesBonus)} GTX`, accent: "#d4a24c" },
+                { label: "Shirt Surge", value: `+${fmt(unveiledReceipt.shirtSalesBonus)} GTX`, accent: "#D4AF37" },
                 { label: "Morale Boost", value: `+${unveiledReceipt.moraleBoost}`, accent: "#00E676" },
               ]}
             />

@@ -74,8 +74,8 @@ describe("GTEX Skin Engine Architecture & Token Tests", () => {
       const def = SkinRegistry.getDefault();
       expect(def.id).toBe("gtex-matchday");
       expect(def.isOfficial).toBe(true);
-      expect(def.tokens.surfaceApp).toBe("#050811");
-      expect(def.tokens.statusSuccess).toBe("#10b981");
+      expect(def.tokens.surfaceApp).toBe("#08111E");
+      expect(def.tokens.statusSuccess).toBe("#22C58B");
     });
 
     it("verifies Touchline Pro has management tactical tokens and cyan accents", () => {
@@ -105,10 +105,10 @@ describe("GTEX Skin Engine Architecture & Token Tests", () => {
 
     it("resolves CSS custom properties correctly from tokens", () => {
       const vars = resolveCssVariables(GTEX_MATCHDAY_SKIN);
-      expect(vars["--gx-bg"]).toBe("#050811");
-      expect(vars["--gx-card"]).toBe("#0b1220");
-      expect(vars["--gx-text-primary"]).toBe("#f8fafc");
-      expect(vars["--gx-status-success"]).toBe("#10b981");
+      expect(vars["--gx-bg"]).toBe("#08111E");
+      expect(vars["--gx-card"]).toBe("#0F1C30");
+      expect(vars["--gx-text-primary"]).toBe("#F2F5FA");
+      expect(vars["--gx-status-success"]).toBe("#22C58B");
     });
 
     it("applies CSS custom properties and data attributes to document.documentElement", () => {

@@ -22,13 +22,13 @@ class GtexColorTokens {
     required this.neutral,
     required this.pending,
     required this.scrim,
-    this.bgInset = const Color(0xFF081120),
-    this.lineStrong = const Color(0xFF2F4C75),
+    this.bgInset = const Color(0xFF050B14),
+    this.lineStrong = const Color(0xFF2E4A73),
     this.gold300 = const Color(0xFFE8C766),
     this.gold500 = const Color(0xFFD4AF37),
     this.gold700 = const Color(0xFFA8862A),
-    this.info = const Color(0xFF5B8DEF),
-    this.live = const Color(0xFFFF5B3A),
+    this.info = const Color(0xFF4E8DF5),
+    this.live = const Color(0xFFF0523A),
   });
 
   final Color bgBase;
@@ -65,50 +65,57 @@ class GtexColorTokens {
   Color get success => positive;
   Color get warning => brandWarn;
   Color get danger => negative;
-  Color get coinGtc => info;
-  Color get coinGtx => info;
+  Color get coinGtc => success;
+  Color get coinGtx => success;
+  Color get coinGtex => success;
   Color get coinFnc => gold300;
+  Color get coinFan => gold300;
   Color get coinFanToken => gold300;
-  Color get currencyGtc => info;
-  Color get currencyGtx => info;
+  Color get currencyGtc => success;
+  Color get currencyGtx => success;
   Color get currencyFnc => gold300;
   Color get currencyFan => gold300;
 }
 
 /// Canonical "GTEX Navy" colour palette (Master Plan Document F3, Decision O-06).
 ///
-/// Deep navy surfaces (`#0B1626` -> `#13233A` -> `#1A2E4A`), warm gold signal
-/// accents (`#D4AF37`), and WCAG 2.x AA-verified text/status pairings.
+/// Deep navy surfaces (`#08111E` -> `#0F1C30` -> `#162742`), warm gold signal
+/// accents (`#D4AF37`), Operational Emerald (`#22C58B`) for GTEX Coin (`GTX`),
+/// Champagne Gold (`#E8C766`) for Fan Coin (`FAN`), and WCAG 2.x AA-verified
+/// text/status pairings.
 class GtexNavyColors {
   const GtexNavyColors._();
 
-  static const Color bgBase = Color(0xFF0B1626);
-  static const Color bgRaised = Color(0xFF13233A);
-  static const Color bgOverlay = Color(0xFF1A2E4A);
-  static const Color bgInset = Color(0xFF081120);
-  static const Color lineSubtle = Color(0xFF22385A);
-  static const Color lineStrong = Color(0xFF2F4C75);
+  static const Color bgBase = Color(0xFF08111E);
+  static const Color bgRaised = Color(0xFF0F1C30);
+  static const Color bgOverlay = Color(0xFF162742);
+  static const Color bgInset = Color(0xFF050B14);
+  static const Color lineSubtle = Color(0xFF1E3250);
+  static const Color lineStrong = Color(0xFF2E4A73);
 
-  static const Color textPrimary = Color(0xFFF2F4F8);
-  static const Color textSecondary = Color(0xFF9AA7BD);
-  static const Color textTertiary = Color(0xFF6B7A93);
-  static const Color textInverse = Color(0xFF081120);
+  static const Color textPrimary = Color(0xFFF2F5FA);
+  static const Color textSecondary = Color(0xFF9BAAC2);
+  static const Color textTertiary = Color(0xFF6B7E9B);
+  static const Color textMuted = textTertiary;
+  static const Color textInverse = Color(0xFF08111E);
 
   static const Color gold500 = Color(0xFFD4AF37);
   static const Color gold300 = Color(0xFFE8C766);
   static const Color gold700 = Color(0xFFA8862A);
 
-  static const Color info = Color(0xFF5B8DEF);
-  static const Color success = Color(0xFF3DBE8B);
-  static const Color warning = Color(0xFFF0A93B);
+  static const Color info = Color(0xFF4E8DF5);
+  static const Color success = Color(0xFF22C58B);
+  static const Color warning = Color(0xFFEFA83B);
   static const Color danger = Color(0xFFE5534B);
-  static const Color live = Color(0xFFFF5B3A);
+  static const Color live = Color(0xFFF0523A);
 
-  static const Color currencyGtc = info;
-  static const Color currencyGtx = info;
+  static const Color coinGtex = success;
+  static const Color coinFan = gold300;
+  static const Color currencyGtc = success;
+  static const Color currencyGtx = success;
   static const Color currencyFnc = gold300;
   static const Color currencyFan = gold300;
-  static const Color scrim = Color(0xCC081120);
+  static const Color scrim = Color(0xCC050B14);
 }
 
 enum GtexRoleAccent { admin, clubOwner, trader, creator, user, guest }
@@ -250,8 +257,8 @@ class GtexColors {
   static const Color statusIdle = textTertiary;
   static const Color statusLoading = accentBlue;
 
-  static const Color coinGtex = accentAmber;
-  static const Color coinFan = accentBlue;
+  static const Color coinGtex = GtexNavyColors.success;
+  static const Color coinFan = GtexNavyColors.gold300;
 
   static const Color roleAdmin = Color(0xFFE040FB);
   static const Color roleClubOwner = accentPrimary;

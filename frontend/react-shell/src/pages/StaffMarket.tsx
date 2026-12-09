@@ -101,13 +101,10 @@ export default function StaffMarket() {
   if (!clubId) {
     return (
       <div className="mx-auto min-w-0 max-w-lg overflow-x-hidden p-6 sm:p-8">
-        <div className="rounded-sm border border-[#162638] bg-[#07111c] p-6 text-center">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4a24c]">
-            Football Operations
-          </p>
-          <h1 className="mt-1 text-2xl font-black text-white">Staff market</h1>
-          <p className="mt-2 text-sm text-slate-400">
-            Open a club before you hire a manager, general manager, or physio.
+        <div className="rounded-sm border border-[#1E3250] bg-[#0F1C30] p-6 text-center">
+          <h1 className="text-2xl font-black text-[#F2F5FA]">Staff market</h1>
+          <p className="mt-2 text-sm text-[#9BAAC2]">
+            Open a club before your board appoints a head coach, general manager, or medical lead.
           </p>
           <Link to="/app/clubs" className="gx-btn gx-btn-primary mt-4 inline-flex">
             My clubs
@@ -126,13 +123,12 @@ export default function StaffMarket() {
       data-testid="staff-market-page"
     >
       <PageHeader
-        eyebrow="Club staff · recruitment ledger"
         title="Staff market"
-        sub="You do not need to know a name. The list is ordered by rating, and recommended people fit the club philosophy. A surname still works."
+        sub="Club owners appoint executive staff and head coaches here. The ledger is ordered by rating, and recommended candidates fit your club philosophy."
       />
-      <div className="space-y-3 rounded-sm border border-[#162638] bg-[#07111c] p-4">
+      <div className="space-y-3 rounded-sm border border-[#1E3250] bg-[#0F1C30] p-4">
         <label className="block min-w-0">
-          <span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+          <span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.16em] text-[#9BAAC2]">
             Search staff
           </span>
           <input
@@ -188,11 +184,11 @@ export default function StaffMarket() {
           />
         </div>
         <p
-          className="border-l-2 border-[#d4a24c] pl-3 text-xs text-slate-400"
+          className="rounded-sm border border-[#1E3250] bg-[#050B14] px-3 py-2 text-xs text-[#9BAAC2]"
           data-testid="staff-supply-note"
         >
           {search.trim().length === 1 ? "Type one more letter to search the whole market. " : ""}
-          <span className="gx-mono font-semibold tabular-nums text-white">
+          <span className="gx-mono font-semibold tabular-nums text-[#F2F5FA]">
             {query.data?.total_count ?? 0}
           </span>{" "}
           people match.
@@ -217,7 +213,7 @@ export default function StaffMarket() {
         {candidates.map((candidate: any) => (
           <article
             key={candidate.profile_id}
-            className="min-w-0 rounded-sm border border-[#162638] bg-[#07111c] p-4 transition-colors hover:border-[#1d3345]"
+            className="min-w-0 rounded-sm border border-[#1E3250] bg-[#0F1C30] p-4 transition-colors hover:border-[#2E4A73]"
             data-testid={`staff-candidate-${candidate.profile_id}`}
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -226,34 +222,34 @@ export default function StaffMarket() {
                   <img
                     src={candidate.portrait_url}
                     alt=""
-                    className="h-14 w-14 shrink-0 rounded-sm border border-[#1d3345] bg-[#050c15] object-cover"
+                    className="h-14 w-14 shrink-0 rounded-sm border border-[#2E4A73] bg-[#050B14] object-cover"
                   />
                 ) : null}
                 <div className="min-w-0">
-                  <h2 className="flex flex-wrap items-center gap-2 text-base font-black text-white sm:text-lg">
-                    <span className="gx-mono rounded-sm border border-[#d4a24c]/40 bg-[#050c15] px-1.5 py-0.5 text-xs font-black tabular-nums text-[#d4a24c]">
+                  <h2 className="flex flex-wrap items-center gap-2 text-base font-black text-[#F2F5FA] sm:text-lg">
+                    <span className="gx-mono rounded-sm border border-[#D4AF37]/40 bg-[#050B14] px-1.5 py-0.5 text-xs font-black tabular-nums text-[#D4AF37]">
                       {candidate.rating}
                     </span>
                     <span className="truncate">{candidate.name}</span>
                   </h2>
                   {candidate.philosophy_fit ? (
-                    <p className="mt-0.5 text-[11px] font-semibold text-[#34d399]">
+                    <p className="mt-0.5 text-[11px] font-semibold text-[#22C58B]">
                       {candidate.philosophy_fit}
                     </p>
                   ) : null}
-                  <p className="mt-0.5 text-xs text-slate-400">
+                  <p className="mt-0.5 text-xs text-[#9BAAC2]">
                     {candidate.role_label}
                     {candidate.nation ? ` · ${candidate.nation}` : ""}
                     {candidate.preferred_formation ? ` · ${candidate.preferred_formation}` : ""}
                     {" · "}rating{" "}
-                    <span className="gx-mono tabular-nums text-slate-200">{candidate.rating}</span>
+                    <span className="gx-mono tabular-nums text-[#F2F5FA]">{candidate.rating}</span>
                     {" · "}
                     {candidate.style} · {candidate.temperament}
                   </p>
-                  <p className="gx-mono mt-1.5 text-xs font-semibold tabular-nums text-[#d4a24c] sm:text-sm">
+                  <p className="gx-mono mt-1.5 text-xs font-semibold tabular-nums text-[#E8C766] sm:text-sm">
                     {coinWithNaira(annualFanCoin(candidate), "FAN")} Fan Coin / year
-                    <span className="text-slate-500"> · </span>
-                    <span className="text-[#34d399]">
+                    <span className="text-[#6B7E9B]"> · </span>
+                    <span className="text-[#22C58B]">
                       upfront{" "}
                       {coinWithNaira(
                         upfrontFanCoin(annualFanCoin(candidate), Number(years || 3)),
@@ -276,9 +272,9 @@ export default function StaffMarket() {
               </Btn>
             </div>
             {offerFor === candidate.profile_id && (
-              <div className="mt-3 flex flex-wrap items-end gap-2.5 border-t border-[#162638] pt-3">
+              <div className="mt-3 flex flex-wrap items-end gap-2.5 border-t border-[#1E3250] pt-3">
                 <label className="block min-w-0">
-                  <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#9BAAC2]">
                     Annual Fan Coin
                   </span>
                   <input
@@ -290,7 +286,7 @@ export default function StaffMarket() {
                   />
                 </label>
                 <label className="block min-w-0">
-                  <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#9BAAC2]">
                     Contract Term
                   </span>
                   <select

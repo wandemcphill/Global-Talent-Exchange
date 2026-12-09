@@ -351,14 +351,14 @@ class _MarketCreatorsSubTabView extends StatelessWidget {
         GtexPanel(
           title: 'Creator Share Market',
           subtitle:
-              'Financial market for verified football creators & media studios (GTC / FNC — separate from club sporting transfers).',
-          accent: GtexColors.gold,
+              'Financial market for verified football creators & media studios (GTX / FAN — separate from club sporting transfers).',
+          accent: GtexNavyColors.gold500,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               const Text(
-                'Creator shares trade on the Main Ledger (GTC) and settle into your Wallet holdings. Select a creator circuit or open your Wallet to review creator equity.',
-                style: TextStyle(color: GtexColors.textMuted),
+                'Creator shares trade on the Main Ledger (GTX) and settle into your Wallet holdings. Select a creator circuit or open your Wallet to review creator equity.',
+                style: TextStyle(color: GtexNavyColors.textSecondary),
               ),
               const SizedBox(height: GtexSpacing.md),
               Wrap(

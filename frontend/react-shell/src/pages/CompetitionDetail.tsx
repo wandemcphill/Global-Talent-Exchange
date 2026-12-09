@@ -11,10 +11,10 @@ import { MatchdayLineupBroadcast } from "@/components/gtex/MatchdayLineupBroadca
 
 function Standings({ rows, myIds }: any) {
   return (
-    <div className="gx-scroll overflow-x-auto rounded-lg border border-[#162638] bg-[#050c15]">
+    <div className="gx-scroll overflow-x-auto rounded-lg border border-[#1E3250] bg-[#050B14]">
       <table className="gx-table w-full min-w-[560px]" data-testid="standings-table">
         <thead>
-          <tr className="border-b border-[#162638] bg-[#07111c]">
+          <tr className="border-b border-[#1E3250] bg-[#0F1C30]">
             <th>#</th>
             <th>Club</th>
             <th className="text-right">P</th>
@@ -25,18 +25,18 @@ function Standings({ rows, myIds }: any) {
             <th className="text-right">Pts</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#162638]">
+        <tbody className="divide-y divide-[#1E3250]">
           {rows.map((r: any, i: number) => {
             const rank = r.final_position || i + 1;
             const gd = Number(r.gf || 0) - Number(r.ga || 0);
             return (
               <tr
                 key={r.club_id}
-                className={myIds.includes(r.club_id) ? "bg-[#34d399]/10 font-bold" : ""}
+                className={myIds.includes(r.club_id) ? "bg-[#22C58B]/10 font-bold" : ""}
               >
                 <td
                   className={`gx-mono tabular-nums font-bold ${
-                    rank === 1 ? "text-[#d4a24c]" : "text-slate-400"
+                    rank === 1 ? "text-[#D4AF37]" : "text-slate-400"
                   }`}
                 >
                   {rank}
@@ -49,7 +49,7 @@ function Standings({ rows, myIds }: any) {
                   ) : (
                     <Link
                       to={`/club/${encodeURIComponent(r.slug || r.club_id)}`}
-                      className="text-white hover:text-[#34d399] hover:underline"
+                      className="text-white hover:text-[#22C58B] hover:underline"
                     >
                       {r.club_name}
                     </Link>
@@ -62,12 +62,12 @@ function Standings({ rows, myIds }: any) {
                 <td className="gx-mono tabular-nums text-right">{r.lost}</td>
                 <td
                   className={`gx-mono tabular-nums text-right ${
-                    gd > 0 ? "text-[#34d399]" : gd < 0 ? "text-rose-400" : "text-slate-400"
+                    gd > 0 ? "text-[#22C58B]" : gd < 0 ? "text-rose-400" : "text-slate-400"
                   }`}
                 >
                   {gd > 0 ? `+${gd}` : gd}
                 </td>
-                <td className="gx-mono tabular-nums text-right font-bold text-[#34d399]">
+                <td className="gx-mono tabular-nums text-right font-bold text-[#22C58B]">
                   {r.points}
                 </td>
               </tr>
@@ -117,12 +117,12 @@ function PlayPanel({ comp, clubId, lineup, setLineup }: any) {
   if (comp.status === "finished") return <p className="text-sm text-slate-400">Competition finished. Prizes were paid to club treasuries via the ledger (held if under integrity review).</p>;
   return (
     <div data-testid="play-panel" className="space-y-4">
-      <div className="rounded-md border border-[#162638] bg-[#050c15] px-3.5 py-2.5 text-sm text-slate-300">
+      <div className="rounded-md border border-[#1E3250] bg-[#050B14] px-3.5 py-2.5 text-sm text-slate-300">
         {next ? (
           <span>
             Next: <b className="text-white">{next.home_name}</b> vs{" "}
             <b className="text-white">{next.away_name}</b>{" "}
-            <span className="gx-mono tabular-nums text-xs text-[#34d399]">
+            <span className="gx-mono tabular-nums text-xs text-[#22C58B]">
               (Round {next.round})
             </span>
           </span>
@@ -162,13 +162,13 @@ function PlayPanel({ comp, clubId, lineup, setLineup }: any) {
           ))}
         </div>
         {lineup === "rotate" && comp.prize_sensitive && (
-          <p className="mt-2 text-xs text-[#d4a24c]">
+          <p className="mt-2 text-xs text-[#D4AF37]">
             Rotating in a prize-sensitive competition is monitored. Repeated weakening (or against a
             sister club) triggers an integrity review.
           </p>
         )}
       </div>
-      <div className="flex flex-wrap gap-2 border-t border-[#162638] pt-3">
+      <div className="flex flex-wrap gap-2 border-t border-[#1E3250] pt-3">
         <Btn
           onClick={play}
           disabled={busy || (!next && comp.status !== "open")}
@@ -261,10 +261,10 @@ export default function CompetitionDetail() {
         title={comp.name}
         sub={comp.description}
         action={
-          <div className="flex divide-x divide-[#162638] overflow-hidden rounded-lg border border-[#162638] bg-[#050c15]">
+          <div className="flex divide-x divide-[#1E3250] overflow-hidden rounded-lg border border-[#1E3250] bg-[#050B14]">
             <div className="px-3 py-2">
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Entry</p>
-              <span className="gx-mono tabular-nums text-sm font-bold text-[#34d399]">FREE</span>
+              <span className="gx-mono tabular-nums text-sm font-bold text-[#22C58B]">FREE</span>
             </div>
             <div className="px-3 py-2">
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
@@ -335,12 +335,12 @@ export default function CompetitionDetail() {
           className="lg:col-span-12"
           testid="competition-waterfall-panel"
         >
-          <div className="grid grid-cols-1 divide-y divide-[#162638] overflow-hidden rounded-lg border border-[#162638] bg-[#050c15] sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+          <div className="grid grid-cols-1 divide-y divide-[#1E3250] overflow-hidden rounded-lg border border-[#1E3250] bg-[#050B14] sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
             <div className="p-4">
               <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
                 Competition Prize Pool
               </p>
-              <p className="gx-mono tabular-nums mt-1 text-xl font-bold text-[#d4a24c]">
+              <p className="gx-mono tabular-nums mt-1 text-xl font-bold text-[#D4AF37]">
                 {fmt(comp.prize_pool)} <span className="text-xs">GTX</span>
               </p>
               <p className="mt-0.5 text-[10px] text-slate-400">
@@ -368,7 +368,7 @@ export default function CompetitionDetail() {
               <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
                 Participation Grants
               </p>
-              <p className="gx-mono tabular-nums mt-1 text-xl font-bold text-[#34d399]">
+              <p className="gx-mono tabular-nums mt-1 text-xl font-bold text-[#22C58B]">
                 {comp.participation_grant == null ? (
                   "None"
                 ) : (
@@ -400,18 +400,18 @@ export default function CompetitionDetail() {
 
           {/* Podium Settlement Split */}
           <div className="mt-4 grid gap-3 sm:grid-cols-3" data-testid="competition-settlement-tiers">
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-[#d4a24c]/40 bg-[#050c15] p-3.5">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-[#D4AF37]/40 bg-[#050B14] p-3.5">
               <div className="min-w-0">
-                <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#d4a24c]">
+                <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#D4AF37]">
                   <Crown size={12} /> 1st Place Champion (50%)
                 </p>
                 <p className="mt-0.5 truncate text-xs font-bold text-white">{leaderClub}</p>
               </div>
-              <span className="gx-mono tabular-nums shrink-0 text-base font-bold text-[#d4a24c]">
+              <span className="gx-mono tabular-nums shrink-0 text-base font-bold text-[#D4AF37]">
                 {fmt(firstPrize)} GTX
               </span>
             </div>
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-[#162638] bg-[#050c15] p-3.5">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-[#1E3250] bg-[#050B14] p-3.5">
               <div className="min-w-0">
                 <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-300">
                   <Medal size={12} /> 2nd Place Runner-Up (30%)
@@ -422,22 +422,22 @@ export default function CompetitionDetail() {
                 {fmt(runnerUpPrize)} GTX
               </span>
             </div>
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-[#162638] bg-[#050c15] p-3.5">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-[#1E3250] bg-[#050B14] p-3.5">
               <div className="min-w-0">
-                <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#34d399]">
+                <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#22C58B]">
                   <Trophy size={12} /> 3rd / Semi-Finalist (20%)
                 </p>
                 <p className="mt-0.5 truncate text-xs font-bold text-white">{thirdClub}</p>
               </div>
-              <span className="gx-mono tabular-nums shrink-0 text-base font-bold text-[#34d399]">
+              <span className="gx-mono tabular-nums shrink-0 text-base font-bold text-[#22C58B]">
                 {fmt(thirdPrize)} GTX
               </span>
             </div>
           </div>
 
-          <div className="mt-4 flex flex-col justify-between gap-2 rounded-lg border border-[#162638] border-l-2 border-l-[#34d399] bg-[#050c15] p-3 text-xs text-slate-200 sm:flex-row sm:items-center">
+          <div className="mt-4 flex flex-col justify-between gap-2 rounded-lg border border-[#22C58B]/35 bg-[#050B14] p-3 text-xs text-slate-200 sm:flex-row sm:items-center">
             <div className="flex items-center gap-2">
-              <Sparkles size={15} className="shrink-0 text-[#34d399]" />
+              <Sparkles size={15} className="shrink-0 text-[#22C58B]" />
               <span>
                 Settlement Status:{" "}
                 <b className="uppercase text-white">
@@ -450,7 +450,7 @@ export default function CompetitionDetail() {
             <div className="flex flex-wrap items-center gap-2">
               {comp.status !== "finished" && (
                 <span
-                  className="inline-flex items-center gap-1 text-[11px] text-[#34d399]"
+                  className="inline-flex items-center gap-1 text-[11px] text-[#22C58B]"
                   data-testid="auto-settlement-note"
                 >
                   <CheckCircle2 size={13} /> Prizes auto-settle to club treasuries when the final
@@ -475,26 +475,26 @@ export default function CompetitionDetail() {
             {Object.entries(rounds).map(([r, ms]) => (
               <div
                 key={r}
-                className="overflow-hidden rounded-lg border border-[#162638] bg-[#050c15]"
+                className="overflow-hidden rounded-lg border border-[#1E3250] bg-[#050B14]"
               >
-                <div className="flex items-center justify-between border-b border-[#162638] bg-[#07111c] px-3 py-2">
-                  <p className="gx-eyebrow gx-mono tabular-nums">Round {r}</p>
+                <div className="flex items-center justify-between border-b border-[#1E3250] bg-[#0F1C30] px-3 py-2">
+                  <p className="gx-mono text-xs font-bold tabular-nums text-[#9BAAC2]">Round {r}</p>
                   <span className="gx-mono tabular-nums text-[10px] text-slate-400">
                     {ms.length} {ms.length === 1 ? "match" : "matches"}
                   </span>
                 </div>
-                <div className="divide-y divide-[#162638]">
+                <div className="divide-y divide-[#1E3250]">
                   {ms.map((m: any) => (
                     <Link
                       key={m.id}
                       to={`/app/match/${m.id}?club=${myClub || ""}`}
-                      className="flex items-center justify-between gap-2 px-3 py-2 text-sm text-slate-200 transition-colors hover:bg-[#07111c] hover:text-white"
+                      className="flex items-center justify-between gap-2 px-3 py-2 text-sm text-slate-200 transition-colors hover:bg-[#0F1C30] hover:text-white"
                       data-testid={`fixture-${m.id}`}
                     >
                       <span className="truncate">
                         {m.home_name} – {m.away_name}
                       </span>
-                      <span className="gx-mono tabular-nums shrink-0 font-bold text-[#34d399]">
+                      <span className="gx-mono tabular-nums shrink-0 font-bold text-[#22C58B]">
                         {m.status === "scheduled" ? "vs" : `${m.home_goals}-${m.away_goals}`}
                       </span>
                     </Link>

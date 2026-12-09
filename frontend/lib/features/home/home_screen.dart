@@ -20,6 +20,7 @@ import '../../shared/widgets/app_page_layout.dart';
 import '../../shared/widgets/data_source_badge.dart';
 import '../../ui_gtex/ui_gtex.dart';
 import '../../widgets/gte_formatters.dart';
+import '../../widgets/gte_shell_theme.dart';
 import '../../widgets/gte_state_panel.dart';
 import '../../models/story_feed_models.dart';
 import 'data/gtex_home_digest_provider.dart';
@@ -59,11 +60,11 @@ class HomeScreen extends ConsumerWidget {
     ].any((AsyncValue<Object?> item) => item.hasError);
 
     final ProfileData? profile = profileValue.asData?.value;
-    final String managerName = _managerName(profile, authenticated);
+    final String ownerName = _ownerName(profile, authenticated);
     final _HomePersona persona = _resolvePersona(profile, authenticated);
     final _PersonaCopy personaCopy = _copyForPersona(
       persona,
-      managerName: managerName,
+      ownerName: ownerName,
       club: profile?.club,
     );
 
@@ -82,7 +83,7 @@ class HomeScreen extends ConsumerWidget {
         ),
         _HomeHero(
           authenticated: authenticated,
-          managerName: managerName,
+          ownerName: ownerName,
           runtimeMode: _runtimeModeLabel(appConfig.backendMode),
           profile: profile,
           marketValue: marketValue,
@@ -259,18 +260,18 @@ class _PersonaCopy {
 }
 
 class _GtexCommandColors {
-  static const Color surfaceBase = GtexFloodlit.night;
-  static const Color surfaceRaised = GtexFloodlit.card;
-  static const Color surfaceOverlay = GtexFloodlit.turf;
+  static const Color surfaceBase = GtexNavyColors.bgBase;
+  static const Color surfaceRaised = GtexNavyColors.bgRaised;
+  static const Color surfaceOverlay = GtexNavyColors.bgOverlay;
   static const Color surfaceInput = GtexNavyColors.bgInset;
-  static const Color surfaceBorder = GtexFloodlit.line;
+  static const Color surfaceBorder = GtexNavyColors.lineSubtle;
   static const Color surfaceBorderStrong = GtexNavyColors.lineStrong;
-  static const Color textPrimary = GtexFloodlit.chalk;
-  static const Color textSecondary = GtexFloodlit.chalkMuted;
+  static const Color textPrimary = GtexNavyColors.textPrimary;
+  static const Color textSecondary = GtexNavyColors.textSecondary;
   static const Color textTertiary = GtexNavyColors.textTertiary;
-  static const Color accentPrimary = GtexFloodlit.pitch;
-  static const Color accentAmber = GtexFloodlit.gold;
-  static const Color accentRed = GtexFloodlit.scoreboard;
+  static const Color accentPrimary = GtexNavyColors.success;
+  static const Color accentAmber = GtexNavyColors.gold500;
+  static const Color accentRed = GtexNavyColors.live;
   static const Color accentBlue = GtexNavyColors.info;
   static const Color accentViolet = GtexNavyColors.gold300;
 }
@@ -340,62 +341,50 @@ class _CommandPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = GteShellTheme.tokensOf(context);
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: _GtexCommandColors.surfaceRaised,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _GtexCommandColors.surfaceBorder),
+        color: tokens.panel,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: tokens.stroke),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Container(
-            height: 3,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: <Color>[accent, accent.withValues(alpha: 0)],
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            title.toUpperCase(),
-                            style: _labelStyle(
-                              context,
-                              color: accent,
-                            ).copyWith(fontSize: 15, letterSpacing: 1.2),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(subtitle, style: _bodyStyle(context)),
-                        ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        title.toUpperCase(),
+                        style: _labelStyle(
+                          context,
+                          color: accent,
+                        ).copyWith(fontSize: 15, letterSpacing: 1.2),
                       ),
-                    ),
-                    if (trailing != null) ...<Widget>[
-                      const SizedBox(width: 12),
-                      trailing!,
+                      const SizedBox(height: 6),
+                      Text(subtitle, style: _bodyStyle(context)),
                     ],
-                  ],
+                  ),
                 ),
-                const SizedBox(height: 14),
-                Container(height: 1, color: _GtexCommandColors.surfaceBorder),
-                const SizedBox(height: 14),
-                child,
+                if (trailing != null) ...<Widget>[
+                  const SizedBox(width: 12),
+                  trailing!,
+                ],
               ],
             ),
-          ),
-        ],
+            const SizedBox(height: 14),
+            Container(height: 1, color: tokens.stroke),
+            const SizedBox(height: 14),
+            child,
+          ],
+        ),
       ),
     );
   }
@@ -611,7 +600,7 @@ class _TickerChip extends StatelessWidget {
 class _HomeHero extends StatelessWidget {
   const _HomeHero({
     required this.authenticated,
-    required this.managerName,
+    required this.ownerName,
     required this.runtimeMode,
     required this.profile,
     required this.marketValue,
@@ -624,7 +613,7 @@ class _HomeHero extends StatelessWidget {
   });
 
   final bool authenticated;
-  final String managerName;
+  final String ownerName;
   final String runtimeMode;
   final ProfileData? profile;
   final AsyncValue<MarketDashboardData> marketValue;
@@ -644,10 +633,10 @@ class _HomeHero extends StatelessWidget {
       eyebrow: personaCopy.badge,
       identity:
           profile?.club?['name']?.toString() ??
-          (authenticated ? managerName : 'GTEX Visitor'),
+          (authenticated ? ownerName : 'GTEX Visitor'),
       identityDetail:
           authenticated
-              ? 'Manager $managerName · $runtimeMode runtime'
+              ? 'Owner $ownerName · $runtimeMode runtime'
               : 'Explore the football universe before you enter it.',
       title: personaCopy.headline,
       summary: personaCopy.body,
@@ -1292,7 +1281,7 @@ class _WalletPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return _CommandPanel(
       title: 'WALLET SUMMARY',
-      subtitle: 'GTC, FNC, and live trade permission stay visibly separate.',
+      subtitle: 'GTX (GTEX Coin), FAN (Fan Coin), and live trade permission stay visibly separate.',
       accent: _GtexCommandColors.accentPrimary,
       child: marketValue.when(
         data: (MarketDashboardData data) {
@@ -1308,27 +1297,27 @@ class _WalletPanel extends StatelessWidget {
           return Column(
             children: <Widget>[
               _MetricCard(
-                label: 'GTC BALANCE',
+                label: 'GTX BALANCE',
                 value: _formatGtc(wallet.coinBalance),
                 support: 'GTEX Coin available for trading and signings',
-                tone: _GtexCommandColors.accentAmber,
+                tone: GtexNavyColors.currencyGtx,
               ),
               const SizedBox(height: 10),
               _MetricCard(
-                label: 'FNC BALANCE',
+                label: 'FAN BALANCE',
                 value: _formatFanCoin(wallet.creditBalance),
-                support: 'Fan Coin/community credit balance',
-                tone: _GtexCommandColors.accentBlue,
+                support: 'Fan Coin / community credit balance',
+                tone: GtexNavyColors.currencyFan,
               ),
               const SizedBox(height: 10),
               _MetricCard(
-                label: 'GTC EQUITY',
+                label: 'GTX EQUITY',
                 value: _formatGtc(wallet.totalEquity),
                 support: wallet.complianceMessage,
                 tone:
                     wallet.canTradeMarket
-                        ? _GtexCommandColors.accentPrimary
-                        : _GtexCommandColors.accentAmber,
+                        ? GtexNavyColors.currencyGtx
+                        : GtexNavyColors.gold500,
               ),
             ],
           );
@@ -1346,7 +1335,7 @@ class _WalletPanel extends StatelessWidget {
               onSignIn: onSignIn,
               feature: 'your wallet',
               invite:
-                  'See your GTC and Fan Coin balances, trades, and signings.',
+                  'See your GTX (GTEX Coin) and FAN (Fan Coin) balances, trades, and signings.',
               accent: _GtexCommandColors.accentPrimary,
               error: error,
             ),
@@ -1734,7 +1723,7 @@ Set<String> _stringSet(Object? value) {
 
 _PersonaCopy _copyForPersona(
   _HomePersona persona, {
-  required String managerName,
+  required String ownerName,
   required JsonMap? club,
 }) {
   final String clubName = stringValue(
@@ -1769,9 +1758,9 @@ _PersonaCopy _copyForPersona(
         badge: 'USER DESK',
         headline: 'GET READY TO OWN A FOOTBALL OPERATION',
         body:
-            '$managerName, this account can browse, save, fund, rent, and prepare. Club creation turns this into an owner dashboard.',
+            '$ownerName, this account can browse, save, fund, rent, and prepare. Club creation turns this into an owner dashboard.',
         primaryAction:
-            'Next move: open a club, fund GTC/FNC routes, or scout the transfer hub before entering competitions.',
+            'Next move: open a club, fund GTX/FAN routes, or scout the transfer hub before entering competitions.',
         capabilities: <String>[
           'Wallet',
           'Transfers',
@@ -1809,7 +1798,7 @@ _PersonaCopy _copyForPersona(
         badge: 'SCOUTING DESK',
         headline: 'FIND THE NEXT GENERATION BEFORE THE MARKET MOVES',
         body:
-            '$managerName, this desk prioritizes scouting pipelines, regen rankings, watchlist targets, and recruitment readiness.',
+            '$ownerName, this desk prioritizes scouting pipelines, regen rankings, watchlist targets, and recruitment readiness.',
         primaryAction:
             'Review scouting reports, inspect rising regens, track transfer listings, and shortlist targets.',
         capabilities: <String>[
@@ -1829,7 +1818,7 @@ _PersonaCopy _copyForPersona(
         badge: 'CREATOR DESK',
         headline: 'TURN LIVE FOOTBALL INTO STORIES AND REACTIONS',
         body:
-            '$managerName, use market signals, match activity, regens, and club movement as publishing fuel.',
+            '$ownerName, use market signals, match activity, regens, and club movement as publishing fuel.',
         primaryAction:
             'Open the studio, cover transfers, publish football stories, and route engagement into creator earnings.',
         capabilities: <String>[
@@ -1845,16 +1834,16 @@ _PersonaCopy _copyForPersona(
       return _PersonaCopy(
         title: 'Coin trader market desk',
         subtitle:
-            'Keep GTEX Coin and Fan Coin liquidity visible, monitor trades, respond quickly, and protect settlement status.',
+            'Keep GTEX Coin (GTX) and Fan Coin (FAN) liquidity visible, monitor trades, respond quickly, and protect settlement status.',
         badge: 'TRADER DESK',
         headline: 'MAKE THE COIN MARKET FEEL ONLINE',
         body:
-            '$managerName, this desk centers live liquidity, trader reputation, wallet readiness, and market pressure.',
+            '$ownerName, this desk centers live liquidity, trader reputation, wallet readiness, and market pressure.',
         primaryAction:
             'Review active offers, keep liquidity funded, watch buyer/seller pressure, and respond before volume moves.',
         capabilities: <String>[
-          'GTC',
-          'FNC',
+          'GTX',
+          'FAN',
           'Offers',
           'Liquidity',
           'Trade history',
@@ -2060,7 +2049,7 @@ List<_QuickActionSpec> _actionsForPersona(_HomePersona persona) {
   }
 }
 
-String _managerName(ProfileData? profile, bool authenticated) {
+String _ownerName(ProfileData? profile, bool authenticated) {
   if (!authenticated) {
     return 'Guest';
   }
@@ -2069,7 +2058,7 @@ String _managerName(ProfileData? profile, bool authenticated) {
     user?['display_name'],
     fallback: stringValue(
       user?['username'],
-      fallback: stringValue(user?['email'], fallback: 'Manager'),
+      fallback: stringValue(user?['email'], fallback: 'Club Owner'),
     ),
   );
 }
@@ -2090,12 +2079,12 @@ String _formatGtc(double value) {
     return 'LOCKED';
   }
   if (value >= 1000000) {
-    return 'GTC ${(value / 1000000).toStringAsFixed(1)}M';
+    return 'GTX ${(value / 1000000).toStringAsFixed(1)}M';
   }
   if (value >= 1000) {
-    return 'GTC ${(value / 1000).toStringAsFixed(1)}K';
+    return 'GTX ${(value / 1000).toStringAsFixed(1)}K';
   }
-  return 'GTC ${value.toStringAsFixed(value == value.roundToDouble() ? 0 : 1)}';
+  return 'GTX ${value.toStringAsFixed(value == value.roundToDouble() ? 0 : 1)}';
 }
 
 String _formatFanCoin(double value) {
@@ -2103,12 +2092,12 @@ String _formatFanCoin(double value) {
     return 'LOCKED';
   }
   if (value >= 1000000) {
-    return 'FNC ${(value / 1000000).toStringAsFixed(1)}M';
+    return 'FAN ${(value / 1000000).toStringAsFixed(1)}M';
   }
   if (value >= 1000) {
-    return 'FNC ${(value / 1000).toStringAsFixed(1)}K';
+    return 'FAN ${(value / 1000).toStringAsFixed(1)}K';
   }
-  return 'FNC ${value.toStringAsFixed(value == value.roundToDouble() ? 0 : 1)}';
+  return 'FAN ${value.toStringAsFixed(value == value.roundToDouble() ? 0 : 1)}';
 }
 
 // ---------------------------------------------------------------------------

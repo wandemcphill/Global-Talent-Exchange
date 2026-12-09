@@ -75,6 +75,7 @@ class GtexPlayerCard extends StatelessWidget {
     this.salaryLabel,
     this.availabilityLabel,
     this.interestLabel,
+    this.isLegend = false,
     this.isOwned = false,
     this.isSelected = false,
     this.onTap,
@@ -145,6 +146,10 @@ class GtexPlayerCard extends StatelessWidget {
   /// Market attention, e.g. "Watched 41". Only ever passed when the backend
   /// actually reported an interest score.
   final String? interestLabel;
+
+  /// True when this card represents a 1-of-1 Legend asset (`ICON · 1 OF 1`).
+  /// Active marquee players (200 shares) must never set this flag.
+  final bool isLegend;
 
   /// True when the signed-in user already holds this player. The browse row
   /// marks it so an owned asset is never mistaken for a target.
@@ -274,6 +279,7 @@ class GtexPlayerCard extends StatelessWidget {
           onBuyNow: onBuyNow,
           buyNowLabel: buyNowLabel,
           positionAccent: positionAccent,
+          isLegend: isLegend,
           isRegen: _isRegen,
           reduceMotion: reduceMotion,
         );
@@ -294,6 +300,7 @@ class _FullPlayerCard extends StatelessWidget {
     required this.valueState,
     required this.badges,
     required this.positionAccent,
+    required this.isLegend,
     required this.isRegen,
     required this.isSelected,
     required this.reduceMotion,
@@ -361,6 +368,7 @@ class _FullPlayerCard extends StatelessWidget {
   final String? contractLabel;
   final String? potentialLabel;
   final Color positionAccent;
+  final bool isLegend;
   final bool isRegen;
   final bool isSelected;
   final bool reduceMotion;
@@ -390,16 +398,18 @@ class _FullPlayerCard extends StatelessWidget {
     final bool premiumRegen = isRegen &&
         cardVariant != GtexPlayerCardVariant.standard &&
         cardVariant != GtexPlayerCardVariant.nationalSeed;
-    // Every tradable regen is a unique living asset. National seeds stay out
-    // of the collectible frame because they are pool depth, not 1-of-1 cards.
-    final bool showOneOfOne = isRegen &&
+    // Strict GTEX Legend governance: `ICON · 1 OF 1` applies exclusively to
+    // 1-of-1 Legend assets and never to active 200-share marquee players or
+    // national rental seeds.
+    final bool showIconOneOfOne =
+        (isLegend || cardVariant == GtexPlayerCardVariant.legendary) &&
         cardVariant != GtexPlayerCardVariant.nationalSeed;
     final double borderWidth = isSelected
         ? 1.6
-        : (premiumRegen || showOneOfOne ? 1.4 : 1.0);
+        : (premiumRegen || showIconOneOfOne ? 1.4 : 1.0);
     final Color borderColor = isSelected
         ? GtexColors.accentPrimary
-        : (premiumRegen || showOneOfOne
+        : (premiumRegen || showIconOneOfOne
             ? provenanceColor.withValues(alpha: 0.85)
             : GtexColors.surfaceBorder);
     final String? faceOvr = _faceOvr;
@@ -422,7 +432,7 @@ class _FullPlayerCard extends StatelessWidget {
               colors: <Color>[
                 GtexFloodlit.card,
                 GtexFloodlit.night,
-                if (premiumRegen || showOneOfOne)
+                if (premiumRegen || showIconOneOfOne)
                   provenanceColor.withValues(alpha: 0.12),
                 if (cardVariant == GtexPlayerCardVariant.holographic)
                   GtexFloodlit.gold.withValues(alpha: 0.1),
@@ -430,7 +440,7 @@ class _FullPlayerCard extends StatelessWidget {
             ),
             borderRadius: BorderRadius.circular(GtexSpacing.radiusLg),
             border: Border.all(
-              color: isSelected || premiumRegen || showOneOfOne
+              color: isSelected || premiumRegen || showIconOneOfOne
                   ? borderColor
                   : GtexFloodlit.line,
               width: borderWidth,
@@ -442,7 +452,7 @@ class _FullPlayerCard extends StatelessWidget {
                 spreadRadius: -12,
                 offset: const Offset(0, 18),
               ),
-              if (premiumRegen || showOneOfOne)
+              if (premiumRegen || showIconOneOfOne)
                 BoxShadow(
                   color: provenanceColor.withValues(alpha: 0.28),
                   blurRadius: 40,
@@ -456,7 +466,7 @@ class _FullPlayerCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Container(
-                height: premiumRegen || showOneOfOne ? 5 : 4,
+                height: premiumRegen || showIconOneOfOne ? 5 : 4,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: <Color>[
@@ -500,10 +510,10 @@ class _FullPlayerCard extends StatelessWidget {
                           color: provenanceColor,
                           compact: true,
                         ),
-                        if (showOneOfOne)
+                        if (showIconOneOfOne)
                           GtexStatusChip(
-                            label: '1 OF 1',
-                            color: GtexColors.gold,
+                            label: 'ICON · 1 OF 1',
+                            color: GtexNavyColors.gold500,
                             compact: true,
                           ),
                         if (rarityChip != null)

@@ -1110,7 +1110,7 @@ class _ClubRoutePanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GteSurfacePanel(
-      accentColor: const Color(0xFF85B8FF),
+      accentColor: GteShellTheme.tokensOf(context).accent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -1185,7 +1185,7 @@ class ClubQuickActionRow extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Jump to the tabs managers reach for most often without scanning every tab first.',
+            'Jump to the tabs club owners reach for most often without scanning every tab first.',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 16),

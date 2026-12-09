@@ -37,31 +37,29 @@ const pillars = [
 
 export const NigeriaPlaySection: React.FC<{ id?: string }> = ({ id = "nigeria" }) => {
   return (
-    <section id={id} className="scroll-mt-[158px] bg-[#0B1626] px-6 py-20 sm:px-12" data-testid="nigeria-play-section">
+    <section id={id} className="scroll-mt-[158px] bg-[#08111E] px-6 py-20 sm:px-12" data-testid="nigeria-play-section">
       <div className="mx-auto max-w-[1440px]">
-        <p className="font-['Barlow_Condensed'] text-xs font-extrabold uppercase tracking-[0.2em] text-[#36E38A]">
-          Nigeria · Lagos · Naira
-        </p>
-        <h2 className="mt-3 max-w-4xl font-['Barlow_Condensed'] text-4xl font-black uppercase leading-[0.9] tracking-tight text-[#F2F4F8] sm:text-6xl">
+        <h2 className="max-w-4xl font-['Barlow_Condensed'] text-4xl font-black uppercase leading-[0.9] tracking-tight text-[#F2F5FA] sm:text-6xl">
           Play GTEX in Nigeria
         </h2>
-        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[#9AA7BD] sm:text-base">
-          Global Talent Exchange is built in Lagos. Create a football club, run the 3D club operations centre,
-          develop academy regens, buy and sell players, and enter national team competitions. Coin desks settle
-          in Nigerian naira with escrow. Competitions themselves are free to enter.
+        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[#9BAAC2] sm:text-base">
+          Global Talent Exchange is built in Lagos. Own a football club, hire your head coach and boardroom staff,
+          run the 3D club operations centre, develop academy regens, buy and sell players, and enter national team
+          competitions. Coin desks settle in Nigerian naira with escrow. Every competition is free to enter with
+          GTEX-funded prize pools.
         </p>
 
         <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {pillars.map((pillar) => (
             <article
               key={pillar.title}
-              className="rounded-2xl border border-[#22385A] bg-[#13233A]/80 p-5"
+              className="rounded-xl border border-[#1E3250] bg-[#0F1C30] p-5"
             >
               <pillar.icon size={18} className="text-[#D4AF37]" />
-              <h3 className="mt-3 font-['Barlow_Condensed'] text-xl font-bold uppercase text-[#F2F4F8]">
+              <h3 className="mt-3 font-['Barlow_Condensed'] text-xl font-bold uppercase text-[#F2F5FA]">
                 {pillar.title}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#9AA7BD]">{pillar.body}</p>
+              <p className="mt-2 text-sm leading-relaxed text-[#9BAAC2]">{pillar.body}</p>
             </article>
           ))}
         </div>
@@ -70,14 +68,14 @@ export const NigeriaPlaySection: React.FC<{ id?: string }> = ({ id = "nigeria" }
           <Link
             to="/signup"
             data-testid="nigeria-signup-cta"
-            className="inline-flex items-center gap-2 rounded-lg bg-[#D4AF37] px-6 py-3 font-['Barlow_Condensed'] text-sm font-black uppercase tracking-wider text-[#0B1626] hover:bg-[#E8C766]"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#D4AF37] px-6 py-3 font-['Barlow_Condensed'] text-sm font-black uppercase tracking-wider text-[#08111E] hover:bg-[#E8C766]"
           >
             Create a free account
             <ArrowRight size={16} />
           </Link>
           <Link
             to="/nigeria"
-            className="inline-flex items-center gap-2 rounded-lg border border-[#22385A] px-6 py-3 font-['Barlow_Condensed'] text-sm font-bold uppercase tracking-wider text-[#F2F4F8] hover:border-[#D4AF37]/50"
+            className="inline-flex items-center gap-2 rounded-lg border border-[#1E3250] bg-[#0F1C30] px-6 py-3 font-['Barlow_Condensed'] text-sm font-bold uppercase tracking-wider text-[#F2F5FA] hover:border-[#D4AF37]/50"
           >
             Nigeria guide
           </Link>

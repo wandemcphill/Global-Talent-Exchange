@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_breakpoints.dart';
 import '../../widgets/gte_shell_theme.dart';
-import '../../widgets/gte_surface_panel.dart';
-import 'section_heading.dart';
 
 class AppPageLayout extends StatelessWidget {
   const AppPageLayout({
@@ -22,6 +20,8 @@ class AppPageLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = GteShellTheme.tokensOf(context);
+    final bool hasSubtitle = subtitle.trim().isNotEmpty;
+
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final double horizontalPadding =
@@ -32,21 +32,59 @@ class AppPageLayout extends StatelessWidget {
             MediaQuery.viewPaddingOf(context).bottom + 112;
 
         final List<Widget> content = <Widget>[
-          GteSurfacePanel(
-            emphasized: true,
-            accentColor: GteShellTheme.definitionOf(context).primaryColor,
-            padding: EdgeInsets.all(tokens.spaceLg),
-            child: SectionHeading(
-              title: title,
-              subtitle: subtitle,
-              trailing: trailing,
+          Padding(
+            padding: EdgeInsets.only(bottom: tokens.spaceMd),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            title,
+                            style: Theme.of(
+                              context,
+                            ).textTheme.displaySmall?.copyWith(
+                              fontFamily: 'BarlowCondensed',
+                              fontWeight: FontWeight.w700,
+                              color: tokens.textPrimary,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                          if (hasSubtitle) ...<Widget>[
+                            SizedBox(height: tokens.spaceXs),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 920),
+                              child: Text(
+                                subtitle,
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(color: tokens.textMuted),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    if (trailing != null) ...<Widget>[
+                      SizedBox(width: tokens.spaceMd),
+                      trailing!,
+                    ],
+                  ],
+                ),
+                SizedBox(height: tokens.spaceMd),
+                Container(height: 1, color: tokens.stroke),
+              ],
             ),
           ),
         ];
 
         for (final Widget child in children) {
           content
-            ..add(SizedBox(height: tokens.spaceLg))
+            ..add(SizedBox(height: tokens.spaceMd))
             ..add(child);
         }
 

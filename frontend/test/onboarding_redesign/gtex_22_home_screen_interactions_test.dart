@@ -65,8 +65,8 @@ void main() {
     await tester.tap(establishedChip);
     await tester.pumpAndSettle();
 
-    // Expect Established indicative turnover: 1,650,000 GTC
-    expect(find.text('1,650,000 GTC'), findsWidgets);
+    // Expect Established indicative turnover: 1,650,000 GTX
+    expect(find.text('1,650,000 GTX'), findsWidgets);
   });
 
   testWidgets('GTEX 22 component: regen dossier tab switcher updates active prospect', (WidgetTester tester) async {

@@ -139,14 +139,14 @@ class _SelectedPlayerDetail extends StatelessWidget {
                   ? 'Sell / Manage ${player.name} Shares'
                   : 'Buy ${player.name} Shares',
           summary:
-              'Financial market trade (GTC) — separate from club sporting transfers.',
+              'Financial market trade (GTX) — separate from club sporting transfers.',
           confirmLabel:
               isOwned ? 'Confirm Sell Order' : 'Confirm Share Purchase',
           variant: GtexConfirmVariant.financial,
           idempotencyKey: idempotencyKey,
           financialDetails: GtexConfirmFinancialDetails(
             amountLabel: player.sharePriceLabel,
-            currencyCode: 'GTC',
+            currencyCode: 'GTX',
             idempotencyKey: idempotencyKey,
           ),
           onConfirm: (String resolvedKey) async {
@@ -327,6 +327,7 @@ class _SelectedPlayerDetail extends StatelessWidget {
           heightLabel: player.heightLabel,
           footLabel: player.footLabel,
           secondaryPositions: player.secondaryPositions,
+          isLegend: player.isLegend,
           // Real-player exchange assets: permanent ownership, no wage/expiry.
           badges: <Widget>[
             GtexStatusChip(

@@ -59,7 +59,7 @@ class GteThemeRegistry {
       label: 'GTEX Navy',
       tagline: 'Executive football management & financial command shell',
       description:
-          'Deep navy institutional surfaces (#0B1626 -> #13233A -> #1A2E4A) with warm gold signal accents (#D4AF37) and WCAG AA contrast pairings.',
+          'Deep navy institutional surfaces (#08111E -> #0F1C30 -> #162742) with warm gold signal accents (#D4AF37) and WCAG AA contrast pairings.',
       icon: Icons.shield_outlined,
       brightness: Brightness.dark,
     ),
@@ -107,7 +107,7 @@ class GteThemeRegistry {
       heroStart: GtexNavyColors.bgOverlay,
       heroEnd: GtexNavyColors.bgBase,
       heroAccent: GtexNavyColors.gold500,
-      shellFill: Color(0xF50B1626),
+      shellFill: Color(0xF508111E),
       shellBorder: GtexNavyColors.lineSubtle,
       navGlow: GtexNavyColors.gold500,
       chartPositive: GtexNavyColors.success,
@@ -886,7 +886,7 @@ class GteThemeRegistry {
     ),
   );
 
-  static const GteThemeDefinition defaultTheme = foundersBlack;
+  static const GteThemeDefinition defaultTheme = gtexNavy;
 
   /// Reversible fallback reference (`O-06`).
   static const GteThemeDefinition pitchBlackStadiumFallback = foundersBlack;

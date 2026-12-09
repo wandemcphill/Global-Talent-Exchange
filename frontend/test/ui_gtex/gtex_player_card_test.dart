@@ -240,7 +240,7 @@ void main() {
     expect(find.byKey(const Key('gtex-player-portrait-plate')), findsOneWidget);
   });
 
-  testWidgets('legendary regen card shows 1 OF 1 premium frame badge', (
+  testWidgets('legendary card shows ICON · 1 OF 1 premium frame badge', (
     WidgetTester tester,
   ) async {
     await _pumpTallCard(
@@ -250,14 +250,14 @@ void main() {
         position: 'CAM',
         clubName: 'GTEX Academy',
         nationality: 'Nigeria',
-        priceLabel: 'GTC 1',
+        priceLabel: 'GTX 1',
         cardVariant: GtexPlayerCardVariant.legendary,
         rarityLabel: 'Dynasty',
       ),
     );
 
     expect(find.text('REGEN DNA'), findsWidgets);
-    expect(find.text('1 OF 1'), findsOneWidget);
+    expect(find.text('ICON · 1 OF 1'), findsOneWidget);
     expect(find.text('Dynasty'), findsOneWidget);
   });
 

@@ -18,6 +18,7 @@ import 'package:gte_frontend/widgets/gte_surface_panel.dart';
 import 'package:gte_frontend/widgets/gte_sync_status_card.dart';
 import 'package:gte_frontend/widgets/gtex_branding.dart';
 import 'package:gte_frontend/shared/widgets/gtex_premium_panels.dart';
+import 'package:gte_frontend/ui_gtex/theme/gtex_colors.dart';
 
 class GteCompetitionsHubScreen extends StatefulWidget {
   const GteCompetitionsHubScreen({
@@ -438,7 +439,7 @@ class _GteCompetitionsHubScreenState extends State<GteCompetitionsHubScreen>
         eyebrow: 'COMPETITIONS',
         title: 'Arena control',
         description:
-            'Official fixtures, manager-hosted cups, standings, results, and prize pools share one launch surface.',
+            'Official fixtures, club-hosted cups, standings, results, and GTEX-funded prize pools share one launch surface.',
       ),
       const SizedBox(height: 12),
       GteSurfacePanel(
@@ -601,10 +602,10 @@ class _GteCompetitionsHubScreenState extends State<GteCompetitionsHubScreen>
         ],
         if (creatorCompetitions.isNotEmpty) ...<Widget>[
           const _ArenaSectionHeader(
-            eyebrow: 'MANAGER-HOSTED',
+            eyebrow: 'CLUB-HOSTED',
             title: 'User-created competitions',
             description:
-                'Manager competitions use published rules, transparent payouts, and invite-driven joins.',
+                'Community competitions use free entry, published rules, GTEX-funded payouts, and invite-driven joins.',
           ),
           const SizedBox(height: 12),
           ...creatorCompetitions.map(
@@ -612,7 +613,7 @@ class _GteCompetitionsHubScreenState extends State<GteCompetitionsHubScreen>
               padding: const EdgeInsets.only(bottom: 16),
               child: _CompetitionCard(
                 competition: item,
-                contextLabel: 'Manager-hosted',
+                contextLabel: 'Club-hosted',
                 onOpen: () => _openCompetition(item.id),
               ),
             ),
@@ -1104,16 +1105,13 @@ class _CompetitionCard extends StatelessWidget {
             spacing: 12,
             runSpacing: 12,
             children: <Widget>[
-              _StatPill(
+              const _StatPill(
                 label: 'Entry',
-                value: gteFormatCompetitionAmount(
-                  competition.entryFee,
-                  competition.currency,
-                ),
+                value: 'Free entry',
               ),
               _StatPill(
                 label:
-                    competition.hasDynamicPrizePool ? 'Jackpot' : 'Net payout',
+                    competition.hasDynamicPrizePool ? 'Jackpot' : 'Prize pool',
                 value: gteFormatCompetitionAmount(
                   competition.netPayoutPot > 0
                       ? competition.netPayoutPot
@@ -1121,10 +1119,9 @@ class _CompetitionCard extends StatelessWidget {
                   competition.currency,
                 ),
               ),
-              _StatPill(
-                label: 'Platform fee',
-                value:
-                    '${(competition.platformFeePct * 100).toStringAsFixed(0)}%',
+              const _StatPill(
+                label: 'Funding',
+                value: 'GTEX funded',
               ),
               _StatPill(
                 label: 'Fill',
@@ -1213,14 +1210,19 @@ class _StatPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFF2A3A56)),
+        border: Border.all(color: GtexNavyColors.lineSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(label, style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: 4),
-          Text(value, style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+            ),
+          ),
         ],
       ),
     );
@@ -1244,7 +1246,7 @@ class _ArenaSectionHeader extends StatelessWidget {
       eyebrow: eyebrow,
       title: title,
       description: description,
-      accent: Colors.deepPurpleAccent,
+      accent: GtexNavyColors.gold500,
     );
   }
 }
@@ -1262,10 +1264,10 @@ class _LiveFixtureCard extends StatelessWidget {
     final double fillPct = competition.fillRate.clamp(0, 1);
     final Color accent =
         isFinal
-            ? const Color(0xFFFFC86A)
+            ? GtexNavyColors.gold500
             : isLive
-            ? const Color(0xFFFF8CF2)
-            : Colors.deepPurpleAccent;
+            ? GtexNavyColors.live
+            : GtexNavyColors.info;
     return GteSurfacePanel(
       onTap: onOpen,
       accentColor: accent,
@@ -1375,12 +1377,9 @@ class _LiveFixtureCard extends StatelessWidget {
                         ? 'Story active'
                         : 'Join window',
               ),
-              _StatPill(
+              const _StatPill(
                 label: 'Entry',
-                value: gteFormatCompetitionAmount(
-                  competition.entryFee,
-                  competition.currency,
-                ),
+                value: 'Free entry',
               ),
               _StatPill(
                 label: competition.hasDynamicPrizePool ? 'Jackpot' : 'Prize',

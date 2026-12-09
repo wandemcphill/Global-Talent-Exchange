@@ -74,9 +74,9 @@ function Facilities({ club }: any) {
       testid="facilities-panel"
       className="lg:col-span-12"
     >
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-[#162638] bg-[#050c15] p-4">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-[#1E3250] bg-[#050B14] p-4">
         <div className="min-w-0">
-          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4a24c]">
+          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#D4AF37]">
             Interactive Infrastructure
           </span>
           <p className="mt-1 text-xs text-slate-300">
@@ -87,16 +87,16 @@ function Facilities({ club }: any) {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to={`/app/campus`}
-            className="flex items-center gap-1.5 rounded-sm border border-[#1d3345] bg-[#07111c] px-3 py-2 text-xs font-bold text-slate-200 transition hover:border-[#d4a24c]/50 hover:text-white"
+            className="flex items-center gap-1.5 rounded-sm border border-[#2E4A73] bg-[#0F1C30] px-3 py-2 text-xs font-bold text-slate-200 transition hover:border-[#D4AF37]/50 hover:text-white"
             data-testid="open-campus-builder-link"
           >
-            <Building className="h-3.5 w-3.5 text-[#d4a24c]" />
+            <Building className="h-3.5 w-3.5 text-[#D4AF37]" />
             <span>3D Campus Builder</span>
             <ExternalLink className="h-3 w-3 text-slate-400" />
           </Link>
           <Link
             to={`/app/showroom`}
-            className="flex items-center gap-1.5 rounded-sm border border-[#d4a24c]/40 bg-[#d4a24c]/10 px-3 py-2 text-xs font-bold text-[#d4a24c] transition hover:bg-[#d4a24c]/20"
+            className="flex items-center gap-1.5 rounded-sm border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-2 text-xs font-bold text-[#D4AF37] transition hover:bg-[#D4AF37]/20"
             data-testid="open-facilities-showroom-link"
           >
             <Sparkles className="h-3.5 w-3.5" />
@@ -128,12 +128,12 @@ function Facilities({ club }: any) {
             {
               label: "Stadium Tier",
               value: `L${facilities?.stadium?.level ?? 2}/5`,
-              accent: "#d4a24c",
+              accent: "#D4AF37",
             },
             {
               label: "Academy Campus",
               value: `L${facilities?.academy?.level ?? 2}/5`,
-              accent: "#00E676",
+              accent: "#22C58B",
             },
           ]}
         />
@@ -143,7 +143,7 @@ function Facilities({ club }: any) {
         {Object.entries(facilities).map(([k, f]: any) => (
           <div
             key={k}
-            className="min-w-0 space-y-3 rounded-sm border border-[#162638] bg-[#050c15] p-4"
+            className="min-w-0 space-y-3 rounded-sm border border-[#1E3250] bg-[#050B14] p-4"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
@@ -163,7 +163,7 @@ function Facilities({ club }: any) {
               {[1, 2, 3, 4, 5].map((n) => (
                 <span
                   key={n}
-                  className={`h-1 flex-1 ${n <= f.level ? "bg-emerald-400" : "bg-[#162638]"}`}
+                  className={`h-1 flex-1 ${n <= f.level ? "bg-emerald-400" : "bg-[#1E3250]"}`}
                 />
               ))}
             </div>
@@ -243,9 +243,9 @@ function OrganisationalStructurePanel({ club }: any) {
       testid="organisational-structure-panel"
       className="lg:col-span-12"
     >
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-[#162638] bg-[#050c15] p-4">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-[#1E3250] bg-[#050B14] p-4">
         <div className="min-w-0">
-          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4a24c]">
+          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#D4AF37]">
             Boardroom Hierarchy
           </span>
           <p className="mt-1 text-xs text-slate-300">
@@ -257,21 +257,21 @@ function OrganisationalStructurePanel({ club }: any) {
           <button
             type="button"
             onClick={() => setActiveTab("hierarchy")}
-            className={`rounded-sm px-3 py-1.5 text-xs font-bold transition ${activeTab === "hierarchy" ? "bg-[#d4a24c] text-[#050c15]" : "border border-[#1d3345] bg-[#07111c] text-slate-400 hover:text-white"}`}
+            className={`rounded-sm px-3 py-1.5 text-xs font-bold transition ${activeTab === "hierarchy" ? "bg-[#D4AF37] text-[#050B14]" : "border border-[#2E4A73] bg-[#0F1C30] text-slate-400 hover:text-white"}`}
           >
             Executive Hierarchy
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("effects")}
-            className={`rounded-sm px-3 py-1.5 text-xs font-bold transition ${activeTab === "effects" ? "bg-[#d4a24c] text-[#050c15]" : "border border-[#1d3345] bg-[#07111c] text-slate-400 hover:text-white"}`}
+            className={`rounded-sm px-3 py-1.5 text-xs font-bold transition ${activeTab === "effects" ? "bg-[#D4AF37] text-[#050B14]" : "border border-[#2E4A73] bg-[#0F1C30] text-slate-400 hover:text-white"}`}
           >
             Staff Synergy Effects
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("candidates")}
-            className={`rounded-sm px-3 py-1.5 text-xs font-bold transition ${activeTab === "candidates" ? "bg-[#d4a24c] text-[#050c15]" : "border border-[#1d3345] bg-[#07111c] text-slate-400 hover:text-white"}`}
+            className={`rounded-sm px-3 py-1.5 text-xs font-bold transition ${activeTab === "candidates" ? "bg-[#D4AF37] text-[#050B14]" : "border border-[#2E4A73] bg-[#0F1C30] text-slate-400 hover:text-white"}`}
           >
             Staff market
           </button>
@@ -283,14 +283,14 @@ function OrganisationalStructurePanel({ club }: any) {
       ) : activeTab === "hierarchy" ? (
         <div className="space-y-4">
           {/* Owner Top Tier */}
-          <div className="rounded-sm border border-[#d4a24c]/40 bg-[#050c15] p-4">
+          <div className="rounded-sm border border-[#D4AF37]/40 bg-[#050B14] p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-[#d4a24c]/40 bg-[#d4a24c]/10 text-[#d4a24c]">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#D4AF37]">
                   <Shield className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[9px] font-black uppercase tracking-[0.2em] text-[#d4a24c]">
+                  <span className="text-[9px] font-black uppercase tracking-[0.2em] text-[#D4AF37]">
                     CONTROLLING SHAREHOLDER & OWNER
                   </span>
                   <h4 className="truncate text-base font-black text-white">
@@ -301,7 +301,7 @@ function OrganisationalStructurePanel({ club }: any) {
                   </p>
                 </div>
               </div>
-              <span className="gx-mono shrink-0 rounded-sm border border-[#d4a24c]/40 bg-[#d4a24c]/10 px-3 py-1 text-xs font-bold tabular-nums text-[#d4a24c]">
+              <span className="gx-mono shrink-0 rounded-sm border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 text-xs font-bold tabular-nums text-[#D4AF37]">
                 100% Voting Rights
               </span>
             </div>
@@ -333,7 +333,7 @@ function OrganisationalStructurePanel({ club }: any) {
                 <div
                   key={key}
                   data-testid={`staff-card-${key}`}
-                  className="flex min-w-0 flex-col justify-between space-y-3 rounded-sm border border-[#162638] bg-[#050c15] p-4 transition hover:border-[#1d3345]"
+                  className="flex min-w-0 flex-col justify-between space-y-3 rounded-sm border border-[#1E3250] bg-[#050B14] p-4 transition hover:border-[#2E4A73]"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -356,17 +356,17 @@ function OrganisationalStructurePanel({ club }: any) {
                         <img
                           src={staff.portrait_url}
                           alt={name}
-                          className="h-11 w-11 shrink-0 rounded-sm border border-[#1d3345] bg-[#07111c] object-cover"
+                          className="h-11 w-11 shrink-0 rounded-sm border border-[#2E4A73] bg-[#0F1C30] object-cover"
                         />
                       ) : (
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-[#1d3345] bg-[#07111c] text-base font-bold text-white">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-[#2E4A73] bg-[#0F1C30] text-base font-bold text-white">
                           {isAppointed ? name.slice(0, 1) : "?"}
                         </div>
                       )}
                       <div className="min-w-0">
                         <h5 className="truncate text-sm font-extrabold text-white">{name}</h5>
                         {rating && (
-                          <span className="gx-mono text-xs font-bold tabular-nums text-[#d4a24c]">
+                          <span className="gx-mono text-xs font-bold tabular-nums text-[#D4AF37]">
                             Rating: {rating}/100
                           </span>
                         )}
@@ -378,21 +378,21 @@ function OrganisationalStructurePanel({ club }: any) {
                     </p>
 
                     {agenda && (
-                      <div className="mt-3 rounded-sm border border-[#162638] bg-[#07111c] p-2 text-[11px]">
-                        <span className="font-bold text-[#d4a24c]">Executive Agenda:</span>{" "}
+                      <div className="mt-3 rounded-sm border border-[#1E3250] bg-[#0F1C30] p-2 text-[11px]">
+                        <span className="font-bold text-[#D4AF37]">Executive Agenda:</span>{" "}
                         <span className="text-slate-300">{agenda}</span>
                       </div>
                     )}
 
                     {secretTrait && (
-                      <div className="mt-2 flex items-center gap-1.5 text-[10px] text-[#d4a24c]">
+                      <div className="mt-2 flex items-center gap-1.5 text-[10px] text-[#D4AF37]">
                         <Sparkles className="h-3 w-3 shrink-0" />
                         <span>{secretTrait}</span>
                       </div>
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-[#162638] pt-2 text-[10px]">
+                  <div className="flex items-center justify-between border-t border-[#1E3250] pt-2 text-[10px]">
                     <span className="text-slate-500">
                       {poachingRisk
                         ? `Poaching Risk: ${poachingRisk.toUpperCase()}`
@@ -403,7 +403,7 @@ function OrganisationalStructurePanel({ club }: any) {
                     <button
                       type="button"
                       onClick={() => setActiveTab("candidates")}
-                      className="font-bold text-[#d4a24c] hover:text-amber-300"
+                      className="font-bold text-[#D4AF37] hover:text-amber-300"
                     >
                       Browse Talent →
                     </button>
@@ -413,7 +413,7 @@ function OrganisationalStructurePanel({ club }: any) {
             })}
           </div>
 
-          <div className="flex items-center gap-2 rounded-sm border border-[#162638] bg-[#050c15] p-3 text-[11px] text-slate-400">
+          <div className="flex items-center gap-2 rounded-sm border border-[#1E3250] bg-[#050B14] p-3 text-[11px] text-slate-400">
             <LockKeyhole className="h-4 w-4 shrink-0 text-slate-500" />
             <span>
               Executive salaries and contract agreements are confidential boardroom records and are
@@ -424,7 +424,7 @@ function OrganisationalStructurePanel({ club }: any) {
       ) : activeTab === "effects" ? (
         <div className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-sm border border-[#162638] bg-[#050c15] p-4">
+            <div className="rounded-sm border border-[#1E3250] bg-[#050B14] p-4">
               <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
                 Tactical Synergy
               </span>
@@ -435,7 +435,7 @@ function OrganisationalStructurePanel({ club }: any) {
                 Matchday formation discipline and in-game tactical adjustments.
               </p>
             </div>
-            <div className="rounded-sm border border-[#162638] bg-[#050c15] p-4">
+            <div className="rounded-sm border border-[#1E3250] bg-[#050B14] p-4">
               <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
                 Youth Intake Multiplier
               </span>
@@ -446,7 +446,7 @@ function OrganisationalStructurePanel({ club }: any) {
                 Probability of discovering generational wonderkids in the annual intake.
               </p>
             </div>
-            <div className="rounded-sm border border-[#162638] bg-[#050c15] p-4">
+            <div className="rounded-sm border border-[#1E3250] bg-[#050B14] p-4">
               <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
                 Physical Recovery Speed
               </span>
@@ -457,8 +457,8 @@ function OrganisationalStructurePanel({ club }: any) {
                 Accelerated player fitness recharge between congested fixtures.
               </p>
             </div>
-            <div className="rounded-sm border border-[#162638] bg-[#050c15] p-4">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#d4a24c]">
+            <div className="rounded-sm border border-[#1E3250] bg-[#050B14] p-4">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#D4AF37]">
                 Commercial Pull
               </span>
               <div className="gx-mono mt-1 text-2xl font-black tabular-nums text-white">
@@ -556,8 +556,8 @@ function DelegationAuthorityPanel({ club }: any) {
       testid="delegation-authority-panel"
       className="lg:col-span-12"
     >
-      <div className="mb-5 rounded-sm border border-[#162638] bg-[#050c15] p-4">
-        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4a24c]">
+      <div className="mb-5 rounded-sm border border-[#1E3250] bg-[#050B14] p-4">
+        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#D4AF37]">
           Delegation Framework
         </span>
         <p className="mt-1 text-xs text-slate-300">
@@ -572,14 +572,14 @@ function DelegationAuthorityPanel({ club }: any) {
           onClick={() => selectPreset("hands_on")}
           className={`rounded-sm border p-4 text-left transition ${
             mode === "hands_on"
-              ? "border-[#d4a24c] bg-[#d4a24c]/10"
-              : "border-[#162638] bg-[#050c15] hover:border-[#1d3345]"
+              ? "border-[#D4AF37] bg-[#D4AF37]/10"
+              : "border-[#1E3250] bg-[#050B14] hover:border-[#2E4A73]"
           }`}
           data-testid="preset-hands-on"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-black uppercase text-[#d4a24c]">Hands-On Owner</span>
-            {mode === "hands_on" && <CheckCircle className="h-4 w-4 text-[#d4a24c]" />}
+            <span className="text-xs font-black uppercase text-[#D4AF37]">Hands-On Owner</span>
+            {mode === "hands_on" && <CheckCircle className="h-4 w-4 text-[#D4AF37]" />}
           </div>
           <p className="mt-2 text-xs text-slate-300">
             You personally approve every transfer negotiation, youth contract, and tactical
@@ -592,14 +592,14 @@ function DelegationAuthorityPanel({ club }: any) {
           onClick={() => selectPreset("balanced")}
           className={`rounded-sm border p-4 text-left transition ${
             mode === "balanced"
-              ? "border-[#d4a24c] bg-[#d4a24c]/10"
-              : "border-[#162638] bg-[#050c15] hover:border-[#1d3345]"
+              ? "border-[#D4AF37] bg-[#D4AF37]/10"
+              : "border-[#1E3250] bg-[#050B14] hover:border-[#2E4A73]"
           }`}
           data-testid="preset-balanced"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-black uppercase text-white">Balanced Boardroom</span>
-            {mode === "balanced" && <CheckCircle className="h-4 w-4 text-[#d4a24c]" />}
+            {mode === "balanced" && <CheckCircle className="h-4 w-4 text-[#D4AF37]" />}
           </div>
           <p className="mt-2 text-xs text-slate-300">
             Recommended. Executive staff operate autonomously within approved budgets; owner retains
@@ -613,7 +613,7 @@ function DelegationAuthorityPanel({ club }: any) {
           className={`rounded-sm border p-4 text-left transition ${
             mode === "executive_led"
               ? "border-emerald-400 bg-emerald-500/10"
-              : "border-[#162638] bg-[#050c15] hover:border-[#1d3345]"
+              : "border-[#1E3250] bg-[#050B14] hover:border-[#2E4A73]"
           }`}
           data-testid="preset-executive-led"
         >
@@ -630,12 +630,12 @@ function DelegationAuthorityPanel({ club }: any) {
         </button>
       </div>
 
-      <div className="space-y-3 rounded-sm border border-[#162638] bg-[#050c15] p-5">
+      <div className="space-y-3 rounded-sm border border-[#1E3250] bg-[#050B14] p-5">
         <h4 className="text-xs font-black uppercase tracking-wider text-slate-300">
           Granular Autonomy Policies
         </h4>
 
-        <div className="flex items-center justify-between gap-4 border-b border-[#162638] py-2">
+        <div className="flex items-center justify-between gap-4 border-b border-[#1E3250] py-2">
           <div className="min-w-0">
             <div className="text-xs font-bold text-white">
               GM Transfer & Release-Clause Autonomy
@@ -651,7 +651,7 @@ function DelegationAuthorityPanel({ club }: any) {
               setGmTransfer(next);
               save(mode, next, hoydYouth, mgrTactics);
             }}
-            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${gmTransfer ? "bg-emerald-500" : "bg-[#1d3345]"}`}
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${gmTransfer ? "bg-emerald-500" : "bg-[#2E4A73]"}`}
             data-testid="toggle-gm-autonomy"
           >
             <span
@@ -660,7 +660,7 @@ function DelegationAuthorityPanel({ club }: any) {
           </button>
         </div>
 
-        <div className="flex items-center justify-between gap-4 border-b border-[#162638] py-2">
+        <div className="flex items-center justify-between gap-4 border-b border-[#1E3250] py-2">
           <div className="min-w-0">
             <div className="text-xs font-bold text-white">
               HOYD Youth Contracts & Intake Autonomy
@@ -677,7 +677,7 @@ function DelegationAuthorityPanel({ club }: any) {
               setHoydYouth(next);
               save(mode, gmTransfer, next, mgrTactics);
             }}
-            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${hoydYouth ? "bg-emerald-500" : "bg-[#1d3345]"}`}
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${hoydYouth ? "bg-emerald-500" : "bg-[#2E4A73]"}`}
             data-testid="toggle-hoyd-autonomy"
           >
             <span
@@ -703,7 +703,7 @@ function DelegationAuthorityPanel({ club }: any) {
               setMgrTactics(next);
               save(mode, gmTransfer, hoydYouth, next);
             }}
-            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${mgrTactics ? "bg-emerald-500" : "bg-[#1d3345]"}`}
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${mgrTactics ? "bg-emerald-500" : "bg-[#2E4A73]"}`}
             data-testid="toggle-manager-autonomy"
           >
             <span
@@ -729,7 +729,7 @@ function AcademyDevelopmentPanel({ club }: any) {
       testid="academy-development-panel"
       className="lg:col-span-12"
     >
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-sm border border-[#162638] bg-[#050c15] p-5">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-sm border border-[#1E3250] bg-[#050B14] p-5">
         <div className="min-w-0">
           <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-400">
             Homegrown Legacy
@@ -745,7 +745,7 @@ function AcademyDevelopmentPanel({ club }: any) {
         <div className="flex flex-wrap gap-2">
           <Link
             to="/app/academy"
-            className="flex items-center gap-1.5 rounded-sm bg-emerald-500 px-4 py-2 text-xs font-black text-[#050c15] transition hover:bg-emerald-400"
+            className="flex items-center gap-1.5 rounded-sm bg-emerald-500 px-4 py-2 text-xs font-black text-[#050B14] transition hover:bg-emerald-400"
             data-testid="launch-academy-hub-link"
           >
             <GraduationCap className="h-4 w-4" />
@@ -753,7 +753,7 @@ function AcademyDevelopmentPanel({ club }: any) {
           </Link>
           <Link
             to="/app/build-a-son"
-            className="flex items-center gap-1.5 rounded-sm border border-[#d4a24c]/40 bg-[#d4a24c]/10 px-4 py-2 text-xs font-black text-[#d4a24c] transition hover:bg-[#d4a24c]/20"
+            className="flex items-center gap-1.5 rounded-sm border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-4 py-2 text-xs font-black text-[#D4AF37] transition hover:bg-[#D4AF37]/20"
             data-testid="launch-build-a-son-link"
           >
             <Sparkles className="h-4 w-4" />
@@ -763,7 +763,7 @@ function AcademyDevelopmentPanel({ club }: any) {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-sm border border-[#162638] bg-[#050c15] p-4">
+        <div className="rounded-sm border border-[#1E3250] bg-[#050B14] p-4">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
             Intake Quality Rating
           </span>
@@ -774,7 +774,7 @@ function AcademyDevelopmentPanel({ club }: any) {
             Determines the ceiling potential of new prospects enrolled each season.
           </p>
         </div>
-        <div className="rounded-sm border border-[#162638] bg-[#050c15] p-4">
+        <div className="rounded-sm border border-[#1E3250] bg-[#050B14] p-4">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
             Active Academy Squad
           </span>
@@ -785,11 +785,11 @@ function AcademyDevelopmentPanel({ club }: any) {
             Under-18 talent receiving daily coaching and physical development.
           </p>
         </div>
-        <div className="rounded-sm border border-[#162638] bg-[#050c15] p-4">
+        <div className="rounded-sm border border-[#1E3250] bg-[#050B14] p-4">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
             Next Scheduled Intake
           </span>
-          <div className="mt-1 text-2xl font-black text-[#d4a24c]">Spring Cycle</div>
+          <div className="mt-1 text-2xl font-black text-[#D4AF37]">Spring Cycle</div>
           <p className="mt-1 text-[11px] text-slate-400">
             The GTEX youth generation worker evaluates academy facility tier upon arrival.
           </p>
@@ -866,17 +866,17 @@ function ClubIdentityPublishingPanel({ club }: any) {
       className="lg:col-span-12"
     >
       {/* Visibility Status Banner */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-sm border border-[#162638] bg-[#050c15] p-5">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-sm border border-[#1E3250] bg-[#050B14] p-5">
         <div className="flex min-w-0 items-center gap-3">
           <div
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border ${visibility === "public" ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300" : "border-[#d4a24c]/40 bg-[#d4a24c]/10 text-[#d4a24c]"}`}
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border ${visibility === "public" ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300" : "border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#D4AF37]"}`}
           >
             {visibility === "public" ? <Eye className="h-5 w-5" /> : <EyeOff className="h-5 w-5" />}
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span
-                className={`rounded-sm px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${visibility === "public" ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border border-[#d4a24c]/30 bg-[#d4a24c]/10 text-[#d4a24c]"}`}
+                className={`rounded-sm px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${visibility === "public" ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border border-[#D4AF37]/30 bg-[#D4AF37]/10 text-[#D4AF37]"}`}
               >
                 {visibility === "public" ? "PUBLIC PROFILE ACTIVE" : "PRIVATE PROFILE (UNLISTED)"}
               </span>
@@ -903,7 +903,7 @@ function ClubIdentityPublishingPanel({ club }: any) {
             to={`/club/${club.slug || club.club_id}`}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-1.5 rounded-sm border border-[#1d3345] bg-[#07111c] px-3 py-2 text-xs font-bold text-white transition hover:border-[#d4a24c]/50"
+            className="flex items-center gap-1.5 rounded-sm border border-[#2E4A73] bg-[#0F1C30] px-3 py-2 text-xs font-bold text-white transition hover:border-[#D4AF37]/50"
             data-testid="view-public-profile-link"
           >
             <ExternalLink className="h-3.5 w-3.5" />
@@ -926,13 +926,13 @@ function ClubIdentityPublishingPanel({ club }: any) {
       </div>
 
       {/* Privacy Policy & Boundaries Card */}
-      <div className="mb-5 rounded-sm border border-[#162638] bg-[#050c15] p-4">
-        <div className="flex items-center gap-2 text-xs font-bold text-[#d4a24c]">
+      <div className="mb-5 rounded-sm border border-[#1E3250] bg-[#050B14] p-4">
+        <div className="flex items-center gap-2 text-xs font-bold text-[#D4AF37]">
           <Shield className="h-4 w-4" />
           <span>Public Profile Privacy & Data Boundaries</span>
         </div>
         <div className="mt-3 grid gap-3 text-xs leading-5 sm:grid-cols-2">
-          <div className="rounded-sm border border-emerald-500/20 bg-[#07111c] p-3">
+          <div className="rounded-sm border border-emerald-500/20 bg-[#0F1C30] p-3">
             <span className="font-bold text-emerald-300">✓ Public Sporting Records</span>
             <ul className="mt-1 list-inside list-disc space-y-0.5 text-slate-300">
               <li>Club crest, colors, founded year, and stadium</li>
@@ -941,8 +941,8 @@ function ClubIdentityPublishingPanel({ club }: any) {
               <li>Silverware, honours, and transport fleet</li>
             </ul>
           </div>
-          <div className="rounded-sm border border-[#d4a24c]/25 bg-[#07111c] p-3">
-            <span className="font-bold text-[#d4a24c]">🔒 Boardroom Confidential</span>
+          <div className="rounded-sm border border-[#D4AF37]/25 bg-[#0F1C30] p-3">
+            <span className="font-bold text-[#D4AF37]">🔒 Boardroom Confidential</span>
             <ul className="mt-1 list-inside list-disc space-y-0.5 text-slate-300">
               <li>Club bank treasury balance & cash disbursements</li>
               <li>Player contract wages & confidential release clauses</li>
@@ -956,7 +956,7 @@ function ClubIdentityPublishingPanel({ club }: any) {
       {/* Identity Form */}
       <form
         onSubmit={handleSaveIdentity}
-        className="space-y-4 rounded-sm border border-[#162638] bg-[#050c15] p-5"
+        className="space-y-4 rounded-sm border border-[#1E3250] bg-[#050B14] p-5"
       >
         <h4 className="text-xs font-black uppercase tracking-wider text-slate-300">
           Edit Club Identity & Branding
@@ -971,7 +971,7 @@ function ClubIdentityPublishingPanel({ club }: any) {
               value={shortName}
               onChange={(e) => setShortName(e.target.value)}
               placeholder="e.g. AFC Lagos"
-              className="mt-1 w-full rounded-sm border border-[#1d3345] bg-[#07111c] px-3 py-2 text-xs text-white outline-none focus:border-[#d4a24c]"
+              className="mt-1 w-full rounded-sm border border-[#2E4A73] bg-[#0F1C30] px-3 py-2 text-xs text-white outline-none focus:border-[#D4AF37]"
               data-testid="input-short-name"
             />
           </div>
@@ -985,7 +985,7 @@ function ClubIdentityPublishingPanel({ club }: any) {
               value={venueName}
               onChange={(e) => setVenueName(e.target.value)}
               placeholder="e.g. Cathedral Arena"
-              className="mt-1 w-full rounded-sm border border-[#1d3345] bg-[#07111c] px-3 py-2 text-xs text-white outline-none focus:border-[#d4a24c]"
+              className="mt-1 w-full rounded-sm border border-[#2E4A73] bg-[#0F1C30] px-3 py-2 text-xs text-white outline-none focus:border-[#D4AF37]"
               data-testid="input-venue-name"
             />
           </div>
@@ -1001,7 +1001,7 @@ function ClubIdentityPublishingPanel({ club }: any) {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Tell the story of your club, football philosophy, and regional identity..."
-            className="mt-1 w-full rounded-sm border border-[#1d3345] bg-[#07111c] px-3 py-2 text-xs text-white outline-none focus:border-[#d4a24c]"
+            className="mt-1 w-full rounded-sm border border-[#2E4A73] bg-[#0F1C30] px-3 py-2 text-xs text-white outline-none focus:border-[#D4AF37]"
             data-testid="textarea-description"
           />
         </div>
@@ -1016,7 +1016,7 @@ function ClubIdentityPublishingPanel({ club }: any) {
                 type="color"
                 value={primaryColor}
                 onChange={(e) => setPrimaryColor(e.target.value)}
-                className="h-8 w-8 cursor-pointer rounded-sm border border-[#1d3345] bg-transparent"
+                className="h-8 w-8 cursor-pointer rounded-sm border border-[#2E4A73] bg-transparent"
               />
               <span className="gx-mono text-xs tabular-nums text-slate-300">
                 Primary: {primaryColor}
@@ -1027,7 +1027,7 @@ function ClubIdentityPublishingPanel({ club }: any) {
                 type="color"
                 value={secondaryColor}
                 onChange={(e) => setSecondaryColor(e.target.value)}
-                className="h-8 w-8 cursor-pointer rounded-sm border border-[#1d3345] bg-transparent"
+                className="h-8 w-8 cursor-pointer rounded-sm border border-[#2E4A73] bg-transparent"
               />
               <span className="gx-mono text-xs tabular-nums text-slate-300">
                 Secondary: {secondaryColor}
@@ -1038,7 +1038,7 @@ function ClubIdentityPublishingPanel({ club }: any) {
                 type="color"
                 value={accentColor}
                 onChange={(e) => setAccentColor(e.target.value)}
-                className="h-8 w-8 cursor-pointer rounded-sm border border-[#1d3345] bg-transparent"
+                className="h-8 w-8 cursor-pointer rounded-sm border border-[#2E4A73] bg-transparent"
               />
               <span className="gx-mono text-xs tabular-nums text-slate-300">
                 Accent: {accentColor}
@@ -1081,8 +1081,8 @@ function ClubNewsNotificationsPanel({ club }: any) {
               onClick={() => setCategory(cat)}
               className={`rounded-sm px-3 py-1 text-xs font-bold uppercase transition ${
                 category === cat
-                  ? "bg-[#d4a24c] text-[#050c15]"
-                  : "border border-[#162638] bg-[#050c15] text-slate-400 hover:text-white"
+                  ? "bg-[#D4AF37] text-[#050B14]"
+                  : "border border-[#1E3250] bg-[#050B14] text-slate-400 hover:text-white"
               }`}
             >
               {cat}
@@ -1093,14 +1093,14 @@ function ClubNewsNotificationsPanel({ club }: any) {
           <button
             type="button"
             onClick={() => refetch()}
-            className="flex items-center gap-1 rounded-sm border border-[#1d3345] bg-[#050c15] px-2.5 py-1 text-xs text-slate-300 hover:text-white"
+            className="flex items-center gap-1 rounded-sm border border-[#2E4A73] bg-[#050B14] px-2.5 py-1 text-xs text-slate-300 hover:text-white"
           >
             <RefreshCw className="h-3 w-3" />
             <span>Refresh</span>
           </button>
           <Link
             to="/app/newsroom"
-            className="flex items-center gap-1 text-xs font-bold text-[#d4a24c] hover:text-amber-300"
+            className="flex items-center gap-1 text-xs font-bold text-[#D4AF37] hover:text-amber-300"
           >
             <span>Full Newsroom</span>
             <ArrowRight className="h-3 w-3" />
@@ -1120,9 +1120,9 @@ function ClubNewsNotificationsPanel({ club }: any) {
           {items.map((item: any) => (
             <div
               key={item.id}
-              className="flex items-start gap-3 rounded-sm border border-[#162638] bg-[#050c15] p-3 transition hover:border-[#1d3345]"
+              className="flex items-start gap-3 rounded-sm border border-[#1E3250] bg-[#050B14] p-3 transition hover:border-[#2E4A73]"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#d4a24c]/30 bg-[#d4a24c]/10 text-[#d4a24c]">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#D4AF37]/30 bg-[#D4AF37]/10 text-[#D4AF37]">
                 <Newspaper className="h-4 w-4" />
               </div>
               <div className="min-w-0 flex-1">
@@ -1331,12 +1331,12 @@ function ShowroomPanel({ club }: any) {
       testid="showroom-panel"
       className="lg:col-span-12"
     >
-      <div className="mb-5 flex flex-col gap-3 rounded-sm border border-[#162638] bg-[#050c15] p-4 sm:flex-row sm:items-center">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-[#d4a24c]/40 bg-[#d4a24c]/10 text-[#d4a24c]">
+      <div className="mb-5 flex flex-col gap-3 rounded-sm border border-[#1E3250] bg-[#050B14] p-4 sm:flex-row sm:items-center">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#D4AF37]">
           <Sparkles className="h-5 w-5" />
         </div>
         <div className="min-w-0">
-          <div className="text-[10px] font-black uppercase tracking-[0.23em] text-[#d4a24c]">
+          <div className="text-[10px] font-black uppercase tracking-[0.23em] text-[#D4AF37]">
             The owner's private collection
           </div>
           <p className="mt-1 max-w-3xl text-xs leading-5 text-slate-300">
@@ -1345,25 +1345,25 @@ function ShowroomPanel({ club }: any) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:ml-auto sm:shrink-0">
-          <div className="shrink-0 rounded-sm border border-[#d4a24c]/30 bg-[#07111c] px-3 py-2">
-            <div className="text-[9px] font-bold uppercase tracking-wider text-[#d4a24c]">
+          <div className="shrink-0 rounded-sm border border-[#D4AF37]/30 bg-[#0F1C30] px-3 py-2">
+            <div className="text-[9px] font-bold uppercase tracking-wider text-[#D4AF37]">
               Prestige Rating
             </div>
             <div className="gx-mono text-sm font-black tabular-nums text-white">
               {clubPrestige == null ? "Not filed" : `${clubPrestige}/100`}{" "}
               <span className="text-[10px] text-slate-400">· Tier {prestigeTierNum}</span>
             </div>
-            <div className="text-[9px] font-medium text-[#d4a24c]/80">{prestigeTierLabel}</div>
+            <div className="text-[9px] font-medium text-[#D4AF37]/80">{prestigeTierLabel}</div>
           </div>
           <Link
             to="/app/showroom"
-            className="flex items-center gap-1 rounded-sm border border-[#d4a24c]/40 bg-[#d4a24c]/10 px-3 py-2 text-xs font-bold text-[#d4a24c] transition-colors hover:bg-[#d4a24c]/20"
+            className="flex items-center gap-1 rounded-sm border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-2 text-xs font-bold text-[#D4AF37] transition-colors hover:bg-[#D4AF37]/20"
             data-testid="open-dedicated-showroom-link"
           >
             <span>Dedicated Showroom</span>
             <ExternalLink className="h-3 w-3" />
           </Link>
-          <div className="shrink-0 rounded-sm border border-[#1d3345] bg-[#07111c] px-3 py-2">
+          <div className="shrink-0 rounded-sm border border-[#2E4A73] bg-[#0F1C30] px-3 py-2">
             <div className="text-[9px] uppercase tracking-wider text-slate-500">Treasury</div>
             <div className="gx-mono text-sm font-bold tabular-nums text-emerald-400">
               {fmt(club.cash || club.economy?.cash_gtex)} GTX
@@ -1375,8 +1375,8 @@ function ShowroomPanel({ club }: any) {
       {isLoading ? (
         <Loading />
       ) : items.length === 0 ? (
-        <div className="rounded-sm border border-dashed border-[#1d3345] bg-[#050c15] p-8 text-center">
-          <Gift className="mx-auto mb-3 h-8 w-8 text-[#d4a24c]" />
+        <div className="rounded-sm border border-dashed border-[#2E4A73] bg-[#050B14] p-8 text-center">
+          <Gift className="mx-auto mb-3 h-8 w-8 text-[#D4AF37]" />
           <div className="text-sm font-bold text-white">Showroom catalogue unavailable</div>
           <p className="mx-auto mt-2 max-w-md text-xs text-slate-400">
             GTEX did not return the luxury catalogue. Refresh the club data before trying to
@@ -1393,9 +1393,9 @@ function ShowroomPanel({ club }: any) {
               <article
                 key={key}
                 data-testid={`showroom-item-${key}`}
-                className="group flex min-w-0 flex-col overflow-hidden rounded-sm border border-[#162638] bg-[#050c15] transition-colors hover:border-[#d4a24c]/50"
+                className="group flex min-w-0 flex-col overflow-hidden rounded-sm border border-[#1E3250] bg-[#050B14] transition-colors hover:border-[#D4AF37]/50"
               >
-                <div className="relative h-44 overflow-hidden border-b border-[#162638] bg-[#07111c]">
+                <div className="relative h-44 overflow-hidden border-b border-[#1E3250] bg-[#0F1C30]">
                   {assetImage(it) ? (
                     <img
                       src={assetImage(it)}
@@ -1406,13 +1406,13 @@ function ShowroomPanel({ club }: any) {
                       }}
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center bg-[#07111c]">
-                      <Building className="h-12 w-12 text-[#d4a24c]/50" />
+                    <div className="flex h-full items-center justify-center bg-[#0F1C30]">
+                      <Building className="h-12 w-12 text-[#D4AF37]/50" />
                     </div>
                   )}
                   <div className="absolute left-3 top-3">
                     <span
-                      className={`inline-flex items-center gap-1 rounded-sm border px-2 py-1 text-[9px] font-black uppercase tracking-wider ${isJet ? "border-[#d4a24c]/50 bg-[#050c15]/90 text-[#d4a24c]" : "border-[#1d3345] bg-[#050c15]/90 text-slate-300"}`}
+                      className={`inline-flex items-center gap-1 rounded-sm border px-2 py-1 text-[9px] font-black uppercase tracking-wider ${isJet ? "border-[#D4AF37]/50 bg-[#050B14]/90 text-[#D4AF37]" : "border-[#2E4A73] bg-[#050B14]/90 text-slate-300"}`}
                     >
                       {isJet ? (
                         <ExternalLink className="h-3 w-3" />
@@ -1423,10 +1423,10 @@ function ShowroomPanel({ club }: any) {
                     </span>
                   </div>
                   <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
-                    <span className="rounded-sm border border-[#1d3345] bg-[#050c15]/90 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-slate-200">
+                    <span className="rounded-sm border border-[#2E4A73] bg-[#050B14]/90 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-slate-200">
                       {rarityFor(it)}
                     </span>
-                    <span className="gx-mono flex items-center gap-1 rounded-sm border border-[#d4a24c]/30 bg-[#050c15]/90 px-2 py-1 text-[11px] font-black tabular-nums text-[#d4a24c]">
+                    <span className="gx-mono flex items-center gap-1 rounded-sm border border-[#D4AF37]/30 bg-[#050B14]/90 px-2 py-1 text-[11px] font-black tabular-nums text-[#D4AF37]">
                       <Coins className="h-3 w-3" /> {formatPrice(it)} GTX
                     </span>
                   </div>
@@ -1441,7 +1441,7 @@ function ShowroomPanel({ club }: any) {
                         "A limited prestige asset for your club collection."}
                     </p>
                   </div>
-                  <div className="mt-auto space-y-2 border-t border-[#162638] pt-3">
+                  <div className="mt-auto space-y-2 border-t border-[#1E3250] pt-3">
                     <div className="flex items-center justify-between gap-2 text-[10px] text-slate-500">
                       <span>Club treasury debit</span>
                       <span className="gx-mono font-bold tabular-nums text-slate-300">
@@ -1461,7 +1461,7 @@ function ShowroomPanel({ club }: any) {
                         <div className="min-w-0 flex-1">
                           <Btn
                             variant="ghost"
-                            className="w-full border border-[#d4a24c]/30 px-3 text-xs text-[#d4a24c] hover:border-[#d4a24c]/60 hover:text-amber-200"
+                            className="w-full border border-[#D4AF37]/30 px-3 text-xs text-[#D4AF37] hover:border-[#D4AF37]/60 hover:text-amber-200"
                             disabled={!!busyItem}
                             title={`Gift ${it.name} to player or staff`}
                             onClick={() => {
@@ -1486,13 +1486,13 @@ function ShowroomPanel({ club }: any) {
       {/* Purchase Modal */}
       {acquiringItem && (
         <div
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#050c15]/85 p-4"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#050B14]/85 p-4"
           role="dialog"
           aria-modal="true"
           data-testid="showroom-purchase-confirm"
         >
-          <div className="w-full max-w-md overflow-hidden rounded-sm border border-[#d4a24c]/40 bg-[#07111c]">
-            <div className="relative h-40 border-b border-[#162638] bg-[#050c15]">
+          <div className="w-full max-w-md overflow-hidden rounded-sm border border-[#D4AF37]/40 bg-[#0F1C30]">
+            <div className="relative h-40 border-b border-[#1E3250] bg-[#050B14]">
               {assetImage(acquiringItem) && (
                 <img
                   src={assetImage(acquiringItem)}
@@ -1503,12 +1503,12 @@ function ShowroomPanel({ club }: any) {
               <button
                 type="button"
                 onClick={() => setAcquiringItem(null)}
-                className="absolute right-3 top-3 rounded-sm border border-[#1d3345] bg-[#050c15]/90 p-2 text-white"
+                className="absolute right-3 top-3 rounded-sm border border-[#2E4A73] bg-[#050B14]/90 p-2 text-white"
               >
                 <X className="h-4 w-4" />
               </button>
-              <div className="absolute bottom-3 left-4 right-4 bg-[#050c15]/85 p-2">
-                <div className="text-[9px] font-black uppercase tracking-[0.2em] text-[#d4a24c]">
+              <div className="absolute bottom-3 left-4 right-4 bg-[#050B14]/85 p-2">
+                <div className="text-[9px] font-black uppercase tracking-[0.2em] text-[#D4AF37]">
                   Treasury authorisation
                 </div>
                 <h3 className="mt-1 text-lg font-black text-white">{acquiringItem.name}</h3>
@@ -1519,9 +1519,9 @@ function ShowroomPanel({ club }: any) {
                 Confirm this acquisition. GTEX will validate the catalogue item and debit the
                 verified price from your club treasury.
               </p>
-              <div className="flex items-center justify-between rounded-sm border border-[#162638] bg-[#050c15] px-3 py-3">
+              <div className="flex items-center justify-between rounded-sm border border-[#1E3250] bg-[#050B14] px-3 py-3">
                 <span className="text-xs text-slate-400">Total price</span>
-                <span className="gx-mono text-base font-black tabular-nums text-[#d4a24c]">
+                <span className="gx-mono text-base font-black tabular-nums text-[#D4AF37]">
                   {formatPrice(acquiringItem)} GTX
                 </span>
               </div>
@@ -1529,7 +1529,7 @@ function ShowroomPanel({ club }: any) {
                 <button
                   type="button"
                   onClick={() => setAcquiringItem(null)}
-                  className="flex-1 rounded-sm border border-[#1d3345] px-4 py-3 text-xs font-bold text-slate-300 hover:bg-white/5"
+                  className="flex-1 rounded-sm border border-[#2E4A73] px-4 py-3 text-xs font-bold text-slate-300 hover:bg-white/5"
                   disabled={!!busyItem}
                 >
                   Cancel
@@ -1537,7 +1537,7 @@ function ShowroomPanel({ club }: any) {
                 <button
                   type="button"
                   onClick={() => handlePurchase(acquiringItem)}
-                  className="gx-mono flex-1 rounded-sm bg-[#d4a24c] px-4 py-3 text-xs font-black tabular-nums text-[#050c15] transition hover:bg-amber-300 disabled:opacity-50"
+                  className="gx-mono flex-1 rounded-sm bg-[#D4AF37] px-4 py-3 text-xs font-black tabular-nums text-[#050B14] transition hover:bg-amber-300 disabled:opacity-50"
                   disabled={!!busyItem}
                 >
                   {busyItem ? "Processing..." : `Confirm · ${formatPrice(acquiringItem)} GTX`}
@@ -1551,13 +1551,13 @@ function ShowroomPanel({ club }: any) {
       {/* Gift Modal */}
       {giftingItem && (
         <div
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#050c15]/85 p-4"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#050B14]/85 p-4"
           role="dialog"
           aria-modal="true"
           data-testid="showroom-gift-confirm"
         >
-          <div className="w-full max-w-lg overflow-hidden rounded-sm border border-[#d4a24c]/40 bg-[#07111c]">
-            <div className="relative h-44 border-b border-[#162638] bg-[#050c15]">
+          <div className="w-full max-w-lg overflow-hidden rounded-sm border border-[#D4AF37]/40 bg-[#0F1C30]">
+            <div className="relative h-44 border-b border-[#1E3250] bg-[#050B14]">
               {assetImage(giftingItem) && (
                 <img
                   src={assetImage(giftingItem)}
@@ -1568,33 +1568,33 @@ function ShowroomPanel({ club }: any) {
               <button
                 type="button"
                 onClick={() => setGiftingItem(null)}
-                className="absolute right-3 top-3 rounded-sm border border-[#1d3345] bg-[#050c15]/90 p-2 text-white"
+                className="absolute right-3 top-3 rounded-sm border border-[#2E4A73] bg-[#050B14]/90 p-2 text-white"
               >
                 <X className="h-4 w-4" />
               </button>
-              <div className="absolute bottom-3 left-4 right-4 bg-[#050c15]/85 p-2">
-                <div className="flex items-center gap-1 text-[9px] font-black uppercase tracking-[0.2em] text-[#d4a24c]">
+              <div className="absolute bottom-3 left-4 right-4 bg-[#050B14]/85 p-2">
+                <div className="flex items-center gap-1 text-[9px] font-black uppercase tracking-[0.2em] text-[#D4AF37]">
                   <Gift className="h-3 w-3" /> A personal club reward
                 </div>
                 <h3 className="mt-1 text-lg font-black text-white">{giftingItem.name}</h3>
-                <div className="gx-mono mt-1 text-xs font-bold tabular-nums text-[#d4a24c]">
+                <div className="gx-mono mt-1 text-xs font-bold tabular-nums text-[#D4AF37]">
                   {formatPrice(giftingItem)} GTX · charged to club treasury
                 </div>
               </div>
             </div>
             <form onSubmit={handleGift} className="space-y-4 p-5">
-              <div className="flex rounded-sm border border-[#162638] bg-[#050c15] p-1">
+              <div className="flex rounded-sm border border-[#1E3250] bg-[#050B14] p-1">
                 <button
                   type="button"
                   onClick={() => setRecipientType("player")}
-                  className={`flex-1 rounded-sm py-1.5 text-xs font-bold transition ${recipientType === "player" ? "bg-[#d4a24c] text-[#050c15]" : "text-slate-400 hover:text-white"}`}
+                  className={`flex-1 rounded-sm py-1.5 text-xs font-bold transition ${recipientType === "player" ? "bg-[#D4AF37] text-[#050B14]" : "text-slate-400 hover:text-white"}`}
                 >
                   Squad Player / Regen
                 </button>
                 <button
                   type="button"
                   onClick={() => setRecipientType("staff")}
-                  className={`flex-1 rounded-sm py-1.5 text-xs font-bold transition ${recipientType === "staff" ? "bg-[#d4a24c] text-[#050c15]" : "text-slate-400 hover:text-white"}`}
+                  className={`flex-1 rounded-sm py-1.5 text-xs font-bold transition ${recipientType === "staff" ? "bg-[#D4AF37] text-[#050B14]" : "text-slate-400 hover:text-white"}`}
                 >
                   Coach / Executive Staff
                 </button>
@@ -1611,7 +1611,7 @@ function ShowroomPanel({ club }: any) {
                         type="button"
                         key={p.id}
                         onClick={() => setSelectedPlayerId(p.id)}
-                        className={`flex items-center gap-3 rounded-sm border p-3 text-left transition ${selectedPlayerId === p.id ? "border-[#d4a24c] bg-[#d4a24c]/10" : "border-[#162638] bg-[#050c15] hover:border-[#1d3345]"}`}
+                        className={`flex items-center gap-3 rounded-sm border p-3 text-left transition ${selectedPlayerId === p.id ? "border-[#D4AF37] bg-[#D4AF37]/10" : "border-[#1E3250] bg-[#050B14] hover:border-[#2E4A73]"}`}
                       >
                         <div className="min-w-0 flex-1">
                           <div className="truncate text-xs font-extrabold text-white">{p.name}</div>
@@ -1620,7 +1620,7 @@ function ShowroomPanel({ club }: any) {
                           </div>
                         </div>
                         {selectedPlayerId === p.id && (
-                          <CheckCircle className="h-4 w-4 shrink-0 text-[#d4a24c]" />
+                          <CheckCircle className="h-4 w-4 shrink-0 text-[#D4AF37]" />
                         )}
                       </button>
                     ))}
@@ -1637,14 +1637,14 @@ function ShowroomPanel({ club }: any) {
                         type="button"
                         key={s.role}
                         onClick={() => setSelectedStaffRole(s.role)}
-                        className={`flex w-full items-center justify-between rounded-sm border p-3 text-left transition ${selectedStaffRole === s.role ? "border-[#d4a24c] bg-[#d4a24c]/10" : "border-[#162638] bg-[#050c15]"}`}
+                        className={`flex w-full items-center justify-between rounded-sm border p-3 text-left transition ${selectedStaffRole === s.role ? "border-[#D4AF37] bg-[#D4AF37]/10" : "border-[#1E3250] bg-[#050B14]"}`}
                       >
                         <div>
                           <div className="text-xs font-bold text-white">{s.name}</div>
                           <div className="text-[10px] text-emerald-400">{s.effect}</div>
                         </div>
                         {selectedStaffRole === s.role && (
-                          <CheckCircle className="h-4 w-4 text-[#d4a24c]" />
+                          <CheckCircle className="h-4 w-4 text-[#D4AF37]" />
                         )}
                       </button>
                     ))}
@@ -1662,7 +1662,7 @@ function ShowroomPanel({ club }: any) {
                   value={giftNote}
                   onChange={(e) => setGiftNote(e.target.value)}
                   placeholder="A reward for the performance. A message from the owner."
-                  className="mt-1 w-full rounded-sm border border-[#1d3345] bg-[#050c15] px-3 py-3 text-xs text-white outline-none focus:border-[#d4a24c]"
+                  className="mt-1 w-full rounded-sm border border-[#2E4A73] bg-[#050B14] px-3 py-3 text-xs text-white outline-none focus:border-[#D4AF37]"
                 />
               </div>
 
@@ -1670,7 +1670,7 @@ function ShowroomPanel({ club }: any) {
                 <button
                   type="button"
                   onClick={() => setGiftingItem(null)}
-                  className="flex-1 rounded-sm border border-[#1d3345] px-4 py-3 text-xs font-bold text-slate-300 hover:bg-white/5"
+                  className="flex-1 rounded-sm border border-[#2E4A73] px-4 py-3 text-xs font-bold text-slate-300 hover:bg-white/5"
                   disabled={!!busyItem}
                 >
                   Cancel
@@ -1682,7 +1682,7 @@ function ShowroomPanel({ club }: any) {
                     (recipientType === "staff" && !selectedStaffRole) ||
                     !!busyItem
                   }
-                  className="gx-mono flex-1 rounded-sm bg-[#d4a24c] px-4 py-3 text-xs font-black tabular-nums text-[#050c15] transition hover:bg-amber-300 disabled:opacity-50"
+                  className="gx-mono flex-1 rounded-sm bg-[#D4AF37] px-4 py-3 text-xs font-black tabular-nums text-[#050B14] transition hover:bg-amber-300 disabled:opacity-50"
                 >
                   {busyItem === `gift:${keyOf(giftingItem)}`
                     ? "Delivering..."
@@ -1697,12 +1697,12 @@ function ShowroomPanel({ club }: any) {
       {/* Purchase Receipt */}
       {purchaseReceipt && (
         <div
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#050c15]/85 p-4"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#050B14]/85 p-4"
           role="dialog"
           aria-modal="true"
           data-testid="showroom-purchase-receipt"
         >
-          <div className="relative w-full max-w-md overflow-hidden rounded-sm border border-[#d4a24c]/50 bg-[#07111c] p-6 text-center">
+          <div className="relative w-full max-w-md overflow-hidden rounded-sm border border-[#D4AF37]/50 bg-[#0F1C30] p-6 text-center">
             <CheckCircle className="mx-auto h-12 w-12 text-emerald-400" />
             <h3 className="mt-3 text-xl font-black text-white">
               {purchaseReceipt.result?.asset?.custom_name || purchaseReceipt.item.name}
@@ -1714,7 +1714,7 @@ function ShowroomPanel({ club }: any) {
             <button
               type="button"
               onClick={() => setPurchaseReceipt(null)}
-              className="mt-5 w-full rounded-sm bg-[#d4a24c] px-4 py-3 text-xs font-black text-[#050c15] hover:bg-amber-300"
+              className="mt-5 w-full rounded-sm bg-[#D4AF37] px-4 py-3 text-xs font-black text-[#050B14] hover:bg-amber-300"
             >
               Return to showroom
             </button>
@@ -1725,13 +1725,13 @@ function ShowroomPanel({ club }: any) {
       {/* Gift Receipt */}
       {giftReceipt && (
         <div
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#050c15]/85 p-4"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#050B14]/85 p-4"
           role="dialog"
           aria-modal="true"
           data-testid="showroom-gift-receipt"
         >
-          <div className="relative w-full max-w-md overflow-hidden rounded-sm border border-[#d4a24c]/50 bg-[#07111c] p-6 text-center">
-            <Gift className="mx-auto h-12 w-12 text-[#d4a24c]" />
+          <div className="relative w-full max-w-md overflow-hidden rounded-sm border border-[#D4AF37]/50 bg-[#0F1C30] p-6 text-center">
+            <Gift className="mx-auto h-12 w-12 text-[#D4AF37]" />
             <h3 className="mt-3 text-xl font-black text-white">{giftReceipt.item.name}</h3>
             <p className="mt-2 text-xs text-slate-300">
               A personal gift from the club owner to {giftReceipt.player?.name || "Recipient"}.
@@ -1739,7 +1739,7 @@ function ShowroomPanel({ club }: any) {
             <button
               type="button"
               onClick={() => setGiftReceipt(null)}
-              className="mt-5 w-full rounded-sm bg-[#d4a24c] px-4 py-3 text-xs font-black text-[#050c15] hover:bg-amber-300"
+              className="mt-5 w-full rounded-sm bg-[#D4AF37] px-4 py-3 text-xs font-black text-[#050B14] hover:bg-amber-300"
             >
               Return to the club
             </button>
@@ -1889,7 +1889,7 @@ function Commercial({ club }: any) {
             {sponsors.map((s: any) => (
               <div
                 key={s.id}
-                className="flex items-center justify-between gap-2 rounded-sm border border-[#162638] bg-[#050c15] p-3 text-sm"
+                className="flex items-center justify-between gap-2 rounded-sm border border-[#1E3250] bg-[#050B14] p-3 text-sm"
               >
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-white">{s.sponsor}</p>
@@ -1989,12 +1989,12 @@ function HQOverview({ club, onSelectTab }: { club: any; onSelectTab: (tabId: str
     <div className="space-y-5">
       {/* Operational Readiness Status Ledger */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="min-w-0 rounded-sm border border-[#162638] bg-[#07111c] p-4">
+        <div className="min-w-0 rounded-sm border border-[#1E3250] bg-[#0F1C30] p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#d4a24c]">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#D4AF37]">
               Stadium Arena
             </span>
-            <span className="gx-mono rounded-sm border border-[#1d3345] bg-[#050c15] px-2 py-0.5 text-[10px] font-bold tabular-nums text-slate-200">
+            <span className="gx-mono rounded-sm border border-[#2E4A73] bg-[#050B14] px-2 py-0.5 text-[10px] font-bold tabular-nums text-slate-200">
               L{stadiumLevel}/5
             </span>
           </div>
@@ -2009,13 +2009,13 @@ function HQOverview({ club, onSelectTab }: { club: any; onSelectTab: (tabId: str
           <button
             type="button"
             onClick={() => onSelectTab("facilities")}
-            className="mt-3 flex items-center gap-1 text-xs font-bold text-[#d4a24c] hover:text-amber-300"
+            className="mt-3 flex items-center gap-1 text-xs font-bold text-[#D4AF37] hover:text-amber-300"
           >
             <span>Campus Blueprint</span> →
           </button>
         </div>
 
-        <div className="min-w-0 rounded-sm border border-[#162638] bg-[#07111c] p-4">
+        <div className="min-w-0 rounded-sm border border-[#1E3250] bg-[#0F1C30] p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
               Academy Pipeline
@@ -2037,7 +2037,7 @@ function HQOverview({ club, onSelectTab }: { club: any; onSelectTab: (tabId: str
           </button>
         </div>
 
-        <div className="min-w-0 rounded-sm border border-[#162638] bg-[#07111c] p-4">
+        <div className="min-w-0 rounded-sm border border-[#1E3250] bg-[#0F1C30] p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
               Boardroom Hierarchy
@@ -2055,19 +2055,19 @@ function HQOverview({ club, onSelectTab }: { club: any; onSelectTab: (tabId: str
           <button
             type="button"
             onClick={() => onSelectTab("organisation")}
-            className="mt-3 flex items-center gap-1 text-xs font-bold text-[#d4a24c] hover:text-amber-300"
+            className="mt-3 flex items-center gap-1 text-xs font-bold text-[#D4AF37] hover:text-amber-300"
           >
             <span>Executive Staff</span> →
           </button>
         </div>
 
-        <div className="min-w-0 rounded-sm border border-[#162638] bg-[#07111c] p-4">
+        <div className="min-w-0 rounded-sm border border-[#1E3250] bg-[#0F1C30] p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#d4a24c]">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#D4AF37]">
               Public Profile
             </span>
             <span
-              className={`rounded-sm px-2 py-0.5 text-[10px] font-bold ${visibility === "public" ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border border-[#d4a24c]/30 bg-[#d4a24c]/10 text-[#d4a24c]"}`}
+              className={`rounded-sm px-2 py-0.5 text-[10px] font-bold ${visibility === "public" ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border border-[#D4AF37]/30 bg-[#D4AF37]/10 text-[#D4AF37]"}`}
             >
               {visibility.toUpperCase()}
             </span>
@@ -2083,7 +2083,7 @@ function HQOverview({ club, onSelectTab }: { club: any; onSelectTab: (tabId: str
           <button
             type="button"
             onClick={() => onSelectTab("identity")}
-            className="mt-3 flex items-center gap-1 text-xs font-bold text-[#d4a24c] hover:text-amber-300"
+            className="mt-3 flex items-center gap-1 text-xs font-bold text-[#D4AF37] hover:text-amber-300"
           >
             <span>Publishing Hub</span> →
           </button>
@@ -2091,17 +2091,17 @@ function HQOverview({ club, onSelectTab }: { club: any; onSelectTab: (tabId: str
       </div>
 
       {/* Quick Launchpad */}
-      <div className="rounded-sm border border-[#162638] bg-[#07111c] p-5">
+      <div className="rounded-sm border border-[#1E3250] bg-[#0F1C30] p-5">
         <h4 className="mb-3 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
           Command Action Launcher
         </h4>
         <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
           <Link
             to="/app/campus"
-            className="flex min-w-0 items-center gap-3 rounded-sm border border-[#162638] bg-[#050c15] p-3.5 transition hover:border-[#d4a24c]/50"
+            className="flex min-w-0 items-center gap-3 rounded-sm border border-[#1E3250] bg-[#050B14] p-3.5 transition hover:border-[#D4AF37]/50"
             data-testid="quick-link-campus"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#1d3345] bg-[#07111c] text-[#d4a24c]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#2E4A73] bg-[#0F1C30] text-[#D4AF37]">
               <Building className="h-4 w-4" />
             </div>
             <div className="min-w-0">
@@ -2112,10 +2112,10 @@ function HQOverview({ club, onSelectTab }: { club: any; onSelectTab: (tabId: str
 
           <Link
             to="/app/showroom"
-            className="flex min-w-0 items-center gap-3 rounded-sm border border-[#162638] bg-[#050c15] p-3.5 transition hover:border-[#d4a24c]/50"
+            className="flex min-w-0 items-center gap-3 rounded-sm border border-[#1E3250] bg-[#050B14] p-3.5 transition hover:border-[#D4AF37]/50"
             data-testid="quick-link-showroom"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#d4a24c]/30 bg-[#d4a24c]/10 text-[#d4a24c]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#D4AF37]/30 bg-[#D4AF37]/10 text-[#D4AF37]">
               <Sparkles className="h-4 w-4" />
             </div>
             <div className="min-w-0">
@@ -2126,7 +2126,7 @@ function HQOverview({ club, onSelectTab }: { club: any; onSelectTab: (tabId: str
 
           <Link
             to="/app/academy"
-            className="flex min-w-0 items-center gap-3 rounded-sm border border-[#162638] bg-[#050c15] p-3.5 transition hover:border-emerald-500/40"
+            className="flex min-w-0 items-center gap-3 rounded-sm border border-[#1E3250] bg-[#050B14] p-3.5 transition hover:border-emerald-500/40"
             data-testid="quick-link-academy"
           >
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-emerald-500/30 bg-emerald-500/10 text-emerald-300">
@@ -2142,10 +2142,10 @@ function HQOverview({ club, onSelectTab }: { club: any; onSelectTab: (tabId: str
             to={`/club/${club.slug || club.club_id}`}
             target="_blank"
             rel="noreferrer"
-            className="flex min-w-0 items-center gap-3 rounded-sm border border-[#162638] bg-[#050c15] p-3.5 transition hover:border-[#d4a24c]/50"
+            className="flex min-w-0 items-center gap-3 rounded-sm border border-[#1E3250] bg-[#050B14] p-3.5 transition hover:border-[#D4AF37]/50"
             data-testid="quick-link-public-profile"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#1d3345] bg-[#07111c] text-slate-200">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-[#2E4A73] bg-[#0F1C30] text-slate-200">
               <Eye className="h-4 w-4" />
             </div>
             <div className="min-w-0">
@@ -2182,7 +2182,6 @@ export default function MyClubs() {
   return (
     <div data-testid="my-clubs-page" className="min-w-0 space-y-6 overflow-x-hidden pb-12">
       <PageHeader
-        eyebrow="Club HQ · Executive Ownership"
         title={club?.club_name || "Club Operations"}
         sub={club?.ownership_group?.label || "Multi-Club Ownership Group"}
         action={
@@ -2191,15 +2190,15 @@ export default function MyClubs() {
               <>
                 <Link
                   to={`/club/${club.slug || club.club_id}`}
-                  className="flex items-center space-x-1.5 rounded-sm border border-[#1d3345] bg-[#07111c] px-3 py-1.5 text-xs font-bold text-slate-200 transition hover:border-[#d4a24c]/50 hover:text-white"
+                  className="flex items-center space-x-1.5 rounded-[8px] border border-[#2E4A73] bg-[#0F1C30] px-3 py-1.5 text-xs font-bold text-[#F2F5FA] transition hover:border-[#D4AF37]/60"
                   data-testid="header-public-profile-link"
                 >
-                  <Eye className="h-3.5 w-3.5 text-[#d4a24c]" />
+                  <Eye className="h-3.5 w-3.5 text-[#D4AF37]" />
                   <span>Public Profile</span>
                 </Link>
                 <Link
                   to={`/app/clubs/${club.club_id}/story`}
-                  className="flex items-center space-x-1.5 rounded-sm bg-[#d4a24c] px-3 py-1.5 text-xs font-bold text-[#050c15] transition-colors hover:bg-amber-300"
+                  className="flex items-center space-x-1.5 rounded-[8px] bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-[#050B14] transition-colors hover:bg-[#E8C766]"
                   data-testid="header-club-story-link"
                 >
                   <BookOpen className="h-3.5 w-3.5" />
@@ -2227,47 +2226,58 @@ export default function MyClubs() {
         <Loading />
       ) : (
         <div className="min-w-0 space-y-6">
-          {/* Executive Summary Banner */}
-          <Panel className="lg:col-span-12" testid="club-summary">
-            <div className="grid grid-cols-2 gap-4 tabular-nums md:grid-cols-6">
-              <Stat label="Club value" value={<Coin amount={club.value} />} />
-              <Stat label="Fans" value={<span className="gx-mono tabular-nums">{fmt(club.health?.fans)}</span>} />
-              <Stat
-                label="Prestige"
-                value={
-                  <span className="gx-mono tabular-nums">
-                    {club.health?.prestige == null ? "—" : club.health.prestige}
-                  </span>
-                }
-              />
-              <Stat
-                label="Squad"
-                value={<span className="gx-mono tabular-nums">{club.health?.squad_size ?? 0}</span>}
-              />
-              <Stat
-                label="Manager"
-                value={
-                  !club.manager?.name ||
-                  club.manager?.is_default ||
-                  club.manager?.manager_id === "gtex-staff-coach"
-                    ? "—"
-                    : club.manager.name
-                }
-              />
-              <Stat
-                label="Status"
-                value={
-                  <Chip tone={club.stage === "active" ? "emerald" : "gold"}>
-                    {club.stage || "—"}
-                  </Chip>
-                }
-              />
+          {/* Executive Summary Banner — Compact Tabular Ledger Strip */}
+          <div
+            data-testid="club-summary"
+            className="grid grid-cols-2 divide-y divide-[#1E3250] overflow-hidden rounded-[10px] border border-[#1E3250] bg-[#0F1C30] md:grid-cols-6 md:divide-x md:divide-y-0"
+          >
+            <div className="px-4 py-3">
+              <div className="text-[11px] font-semibold text-[#6B7E9B]">Club value</div>
+              <div className="mt-1 text-base font-bold text-[#F2F5FA]">
+                <Coin amount={club.value} />
+              </div>
             </div>
-          </Panel>
+            <div className="px-4 py-3">
+              <div className="text-[11px] font-semibold text-[#6B7E9B]">Fans</div>
+              <div className="gx-mono mt-1 text-base font-bold tabular-nums text-[#F2F5FA]">
+                {fmt(club.health?.fans)}
+              </div>
+            </div>
+            <div className="px-4 py-3">
+              <div className="text-[11px] font-semibold text-[#6B7E9B]">Prestige</div>
+              <div className="gx-mono mt-1 text-base font-bold tabular-nums text-[#D4AF37]">
+                {club.health?.prestige == null ? "—" : club.health.prestige}
+              </div>
+            </div>
+            <div className="px-4 py-3">
+              <div className="text-[11px] font-semibold text-[#6B7E9B]">Squad</div>
+              <div className="gx-mono mt-1 text-base font-bold tabular-nums text-[#F2F5FA]">
+                {club.health?.squad_size ?? 0}
+              </div>
+            </div>
+            <div className="px-4 py-3">
+              <div className="text-[11px] font-semibold text-[#6B7E9B]">Manager</div>
+              <div className="mt-1 truncate text-sm font-bold text-[#F2F5FA]">
+                {!club.manager?.name ||
+                club.manager?.is_default ||
+                club.manager?.manager_id === "gtex-staff-coach"
+                  ? "—"
+                  : club.manager.name}
+              </div>
+            </div>
+            <div className="px-4 py-3">
+              <div className="text-[11px] font-semibold text-[#6B7E9B]">Status</div>
+              <div className="mt-1">
+                <Chip tone={club.stage === "active" ? "emerald" : "gold"}>
+                  {club.stage || "—"}
+                </Chip>
+              </div>
+            </div>
+          </div>
 
           {/* Tabbed Navigation Bar */}
           <div
-            className="flex gap-1 overflow-x-auto border-b border-[#162638] pb-2 scrollbar-none"
+            className="flex gap-1 overflow-x-auto border-b border-[#1E3250] pb-2 scrollbar-none"
             data-testid="club-hq-tabs"
           >
             {TABS.map((tab) => {
@@ -2281,8 +2291,8 @@ export default function MyClubs() {
                   data-testid={`tab-${tab.id}`}
                   className={`flex shrink-0 items-center gap-2 rounded-sm px-3.5 py-2 text-xs font-bold transition-colors ${
                     isActive
-                      ? "bg-[#d4a24c] font-extrabold text-[#050c15]"
-                      : "border border-transparent text-slate-400 hover:border-[#1d3345] hover:bg-[#07111c] hover:text-white"
+                      ? "bg-[#D4AF37] font-extrabold text-[#050B14]"
+                      : "border border-transparent text-slate-400 hover:border-[#2E4A73] hover:bg-[#0F1C30] hover:text-white"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />

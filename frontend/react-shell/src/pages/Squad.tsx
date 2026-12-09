@@ -200,7 +200,7 @@ function SheetMove({
             event.stopPropagation();
             onPlace(player, sheet);
           }}
-          className="rounded-sm border border-[#1d3345] bg-[#050c15] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-200 hover:border-[#34d399]/60 hover:text-white"
+          className="rounded-sm border border-[#2E4A73] bg-[#050B14] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-200 hover:border-[#22C58B]/60 hover:text-white"
         >
           {SHEET_LABEL[sheet]}
         </button>
@@ -212,7 +212,7 @@ function SheetMove({
             disabled={isBusy}
             data-testid={`sell-${player.id}`}
             onClick={(event) => void quickSell(event)}
-            className="rounded-sm border border-[#34d399]/40 bg-[#34d399]/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#34d399] hover:bg-[#34d399]/20"
+            className="rounded-sm border border-[#22C58B]/40 bg-[#22C58B]/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#22C58B] hover:bg-[#22C58B]/20"
           >
             {actionBusy === "sell" ? "Selling…" : "Sell"}
           </button>
@@ -221,7 +221,7 @@ function SheetMove({
             disabled={isBusy}
             data-testid={`loan-${player.id}`}
             onClick={(event) => void quickLoan(event)}
-            className="rounded-sm border border-[#d4a24c]/40 bg-[#d4a24c]/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#d4a24c] hover:bg-[#d4a24c]/20"
+            className="rounded-sm border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#D4AF37] hover:bg-[#D4AF37]/20"
           >
             {actionBusy === "loan" ? "…" : isLoaned ? "Recall" : "Loan"}
           </button>
@@ -377,13 +377,13 @@ function HireManager({ club }: any) {
         {catalog.map((m: any) => (
           <div
             key={m.manager_id}
-            className="min-w-0 rounded-sm border border-[#162638] bg-[#050c15] p-4 transition-colors hover:border-[#1d3345]"
+            className="min-w-0 rounded-sm border border-[#1E3250] bg-[#050B14] p-4 transition-colors hover:border-[#2E4A73]"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="truncate font-semibold text-white">{m.display_name}</p>
                 <p className="text-xs text-slate-400">
-                  {m.mentality} · <span className="text-[#d4a24c]">{m.rarity}</span>
+                  {m.mentality} · <span className="text-[#D4AF37]">{m.rarity}</span>
                 </p>
               </div>
               <Btn variant="secondary" onClick={() => hire(m)} disabled={busy === m.manager_id}>
@@ -522,8 +522,8 @@ function SquadTable({ club, targetPlayerId, onSelectPlayer, onPlace, movingId }:
                   onClick={() => onSelectPlayer && onSelectPlayer(p)}
                   className={`min-w-0 rounded-sm border p-3 transition ${
                     isTarget
-                      ? "border-[#34d399] bg-[#34d399]/10"
-                      : "border-[#162638] bg-[#050c15]"
+                      ? "border-[#22C58B] bg-[#22C58B]/10"
+                      : "border-[#1E3250] bg-[#050B14]"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -532,20 +532,20 @@ function SquadTable({ club, targetPlayerId, onSelectPlayer, onPlace, movingId }:
                         <img
                           src={p.portrait_url}
                           alt={p.name}
-                          className="h-9 w-9 shrink-0 rounded-full border border-[#34d399]/60 bg-[#07111c] object-cover"
+                          className="h-9 w-9 shrink-0 rounded-full border border-[#22C58B]/60 bg-[#0F1C30] object-cover"
                         />
                       ) : null}
                       <div className="min-w-0">
                         <p className="truncate text-sm font-bold text-white">
                           {p.name}{" "}
                           {p.is_regen && (
-                            <span className="ml-1 rounded-sm border border-[#34d399]/40 bg-[#34d399]/10 px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#34d399]">
+                            <span className="ml-1 rounded-sm border border-[#22C58B]/40 bg-[#22C58B]/10 px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#22C58B]">
                               Regen
                             </span>
                           )}
                         </p>
                         <p className="gx-mono text-xs tabular-nums text-slate-400">
-                          <b className="text-[#34d399]">{p.position_display || p.position}</b> ·
+                          <b className="text-[#22C58B]">{p.position_display || p.position}</b> ·
                           Age {p.age} · Morale {p.morale ?? "—"}
                           {p.mood_state && p.mood_state !== "Not filed" ? ` (${p.mood_state})` : ""}
                         </p>
@@ -556,12 +556,12 @@ function SquadTable({ club, targetPlayerId, onSelectPlayer, onPlace, movingId }:
                         {p.rating}
                         <span className="text-xs text-slate-500">/{p.potential}</span>
                       </p>
-                      <p className="gx-mono text-[11px] font-semibold tabular-nums text-[#34d399]">
+                      <p className="gx-mono text-[11px] font-semibold tabular-nums text-[#22C58B]">
                         {fmt(p.value_coin)}
                       </p>
                     </div>
                   </div>
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-1 border-t border-[#162638] pt-2">
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-1 border-t border-[#1E3250] pt-2">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                       Actions:
                     </span>
@@ -592,10 +592,14 @@ function SquadTable({ club, targetPlayerId, onSelectPlayer, onPlace, movingId }:
                     key={p.id}
                     data-testid={`squad-row-${p.id}`}
                     onClick={() => onSelectPlayer && onSelectPlayer(p)}
-                    className={`cursor-pointer transition-colors hover:bg-[#34d399]/10 ${isTarget ? "border-l-2 border-[#34d399] bg-[#34d399]/10" : ""}`}
+                    className={`cursor-pointer transition-colors hover:bg-[#22C58B]/10 ${isTarget ? "bg-[#22C58B]/10" : ""}`}
                   >
-                    <td className="font-medium text-white">
-                      {p.name} {p.is_regen && <Chip tone="emerald">Regen</Chip>}{" "}
+                    <td className="font-medium text-[#F2F5FA]">
+                      {p.name}{" "}
+                      {(p.real_player_tier === "legend" || p.is_legend) && (
+                        <Chip tone="gold">ICON · 1 OF 1</Chip>
+                      )}{" "}
+                      {p.is_regen && <Chip tone="emerald">Regen</Chip>}{" "}
                       {p.status === "listed" && <Chip tone="gold">Listed</Chip>}{" "}
                       {(p.loan_status === "loaned_out" ||
                         p.personality?.loan_status === "loaned_out") && (
@@ -625,7 +629,7 @@ function SquadTable({ club, targetPlayerId, onSelectPlayer, onPlace, movingId }:
                       ) : null}
                     </td>
                     <td className="gx-mono tabular-nums">{p.minutes}</td>
-                    <td className="gx-mono font-medium tabular-nums text-[#34d399]">
+                    <td className="gx-mono font-medium tabular-nums text-[#22C58B]">
                       {fmt(p.value_coin)}
                     </td>
                   </tr>
@@ -756,18 +760,18 @@ function SquadRegistrationPanel({ club, targetPlayerId }: any) {
           <div
             className={`flex items-center justify-between gap-2 rounded-sm border p-3 text-xs ${
               targetInRegistration
-                ? "border-[#34d399]/40 bg-[#050c15] text-[#34d399]"
+                ? "border-[#22C58B]/40 bg-[#050B14] text-[#22C58B]"
                 : targetInClubSquad
-                  ? "border-[#d4a24c]/40 bg-[#050c15] text-[#d4a24c]"
-                  : "border-[#162638] bg-[#050c15] text-slate-300"
+                  ? "border-[#D4AF37]/40 bg-[#050B14] text-[#D4AF37]"
+                  : "border-[#1E3250] bg-[#050B14] text-slate-300"
             }`}
             data-testid="target-prospect-registration-status"
           >
             <div className="flex items-center gap-2">
               {targetInRegistration ? (
-                <CheckCircle2 size={16} className="shrink-0 text-[#34d399]" />
+                <CheckCircle2 size={16} className="shrink-0 text-[#22C58B]" />
               ) : (
-                <AlertCircle size={16} className="shrink-0 text-[#d4a24c]" />
+                <AlertCircle size={16} className="shrink-0 text-[#D4AF37]" />
               )}
               <span>
                 {targetInRegistration
@@ -995,16 +999,16 @@ function StaffChatModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#050c15]/90 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#050B14]/90 p-4"
       role="dialog"
       aria-modal="true"
       data-testid="staff-chat-modal"
     >
-      <div className="flex h-[600px] w-full max-w-2xl flex-col overflow-hidden rounded-sm border border-[#1d3345] bg-[#07111c]">
+      <div className="flex h-[600px] w-full max-w-2xl flex-col overflow-hidden rounded-sm border border-[#2E4A73] bg-[#0F1C30]">
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-[#162638] bg-[#050c15] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[#1E3250] bg-[#050B14] px-5 py-4">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-sm border border-[#d4a24c]/40 bg-[#d4a24c]/10 text-[#d4a24c]">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-sm border border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#D4AF37]">
               <MessageSquare size={18} />
             </span>
             <div className="min-w-0">
@@ -1012,7 +1016,7 @@ function StaffChatModal({
                 <h3 className="gx-display text-lg font-black uppercase text-white">
                   Boardroom AI Staff Chat
                 </h3>
-                <span className="rounded-sm border border-[#34d399]/40 bg-[#34d399]/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#34d399]">
+                <span className="rounded-sm border border-[#22C58B]/40 bg-[#22C58B]/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#22C58B]">
                   Persona Grounded
                 </span>
               </div>
@@ -1031,7 +1035,7 @@ function StaffChatModal({
         </div>
 
         {/* Role Selector Tabs */}
-        <div className="flex gap-1.5 overflow-x-auto border-b border-[#162638] bg-[#050c15] px-4 py-2">
+        <div className="flex gap-1.5 overflow-x-auto border-b border-[#1E3250] bg-[#050B14] px-4 py-2">
           {STAFF_ROLES.map((r) => {
             const Icon = r.icon;
             const active = r.key === activeRole;
@@ -1041,8 +1045,8 @@ function StaffChatModal({
                 onClick={() => setActiveRole(r.key)}
                 className={`flex items-center gap-2 whitespace-nowrap rounded-sm border px-3 py-1.5 text-xs font-bold transition-colors ${
                   active
-                    ? "border-[#d4a24c]/60 bg-[#d4a24c]/15 text-[#d4a24c]"
-                    : "border-transparent text-slate-400 hover:border-[#162638] hover:bg-[#07111c] hover:text-white"
+                    ? "border-[#D4AF37]/60 bg-[#D4AF37]/15 text-[#D4AF37]"
+                    : "border-transparent text-slate-400 hover:border-[#1E3250] hover:bg-[#0F1C30] hover:text-white"
                 }`}
               >
                 <Icon size={14} className={r.color} />
@@ -1075,8 +1079,8 @@ function StaffChatModal({
                   <div
                     className={`max-w-[85%] rounded-sm border p-3.5 text-xs leading-relaxed ${
                       isOwner
-                        ? "border-[#34d399]/40 bg-[#34d399]/15 text-white"
-                        : "border-[#162638] bg-[#050c15] text-slate-200"
+                        ? "border-[#22C58B]/40 bg-[#22C58B]/15 text-white"
+                        : "border-[#1E3250] bg-[#050B14] text-slate-200"
                     }`}
                   >
                     {msg.message}
@@ -1088,13 +1092,13 @@ function StaffChatModal({
         </div>
 
         {/* Quick Suggestion Prompts */}
-        <div className="flex flex-wrap gap-1.5 border-t border-[#162638] bg-[#050c15] px-4 py-2">
+        <div className="flex flex-wrap gap-1.5 border-t border-[#1E3250] bg-[#050B14] px-4 py-2">
           {(suggestions[activeRole] || []).map((sug, i) => (
             <button
               key={i}
               onClick={() => handleSend(sug)}
               disabled={busy}
-              className="rounded-sm border border-[#162638] bg-[#07111c] px-2.5 py-1 text-[10px] text-slate-300 transition hover:border-[#d4a24c]/50 hover:text-white"
+              className="rounded-sm border border-[#1E3250] bg-[#0F1C30] px-2.5 py-1 text-[10px] text-slate-300 transition hover:border-[#D4AF37]/50 hover:text-white"
             >
               “{sug}”
             </button>
@@ -1107,7 +1111,7 @@ function StaffChatModal({
             e.preventDefault();
             handleSend();
           }}
-          className="flex items-center gap-2 border-t border-[#162638] bg-[#050c15] p-4"
+          className="flex items-center gap-2 border-t border-[#1E3250] bg-[#050B14] p-4"
         >
           <input
             type="text"
@@ -1191,10 +1195,10 @@ function BoardroomSection({ club }: any) {
   return (
     <section className="mb-8 min-w-0 space-y-6" data-testid="executive-boardroom-section">
       {/* 1. Header & Prestige Tier Overview */}
-      <div className="min-w-0 rounded-sm border border-[#162638] bg-[#07111c] p-5 sm:p-6">
-        <div className="flex flex-col justify-between gap-4 border-b border-[#162638] pb-5 lg:flex-row lg:items-center">
+      <div className="min-w-0 rounded-sm border border-[#1E3250] bg-[#0F1C30] p-5 sm:p-6">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#1E3250] pb-5 lg:flex-row lg:items-center">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-2 rounded-sm border border-[#d4a24c]/40 bg-[#050c15] px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-[#d4a24c]">
+            <div className="inline-flex items-center gap-2 rounded-sm border border-[#D4AF37]/40 bg-[#050B14] px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-[#D4AF37]">
               <Shield size={12} /> Executive Boardroom & Football Operations
             </div>
             <h2 className="gx-display mt-2 text-2xl font-black uppercase text-white sm:text-3xl">
@@ -1207,14 +1211,14 @@ function BoardroomSection({ club }: any) {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="rounded-sm border border-[#1d3345] bg-[#050c15] px-4 py-3 text-right">
+            <div className="rounded-sm border border-[#2E4A73] bg-[#050B14] px-4 py-3 text-right">
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Club Prestige
               </p>
-              <p className="gx-mono text-2xl font-black tabular-nums text-[#d4a24c]">
+              <p className="gx-mono text-2xl font-black tabular-nums text-[#D4AF37]">
                 {clubPrestige == null ? "Not filed" : `${clubPrestige}/100`}
               </p>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#34d399]">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#22C58B]">
                 {prestigeTier == null
                   ? "Tier not filed"
                   : /^tier\b/i.test(String(prestigeTier).trim())
@@ -1225,61 +1229,61 @@ function BoardroomSection({ club }: any) {
           </div>
         </div>
 
-        {/* Staff Effects Grid */}
-        <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-          <div className="rounded-sm border border-[#162638] bg-[#050c15] p-3 text-center">
-            <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+        {/* Staff Effects Tabular Ledger Strip */}
+        <div className="mt-5 grid grid-cols-2 divide-y divide-[#1E3250] overflow-hidden rounded-sm border border-[#1E3250] bg-[#050B14] sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0">
+          <div className="px-3 py-3 text-center">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#9BAAC2]">
               Transfer Discount
             </p>
-            <p className="gx-mono mt-0.5 text-lg font-black tabular-nums text-[#d4a24c]">
+            <p className="gx-mono mt-0.5 text-lg font-black tabular-nums text-[#D4AF37]">
               {effects ? `-${effects.transfer_fee_discount_pct ?? 0}%` : "—"}
             </p>
-            <p className="text-[9px] text-slate-500">GM Autonomy</p>
+            <p className="text-[10px] text-[#6B7E9B]">GM Autonomy</p>
           </div>
-          <div className="rounded-sm border border-[#162638] bg-[#050c15] p-3 text-center">
-            <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="px-3 py-3 text-center">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#9BAAC2]">
               Sponsor Bonus
             </p>
-            <p className="gx-mono mt-0.5 text-lg font-black tabular-nums text-[#34d399]">
+            <p className="gx-mono mt-0.5 text-lg font-black tabular-nums text-[#22C58B]">
               {effects ? `+${effects.sponsor_revenue_bonus_pct ?? 0}%` : "—"}
             </p>
-            <p className="text-[9px] text-slate-500">Commercial</p>
+            <p className="text-[10px] text-[#6B7E9B]">Commercial</p>
           </div>
-          <div className="rounded-sm border border-[#162638] bg-[#050c15] p-3 text-center">
-            <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="px-3 py-3 text-center">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#9BAAC2]">
               Academy Potential
             </p>
-            <p className="gx-mono mt-0.5 text-lg font-black tabular-nums text-[#34d399]">
+            <p className="gx-mono mt-0.5 text-lg font-black tabular-nums text-[#22C58B]">
               {effects ? `+${effects.academy_potential_bonus ?? 0} pts` : "—"}
             </p>
-            <p className="text-[9px] text-slate-500">HOYD Intake</p>
+            <p className="text-[10px] text-[#6B7E9B]">HOYD Intake</p>
           </div>
-          <div className="rounded-sm border border-[#162638] bg-[#050c15] p-3 text-center">
-            <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="px-3 py-3 text-center">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#9BAAC2]">
               Tactical Match Bonus
             </p>
-            <p className="gx-mono mt-0.5 text-lg font-black tabular-nums text-[#d4a24c]">
+            <p className="gx-mono mt-0.5 text-lg font-black tabular-nums text-[#D4AF37]">
               {effects ? `+${effects.tactical_match_bonus ?? 0} pts` : "—"}
             </p>
-            <p className="text-[9px] text-slate-500">Manager Tactics</p>
+            <p className="text-[10px] text-[#6B7E9B]">Head Coach Tactics</p>
           </div>
-          <div className="rounded-sm border border-[#162638] bg-[#050c15] p-3 text-center">
-            <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="px-3 py-3 text-center">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#9BAAC2]">
               Scouting Precision
             </p>
-            <p className="gx-mono mt-0.5 text-lg font-black tabular-nums text-white">
+            <p className="gx-mono mt-0.5 text-lg font-black tabular-nums text-[#F2F5FA]">
               {effects ? `+${effects.scouting_precision_bonus ?? 0}%` : "—"}
             </p>
-            <p className="text-[9px] text-slate-500">Chief Scout</p>
+            <p className="text-[10px] text-[#6B7E9B]">Chief Scout</p>
           </div>
-          <div className="rounded-sm border border-[#162638] bg-[#050c15] p-3 text-center">
-            <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="px-3 py-3 text-center">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#9BAAC2]">
               Injury Recovery
             </p>
-            <p className="gx-mono mt-0.5 text-lg font-black tabular-nums text-[#34d399]">
+            <p className="gx-mono mt-0.5 text-lg font-black tabular-nums text-[#22C58B]">
               {effects ? `+${effects.injury_recovery_bonus ?? 0}%` : "—"}
             </p>
-            <p className="text-[9px] text-slate-500">Medical Speed</p>
+            <p className="text-[10px] text-[#6B7E9B]">Medical Speed</p>
           </div>
         </div>
       </div>
@@ -1297,7 +1301,7 @@ function BoardroomSection({ club }: any) {
           return (
             <div
               key={roleDef.key}
-              className="flex min-w-0 flex-col justify-between space-y-3 rounded-sm border border-[#162638] bg-[#07111c] p-4 transition-colors hover:border-[#1d3345]"
+              className="flex min-w-0 flex-col justify-between space-y-3 rounded-sm border border-[#1E3250] bg-[#0F1C30] p-4 transition-colors hover:border-[#2E4A73]"
             >
               <div className="min-w-0">
                 <div className="flex items-center justify-between gap-2">
@@ -1305,11 +1309,11 @@ function BoardroomSection({ club }: any) {
                     <img
                       src={person.portrait_url}
                       alt={person.name || roleDef.label}
-                      className="size-8 rounded-sm border border-[#1d3345] bg-[#050c15] object-cover"
+                      className="size-8 rounded-sm border border-[#2E4A73] bg-[#050B14] object-cover"
                     />
                   ) : (
                     <span
-                      className={`flex size-8 items-center justify-center rounded-sm border border-[#162638] bg-[#050c15] ${roleDef.color}`}
+                      className={`flex size-8 items-center justify-center rounded-sm border border-[#1E3250] bg-[#050B14] ${roleDef.color}`}
                     >
                       <Icon size={16} />
                     </span>
@@ -1327,12 +1331,12 @@ function BoardroomSection({ club }: any) {
                 </p>
               </div>
 
-              <div className="space-y-2 border-t border-[#162638] pt-2">
+              <div className="space-y-2 border-t border-[#1E3250] pt-2">
                 <button
                   type="button"
                   onClick={() => setChatRole(roleDef.key)}
                   disabled={!isAppointed}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-sm border border-[#d4a24c]/40 bg-[#d4a24c]/10 py-1.5 text-xs font-bold text-[#d4a24c] transition hover:bg-[#d4a24c]/20 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-sm border border-[#D4AF37]/40 bg-[#D4AF37]/10 py-1.5 text-xs font-bold text-[#D4AF37] transition hover:bg-[#D4AF37]/20 disabled:cursor-not-allowed disabled:opacity-40"
                   data-testid={`chat-staff-${roleDef.key}`}
                 >
                   <MessageSquare size={13} />
@@ -1373,8 +1377,8 @@ function BoardroomSection({ club }: any) {
               onClick={() => handleUpdateDelegation({ mode: m })}
               className={`rounded-sm border px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition ${
                 delegation.mode === m
-                  ? "border-[#d4a24c] bg-[#d4a24c]/15 text-[#d4a24c]"
-                  : "border-[#162638] bg-[#050c15] text-slate-400 hover:border-[#1d3345] hover:text-white"
+                  ? "border-[#D4AF37] bg-[#D4AF37]/15 text-[#D4AF37]"
+                  : "border-[#1E3250] bg-[#050B14] text-slate-400 hover:border-[#2E4A73] hover:text-white"
               }`}
             >
               {m.replace(/_/g, " ")}
@@ -1382,13 +1386,13 @@ function BoardroomSection({ club }: any) {
           ))}
         </div>
 
-        <div className="grid gap-3 border-t border-[#162638] pt-3 sm:grid-cols-3">
-          <label className="flex cursor-pointer items-start gap-3 rounded-sm border border-[#162638] bg-[#050c15] p-3.5 transition hover:border-[#1d3345]">
+        <div className="grid gap-3 border-t border-[#1E3250] pt-3 sm:grid-cols-3">
+          <label className="flex cursor-pointer items-start gap-3 rounded-sm border border-[#1E3250] bg-[#050B14] p-3.5 transition hover:border-[#2E4A73]">
             <input
               type="checkbox"
               checked={Boolean(delegation.gm_transfer_autonomy)}
               onChange={(e) => handleUpdateDelegation({ gm_transfer_autonomy: e.target.checked })}
-              className="mt-0.5 rounded-sm border-[#1d3345] bg-[#07111c] text-[#d4a24c]"
+              className="mt-0.5 rounded-sm border-[#2E4A73] bg-[#0F1C30] text-[#D4AF37]"
             />
             <div>
               <p className="text-xs font-bold text-white">GM Transfer Autonomy</p>
@@ -1398,12 +1402,12 @@ function BoardroomSection({ club }: any) {
             </div>
           </label>
 
-          <label className="flex cursor-pointer items-start gap-3 rounded-sm border border-[#162638] bg-[#050c15] p-3.5 transition hover:border-[#1d3345]">
+          <label className="flex cursor-pointer items-start gap-3 rounded-sm border border-[#1E3250] bg-[#050B14] p-3.5 transition hover:border-[#2E4A73]">
             <input
               type="checkbox"
               checked={Boolean(delegation.hoyd_youth_contracts)}
               onChange={(e) => handleUpdateDelegation({ hoyd_youth_contracts: e.target.checked })}
-              className="mt-0.5 rounded-sm border-[#1d3345] bg-[#07111c] text-[#34d399]"
+              className="mt-0.5 rounded-sm border-[#2E4A73] bg-[#0F1C30] text-[#22C58B]"
             />
             <div>
               <p className="text-xs font-bold text-white">HOYD Youth Autonomy</p>
@@ -1413,14 +1417,14 @@ function BoardroomSection({ club }: any) {
             </div>
           </label>
 
-          <label className="flex cursor-pointer items-start gap-3 rounded-sm border border-[#162638] bg-[#050c15] p-3.5 transition hover:border-[#1d3345]">
+          <label className="flex cursor-pointer items-start gap-3 rounded-sm border border-[#1E3250] bg-[#050B14] p-3.5 transition hover:border-[#2E4A73]">
             <input
               type="checkbox"
               checked={Boolean(delegation.manager_tactics_autonomy)}
               onChange={(e) =>
                 handleUpdateDelegation({ manager_tactics_autonomy: e.target.checked })
               }
-              className="mt-0.5 rounded-sm border-[#1d3345] bg-[#07111c] text-[#34d399]"
+              className="mt-0.5 rounded-sm border-[#2E4A73] bg-[#0F1C30] text-[#22C58B]"
             />
             <div>
               <p className="text-xs font-bold text-white">Manager Tactical Autonomy</p>
@@ -1497,12 +1501,10 @@ export default function Squad() {
     return (
       <div data-testid="squad-no-club" className="min-w-0 space-y-6 overflow-x-hidden">
         <PageHeader
-          eyebrow="Owner workspace"
-          title="Choose a club to manage a squad"
-          sub="Your GTEX member account is ready. Squad and manager tools become available when you create, join, or take over a club."
+          title="Choose a club to oversee your squad"
+          sub="Your GTEX member account is ready. Squad rosters and executive staff appointments become available when you create, join, or take over a club."
         />
         <Panel
-          eyebrow="Club ownership is optional"
           title="Start with the club that is right for you"
         >
           <p className="text-sm leading-6 text-slate-300">
@@ -1614,7 +1616,6 @@ export default function Squad() {
   return (
     <div data-testid="squad-page" className="min-w-0 overflow-x-hidden">
       <PageHeader
-        eyebrow="Manager & squad"
         title="Squad room"
         sub={
           club.club_name +
@@ -1627,7 +1628,7 @@ export default function Squad() {
           <div className="flex flex-wrap items-center gap-2">
             {/* Layer 3: Football Display Mode Switcher */}
             <div
-              className="flex items-center gap-1 rounded-sm border border-[#162638] bg-[#050c15] p-1"
+              className="flex items-center gap-1 rounded-sm border border-[#1E3250] bg-[#050B14] p-1"
               data-testid="squad-view-toggle"
             >
               <button
@@ -1636,7 +1637,7 @@ export default function Squad() {
                 data-testid="squad-view-table"
                 className={`rounded-sm px-2.5 py-1 text-xs font-bold transition ${
                   squadView === "table"
-                    ? "bg-[#34d399] text-[#050c15]"
+                    ? "bg-[#22C58B] text-[#050B14]"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -1648,7 +1649,7 @@ export default function Squad() {
                 data-testid="squad-view-pitch"
                 className={`rounded-sm px-2.5 py-1 text-xs font-bold transition ${
                   squadView === "pitch"
-                    ? "bg-[#34d399] text-[#050c15]"
+                    ? "bg-[#22C58B] text-[#050B14]"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -1660,7 +1661,7 @@ export default function Squad() {
                 data-testid="squad-view-cards"
                 className={`rounded-sm px-2.5 py-1 text-xs font-bold transition ${
                   squadView === "cards"
-                    ? "bg-[#34d399] text-[#050c15]"
+                    ? "bg-[#22C58B] text-[#050B14]"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -1673,7 +1674,7 @@ export default function Squad() {
               data-testid="open-academy-button"
               className="gx-btn gx-btn-secondary inline-flex items-center text-xs"
             >
-              <Sprout className="mr-1.5 h-3.5 w-3.5 text-[#34d399]" />
+              <Sprout className="mr-1.5 h-3.5 w-3.5 text-[#22C58B]" />
               Youth Academy
             </Link>
             <Link
@@ -1681,7 +1682,7 @@ export default function Squad() {
               data-testid="open-build-a-son-button"
               className="gx-btn gx-btn-secondary inline-flex items-center text-xs"
             >
-              <Award className="mr-1.5 h-3.5 w-3.5 text-[#d4a24c]" />
+              <Award className="mr-1.5 h-3.5 w-3.5 text-[#D4AF37]" />
               Build-a-Son
             </Link>
             <Link
@@ -1696,10 +1697,10 @@ export default function Squad() {
       />
 
       {targetPlayerId && (
-        <div className="mb-4 flex items-center justify-between rounded-sm border border-[#d4a24c]/40 bg-[#07111c] p-3 text-xs text-slate-200">
+        <div className="mb-4 flex items-center justify-between rounded-sm border border-[#D4AF37]/40 bg-[#0F1C30] p-3 text-xs text-slate-200">
           <span>
             Tracking journey target prospect:{" "}
-            <b className="gx-mono text-[#d4a24c]">{targetPlayerId}</b>
+            <b className="gx-mono text-[#D4AF37]">{targetPlayerId}</b>
           </span>
           <button
             type="button"
@@ -1728,8 +1729,8 @@ export default function Squad() {
             onClick={() => setSheet(key)}
             className={`rounded-sm border px-3 py-1.5 text-xs font-bold uppercase tracking-wide transition ${
               sheet === key
-                ? "border-[#34d399] bg-[#34d399]/15 text-white"
-                : "border-[#162638] bg-[#050c15] text-slate-300 hover:border-[#1d3345] hover:text-white"
+                ? "border-[#22C58B] bg-[#22C58B]/15 text-white"
+                : "border-[#1E3250] bg-[#050B14] text-slate-300 hover:border-[#2E4A73] hover:text-white"
             }`}
           >
             {SHEET_LABEL[key]} · <span className="gx-mono tabular-nums">{counts[key]}</span>
@@ -1741,7 +1742,7 @@ export default function Squad() {
             disabled={movingId === "bulk-youth"}
             onClick={bulkMoveYouthToAcademy}
             data-testid="squad-bulk-youth-to-academy"
-            className="rounded-sm border border-[#d4a24c]/50 bg-[#d4a24c]/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-[#d4a24c] hover:bg-[#d4a24c]/20"
+            className="rounded-sm border border-[#D4AF37]/50 bg-[#D4AF37]/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-[#D4AF37] hover:bg-[#D4AF37]/20"
           >
             {movingId === "bulk-youth" ? "Moving Youth…" : "Send U17 Players to Academy"}
           </button>
@@ -1766,7 +1767,7 @@ export default function Squad() {
             {sheetClub.squad.map((player: any) => (
               <div
                 key={player.id}
-                className="flex min-w-0 items-center justify-between gap-3 rounded-sm border border-[#162638] bg-[#050c15] px-3 py-2"
+                className="flex min-w-0 items-center justify-between gap-3 rounded-sm border border-[#1E3250] bg-[#050B14] px-3 py-2"
               >
                 <span className="truncate text-sm text-white">{player.name}</span>
                 <SheetMove player={player} moving={movingId === player.id} onPlace={placeOnSheet} />
@@ -1839,11 +1840,11 @@ export default function Squad() {
         extra={
           selectedPlayer ? (
             <div
-              className="rounded-sm border border-[#34d399]/35 bg-[#050c15] p-4"
+              className="rounded-sm border border-[#22C58B]/35 bg-[#050B14] p-4"
               data-testid="drawer-sheet-move-card"
             >
-              <p className="gx-eyebrow mb-1 text-[#34d399]">Squad Sheet Assignment</p>
-              <p className="mb-2 text-xs text-slate-300">
+              <p className="mb-1 text-xs font-bold text-[#22C58B]">Squad Sheet Assignment</p>
+              <p className="mb-2 text-xs text-[#9BAAC2]">
                 Current sheet: <b className="text-white">{SHEET_LABEL[sheetOf(selectedPlayer)]}</b>
               </p>
               <SheetMove

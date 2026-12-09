@@ -6,20 +6,20 @@ import '../theme/gtex_colors.dart';
 import '../theme/gtex_spacing.dart';
 import '../theme/gtex_typography.dart';
 
-enum GtexCoinType { gtc, fnc }
+enum GtexCoinType { gtc, fnc, gtx, fan }
 
 extension GtexCoinTypeX on GtexCoinType {
   String get code {
     return switch (this) {
-      GtexCoinType.gtc => 'GTC',
-      GtexCoinType.fnc => 'FNC',
+      GtexCoinType.gtc || GtexCoinType.gtx => 'GTX',
+      GtexCoinType.fnc || GtexCoinType.fan => 'FAN',
     };
   }
 
   String get semanticName {
     return switch (this) {
-      GtexCoinType.gtc => 'GTEX Coin',
-      GtexCoinType.fnc => 'Fan Coin',
+      GtexCoinType.gtc || GtexCoinType.gtx => 'GTEX Coin',
+      GtexCoinType.fnc || GtexCoinType.fan => 'Fan Coin',
     };
   }
 }
@@ -42,7 +42,7 @@ class GtexCoinChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return _CoinChip(
       amount: amount,
-      type: GtexCoinType.gtc,
+      type: GtexCoinType.gtx,
       compact: compact,
       showCode: showCode,
       semanticLabel: semanticLabel,
@@ -68,7 +68,7 @@ class FanCoinChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return _CoinChip(
       amount: amount,
-      type: GtexCoinType.fnc,
+      type: GtexCoinType.fan,
       compact: compact,
       showCode: showCode,
       semanticLabel: semanticLabel,
@@ -150,6 +150,9 @@ class _CoinChip extends StatelessWidget {
                   color: color,
                   fontSize: compact ? 11 : 12,
                   fontWeight: FontWeight.w500,
+                  fontFeatures: const <FontFeature>[
+                    FontFeature.tabularFigures(),
+                  ],
                 ),
               ),
             ),
@@ -161,10 +164,9 @@ class _CoinChip extends StatelessWidget {
 }
 
 Color _coinColor(BuildContext context, GtexCoinType type) {
-  final GtexColorTokens colors = GtexColors.of(context);
   return switch (type) {
-    GtexCoinType.gtc => colors.brandCoin,
-    GtexCoinType.fnc => colors.brandFan,
+    GtexCoinType.gtc || GtexCoinType.gtx => GtexNavyColors.coinGtex,
+    GtexCoinType.fnc || GtexCoinType.fan => GtexNavyColors.coinFan,
   };
 }
 
@@ -188,7 +190,7 @@ class _CoinIconPainter extends CustomPainter {
           ..color = color.withValues(alpha: 0.14)
           ..style = PaintingStyle.fill;
 
-    if (type == GtexCoinType.gtc) {
+    if (type == GtexCoinType.gtc || type == GtexCoinType.gtx) {
       final Path hex = Path();
       for (int index = 0; index < 6; index += 1) {
         final double angle = (math.pi / 3 * index) - math.pi / 6;

@@ -246,7 +246,7 @@ void main() {
         );
         expect(
           find.textContaining(
-            'Main ledger (GTC / FNC) is separate from Owner Console ledger (GTX / FAN)',
+            'Personal wallet ledger (GTX / FAN) is separate from club treasury cash.',
           ),
           findsOneWidget,
         );

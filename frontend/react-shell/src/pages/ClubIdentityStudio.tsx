@@ -439,17 +439,17 @@ export default function ClubIdentityStudio() {
 
   return (
     <div
-      className="gx-pitch-grid min-h-screen bg-[#070B11] px-4 py-8 sm:px-8"
+      className="min-h-screen bg-[#08111E] px-4 py-8 sm:px-8"
       data-testid="club-identity-studio"
     >
       <div className="mx-auto max-w-[1400px]">
         {/* Header toolbar */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#1E3250] pb-4">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="flex h-8 w-8 items-center justify-center rounded border border-white/10 bg-slate-900 text-slate-300 hover:bg-slate-800"
+              className="flex h-8 w-8 items-center justify-center rounded-[10px] border border-[#1E3250] bg-[#0F1C30] text-[#9BAAC2] hover:border-[#2E4A73] hover:text-[#F2F5FA]"
             >
               <ArrowLeft size={16} />
             </button>
@@ -472,10 +472,10 @@ export default function ClubIdentityStudio() {
               />
             )}
             <div>
-              <p className="gx-eyebrow text-emerald-400">GTEX AI Club Identity Studio</p>
-              <h1 className="text-xl font-bold uppercase tracking-wider text-white">
-                3D Crest & Matchday Uniform Designer
+              <h1 className="gx-h2 text-[#F2F5FA]">
+                3D Crest &amp; Matchday Uniform Designer
               </h1>
+              <p className="mt-0.5 text-xs text-[#9BAAC2]">GTEX Club Identity Studio</p>
             </div>
           </div>
 
@@ -495,9 +495,9 @@ export default function ClubIdentityStudio() {
         {/* Studio Workspace Layout */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Column: 3D Viewport Mannequin */}
-          <div className="flex flex-col rounded border border-white/10 bg-slate-950/70 p-4 lg:col-span-5">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+          <div className="flex flex-col rounded-[10px] border border-[#1E3250] bg-[#0F1C30] p-4 lg:col-span-5">
+            <div className="flex items-center justify-between border-b border-[#1E3250] pb-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#9BAAC2]">
                 3D Uniform Turntable
               </span>
               <div className="flex gap-1 text-[11px]">
@@ -510,7 +510,7 @@ export default function ClubIdentityStudio() {
                     type="button"
                     key={preset.label}
                     onClick={() => handleRotate(preset.deg)}
-                    className="rounded bg-white/10 px-2 py-0.5 text-slate-300 hover:bg-white/20"
+                    className="rounded border border-[#1E3250] bg-[#050B14] px-2 py-0.5 text-[#9BAAC2] hover:border-[#2E4A73] hover:text-[#F2F5FA]"
                   >
                     {preset.label}
                   </button>
@@ -520,50 +520,50 @@ export default function ClubIdentityStudio() {
 
             {/* Three.js Canvas Container */}
             <div ref={canvasMountRef} className="relative h-[420px] w-full flex-1">
-              <div className="absolute bottom-2 left-2 z-10 rounded bg-black/60 px-2 py-1 text-[10px] text-slate-400">
+              <div className="absolute bottom-2 left-2 z-10 rounded border border-[#1E3250] bg-[#050B14]/90 px-2 py-1 text-[10px] text-[#9BAAC2]">
                 360° Studio Lighting · PBR Shaders
               </div>
             </div>
 
             {/* Rotation Slider */}
-            <div className="mt-3 flex items-center gap-3 border-t border-white/10 pt-3">
-              <span className="text-[11px] text-slate-400">Rotate</span>
+            <div className="mt-3 flex items-center gap-3 border-t border-[#1E3250] pt-3">
+              <span className="text-[11px] text-[#9BAAC2]">Rotate</span>
               <input
                 type="range"
                 min="0"
                 max="360"
                 value={rotationAngle}
                 onChange={(e) => handleRotate(Number(e.target.value))}
-                className="w-full cursor-pointer accent-emerald-400"
+                className="w-full cursor-pointer accent-[#D4AF37]"
               />
-              <span className="gx-mono text-xs text-emerald-400">{rotationAngle}°</span>
+              <span className="gx-mono tabular-nums text-xs text-[#E8C766]">{rotationAngle}°</span>
             </div>
           </div>
 
           {/* Right Column: Customization Controls & AI Assistant */}
           <div className="flex flex-col gap-6 lg:col-span-7">
             {/* Studio Navigation Tabs */}
-            <div className="flex flex-wrap gap-2 rounded border border-white/10 bg-slate-950/50 p-2">
+            <div className="flex flex-wrap gap-1.5 rounded-[10px] border border-[#1E3250] bg-[#050B14] p-2">
               <button
                 type="button"
                 onClick={() => setActiveTab("crest")}
-                className={`flex items-center gap-2 rounded px-3 py-1.5 text-xs font-bold uppercase transition-colors ${
+                className={`flex items-center gap-2 rounded-[10px] px-3 py-1.5 text-xs font-bold uppercase transition-colors ${
                   activeTab === "crest"
-                    ? "bg-emerald-500 text-white"
-                    : "text-slate-400 hover:text-white"
+                    ? "bg-[#D4AF37] text-[#08111E]"
+                    : "text-[#9BAAC2] hover:text-[#F2F5FA]"
                 }`}
               >
-                <Shield size={14} /> Crest & Badge
+                <Shield size={14} /> Crest &amp; Badge
               </button>
               {(["home", "away", "third", "goalkeeper"] as const).map((slot) => (
                 <button
                   type="button"
                   key={slot}
                   onClick={() => setActiveTab(slot)}
-                  className={`flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-bold uppercase transition-colors ${
+                  className={`flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-bold uppercase transition-colors ${
                     activeTab === slot
-                      ? "bg-emerald-500 text-white"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-[#D4AF37] text-[#08111E]"
+                      : "text-[#9BAAC2] hover:text-[#F2F5FA]"
                   }`}
                 >
                   <Shirt size={14} /> {slot} Kit

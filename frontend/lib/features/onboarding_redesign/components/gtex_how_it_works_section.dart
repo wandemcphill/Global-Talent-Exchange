@@ -41,13 +41,13 @@ class GtexHowItWorksSection extends StatelessWidget {
                       children: <Widget>[
                         SizedBox(width: colWidth, child: const _LedgerCard(
                           title: 'Sporting Operations',
-                          subtitle: 'GTC & FNC Ledgers',
-                          description: 'Powering on-pitch sporting operations. GTC credits fund player contracts, youth scouting, and transfer fees. FNC coins power matchday fan engagement.',
+                          subtitle: 'GTX & FAN Ledgers',
+                          description: 'Powering on-pitch sporting operations. GTX coins fund player contracts, youth scouting, and transfer fees. FAN coins power matchday fan engagement.',
                           badge: 'SPORTING LEDGER',
                           badgeColor: kSkyBlue,
                           points: <String>[
-                            'GTC Credits for player market trading',
-                            'FNC Fan Coins for matchday votes',
+                            'GTX Coins for player market trading',
+                            'FAN Coins for matchday votes',
                             'In-game simulation assets',
                           ],
                         )),
@@ -83,13 +83,13 @@ class GtexHowItWorksSection extends StatelessWidget {
                       children: const <Widget>[
                         _LedgerCard(
                           title: 'Sporting Operations',
-                          subtitle: 'GTC & FNC Ledgers',
-                          description: 'Powering on-pitch sporting operations. GTC credits fund player contracts, youth scouting, and transfer fees. FNC coins power matchday fan engagement.',
+                          subtitle: 'GTX & FAN Ledgers',
+                          description: 'Powering on-pitch sporting operations. GTX coins fund player contracts, youth scouting, and transfer fees. FAN coins power matchday fan engagement.',
                           badge: 'SPORTING LEDGER',
                           badgeColor: kSkyBlue,
                           points: <String>[
-                            'GTC Credits for player market trading',
-                            'FNC Fan Coins for matchday votes',
+                            'GTX Coins for player market trading',
+                            'FAN Coins for matchday votes',
                             'In-game simulation assets',
                           ],
                         ),

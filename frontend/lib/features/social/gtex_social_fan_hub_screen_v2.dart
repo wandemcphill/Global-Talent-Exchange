@@ -77,7 +77,7 @@ class _GtexSocialFanHubScreenV2State extends State<GtexSocialFanHubScreenV2> {
                                       ),
                                       const SizedBox(height: 6),
                                       const Text(
-                                        'Follow clubs, react to AI football stories, join fan wars, track shares, and invite new managers.',
+                                        'Follow clubs, react to AI football stories, join fan wars, track shares, and invite new club owners.',
                                         style: TextStyle(
                                           color: gtexCreatorTextSoft,
                                         ),
@@ -149,7 +149,7 @@ class _SocialLeftPanel extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF090F19),
+        color: gtexCreatorPanel,
         border: Border(right: BorderSide(color: Colors.white.withOpacity(.07))),
       ),
       child: Column(
@@ -175,7 +175,7 @@ class _SocialLeftPanel extends StatelessWidget {
                 color: Colors.white54,
               ),
               filled: true,
-              fillColor: const Color(0xFF101B2C),
+              fillColor: gtexCreatorPanel2,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(18),
                 borderSide: BorderSide.none,

@@ -652,7 +652,6 @@ class _GtexCompetitionCreateScreenV2State
     extends State<GtexCompetitionCreateScreenV2> {
   int _step = 0;
   GtexCompetitionKind _kind = GtexCompetitionKind.userHosted;
-  int _entryFee = 100;
   int _maxClubs = 16;
   String _rulePreset = 'Balanced cup rules';
   String _visibility = 'Public';
@@ -736,7 +735,7 @@ class _GtexCompetitionCreateScreenV2State
                               GtexCompetitionDraft(
                                 title: _title.text.trim(),
                                 kind: _kind,
-                                entryFeeCredits: _entryFee,
+                                entryFeeCredits: 0,
                                 maxClubs: _maxClubs,
                                 rulePreset: _rulePreset,
                                 visibility: _visibility,
@@ -802,13 +801,15 @@ class _GtexCompetitionCreateScreenV2State
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        _SliderLine(
-          label: 'Entry fee',
-          value: _entryFee.toDouble(),
-          min: 0,
-          max: 1000,
-          suffix: ' coins',
-          onChanged: (double v) => setState(() => _entryFee = v.round()),
+        const GtexPanel(
+          title: 'Free entry · GTEX-funded prizes',
+          subtitle:
+              'Every GTEX competition is free to enter. Prize pools are funded by GTEX — never collected from entrants.',
+          accent: GtexNavyColors.currencyGtx,
+          child: Text(
+            'Division placement and progression are determined strictly by promotion and relegation.',
+            style: TextStyle(color: GtexNavyColors.textSecondary),
+          ),
         ),
         const SizedBox(height: GtexSpacing.md),
         _SliderLine(
@@ -846,7 +847,6 @@ class _GtexCompetitionCreateScreenV2State
   }
 
   Widget _buildReviewStep(BuildContext context) {
-    final int prizePool = _entryFee * _maxClubs;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -857,13 +857,13 @@ class _GtexCompetitionCreateScreenV2State
                   : _title.text.trim(),
           subtitle:
               'Review the live draft payload before it is sent to Competition OS.',
-          accent: GtexColors.gold,
+          accent: GtexNavyColors.gold500,
           child: Column(
             children: <Widget>[
               _ReviewRow(label: 'Type', value: _kind.label),
-              _ReviewRow(label: 'Entry fee', value: '$_entryFee coins'),
+              const _ReviewRow(label: 'Entry', value: 'Free entry'),
               _ReviewRow(label: 'Max clubs', value: '$_maxClubs'),
-              _ReviewRow(label: 'Estimated pool', value: '$prizePool coins'),
+              const _ReviewRow(label: 'Prize funding', value: 'GTEX funded'),
               _ReviewRow(label: 'Rules', value: _rulePreset),
               _ReviewRow(label: 'Visibility', value: _visibility),
             ],

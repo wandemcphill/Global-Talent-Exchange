@@ -5,14 +5,33 @@ import '../theme/gtex_spacing.dart';
 import '../theme/gtex_typography.dart';
 
 /// Explicit currency unit used across GTEX shell surfaces (Decision O-02 & Document F8).
+///
+/// Canonical display codes are `GTX` (GTEX Coin) and `FAN` (Fan Coin). Legacy
+/// enum values (`gtc`, `fnc`) remain supported for backward compatibility and
+/// normalize to their canonical display codes (`GTX`, `FAN`).
 enum GtexCurrencyUnit {
-  gtc('GTC'),
-  fnc('FNC'),
+  gtc('GTX'),
+  fnc('FAN'),
   gtx('GTX'),
   fan('FAN');
 
   const GtexCurrencyUnit(this.code);
   final String code;
+
+  /// Canonical currency code (`GTX` or `FAN`).
+  String get canonicalCode => code;
+
+  /// Parses canonical or legacy backend/UI currency codes safely.
+  static GtexCurrencyUnit parse(String? raw) {
+    final String normalized = (raw ?? '').trim().toUpperCase();
+    return switch (normalized) {
+      'FAN' || 'FNC' || 'CREDIT' || 'FAN_COIN' || 'FAN COIN' =>
+        GtexCurrencyUnit.fan,
+      'GTX' || 'GTC' || 'COIN' || 'GTEX' || 'GTEX_COIN' || 'GTEX COIN' =>
+        GtexCurrencyUnit.gtx,
+      _ => GtexCurrencyUnit.gtx,
+    };
+  }
 }
 
 /// Numeric scale used by [GtexMoney] (Document F4).
@@ -24,14 +43,14 @@ enum GtexMoneySize {
 
 /// Canonical currency value widget (Master Plan Document F8 & Decision O-02).
 ///
-/// Always displays the explicit currency code (`GTC` / `FNC` / `GTX` / `FAN`)
+/// Always displays the explicit canonical currency code (`GTX` / `FAN`)
 /// using tabular monospace figures. Pending values render in italics with a
 /// clock icon so pending transactions are never mistaken for settled balances.
 class GtexMoney extends StatelessWidget {
   const GtexMoney({
     super.key,
     required this.amount,
-    this.unit = GtexCurrencyUnit.gtc,
+    this.unit = GtexCurrencyUnit.gtx,
     this.customCurrencyCode,
     this.isPending = false,
     this.showPlusSign = false,
@@ -50,10 +69,7 @@ class GtexMoney extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final GtexColorTokens navy = GtexColors.navy;
-    final String code =
-        (customCurrencyCode ?? '').trim().isNotEmpty
-            ? customCurrencyCode!.trim().toUpperCase()
-            : unit.code;
+    final String code = _resolveDisplayCode(customCurrencyCode, unit);
     final bool isNegative = amount < 0;
     final String formattedNumber = _formatNumber(
       amount.abs(),
@@ -104,10 +120,27 @@ class GtexMoney extends StatelessWidget {
     );
   }
 
+  static String _resolveDisplayCode(
+    String? customCurrencyCode,
+    GtexCurrencyUnit unit,
+  ) {
+    final String raw = (customCurrencyCode ?? '').trim().toUpperCase();
+    if (raw.isEmpty) {
+      return unit.canonicalCode;
+    }
+    if (raw == 'GTC' || raw == 'COIN') {
+      return 'GTX';
+    }
+    if (raw == 'FNC' || raw == 'CREDIT') {
+      return 'FAN';
+    }
+    return raw;
+  }
+
   Color _unitColor(GtexColorTokens navy) {
     return switch (unit) {
-      GtexCurrencyUnit.gtc || GtexCurrencyUnit.gtx => navy.currencyGtc,
-      GtexCurrencyUnit.fnc || GtexCurrencyUnit.fan => navy.currencyFnc,
+      GtexCurrencyUnit.gtc || GtexCurrencyUnit.gtx => navy.currencyGtx,
+      GtexCurrencyUnit.fnc || GtexCurrencyUnit.fan => navy.currencyFan,
     };
   }
 

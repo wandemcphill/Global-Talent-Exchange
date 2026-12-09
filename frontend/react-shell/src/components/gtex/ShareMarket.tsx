@@ -11,12 +11,12 @@ function Thumb({ src, name, regen, legend }: { src?: string | null; name: string
   const [broken, setBroken] = useState(false);
   const cleanSrc = sanitizeRealPlayerImage(src, regen);
   const ring = legend
-    ? "border-amber-400/70 bg-amber-950/60"
+    ? "border-[#D4AF37]/70 bg-[#050B14]"
     : regen
-    ? "border-emerald-400/60 bg-emerald-950/60"
-    : "border-white/15 bg-slate-900";
-  if (cleanSrc && !broken) return <img src={cleanSrc} alt="" loading="lazy" onError={() => setBroken(true)} className={`h-10 w-10 shrink-0 rounded-sm border object-cover ${ring}`} />;
-  return <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border text-xs font-bold text-white/60 ${ring}`}>{name.split(" ").map((s) => s[0]).slice(0, 2).join("")}</span>;
+    ? "border-[#22C58B]/60 bg-[#050B14]"
+    : "border-[#2E4A73] bg-[#0F1C30]";
+  if (cleanSrc && !broken) return <img src={cleanSrc} alt="" loading="lazy" onError={() => setBroken(true)} className={`h-10 w-10 shrink-0 rounded-[8px] border object-cover ${ring}`} />;
+  return <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border text-xs font-bold text-[#9BAAC2] ${ring}`}>{name.split(" ").map((s) => s[0]).slice(0, 2).join("")}</span>;
 }
 
 function Filters({ sourceMode, setSourceMode, nation, setNation, sort, setSort }: any) {
@@ -34,8 +34,8 @@ function Filters({ sourceMode, setSourceMode, nation, setNation, sort, setSort }
         onClick={() => setSourceMode(sourceMode === "legend" ? "" : "legend")}
         className={`gx-btn ${
           sourceMode === "legend"
-            ? "border-amber-400 bg-amber-500 text-black font-bold"
-            : "border-amber-400/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20"
+            ? "border-[#D4AF37] bg-[#D4AF37] text-[#050B14] font-bold"
+            : "border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#E8C766] hover:bg-[#D4AF37]/20"
         }`}
       >
         <Crown size={13} />Legends
@@ -66,17 +66,17 @@ function WonderkidSpotlight({ nation, onOpen }: { nation: string; onOpen: (id: s
   const items = data?.items || [];
   if (!isLoading && items.length === 0) return null;
   return (
-    <section className="mb-5 rounded-sm border border-amber-400/20 bg-amber-500/[0.04] p-4" data-testid="wonderkid-spotlight">
-      <p className="gx-eyebrow mb-3 flex items-center gap-2 text-amber-300"><Star size={13} />Wonderkid spotlight · {nation}</p>
+    <section className="mb-5 rounded-[10px] border border-[#D4AF37]/30 bg-[#050B14] p-4" data-testid="wonderkid-spotlight">
+      <p className="mb-3 flex items-center gap-2 text-xs font-bold text-[#E8C766]"><Star size={13} className="text-[#D4AF37]" />Wonderkid spotlight · {nation}</p>
       {isLoading ? <Loading label="Scouting the brightest prospects" /> : (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
           {items.map((m: any, i: number) => (
             <button key={m.player_id} type="button" data-testid={`wonderkid-card-${m.player_id}`} onClick={() => onOpen(m.player_id)} style={{ animationDelay: `${i * 60}ms` }}
-              className="flex animate-in fade-in slide-in-from-bottom-1 items-center gap-2 rounded-sm border border-white/10 bg-black/30 p-2 text-left transition-colors hover:border-amber-400/50">
+              className="flex animate-in fade-in slide-in-from-bottom-1 items-center gap-2 rounded-[8px] border border-[#1E3250] bg-[#0F1C30] p-2 text-left transition-colors hover:border-[#D4AF37]/50">
               <Thumb src={m.image_url} name={m.player_name} regen />
               <div className="min-w-0">
-                <p className="truncate text-xs font-semibold text-white">{m.player_name}</p>
-                <p className="gx-mono text-[11px] text-amber-300">GSI {m.rating ?? "-"} <span className="text-slate-500">· {m.age ?? "-"}y · {posShort(m.position)}</span></p>
+                <p className="truncate text-xs font-semibold text-[#F2F5FA]">{m.player_name}</p>
+                <p className="gx-mono text-[11px] tabular-nums text-[#E8C766]">GSI {m.rating ?? "-"} <span className="text-[#6B7E9B]">· {m.age ?? "-"}y · {posShort(m.position)}</span></p>
               </div>
             </button>
           ))}
@@ -143,43 +143,44 @@ export function ShareMarket() {
             <thead><tr><th>Player</th><th>Pos</th><th>GSI</th><th>Club</th><th>Acquisition price</th><th>Units available</th></tr></thead>
             <tbody>
               {(data?.items || []).map((m: any) => {
-                const isLegend = Boolean(m.is_legend) || String(m.real_player_tier || "").toLowerCase() === "legend";
+                const tierNorm = String(m.real_player_tier || "").toLowerCase();
+                const isLegend = tierNorm === "legend" || (Boolean(m.is_legend) && Number(m.total_shares ?? 1) === 1);
                 return (
-                  <tr key={m.player_id} data-testid={`share-row-${m.player_id}`} onClick={() => setOpen(m.player_id)} className="cursor-pointer transition-colors hover:bg-white/[0.03]">
+                  <tr key={m.player_id} data-testid={`share-row-${m.player_id}`} onClick={() => setOpen(m.player_id)} className="cursor-pointer transition-colors hover:bg-[#162742]/60">
                     <td>
                       <div className="flex items-center gap-3">
                         <Thumb src={m.image_url} name={m.player_name} regen={m.is_regen} legend={isLegend} />
                         <div className="min-w-0">
-                          <p className="truncate font-medium text-white">
+                          <p className="truncate font-medium text-[#F2F5FA]">
                             {m.player_name}
                             {isLegend && (
-                              <span className="ml-2 rounded-sm bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-300" data-testid={`share-row-legend-${m.player_id}`}>
-                                Legend
+                              <span className="ml-2 rounded-[4px] border border-[#D4AF37]/45 bg-[#D4AF37]/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#E8C766]" data-testid={`share-row-legend-${m.player_id}`}>
+                                ICON · 1 OF 1
                               </span>
                             )}
                             {!isLegend && m.is_regen && (
-                              <span className="ml-2 rounded-sm bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-300" data-testid={`share-row-regen-${m.player_id}`}>
+                              <span className="ml-2 rounded-[4px] border border-[#22C58B]/35 bg-[#22C58B]/10 px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#22C58B]" data-testid={`share-row-regen-${m.player_id}`}>
                                 Regen
                               </span>
                             )}
                           </p>
-                          <p className="truncate text-xs text-slate-500">
+                          <p className="truncate text-xs text-[#6B7E9B]">
                             {m.nationality}
                             {m.playstyle && (
-                              <span className="ml-1.5 text-cyan-400/90">· {m.playstyle}</span>
+                              <span className="ml-1.5 text-[#4E8DF5]">· {m.playstyle}</span>
                             )}
                           </p>
                         </div>
                       </div>
                     </td>
                     <td className="gx-mono">{posShort(m.position)}</td>
-                    <td className="gx-mono text-xs" data-testid={`share-row-potential-${m.player_id}`}>
-                      {m.rating ?? "-"} <span className="text-amber-300">→ {m.potential ?? m.rating ?? "-"}</span>
-                      {m.age != null && <span className="ml-1 text-slate-500">· {m.age}y</span>}
+                    <td className="gx-mono text-xs tabular-nums" data-testid={`share-row-potential-${m.player_id}`}>
+                      {m.rating ?? "-"} <span className="text-[#E8C766]">→ {m.potential ?? m.rating ?? "-"}</span>
+                      {m.age != null && <span className="ml-1 text-[#6B7E9B]">· {m.age}y</span>}
                     </td>
-                    <td className="text-xs text-slate-400">{m.current_club_name}</td>
-                    <td className="gx-mono text-emerald-300">{fmt(m.share_price_coin, 2)} GTX</td>
-                    <td className="gx-mono">{Math.max(0, Number(m.released_shares ?? m.total_shares) - Number(m.circulating_shares || 0))}</td>
+                    <td className="text-xs text-[#9BAAC2]">{m.current_club_name}</td>
+                    <td className="gx-mono tabular-nums text-[#22C58B]">{fmt(m.share_price_coin, 2)} GTX</td>
+                    <td className="gx-mono tabular-nums">{isLegend ? 1 : Math.max(0, Number(m.released_shares ?? m.total_shares) - Number(m.circulating_shares || 0))}</td>
                   </tr>
                 );
               })}

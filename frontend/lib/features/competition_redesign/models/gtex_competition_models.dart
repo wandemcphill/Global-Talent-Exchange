@@ -164,8 +164,8 @@ class GtexCompetitionSummary {
 
   bool get isJoinable => status == GtexCompetitionStatus.registrationOpen && registeredClubs < maxClubs;
 
-  String get entryFeeLabel => '${entryFeeCredits.toString()} coins';
-  String get prizePoolLabel => '${prizePoolCredits.toString()} coins';
+  String get entryFeeLabel => 'Free entry';
+  String get prizePoolLabel => '${prizePoolCredits.toString()} GTX';
   String get capacityLabel => '$registeredClubs/$maxClubs clubs';
 
   /// Lifecycle position used by the progress rail.

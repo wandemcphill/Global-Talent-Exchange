@@ -278,13 +278,13 @@ class _GtexLiveWalletOverviewState extends State<_GtexLiveWalletOverview> {
           context,
           title: 'Cancel ${order.side.name.toUpperCase()} Order',
           summary:
-              'Release reserved GTC for $label (${order.quantity.toStringAsFixed(2)} units) back to your Main Ledger balance.',
+              'Release reserved GTX for $label (${order.quantity.toStringAsFixed(2)} units) back to your Main Ledger balance.',
           confirmLabel: 'Confirm Cancellation',
           variant: GtexConfirmVariant.financial,
           idempotencyKey: idempotencyKey,
           financialDetails: GtexConfirmFinancialDetails(
-            amountLabel: gteFormatGtc(order.reservedAmount),
-            currencyCode: 'GTC',
+            amountLabel: gteFormatGtx(order.reservedAmount),
+            currencyCode: 'GTX',
             idempotencyKey: idempotencyKey,
           ),
           onConfirm: (String _) async {},
@@ -660,19 +660,25 @@ class _WalletBalancePanel extends StatelessWidget {
           key: const Key('gtex-wallet-currency-separation-banner'),
           padding: const EdgeInsets.all(GtexSpacing.md),
           decoration: BoxDecoration(
-            color: GtexColors.surfaceRaised,
+            color: GtexNavyColors.bgRaised,
             borderRadius: BorderRadius.circular(GtexSpacing.radiusMd),
-            border: Border.all(color: GtexColors.gold.withValues(alpha: 0.45)),
+            border: Border.all(
+              color: GtexNavyColors.gold500.withValues(alpha: 0.45),
+            ),
           ),
           child: const Row(
             children: <Widget>[
-              Icon(Icons.info_outline_rounded, color: GtexColors.gold, size: 18),
+              Icon(
+                Icons.info_outline_rounded,
+                color: GtexNavyColors.gold500,
+                size: 18,
+              ),
               SizedBox(width: GtexSpacing.sm),
               Expanded(
                 child: Text(
-                  'Main ledger (GTC / FNC) is separate from Owner Console ledger (GTX / FAN). Balances are never merged across stacks.',
+                  'Personal wallet ledger (GTX / FAN) is separate from club treasury cash. Non-withdrawable FAN never mixes with withdrawable GTX.',
                   style: TextStyle(
-                    color: GtexColors.text,
+                    color: GtexNavyColors.textPrimary,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
@@ -683,10 +689,10 @@ class _WalletBalancePanel extends StatelessWidget {
         ),
         const SizedBox(height: GtexSpacing.md),
         GtexPanel(
-          title: 'GTC capital rail (Main Ledger)',
+          title: 'GTX capital rail (Main Ledger)',
           subtitle:
-              'GTEX Coin (GTC) is live transfer capital for trades, signings, escrow and withdrawals.',
-          accent: GtexColors.gold,
+              'GTEX Coin (GTX) is live transfer capital for trades, signings, escrow and withdrawals.',
+          accent: GtexNavyColors.currencyGtx,
           child: Wrap(
             spacing: GtexSpacing.md,
             runSpacing: GtexSpacing.md,
@@ -694,28 +700,28 @@ class _WalletBalancePanel extends StatelessWidget {
               SizedBox(
                 width: 210,
                 child: GtexMetricTile(
-                  label: 'Available (GTC)',
-                  value: gteFormatGtc(wallet.availableBalance),
+                  label: 'Available (GTX)',
+                  value: gteFormatGtx(wallet.availableBalance),
                   icon: Icons.flash_on_outlined,
-                  accent: GtexColors.gold,
+                  accent: GtexNavyColors.currencyGtx,
                 ),
               ),
               SizedBox(
                 width: 210,
                 child: GtexMetricTile(
-                  label: 'Reserved (GTC)',
-                  value: gteFormatGtc(wallet.reservedBalance),
+                  label: 'Reserved (GTX)',
+                  value: gteFormatGtx(wallet.reservedBalance),
                   icon: Icons.lock_clock_outlined,
-                  accent: GtexColors.cyan,
+                  accent: GtexNavyColors.info,
                 ),
               ),
               SizedBox(
                 width: 210,
                 child: GtexMetricTile(
-                  label: 'Total balance (GTC)',
-                  value: gteFormatGtc(wallet.totalBalance),
+                  label: 'Total balance (GTX)',
+                  value: gteFormatGtx(wallet.totalBalance),
                   icon: Icons.account_balance_outlined,
-                  accent: GtexColors.pitch,
+                  accent: GtexNavyColors.gold500,
                 ),
               ),
             ],
@@ -794,15 +800,15 @@ class _WalletBalancePanel extends StatelessWidget {
           runSpacing: GtexSpacing.sm,
           children: <Widget>[
             GtexActionButton(
-              label: 'Top up GTC',
+              label: 'Top up GTX',
               icon: Icons.add_card_outlined,
-              accent: GtexColors.gold,
+              accent: GtexNavyColors.currencyGtx,
               onPressed: onTopUp,
             ),
             GtexActionButton(
-              label: 'Withdraw GTC',
+              label: 'Withdraw GTX',
               icon: Icons.account_balance_outlined,
-              accent: GtexColors.cyan,
+              accent: GtexNavyColors.gold500,
               onPressed: onWithdraw,
             ),
           ],

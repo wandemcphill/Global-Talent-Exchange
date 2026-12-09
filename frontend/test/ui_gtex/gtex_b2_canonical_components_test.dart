@@ -289,8 +289,8 @@ void main() {
           ),
         );
 
-        expect(find.text('48,200 GTC'), findsOneWidget);
-        expect(find.text('1,500 FNC'), findsOneWidget);
+        expect(find.text('48,200 GTX'), findsOneWidget);
+        expect(find.text('1,500 FAN'), findsOneWidget);
         expect(
           find.byKey(const Key('gtex-money-pending-icon')),
           findsOneWidget,

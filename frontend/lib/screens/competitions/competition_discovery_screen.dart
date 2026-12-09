@@ -422,10 +422,6 @@ class _SectionPicker extends StatelessWidget {
             'Free to join',
           ),
           MapEntry<CompetitionDiscoverySection, String>(
-            CompetitionDiscoverySection.paid,
-            'Paid competitions',
-          ),
-          MapEntry<CompetitionDiscoverySection, String>(
             CompetitionDiscoverySection.creator,
             'Creator competitions',
           ),
@@ -510,18 +506,16 @@ class _FeaturedArenaCard extends StatelessWidget {
                 value: competition.matchType.entryStateLabel,
                 positive: competition.isGtexHosted,
               ),
-              GteMetricChip(
+              const GteMetricChip(
                 label: 'Entry',
-                value:
-                    competition.isFreeToJoin
-                        ? 'FREE ENTRY'
-                        : _formatAmount(
-                          competition.entryFee,
-                          competition.currency,
-                        ),
+                value: 'FREE ENTRY',
+                positive: true,
               ),
               GteMetricChip(
-                label: competition.hasDynamicPrizePool ? 'Jackpot' : 'Prize',
+                label:
+                    competition.hasDynamicPrizePool
+                        ? 'GTEX Jackpot'
+                        : 'GTEX Prize Pool',
                 value: _formatAmount(
                   competition.prizePool,
                   competition.currency,
@@ -603,30 +597,21 @@ class _CompetitionDiscoveryCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           GteSurfacePanel(
-            accentColor:
-                competition.isGtexHosted
-                    ? Colors.green
-                    : competition.isFastMatch
-                    ? GteShellTheme.accentWarm
-                    : GteShellTheme.accentCapital,
+            accentColor: GteShellTheme.tokensOf(context).positive,
             child: Text(
-              competition.economyNotice,
+              competition.isNationalCompetition
+                  ? 'FREE ENTRY · GTEX PRIZE POOL · National squad rental is the only cost; entering the competition is free.'
+                  : 'FREE ENTRY · GTEX PRIZE POOL · Zero buy-in, zero entry fee. Prizes are funded by GTEX.',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
           const SizedBox(height: 16),
           Row(
             children: <Widget>[
-              Expanded(
+              const Expanded(
                 child: _QuickStat(
-                  label: 'Entry fee',
-                  value:
-                      competition.isFreeToJoin
-                          ? 'FREE ENTRY'
-                          : _formatAmount(
-                            competition.entryFee,
-                            competition.currency,
-                          ),
+                  label: 'Entry',
+                  value: 'FREE ENTRY',
                 ),
               ),
               const SizedBox(width: 10),
@@ -634,8 +619,8 @@ class _CompetitionDiscoveryCard extends StatelessWidget {
                 child: _QuickStat(
                   label:
                       competition.hasDynamicPrizePool
-                          ? 'Jackpot'
-                          : 'Prize pool',
+                          ? 'GTEX Jackpot'
+                          : 'GTEX Prize Pool',
                   value: _formatAmount(
                     competition.prizePool,
                     competition.currency,
@@ -668,7 +653,7 @@ class _CompetitionDiscoveryCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   competition.joinEligibility.eligible
-                      ? competition.economyNotice
+                      ? 'FREE ENTRY · GTEX PRIZE POOL'
                       : 'Review rules and eligibility',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),

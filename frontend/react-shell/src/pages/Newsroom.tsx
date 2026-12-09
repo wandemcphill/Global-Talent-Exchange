@@ -21,7 +21,6 @@ import {
   Compass,
   AlertOctagon,
   Megaphone,
-  AlertTriangle,
 } from "lucide-react";
 import { Loading } from "@/components/gtex/ui";
 import { GtexSceneViewport } from "@/lib/3d/GtexSceneViewport";
@@ -54,12 +53,11 @@ export function Newsroom() {
   const [activeStory, setActiveStory] = useState<any | null>(null);
   const [syncing, setSyncing] = useState<boolean>(false);
 
-  // Club Media Ecosystem state (journalists, rumours vs verified facts, standing, responses)
   const [clubMedia, setClubMedia] = useState<any | null>(null);
   const { data: institutionalPulse } = useClubInstitutionalPulse(clubId);
-  const [responseSpeaker, setResponseSpeaker] = useState<"owner" | "first_team_manager">("owner");
-  const [responseStance, setResponseStance] = useState<string>("measured");
-  const [responseText, setResponseText] = useState<string>(
+  const [responseSpeaker] = useState<"owner" | "first_team_manager">("owner");
+  const [responseStance] = useState<string>("measured");
+  const [responseText] = useState<string>(
     "Our institution remains focused on sustainable progress and transparent governance."
   );
   const [submittingResponse, setSubmittingResponse] = useState<boolean>(false);
@@ -78,7 +76,6 @@ export function Newsroom() {
     loadClubMedia();
   }, [clubId]);
 
-  // Map UI filter keys to backend category keys when querying, or filter client-side
   const { data, isLoading, isError, refetch } = useNewsroom(undefined, "all", 60);
   const allArticles: any[] = data?.articles || [];
 
@@ -178,22 +175,17 @@ export function Newsroom() {
   const wireStories = articles.filter((a) => a.id !== leadStory?.id).slice(3);
 
   return (
-    <div className="space-y-10 p-4 sm:p-8" data-testid="newsroom-screen">
-      {/* Editorial Masthead */}
-      <header className="relative border-b-2 border-white/10 pb-6 text-left">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div className="space-y-8 p-4 sm:p-8" data-testid="newsroom-screen">
+      {/* Institutional Newsroom Masthead */}
+      <header className="border-b border-[#1E3250] pb-6 text-left">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <div className="flex items-center gap-2 text-amber-400 text-xs font-black uppercase tracking-[0.2em]">
-              <Newspaper size={16} />
-              <span>GTEX GLOBAL EDITORIAL DESK · VERIFIED EVENT PROVENANCE</span>
-            </div>
-            <h1 className="gx-display mt-1 text-4xl sm:text-6xl font-black uppercase tracking-tight text-white leading-none">
+            <h1 className="gx-display text-4xl font-black uppercase leading-none tracking-tight text-[#F2F5FA] sm:text-6xl">
               The Boardroom Chronicle
             </h1>
-            <p className="mt-2 text-xs sm:text-sm text-slate-300 max-w-2xl">
-              Authoritative football journalism, verified matchday reports, 3D campus construction milestones, and
-              aviation dispatches. Every story is strictly grounded in persisted GTEX database events with zero
-              hallucinated figures.
+            <p className="mt-2 max-w-2xl text-xs text-[#9BAAC2] sm:text-sm">
+              Institutional football journalism, verified matchday reports, 3D campus construction milestones, and
+              aviation dispatches — grounded strictly in persisted GTEX ledger events.
             </p>
           </div>
 
@@ -203,31 +195,30 @@ export function Newsroom() {
                 type="button"
                 disabled={syncing}
                 onClick={handleSyncVerifiedNews}
-                className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 text-xs font-black flex items-center gap-2 shadow-lg shadow-emerald-500/20"
+                className="gx-btn gx-btn-primary text-xs"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${syncing ? "animate-spin" : ""}`} />
+                <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
                 Sync Verified Club Events
               </button>
             )}
-            <Link
-              to="/app/campus"
-              className="px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-slate-200 flex items-center gap-1.5"
-            >
-              <Compass className="w-3.5 h-3.5 text-emerald-400" /> 3D Campus
+            <Link to="/app/campus" className="gx-btn gx-btn-secondary text-xs">
+              <Compass className="h-3.5 w-3.5 text-[#D4AF37]" /> 3D Campus
             </Link>
-            {/* Grounding & Privacy Guarantee Seal */}
-            <div className="flex items-center gap-3 rounded-xl border border-emerald-500/30 bg-[#061c14] px-4 py-2.5 text-xs shadow-lg">
-              <ShieldCheck className="size-5 text-emerald-400 shrink-0" />
+            <div className="flex items-center gap-2.5 rounded-[10px] border border-[#22C58B]/35 bg-[#050B14] px-3.5 py-2 text-xs">
+              <ShieldCheck className="size-4 shrink-0 text-[#22C58B]" />
               <div className="text-[11px] leading-tight">
-                <span className="font-bold text-emerald-300">Grounding & Privacy Certified:</span>
-                <p className="text-slate-400 mt-0.5">Confidential owner inboxes and private scouting remain protected.</p>
+                <span className="font-bold text-[#22C58B]">Provenance Verified</span>
+                <p className="text-[#9BAAC2]">Private inboxes &amp; scouting remain isolated.</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Category Filter Navigation */}
-        <nav className="flex items-center gap-2 overflow-x-auto pt-6" data-testid="newsroom-categories">
+        <nav
+          className="mt-6 flex items-center gap-1.5 overflow-x-auto rounded-[10px] border border-[#1E3250] bg-[#050B14] p-1.5"
+          data-testid="newsroom-categories"
+        >
           {categories.map((cat) => {
             const Icon = cat.icon;
             const isActive = selectedCategory === cat.key;
@@ -236,11 +227,7 @@ export function Newsroom() {
                 key={cat.key}
                 onClick={() => setSelectedCategory(cat.key)}
                 data-testid={`cat-${cat.key}`}
-                className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
-                  isActive
-                    ? "bg-amber-500 text-slate-950 font-black shadow-[0_0_16px_rgba(245,158,11,0.4)]"
-                    : "border border-white/10 bg-slate-900/60 text-slate-300 hover:border-amber-400/40 hover:text-white"
-                }`}
+                className={`gx-btn whitespace-nowrap ${isActive ? "gx-btn-primary" : "gx-btn-ghost"}`}
               >
                 {Icon && <Icon size={13} />}
                 <span>{cat.label}</span>
@@ -250,69 +237,79 @@ export function Newsroom() {
         </nav>
       </header>
 
-      {/* Club Media Standing, Outlets & Credibility Separation (Verified vs Rumour vs Opinion) */}
+      {/* Club Media Standing, Outlets & Credibility Separation */}
       {mediaStanding && (
         <section
-          className="rounded-3xl border border-white/10 bg-slate-900/75 p-6 space-y-6"
+          className="space-y-6 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] p-6"
           data-testid="club-media-ecosystem-panel"
         >
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/10 pb-4">
+          <div className="flex flex-col justify-between gap-4 border-b border-[#1E3250] pb-4 lg:flex-row lg:items-center">
             <div>
-              <div className="text-[10px] font-black uppercase tracking-widest text-amber-400">
-                Living Football Media Ecosystem · Credibility & Classification Engine
-              </div>
-              <h2 className="text-xl font-bold text-white">
+              <h2 className="gx-display text-2xl font-extrabold uppercase text-[#F2F5FA]">
                 {clubMedia?.club_name || active?.club_name} Public Standing & Accredited Press Room
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="mt-1 text-xs text-[#9BAAC2]">
                 Strict separation between verified events, reported information, unconfirmed rumours, and editorial
                 opinion.
               </p>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
-              <div className="rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2">
-                <div className="text-[10px] uppercase text-slate-400">Reputation</div>
-                <div className="text-base font-black text-emerald-400">{mediaStanding.public_reputation}/100</div>
+            <div className="grid grid-cols-2 divide-x divide-[#1E3250] overflow-hidden rounded-[10px] border border-[#1E3250] bg-[#050B14] text-center sm:grid-cols-5">
+              <div className="px-3 py-2">
+                <div className="text-[10px] font-semibold text-[#6B7E9B]">Reputation</div>
+                <div className="gx-mono text-base font-bold tabular-nums text-[#22C58B]">
+                  {mediaStanding.public_reputation}/100
+                </div>
               </div>
-              <div className="rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2">
-                <div className="text-[10px] uppercase text-slate-400">Commercial</div>
-                <div className="text-base font-black text-cyan-400">
+              <div className="px-3 py-2">
+                <div className="text-[10px] font-semibold text-[#6B7E9B]">Commercial</div>
+                <div className="gx-mono text-base font-bold tabular-nums text-[#4E8DF5]">
                   {mediaStanding.commercial_attractiveness_index}/100
                 </div>
               </div>
-              <div className="rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2">
-                <div className="text-[10px] uppercase text-slate-400">Sponsor Pull</div>
-                <div className="text-base font-black text-amber-400">
+              <div className="px-3 py-2">
+                <div className="text-[10px] font-semibold text-[#6B7E9B]">Sponsor Pull</div>
+                <div className="gx-mono text-base font-bold tabular-nums text-[#D4AF37]">
                   {mediaStanding.sponsorship_interest_index}/100
                 </div>
               </div>
-              <div className="rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2">
-                <div className="text-[10px] uppercase text-slate-400">Press Scrutiny</div>
-                <div className="text-base font-black text-rose-400">{mediaStanding.leadership_pressure_index}/100</div>
+              <div className="px-3 py-2">
+                <div className="text-[10px] font-semibold text-[#6B7E9B]">Press Scrutiny</div>
+                <div className="gx-mono text-base font-bold tabular-nums text-[#F0523A]">
+                  {mediaStanding.leadership_pressure_index}/100
+                </div>
               </div>
-              <div className="rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2">
-                <div className="text-[10px] uppercase text-slate-400">Credibility</div>
-                <div className="text-base font-black text-white">{mediaStanding.owner_credibility_score}/100</div>
+              <div className="px-3 py-2">
+                <div className="text-[10px] font-semibold text-[#6B7E9B]">Credibility</div>
+                <div className="gx-mono text-base font-bold tabular-nums text-[#F2F5FA]">
+                  {mediaStanding.owner_credibility_score}/100
+                </div>
               </div>
             </div>
           </div>
 
           {institutionalPulse?.supporters && (
-            <div className="rounded-xl border border-white/10 bg-slate-950/60 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="text-slate-300">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[#1E3250] bg-[#050B14] px-4 py-2.5 text-xs">
+              <span className="text-[#9BAAC2]">
                 Terrace Mood:{" "}
-                <b className="text-emerald-300">{institutionalPulse.supporters.overall_sentiment}/100</b> · Protest:{" "}
-                <b className="text-amber-300">
+                <b className="gx-mono tabular-nums text-[#22C58B]">
+                  {institutionalPulse.supporters.overall_sentiment}/100
+                </b>{" "}
+                · Protest:{" "}
+                <b className="text-[#D4AF37]">
                   {String(institutionalPulse.supporters.active_protest_stage || "none").replace(/_/g, " ")}
                 </b>
               </span>
               {institutionalPulse.reputation_dimensions && (
-                <span className="text-slate-400">
+                <span className="text-[#9BAAC2]">
                   Institutional Stability:{" "}
-                  <b className="text-white">{institutionalPulse.reputation_dimensions.institutional_stability}/100</b> ·
-                  Public Trust:{" "}
-                  <b className="text-cyan-300">{institutionalPulse.reputation_dimensions.public_trust_and_governance}/100</b>
+                  <b className="gx-mono tabular-nums text-[#F2F5FA]">
+                    {institutionalPulse.reputation_dimensions.institutional_stability}/100
+                  </b>{" "}
+                  · Public Trust:{" "}
+                  <b className="gx-mono tabular-nums text-[#4E8DF5]">
+                    {institutionalPulse.reputation_dimensions.public_trust_and_governance}/100
+                  </b>
                 </span>
               )}
             </div>
@@ -320,18 +317,18 @@ export function Newsroom() {
 
           {/* Accredited Media Outlets & Journalists */}
           {mediaOutlets.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" data-testid="media-outlets-strip">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5" data-testid="media-outlets-strip">
               {mediaOutlets.map((o: any) => (
                 <div
                   key={o.outlet_key}
-                  className="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-xs space-y-1"
+                  className="space-y-1 rounded-[10px] border border-[#1E3250] bg-[#050B14] p-3 text-xs"
                 >
                   <div className="flex items-center justify-between text-[10px]">
-                    <span className="text-amber-400 font-bold uppercase">{o.editorial_focus.replace(/_/g, " ")}</span>
-                    <span className="font-mono text-emerald-400">{o.credibility_score}% Cred</span>
+                    <span className="font-bold uppercase text-[#D4AF37]">{o.editorial_focus.replace(/_/g, " ")}</span>
+                    <span className="gx-mono tabular-nums text-[#22C58B]">{o.credibility_score}% Cred</span>
                   </div>
-                  <div className="font-bold text-white truncate">{o.outlet_name}</div>
-                  <div className="text-[11px] text-slate-400 truncate">
+                  <div className="truncate font-bold text-[#F2F5FA]">{o.outlet_name}</div>
+                  <div className="truncate text-[11px] text-[#9BAAC2]">
                     {o.journalist_name} · {o.journalist_role}
                   </div>
                 </div>
@@ -341,53 +338,51 @@ export function Newsroom() {
 
           {/* Classification Filter & Club Media Stories */}
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { key: "all", label: `All Coverage (${(clubMedia?.stories || []).length})` },
-                  { key: "verified_event", label: `Verified Events (${mediaStanding.verified_count || 0})` },
-                  { key: "reported_information", label: `Reported Info (${mediaStanding.reported_count || 0})` },
-                  { key: "rumour", label: `Unconfirmed Rumours (${mediaStanding.rumour_count || 0})` },
-                  { key: "opinion", label: `Editorial Opinion (${mediaStanding.opinion_count || 0})` },
-                ].map((clf) => (
-                  <button
-                    key={clf.key}
-                    type="button"
-                    onClick={() => setSelectedClassification(clf.key)}
-                    data-testid={`media-clf-${clf.key}`}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                      selectedClassification === clf.key
-                        ? "bg-amber-500 text-slate-950"
-                        : "bg-slate-950 text-slate-300 border border-slate-800 hover:text-white"
-                    }`}
-                  >
-                    {clf.label}
-                  </button>
-                ))}
-              </div>
+            <div className="flex flex-wrap gap-2">
+              {[
+                { key: "all", label: `All Coverage (${(clubMedia?.stories || []).length})` },
+                { key: "verified_event", label: `Verified Events (${mediaStanding.verified_count || 0})` },
+                { key: "reported_information", label: `Reported Info (${mediaStanding.reported_count || 0})` },
+                { key: "rumour", label: `Unconfirmed Rumours (${mediaStanding.rumour_count || 0})` },
+                { key: "opinion", label: `Editorial Opinion (${mediaStanding.opinion_count || 0})` },
+              ].map((clf) => (
+                <button
+                  key={clf.key}
+                  type="button"
+                  onClick={() => setSelectedClassification(clf.key)}
+                  data-testid={`media-clf-${clf.key}`}
+                  className={`rounded-[8px] px-3 py-1.5 text-xs font-bold transition-colors ${
+                    selectedClassification === clf.key
+                      ? "bg-[#D4AF37] text-[#08111E]"
+                      : "border border-[#1E3250] bg-[#050B14] text-[#9BAAC2] hover:border-[#2E4A73] hover:text-[#F2F5FA]"
+                  }`}
+                >
+                  {clf.label}
+                </button>
+              ))}
             </div>
 
             {mediaStories.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4" data-testid="club-media-stories-list">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2" data-testid="club-media-stories-list">
                 {mediaStories.slice(0, 8).map((ms: any) => (
                   <div
                     key={ms.id}
-                    className="rounded-2xl bg-slate-950/80 border border-slate-800 p-5 space-y-3 flex flex-col justify-between"
+                    className="flex flex-col justify-between space-y-3 rounded-[10px] border border-[#1E3250] bg-[#050B14] p-5"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2 text-[10px]">
-                        <span className="font-bold text-slate-300">
-                          {ms.outlet_name} · <span className="text-amber-400">{ms.journalist_name}</span>
+                        <span className="font-bold text-[#9BAAC2]">
+                          {ms.outlet_name} · <span className="text-[#D4AF37]">{ms.journalist_name}</span>
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded font-black uppercase ${
+                          className={`rounded border px-2 py-0.5 font-black uppercase ${
                             ms.classification === "verified_event"
-                              ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                              ? "border-[#22C58B]/40 bg-[#22C58B]/15 text-[#22C58B]"
                               : ms.classification === "rumour"
-                              ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
+                              ? "border-[#D4AF37]/45 bg-[#D4AF37]/15 text-[#E8C766]"
                               : ms.classification === "opinion"
-                              ? "bg-purple-500/20 text-purple-300 border border-purple-500/30"
-                              : "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
+                              ? "border-[#2E4A73] bg-[#162742] text-[#F2F5FA]"
+                              : "border-[#4E8DF5]/40 bg-[#4E8DF5]/15 text-[#4E8DF5]"
                           }`}
                         >
                           {ms.classification === "rumour"
@@ -395,34 +390,40 @@ export function Newsroom() {
                             : ms.classification.replace(/_/g, " ")}
                         </span>
                       </div>
-                      <h4 className="text-sm font-bold text-white">{ms.headline}</h4>
-                      {ms.subheadline && <p className="text-xs text-slate-400">{ms.subheadline}</p>}
-                      <p className="text-xs text-slate-300 leading-relaxed">{ms.body}</p>
+                      <h4 className="text-sm font-bold text-[#F2F5FA]">{ms.headline}</h4>
+                      {ms.subheadline && <p className="text-xs text-[#9BAAC2]">{ms.subheadline}</p>}
+                      <p className="text-xs leading-relaxed text-[#9BAAC2]">{ms.body}</p>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-800/80 space-y-2">
+                    <div className="space-y-2 border-t border-[#1E3250] pt-3">
                       {ms.owner_response ? (
-                        <div className="p-2.5 rounded-lg bg-emerald-950/30 border border-emerald-500/30 text-xs text-emerald-200">
-                          <span className="font-bold block text-[10px] uppercase text-emerald-400">
+                        <div className="rounded-[8px] border border-[#22C58B]/35 bg-[#0F1C30] p-2.5 text-xs text-[#F2F5FA]">
+                          <span className="block text-[10px] font-bold uppercase text-[#22C58B]">
                             Official Response ({ms.owner_response.speaker_name} · {ms.owner_response.stance})
                           </span>
-                          "{ms.owner_response.statement_text}"
+                          &ldquo;{ms.owner_response.statement_text}&rdquo;
                         </div>
                       ) : (
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 text-[10px] text-slate-400">
-                            <span>Rep {ms.consequences?.reputation_delta >= 0 ? "+" : ""}{ms.consequences?.reputation_delta || 0}</span>
+                          <div className="gx-mono flex items-center gap-2 text-[10px] tabular-nums text-[#6B7E9B]">
+                            <span>
+                              Rep {ms.consequences?.reputation_delta >= 0 ? "+" : ""}
+                              {ms.consequences?.reputation_delta || 0}
+                            </span>
                             <span>·</span>
-                            <span>Fans {ms.consequences?.supporter_sentiment_delta >= 0 ? "+" : ""}{ms.consequences?.supporter_sentiment_delta || 0}</span>
+                            <span>
+                              Fans {ms.consequences?.supporter_sentiment_delta >= 0 ? "+" : ""}
+                              {ms.consequences?.supporter_sentiment_delta || 0}
+                            </span>
                           </div>
                           <button
                             type="button"
                             onClick={() => handleRespondToClubMediaStory(ms.id)}
                             disabled={submittingResponse}
                             data-testid={`respond-media-${ms.id}`}
-                            className="px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-[11px] font-bold flex items-center gap-1"
+                            className="flex items-center gap-1 rounded-[8px] border border-[#D4AF37]/45 bg-[#D4AF37]/15 px-3 py-1 text-[11px] font-bold text-[#E8C766] hover:bg-[#D4AF37]/25"
                           >
-                            <Megaphone className="w-3 h-3" /> Issue Club Response
+                            <Megaphone className="h-3 w-3" /> Issue Club Response
                           </button>
                         </div>
                       )}
@@ -449,8 +450,8 @@ export function Newsroom() {
           subjectName="GTEX Sovereign 900X Bespoke Club Edition"
           quote="Commissioned from the club treasury — inspect the 3D fuselage and salute this owner's flex."
           stats={[
-            { label: "Club Prestige", value: "+8 PTS", accent: "#00E676" },
-            { label: "Verified Ledger", value: "4,800 GTX", accent: "#F5B83D" },
+            { label: "Club Prestige", value: "+8 PTS", accent: "#22C58B" },
+            { label: "Verified Ledger", value: "4,800 GTX", accent: "#D4AF37" },
           ]}
         />
         <GtexSceneViewport
@@ -478,75 +479,71 @@ export function Newsroom() {
         <Loading label="Transmitting verified dispatches from the news wire..." />
       ) : isError ? (
         <div
-          className="rounded-2xl border border-rose-500/30 bg-rose-950/20 p-10 text-center space-y-4"
+          className="space-y-4 rounded-[10px] border border-[#E5534B]/40 bg-[#0F1C30] p-10 text-center"
           data-testid="newsroom-error-state"
         >
-          <Newspaper className="mx-auto size-10 text-rose-400" />
-          <h3 className="gx-display text-2xl font-bold uppercase text-white">News Wire Temporarily Unavailable</h3>
-          <p className="text-sm text-rose-200/80 max-w-md mx-auto">
+          <Newspaper className="mx-auto size-10 text-[#E5534B]" />
+          <h3 className="gx-display text-2xl font-bold uppercase text-[#F2F5FA]">
+            News Wire Temporarily Unavailable
+          </h3>
+          <p className="mx-auto max-w-md text-sm text-[#9BAAC2]">
             Unable to retrieve verified club dispatches right now. Retry the wire connection to resume live coverage.
           </p>
           <button
             type="button"
             onClick={() => refetch()}
-            className="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-slate-950 text-xs font-black"
+            className="gx-btn gx-btn-danger"
             data-testid="newsroom-retry-btn"
           >
             Retry Wire Connection
           </button>
         </div>
       ) : articles.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/10 p-16 text-center space-y-4">
-          <Newspaper className="mx-auto size-12 text-slate-600 mb-3" />
-          <h3 className="gx-display text-2xl font-bold uppercase text-white">No Dispatches on this Wire</h3>
-          <p className="text-sm text-slate-400 mt-1 max-w-md mx-auto">
+        <div className="space-y-4 rounded-[10px] border border-dashed border-[#2E4A73] bg-[#0F1C30] p-16 text-center">
+          <Newspaper className="mx-auto mb-3 size-12 text-[#6B7E9B]" />
+          <h3 className="gx-display text-2xl font-bold uppercase text-[#F2F5FA]">No Dispatches on this Wire</h3>
+          <p className="mx-auto mt-1 max-w-md text-sm text-[#9BAAC2]">
             Stories generate automatically following verified match whistles, 3D campus upgrades, and high-significance
             club transactions.
           </p>
           {clubId && (
-            <button
-              type="button"
-              onClick={handleSyncVerifiedNews}
-              className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black"
-            >
+            <button type="button" onClick={handleSyncVerifiedNews} className="gx-btn gx-btn-primary">
               Generate Verified Club Coverage Now
             </button>
           )}
         </div>
       ) : (
-        <div className="space-y-12">
+        <div className="space-y-10">
           {/* Dominant Editorial Lead Story */}
           {leadStory && (
             <article
               onClick={() => setActiveStory(leadStory)}
-              className="group cursor-pointer relative overflow-hidden rounded-3xl border-2 border-white/15 bg-gradient-to-t from-slate-950 via-slate-900/90 to-[#07101a] shadow-2xl transition-all duration-300 hover:border-amber-400/60 hover:shadow-[0_20px_50px_rgba(245,158,11,0.15)]"
+              className="group relative cursor-pointer overflow-hidden rounded-[10px] border border-[#2E4A73] bg-[#0F1C30] transition-colors hover:border-[#D4AF37]"
               data-testid="lead-story-card"
             >
-              <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[440px]">
-                {/* Hero imagery */}
-                <div className="relative lg:col-span-7 h-64 lg:h-full bg-slate-950 overflow-hidden">
+              <div className="grid min-h-[420px] grid-cols-1 lg:grid-cols-12">
+                <div className="relative h-64 overflow-hidden bg-[#050B14] lg:col-span-7 lg:h-full">
                   <img
                     src={resolveNewsImage(leadStory.hero_image_url, leadStory.category)}
                     alt={leadStory.headline}
                     className="size-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-slate-950" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#08111E] via-[#08111E]/25 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-[#0F1C30]" />
                   <div className="absolute left-4 top-4 flex items-center gap-2">
-                    <span className="rounded bg-amber-500 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-slate-950 shadow-md">
-                      Lead Editorial · In-Universe Verified
+                    <span className="rounded bg-[#D4AF37] px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#08111E]">
+                      Lead Editorial · Verified
                     </span>
                     {leadStory.source_event_id && (
-                      <span className="rounded bg-slate-950/85 border border-emerald-500/40 px-2.5 py-1 text-[10px] font-mono text-emerald-300">
+                      <span className="gx-mono rounded border border-[#22C58B]/40 bg-[#050B14]/90 px-2.5 py-1 text-[10px] text-[#22C58B]">
                         Event #{String(leadStory.source_event_id).slice(0, 10)}
                       </span>
                     )}
                   </div>
                 </div>
 
-                {/* Editorial text & facts */}
-                <div className="lg:col-span-5 p-6 sm:p-10 flex flex-col justify-between text-left space-y-4">
+                <div className="flex flex-col justify-between space-y-4 p-6 text-left sm:p-8 lg:col-span-5">
                   <div className="space-y-3">
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-amber-400 font-bold uppercase tracking-wider">
+                    <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-[#D4AF37]">
                       <span className="flex items-center gap-1">
                         <Clock size={12} />{" "}
                         {leadStory.created_at ? new Date(leadStory.created_at).toLocaleDateString() : "Today"}
@@ -554,31 +551,31 @@ export function Newsroom() {
                       {leadStory.established_facts?.world_day && (
                         <span>· World Day {leadStory.established_facts.world_day}</span>
                       )}
-                      <span className="rounded bg-emerald-500/20 text-emerald-300 px-2 py-0.5 text-[9px] font-black">
+                      <span className="rounded border border-[#22C58B]/35 bg-[#22C58B]/15 px-2 py-0.5 text-[10px] font-bold text-[#22C58B]">
                         {leadStory.grounding_report?.valid !== false ? "100% Fact-Grounded" : "Verified"}
                       </span>
                     </div>
 
-                    <h2 className="gx-display text-3xl sm:text-5xl font-black uppercase tracking-tight text-white leading-tight group-hover:text-amber-300 transition-colors">
+                    <h2 className="gx-display text-3xl font-black uppercase leading-tight tracking-tight text-[#F2F5FA] transition-colors group-hover:text-[#E8C766] sm:text-5xl">
                       {leadStory.headline}
                     </h2>
 
                     {(leadStory.subheadline || leadStory.subhead) && (
-                      <p className="text-sm font-semibold text-slate-300 italic">
+                      <p className="text-sm font-semibold italic text-[#9BAAC2]">
                         {leadStory.subheadline || leadStory.subhead}
                       </p>
                     )}
 
-                    <p className="text-xs sm:text-sm text-slate-300 line-clamp-4 leading-relaxed">
+                    <p className="line-clamp-4 text-xs leading-relaxed text-[#9BAAC2] sm:text-sm">
                       {leadStory.editorial_narration || leadStory.body}
                     </p>
                   </div>
 
-                  <div className="pt-4 border-t border-white/10 flex items-center justify-between">
-                    <span className="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                  <div className="flex items-center justify-between border-t border-[#1E3250] pt-4">
+                    <span className="flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#D4AF37] transition-transform group-hover:translate-x-1">
                       Inspect Provenance & Full Report <ExternalLink size={12} />
                     </span>
-                    <span className="gx-mono text-[11px] text-slate-500">
+                    <span className="gx-mono text-[11px] text-[#6B7E9B]">
                       {(leadStory.category || "editorial").replace(/_/g, " ").toUpperCase()}
                     </span>
                   </div>
@@ -590,49 +587,49 @@ export function Newsroom() {
           {/* Supporting Reports Grid */}
           {secondaryStories.length > 0 && (
             <section className="space-y-4">
-              <div className="flex items-center gap-2 border-b border-white/10 pb-2">
-                <Flame size={18} className="text-amber-400" />
-                <h3 className="gx-display text-2xl font-black uppercase text-white tracking-wide">
+              <div className="flex items-center gap-2 border-b border-[#1E3250] pb-2">
+                <Flame size={18} className="text-[#D4AF37]" />
+                <h3 className="gx-display text-2xl font-black uppercase tracking-wide text-[#F2F5FA]">
                   Top Verified Wire Dispatches
                 </h3>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6" data-testid="secondary-stories-grid">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-3" data-testid="secondary-stories-grid">
                 {secondaryStories.map((story) => (
                   <article
                     key={story.id}
                     onClick={() => setActiveStory(story)}
-                    className="group cursor-pointer rounded-2xl border border-white/10 bg-slate-900/60 overflow-hidden flex flex-col justify-between hover:border-amber-400/50 hover:shadow-xl transition-all"
+                    className="group flex cursor-pointer flex-col justify-between overflow-hidden rounded-[10px] border border-[#1E3250] bg-[#0F1C30] transition-colors hover:border-[#D4AF37]/60"
                   >
-                    <div className="relative h-44 w-full bg-slate-950 overflow-hidden">
+                    <div className="relative h-44 w-full overflow-hidden bg-[#050B14]">
                       <img
                         src={resolveNewsImage(story.hero_image_url, story.category)}
                         alt={story.headline}
                         className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
-                      <span className="absolute top-3 left-3 rounded bg-slate-950/85 border border-white/20 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-300">
+                      <span className="absolute left-3 top-3 rounded border border-[#2E4A73] bg-[#050B14]/90 px-2 py-0.5 text-[10px] font-bold uppercase text-[#E8C766]">
                         {(story.category || "wire").replace(/_/g, " ")}
                       </span>
                     </div>
 
-                    <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                    <div className="flex flex-1 flex-col justify-between space-y-3 p-5">
                       <div className="space-y-2">
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                        <p className="gx-mono text-[10px] text-[#6B7E9B]">
                           {story.created_at ? new Date(story.created_at).toLocaleDateString() : "Today"}
                         </p>
-                        <h4 className="gx-display text-xl font-bold uppercase text-white group-hover:text-amber-300 transition-colors leading-snug">
+                        <h4 className="gx-display text-xl font-bold uppercase leading-snug text-[#F2F5FA] transition-colors group-hover:text-[#E8C766]">
                           {story.headline}
                         </h4>
-                        <p className="text-xs text-slate-300 line-clamp-3 leading-relaxed">
+                        <p className="line-clamp-3 text-xs leading-relaxed text-[#9BAAC2]">
                           {story.editorial_narration || story.body}
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[11px]">
-                        <span className="font-bold text-emerald-400 flex items-center gap-1">
+                      <div className="flex items-center justify-between border-t border-[#1E3250] pt-3 text-[11px]">
+                        <span className="flex items-center gap-1 font-bold text-[#22C58B]">
                           <CheckCircle2 size={12} /> Grounded
                         </span>
-                        <span className="text-slate-400 group-hover:text-white transition-colors">
+                        <span className="text-[#9BAAC2] transition-colors group-hover:text-[#F2F5FA]">
                           Read dispatch →
                         </span>
                       </div>
@@ -646,26 +643,26 @@ export function Newsroom() {
           {/* Chronological Wire Timeline */}
           {wireStories.length > 0 && (
             <section className="space-y-4">
-              <div className="flex items-center gap-2 border-b border-white/10 pb-2">
-                <Radio size={18} className="text-emerald-400 animate-pulse" />
-                <h3 className="gx-display text-2xl font-black uppercase text-white tracking-wide">
+              <div className="flex items-center gap-2 border-b border-[#1E3250] pb-2">
+                <Radio size={18} className="text-[#22C58B]" />
+                <h3 className="gx-display text-2xl font-black uppercase tracking-wide text-[#F2F5FA]">
                   Chronological News Wire
                 </h3>
               </div>
 
               <div
-                className="overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60 divide-y divide-white/5"
+                className="divide-y divide-[#1E3250] overflow-hidden rounded-[10px] border border-[#1E3250] bg-[#0F1C30]"
                 data-testid="chronological-wire"
               >
                 {wireStories.map((wire) => (
                   <div
                     key={wire.id}
                     onClick={() => setActiveStory(wire)}
-                    className="group cursor-pointer p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-white/[0.03] transition-colors"
+                    className="group flex cursor-pointer flex-col items-start justify-between gap-4 p-4 transition-colors hover:bg-[#162742] sm:flex-row sm:items-center sm:p-5"
                   >
-                    <div className="space-y-1 max-w-3xl">
-                      <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase">
-                        <span className="gx-mono text-emerald-400">
+                    <div className="max-w-3xl space-y-1">
+                      <div className="flex items-center gap-2 text-[10px] font-bold uppercase text-[#6B7E9B]">
+                        <span className="gx-mono text-[#22C58B]">
                           {wire.created_at
                             ? new Date(wire.created_at).toLocaleTimeString([], {
                                 hour: "2-digit",
@@ -676,17 +673,15 @@ export function Newsroom() {
                         <span>·</span>
                         <span>{wire.created_at ? new Date(wire.created_at).toLocaleDateString() : "Today"}</span>
                         <span>·</span>
-                        <span className="text-amber-400">{(wire.category || "wire").replace(/_/g, " ")}</span>
+                        <span className="text-[#D4AF37]">{(wire.category || "wire").replace(/_/g, " ")}</span>
                       </div>
-                      <h4 className="gx-display text-lg font-bold uppercase text-white group-hover:text-amber-300 transition-colors">
+                      <h4 className="gx-display text-lg font-bold uppercase text-[#F2F5FA] transition-colors group-hover:text-[#E8C766]">
                         {wire.headline}
                       </h4>
-                      <p className="text-xs text-slate-300 line-clamp-1">
-                        {wire.editorial_narration || wire.body}
-                      </p>
+                      <p className="line-clamp-1 text-xs text-[#9BAAC2]">{wire.editorial_narration || wire.body}</p>
                     </div>
 
-                    <span className="text-xs font-bold text-slate-400 group-hover:text-white shrink-0">
+                    <span className="shrink-0 text-xs font-bold text-[#9BAAC2] group-hover:text-[#F2F5FA]">
                       Open Report →
                     </span>
                   </div>
@@ -700,32 +695,32 @@ export function Newsroom() {
       {/* Story Detail & Provenance Verification Modal */}
       {activeStory && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#050B14]/85 p-4"
           onClick={() => setActiveStory(null)}
           data-testid="story-detail-modal"
         >
           <div
-            className="gx-scroll w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-3xl border-2 border-white/15 bg-[#071019] p-6 sm:p-10 text-white shadow-2xl space-y-6"
+            className="gx-scroll max-h-[85vh] w-full max-w-2xl space-y-6 overflow-y-auto rounded-[10px] border border-[#2E4A73] bg-[#0F1C30] p-6 text-[#F2F5FA] sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+            <div className="flex items-center justify-between border-b border-[#1E3250] pb-4">
               <div className="flex items-center gap-2">
-                <span className="rounded bg-amber-500/20 text-amber-300 px-3 py-1 text-xs font-black uppercase tracking-wider">
+                <span className="rounded border border-[#D4AF37]/40 bg-[#D4AF37]/15 px-3 py-1 text-xs font-black uppercase text-[#E8C766]">
                   {(activeStory.category || "editorial").replace(/_/g, " ")}
                 </span>
-                <span className="rounded bg-emerald-500/15 text-emerald-300 px-2.5 py-1 text-[11px] font-bold">
+                <span className="rounded border border-[#22C58B]/40 bg-[#22C58B]/15 px-2.5 py-1 text-[11px] font-bold text-[#22C58B]">
                   Status: {activeStory.status || "published"}
                 </span>
               </div>
               <button
                 onClick={() => setActiveStory(null)}
-                className="text-slate-400 hover:text-white transition-colors"
+                className="text-[#9BAAC2] transition-colors hover:text-[#F2F5FA]"
               >
                 <X size={20} />
               </button>
             </div>
 
-            <div className="rounded-xl overflow-hidden max-h-72 w-full bg-slate-950">
+            <div className="max-h-72 w-full overflow-hidden rounded-[10px] bg-[#050B14]">
               <img
                 src={resolveNewsImage(activeStory.hero_image_url, activeStory.category)}
                 alt=""
@@ -734,43 +729,43 @@ export function Newsroom() {
             </div>
 
             <div className="space-y-3">
-              <p className="gx-mono text-xs text-slate-400">
+              <p className="gx-mono text-xs text-[#9BAAC2]">
                 Published {activeStory.created_at ? new Date(activeStory.created_at).toLocaleString() : "Today"}{" "}
                 {activeStory.established_facts?.world_day
                   ? `· World Day ${activeStory.established_facts.world_day}`
                   : ""}
                 {activeStory.source_event_id ? ` · Source Event: ${activeStory.source_event_id}` : ""}
               </p>
-              <h2 className="gx-display text-3xl sm:text-4xl font-black uppercase text-white leading-tight">
+              <h2 className="gx-display text-3xl font-black uppercase leading-tight text-[#F2F5FA] sm:text-4xl">
                 {activeStory.headline}
               </h2>
               {(activeStory.subheadline || activeStory.subhead) && (
-                <p className="text-sm font-semibold text-slate-300 italic border-l-2 border-amber-400 pl-3 py-1">
+                <p className="border-l-2 border-[#D4AF37] py-1 pl-3 text-sm font-semibold italic text-[#9BAAC2]">
                   {activeStory.subheadline || activeStory.subhead}
                 </p>
               )}
             </div>
 
-            <div className="text-sm text-slate-200 leading-relaxed space-y-4 whitespace-pre-line pt-2">
+            <div className="space-y-4 whitespace-pre-line pt-2 text-sm leading-relaxed text-[#F2F5FA]/90">
               {activeStory.editorial_narration || activeStory.body}
             </div>
 
             {/* Verified Facts & Grounding Report Breakdown */}
             {activeStory.established_facts && Object.keys(activeStory.established_facts).length > 0 && (
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-4 space-y-3">
+              <div className="space-y-3 rounded-[10px] border border-[#22C58B]/35 bg-[#050B14] p-4">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-400 uppercase tracking-wider">
+                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase text-[#22C58B]">
                     <CheckCircle2 size={14} /> Verified Grounded Ledger & Simulation Facts
                   </div>
-                  <span className="text-[10px] font-mono text-emerald-300">
+                  <span className="gx-mono text-[10px] text-[#22C58B]">
                     Unverified Numbers: {activeStory.grounding_report?.unverified_numbers?.length || 0}
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-2 text-xs text-slate-300 pt-1">
+                <div className="grid grid-cols-2 gap-2 pt-1 text-xs text-[#9BAAC2]">
                   {Object.entries(activeStory.established_facts).map(([k, v]: any) => (
-                    <div key={k} className="p-2 rounded bg-slate-950/60 border border-white/5">
-                      <span className="text-slate-500 uppercase text-[10px] block">{k.replace(/_/g, " ")}</span>
-                      <span className="font-mono font-bold text-white">{String(v)}</span>
+                    <div key={k} className="rounded-[8px] border border-[#1E3250] bg-[#0F1C30] p-2">
+                      <span className="block text-[10px] uppercase text-[#6B7E9B]">{k.replace(/_/g, " ")}</span>
+                      <span className="gx-mono font-bold text-[#F2F5FA]">{String(v)}</span>
                     </div>
                   ))}
                 </div>
@@ -778,24 +773,22 @@ export function Newsroom() {
             )}
 
             {/* Editorial Governance Actions */}
-            <div className="flex items-center justify-between gap-3 pt-4 border-t border-white/10">
-              <div className="text-[11px] text-slate-400">
-                Editorial Governance · Authoritative Provenance Controls
-              </div>
+            <div className="flex items-center justify-between gap-3 border-t border-[#1E3250] pt-4">
+              <div className="text-[11px] text-[#9BAAC2]">Editorial Governance · Provenance Controls</div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => handleEditorialStatus(activeStory.id, "approved")}
-                  className="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-1.5"
+                  className="flex items-center gap-1.5 rounded-[8px] border border-[#22C58B]/40 bg-[#22C58B]/15 px-3.5 py-2 text-xs font-bold text-[#22C58B] hover:bg-[#22C58B]/25"
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5" /> Certify Fact Check
+                  <CheckCircle2 className="h-3.5 w-3.5" /> Certify Fact Check
                 </button>
                 <button
                   type="button"
                   onClick={() => handleEditorialStatus(activeStory.id, "retracted")}
-                  className="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs font-bold flex items-center gap-1.5"
+                  className="gx-btn gx-btn-danger px-3.5 py-2 text-xs"
                 >
-                  <AlertOctagon className="w-3.5 h-3.5" /> Retract Story
+                  <AlertOctagon className="h-3.5 w-3.5" /> Retract Story
                 </button>
               </div>
             </div>

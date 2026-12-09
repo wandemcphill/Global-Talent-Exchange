@@ -95,7 +95,7 @@ class _FollowedClubsPanel extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF101B2C),
+                  color: gtexCreatorPanel2,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Column(

@@ -327,24 +327,23 @@ export default function AdminAdvertising({ initialSection }: { initialSection?: 
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8" data-testid="admin-brand-advertising">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      <header className="flex flex-wrap items-end justify-between gap-4 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] p-5 sm:p-6">
         <div>
-          <p className="gx-eyebrow text-amber-300">GTEX COMMERCIAL NETWORK · ADMINISTRATION CENTRE</p>
-          <h1 className="gx-display text-3xl font-black text-white sm:text-4xl">Advertising Review Desk</h1>
-          <p className="mt-2 text-sm text-slate-400">
+          <h1 className="gx-h2 text-[#F2F5FA]">Advertising Review Desk</h1>
+          <p className="mt-1.5 text-sm text-[#9BAAC2]">
             Review brand and music submissions, manage advertiser accounts, configure Nigerian Naira (NGN) pricing, and inspect genuine campaign telemetry.
           </p>
         </div>
         <a
           href="/advertise"
-          className="rounded-xl border border-emerald-400/35 bg-emerald-500/10 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-emerald-300 hover:bg-emerald-500/20"
+          className="gx-btn gx-btn-secondary text-xs"
         >
           View Public Commercial Portal
         </a>
       </header>
 
       {/* Commercial Administration Navigation Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-white/10 pb-3" data-testid="commercial-admin-tabs">
+      <div className="flex flex-wrap gap-2 border-b border-[#1E3250] pb-3" data-testid="commercial-admin-tabs">
         {[
           { id: "campaigns" as const, label: "All Campaigns", icon: Megaphone },
           { id: "music" as const, label: "Music Promotion", icon: Music },

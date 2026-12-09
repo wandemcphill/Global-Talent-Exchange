@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../data/jackpot_admin_api.dart';
 import '../../../models/jackpot_admin_models.dart';
+import '../../../ui_gtex/theme/gtex_colors.dart';
 import '../models/gtex_admin_command_models.dart';
 import 'gtex_admin_visuals.dart';
 
@@ -155,7 +156,7 @@ class _GtexJackpotAdminPanelState extends State<GtexJackpotAdminPanel> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF121821),
+          backgroundColor: GtexNavyColors.bgRaised,
           title: const Text('Pay the jackpot now?'),
           content: const Text(
             'This pays the current pot to the winners right now. It cannot be undone.',
@@ -223,11 +224,11 @@ class _GtexJackpotAdminPanelState extends State<GtexJackpotAdminPanel> {
           ],
           if (_message != null) ...<Widget>[
             const SizedBox(height: 10),
-            Text(_message!, style: const TextStyle(color: Color(0xFF2DFF87))),
+            Text(_message!, style: const TextStyle(color: GtexNavyColors.success)),
           ],
           if (_error != null) ...<Widget>[
             const SizedBox(height: 10),
-            Text(_error!, style: const TextStyle(color: Color(0xFFFF6B6B))),
+            Text(_error!, style: const TextStyle(color: GtexNavyColors.danger)),
           ],
           const SizedBox(height: 12),
           Wrap(
@@ -323,12 +324,12 @@ class _JackpotRoundTile extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: <Color>[Color(0xFF181327), Color(0xFF10201B)],
+          colors: <Color>[GtexNavyColors.bgOverlay, GtexNavyColors.bgRaised],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFFFD166).withOpacity(.28)),
+        border: Border.all(color: GtexNavyColors.gold500.withValues(alpha: .32)),
       ),
       child: Row(
         children: <Widget>[
@@ -337,10 +338,10 @@ class _JackpotRoundTile extends StatelessWidget {
             height: 44,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: const Color(0xFFFFD166).withOpacity(.14),
+              color: GtexNavyColors.gold500.withValues(alpha: .14),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Icon(Icons.stars_rounded, color: Color(0xFFFFD166)),
+            child: const Icon(Icons.stars_rounded, color: GtexNavyColors.gold500),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -365,7 +366,7 @@ class _JackpotRoundTile extends StatelessWidget {
               Text(
                 round.poolLabel,
                 style: const TextStyle(
-                  color: Color(0xFFFFD166),
+                  color: GtexNavyColors.gold300,
                   fontWeight: FontWeight.w900,
                   fontSize: 18,
                 ),
@@ -419,8 +420,8 @@ class _HistoryTile extends StatelessWidget {
             ),
           ),
           Text(
-            '${item.currentBalance} GTEX',
-            style: const TextStyle(color: Color(0xFFFFD166)),
+            '${item.currentBalance} GTX',
+            style: const TextStyle(color: GtexNavyColors.gold300),
           ),
         ],
       ),
@@ -446,8 +447,8 @@ class _ActionButton extends StatelessWidget {
       icon: Icon(icon, size: 18),
       label: Text(label),
       style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFF2DFF87).withOpacity(.08),
-        disabledBackgroundColor: const Color(0xFF2DFF87).withOpacity(.05),
+        backgroundColor: GtexNavyColors.gold500.withValues(alpha: .12),
+        disabledBackgroundColor: GtexNavyColors.gold500.withValues(alpha: .06),
         disabledForegroundColor: Colors.white38,
         foregroundColor: Colors.white,
         elevation: 0,
@@ -488,7 +489,7 @@ class _JackpotBalanceDialogState extends State<_JackpotBalanceDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: const Color(0xFF121821),
+      backgroundColor: GtexNavyColors.bgRaised,
       title: const Text('Set the jackpot total'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -575,7 +576,7 @@ class _JackpotSettingsDialogState extends State<_JackpotSettingsDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: const Color(0xFF121821),
+      backgroundColor: GtexNavyColors.bgRaised,
       title: const Text('Edit jackpot settings'),
       content: SizedBox(
         width: 420,

@@ -335,7 +335,8 @@ class CompetitionController extends ChangeNotifier {
   }
 
   void updateDraftEntryFee(double value) {
-    draft = draft.copyWith(entryFee: value);
+    // GTEX governance: every competition is strictly free to enter (0 buy-in).
+    draft = draft.copyWith(entryFee: 0);
     notifyListeners();
   }
 
@@ -355,12 +356,14 @@ class CompetitionController extends ChangeNotifier {
   }
 
   void updateDraftPlatformFee(double value) {
-    draft = draft.copyWith(platformFeePct: value);
+    // GTEX governance: no entrant fee deductions; prize pools are GTEX-funded.
+    draft = draft.copyWith(platformFeePct: 0);
     notifyListeners();
   }
 
   void updateDraftHostFee(double value) {
-    draft = draft.copyWith(hostFeePct: value);
+    // GTEX governance: no host fee deductions from entrants.
+    draft = draft.copyWith(hostFeePct: 0);
     notifyListeners();
   }
 

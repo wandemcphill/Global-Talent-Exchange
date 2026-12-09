@@ -114,7 +114,7 @@ export default function CommercialPublicPortal({
 
   return (
     <div
-      className="min-h-screen bg-[#050811] text-slate-100 selection:bg-emerald-500/30"
+      className="min-h-screen bg-[#08111E] text-[#F2F5FA] selection:bg-[#D4AF37]/30"
       data-testid="gtex-commercial-public-portal"
     >
       <DocumentHead
@@ -123,44 +123,44 @@ export default function CommercialPublicPortal({
         path={seoPath}
       />
       {/* Top Commercial Network Navigation */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#050811]/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-[#1E3250] bg-[#08111E]">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
             <Link to="/advertise" className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 font-black tracking-tighter shadow-lg shadow-emerald-500/20">
+              <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#D4AF37] text-[#08111E] font-black tracking-tighter">
                 GTEX
               </div>
               <div>
-                <div className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-400">
-                  GTEX COMMERCIAL NETWORK
+                <div className="text-xs font-bold text-[#D4AF37]">
+                  GTEX Commercial Network
                 </div>
-                <div className="text-sm font-semibold text-white">
+                <div className="text-sm font-semibold text-[#F2F5FA]">
                   Brand Advertising &amp; Music Promotion
                 </div>
               </div>
             </Link>
           </div>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#9BAAC2]">
             <Link
               to="/advertise"
-              className={`transition hover:text-white ${activeTab === "all" ? "text-emerald-400 font-semibold" : ""}`}
+              className={`transition hover:text-[#F2F5FA] ${activeTab === "all" ? "text-[#D4AF37] font-semibold" : ""}`}
             >
               Overview
             </Link>
             <Link
               to="/advertise/brands"
-              className={`transition hover:text-white ${activeTab === "brand" ? "text-emerald-400 font-semibold" : ""}`}
+              className={`transition hover:text-[#F2F5FA] ${activeTab === "brand" ? "text-[#D4AF37] font-semibold" : ""}`}
             >
               Brand Advertising
             </Link>
             <Link
               to="/advertise/music"
-              className={`transition hover:text-white ${activeTab === "music" ? "text-amber-400 font-semibold" : ""}`}
+              className={`transition hover:text-[#F2F5FA] ${activeTab === "music" ? "text-[#E8C766] font-semibold" : ""}`}
             >
               Music Promotion
             </Link>
-            <Link to="/" className="text-slate-400 transition hover:text-slate-200">
+            <Link to="/" className="text-[#6B7E9B] transition hover:text-[#F2F5FA]">
               GTEX Platform
             </Link>
           </nav>
@@ -168,14 +168,14 @@ export default function CommercialPublicPortal({
           <div className="flex items-center gap-3">
             <Link
               to="/advertiser/login"
-              className="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs sm:text-sm font-semibold text-white transition hover:bg-white/10"
+              className="rounded-[10px] border border-[#2E4A73] bg-[#162742] px-4 py-2 text-xs sm:text-sm font-semibold text-[#F2F5FA] transition hover:border-[#D4AF37]/60"
               data-testid="commercial-nav-login"
             >
               Advertiser Login
             </Link>
             <Link
               to="/advertiser/register"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs sm:text-sm font-bold text-slate-950 transition hover:bg-emerald-400"
+              className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#D4AF37] px-4 py-2 text-xs sm:text-sm font-bold text-[#08111E] transition hover:bg-[#E8C766]"
               data-testid="commercial-nav-register"
             >
               Create Advertiser Account
@@ -186,7 +186,7 @@ export default function CommercialPublicPortal({
       </header>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-white/10 py-16 sm:py-24">
+      <section className="relative overflow-hidden border-b border-[#1E3250] py-16 sm:py-24">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.14),transparent_55%),radial-gradient(circle_at_bottom_left,rgba(245,158,11,0.10),transparent_50%)]" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">

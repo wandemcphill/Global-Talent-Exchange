@@ -455,17 +455,17 @@ function BuildASonDesk({ club, onOrderUpdated }: { club: any; onOrderUpdated: ()
           </div>
 
           <div
-            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#d4a24c]/35 bg-[#050c15] p-3.5 text-xs"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#D4AF37]/35 bg-[#050B14] p-3.5 text-xs"
             data-testid="build-a-son-price"
           >
-            <div className="flex items-center gap-2 text-[#d4a24c] min-w-0">
-              <Crown size={15} className="shrink-0 text-[#d4a24c]" />
+            <div className="flex items-center gap-2 text-[#D4AF37] min-w-0">
+              <Crown size={15} className="shrink-0 text-[#D4AF37]" />
               <span className="gx-mono tabular-nums text-slate-300">
                 Base <b className="text-white">{fmt(baseCost)}</b> · Name{" "}
                 <b className="text-white">{fmt(nameCost)}</b> · Change{" "}
                 <b className="text-white">{fmt(customCost)}</b>
                 {slots != null && (
-                  <b className="ml-2 text-[#d4a24c]" data-testid="build-a-son-slots">
+                  <b className="ml-2 text-[#D4AF37]" data-testid="build-a-son-slots">
                     {slots} slot{slots === 1 ? "" : "s"} left
                   </b>
                 )}
@@ -488,11 +488,11 @@ function BuildASonDesk({ club, onOrderUpdated }: { club: any; onOrderUpdated: ()
 
         <div className="space-y-3 lg:col-span-5 min-w-0">
           <div
-            className="space-y-3 rounded-lg border border-[#162638] bg-[#050c15] p-4"
+            className="space-y-3 rounded-lg border border-[#1E3250] bg-[#050B14] p-4"
             data-testid="build-a-son-preview"
           >
-            <div className="flex items-center justify-between gap-2 border-b border-[#162638] pb-2.5">
-              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#d4a24c]">
+            <div className="flex items-center justify-between gap-2 border-b border-[#1E3250] pb-2.5">
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#D4AF37]">
                 What the son inherits
               </span>
               <Chip tone="gold">{customized ? "Custom change" : "Pure bloodline"}</Chip>
@@ -508,7 +508,7 @@ function BuildASonDesk({ club, onOrderUpdated }: { club: any; onOrderUpdated: ()
                     {band?.low}–{band?.high}
                   </span>
                   , ceiling{" "}
-                  <span className="gx-mono tabular-nums font-semibold text-[#34d399]">
+                  <span className="gx-mono tabular-nums font-semibold text-[#22C58B]">
                     {band?.potential}
                   </span>
                   .
@@ -519,7 +519,7 @@ function BuildASonDesk({ club, onOrderUpdated }: { club: any; onOrderUpdated: ()
               The minted card appears after the wallet payment.
             </p>
             {dna && (
-              <div className="space-y-2 border-t border-[#162638] pt-2.5">
+              <div className="space-y-2 border-t border-[#1E3250] pt-2.5">
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
                   {dna.archetype || "DNA"} from the parent
                 </p>
@@ -538,11 +538,11 @@ function BuildASonDesk({ club, onOrderUpdated }: { club: any; onOrderUpdated: ()
           </div>
 
           <div
-            className="space-y-3 rounded-lg border border-[#162638] bg-[#050c15] p-4"
+            className="space-y-3 rounded-lg border border-[#1E3250] bg-[#050B14] p-4"
             data-testid="build-a-son-orders"
           >
-            <div className="flex items-center justify-between gap-2 border-b border-[#162638] pb-2.5">
-              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#34d399]">
+            <div className="flex items-center justify-between gap-2 border-b border-[#1E3250] pb-2.5">
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#22C58B]">
                 Dynasty orders (<span className="gx-mono tabular-nums">{orders.length}</span>)
               </span>
               <Chip tone="emerald">Reserve squad</Chip>
@@ -553,7 +553,7 @@ function BuildASonDesk({ club, onOrderUpdated }: { club: any; onOrderUpdated: ()
                 No sons yet. A pure bloodline order costs the base fee and keeps the parent's game.
               </p>
             ) : (
-              <div className="max-h-56 divide-y divide-[#162638] overflow-y-auto rounded-md border border-[#162638] bg-[#07111c]">
+              <div className="max-h-56 divide-y divide-[#1E3250] overflow-y-auto rounded-md border border-[#1E3250] bg-[#0F1C30]">
                 {orders.map((ord: any) => (
                   <div
                     key={ord.id}
@@ -564,7 +564,7 @@ function BuildASonDesk({ club, onOrderUpdated }: { club: any; onOrderUpdated: ()
                       <p className="font-bold text-white truncate">
                         {ord.generated_player?.full_name || ord.requested_name || "Bloodline heir"}{" "}
                         ·{" "}
-                        <span className="text-[#34d399]">
+                        <span className="text-[#22C58B]">
                           {ord.generated_player?.position ||
                             ord.requested_position ||
                             inheritedPosition ||
@@ -572,7 +572,7 @@ function BuildASonDesk({ club, onOrderUpdated }: { club: any; onOrderUpdated: ()
                         </span>
                       </p>
                       <p className="text-[11px] text-slate-400 gx-mono tabular-nums">
-                        Status: <b className="uppercase text-[#d4a24c]">{label(ord.status)}</b> ·{" "}
+                        Status: <b className="uppercase text-[#D4AF37]">{label(ord.status)}</b> ·{" "}
                         <Coin amount={Number(ord.amount_coin || 0)} />
                       </p>
                     </div>
@@ -713,32 +713,32 @@ function AcademyProspectCard({
   return (
     <div
       data-testid={`regen-card-${p.id}`}
-      className="flex min-w-0 flex-col justify-between space-y-4 rounded-lg border border-[#162638] bg-[#07111c] p-4 sm:p-5 transition-colors hover:border-[#34d399]/45"
+      className="flex min-w-0 flex-col justify-between space-y-4 rounded-lg border border-[#1E3250] bg-[#0F1C30] p-4 sm:p-5 transition-colors hover:border-[#22C58B]/45"
     >
       <div className="space-y-4">
         {/* Top Header & Badges */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#162638] pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E3250] pb-3">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="rounded border border-[#34d399]/35 bg-[#34d399]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#34d399]">
+            <span className="rounded border border-[#22C58B]/35 bg-[#22C58B]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#22C58B]">
               {archetype}
             </span>
             {originBackstory?.label && (
-              <span className="rounded border border-[#d4a24c]/35 bg-[#d4a24c]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#d4a24c]">
+              <span className="rounded border border-[#D4AF37]/35 bg-[#D4AF37]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#D4AF37]">
                 {originBackstory.label}
               </span>
             )}
             {(p.father_name || p.bloodline?.parent_name || p.lineage?.parent_name) && (
-              <span className="rounded border border-[#d4a24c]/40 bg-[#050c15] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#d4a24c]">
+              <span className="rounded border border-[#D4AF37]/40 bg-[#050B14] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#D4AF37]">
                 Son of {p.father_name || p.bloodline?.parent_name || p.lineage?.parent_name}
               </span>
             )}
             {(p.nationality || t.nationality) && (
-              <span className="rounded border border-[#162638] bg-[#050c15] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-300">
+              <span className="rounded border border-[#1E3250] bg-[#050B14] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-300">
                 {p.nationality || t.nationality}
               </span>
             )}
             {p.promoted && (
-              <span className="rounded border border-[#34d399]/45 bg-[#34d399]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#34d399]">
+              <span className="rounded border border-[#22C58B]/45 bg-[#22C58B]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#22C58B]">
                 Senior Promoted
               </span>
             )}
@@ -784,7 +784,7 @@ function AcademyProspectCard({
 
           <div className="min-w-0 space-y-3">
             {/* Compact Youth Development Telemetry Strip */}
-            <div className="grid grid-cols-4 divide-x divide-[#162638] rounded-md border border-[#162638] bg-[#050c15] text-center">
+            <div className="grid grid-cols-4 divide-x divide-[#1E3250] rounded-md border border-[#1E3250] bg-[#050B14] text-center">
               <div className="px-2 py-1.5">
                 <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">Age</p>
                 <p className="gx-mono tabular-nums text-xs font-bold text-white">{p.age ?? "—"}</p>
@@ -795,17 +795,17 @@ function AcademyProspectCard({
               </div>
               <div className="px-2 py-1.5">
                 <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">POT</p>
-                <p className="gx-mono tabular-nums text-xs font-bold text-[#d4a24c]">{p.potential ?? "—"}</p>
+                <p className="gx-mono tabular-nums text-xs font-bold text-[#D4AF37]">{p.potential ?? "—"}</p>
               </div>
               <div className="px-2 py-1.5">
                 <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">Headroom</p>
-                <p className="gx-mono tabular-nums text-xs font-bold text-[#34d399]">+{ceiling}</p>
+                <p className="gx-mono tabular-nums text-xs font-bold text-[#22C58B]">+{ceiling}</p>
               </div>
             </div>
 
-            <div className="h-1.5 overflow-hidden rounded-sm border border-[#162638] bg-[#050c15]" title="Progress to potential">
+            <div className="h-1.5 overflow-hidden rounded-sm border border-[#1E3250] bg-[#050B14]" title="Progress to potential">
               <div
-                className="h-full bg-[#34d399] transition-[width] duration-700"
+                className="h-full bg-[#22C58B] transition-[width] duration-700"
                 style={{ width: `${Math.min(100, (p.rating / Math.max(1, p.potential)) * 100)}%` }}
               />
             </div>
@@ -819,8 +819,8 @@ function AcademyProspectCard({
             </div>
 
             {/* Inner Monologue */}
-            <div className="rounded-md border border-[#162638] bg-[#050c15] p-2.5">
-              <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#34d399]">
+            <div className="rounded-md border border-[#1E3250] bg-[#050B14] p-2.5">
+              <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#22C58B]">
                 Inner Monologue
               </p>
               <p className="mt-0.5 text-xs italic text-slate-300">"{monologue}"</p>
@@ -828,19 +828,19 @@ function AcademyProspectCard({
 
             {/* Backstory / Super-Agent / Drama Arc */}
             {(originBackstory || superAgent || dramaArc) && (
-              <div className="space-y-1 rounded-md border border-[#162638] border-l-2 border-l-[#d4a24c] bg-[#050c15] p-2.5 text-[11px]">
+              <div className="space-y-1 rounded-md border border-[#D4AF37]/35 bg-[#050B14] p-2.5 text-[11px]">
                 {originBackstory?.hook && (
-                  <p className="text-[#d4a24c]">
-                    <b>Backstory:</b> <span className="text-slate-200">{originBackstory.hook}</span>
+                  <p className="text-[#D4AF37]">
+                    <b>Backstory:</b> <span className="text-[#F2F5FA]">{originBackstory.hook}</span>
                   </p>
                 )}
                 {superAgent?.name && (
-                  <p className="text-slate-300">
-                    <b className="text-white">Agent:</b> {superAgent.name} ({superAgent.style})
+                  <p className="text-[#9BAAC2]">
+                    <b className="text-[#F2F5FA]">Agent:</b> {superAgent.name} ({superAgent.style})
                   </p>
                 )}
                 {dramaArc?.headline && (
-                  <p className="text-rose-300">
+                  <p className="text-[#F0523A]">
                     <b>Active Arc:</b> {dramaArc.headline}
                   </p>
                 )}
@@ -848,13 +848,13 @@ function AcademyProspectCard({
             )}
 
             {/* HOYD & Manager Assessment */}
-            <div className="space-y-1 rounded-md border border-[#162638] bg-[#050c15] p-2.5 text-xs">
+            <div className="space-y-1 rounded-md border border-[#1E3250] bg-[#050B14] p-2.5 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#d4a24c]">
+                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#D4AF37]">
                   HOYD Verdict
                 </span>
                 <span
-                  className={`text-[10px] font-bold uppercase tracking-wider ${managerApproved ? "text-[#34d399]" : "text-[#d4a24c]"}`}
+                  className={`text-[10px] font-bold uppercase tracking-wider ${managerApproved ? "text-[#22C58B]" : "text-[#D4AF37]"}`}
                 >
                   {(p.manager_approved ?? p.readiness_assessment?.manager_approved) == null
                     ? "Approval not filed"
@@ -865,12 +865,12 @@ function AcademyProspectCard({
               </div>
               <p className="text-slate-300">{hoydVerdict}</p>
               {p.performance_summary && (
-                <p className="text-[11px] text-[#34d399]">
+                <p className="text-[11px] text-[#22C58B]">
                   <b>Performance:</b> {p.performance_summary}
                 </p>
               )}
               {p.contract_summary && (
-                <p className="text-[11px] text-[#d4a24c]">
+                <p className="text-[11px] text-[#D4AF37]">
                   <b>Contract stance:</b> {p.contract_summary}
                 </p>
               )}
@@ -880,20 +880,20 @@ function AcademyProspectCard({
 
         {last && (
           <p
-            className="border-t border-[#162638] pt-2 text-xs text-slate-400"
+            className="border-t border-[#1E3250] pt-2 text-xs text-slate-400"
             data-testid="regen-growth-explanation"
           >
             <span className="gx-mono tabular-nums mr-1.5 text-[10px] uppercase text-slate-500">
               Day {last.day}
             </span>
-            <span className="gx-mono tabular-nums font-semibold text-[#34d399]">+{last.gain}</span>{" "}
+            <span className="gx-mono tabular-nums font-semibold text-[#22C58B]">+{last.gain}</span>{" "}
             · {last.explanation}
           </p>
         )}
       </div>
 
       {/* Action Buttons */}
-      <div className="flex flex-wrap gap-2 border-t border-[#162638] pt-3">
+      <div className="flex flex-wrap gap-2 border-t border-[#1E3250] pt-3">
         <button
           type="button"
           onClick={handleContract}
@@ -901,7 +901,7 @@ function AcademyProspectCard({
           className="gx-btn gx-btn-secondary flex-1 flex items-center justify-center gap-1.5 text-xs"
           data-testid={`youth-contract-${p.id}`}
         >
-          <FileText size={13} className="text-[#d4a24c]" />
+          <FileText size={13} className="text-[#D4AF37]" />
           <span className="tabular-nums">
             {busyAction === "contract"
               ? "Signing…"
@@ -1092,9 +1092,8 @@ export default function Academy() {
   return (
     <div data-testid="academy-page" className="min-w-0 space-y-8 overflow-x-hidden">
       <PageHeader
-        eyebrow="Regen Incubator & HOYD Pipeline"
         title="Youth Academy Command"
-        sub="AI-generated regen players enter your academy. Facility levels and Club Prestige decide intake class size, potential ceilings, and senior readiness."
+        sub="Club owners fund academy infrastructure and appoint the Head of Youth Development; AI-generated regen players enter your pipeline and progress toward senior readiness."
         action={
           <Btn
             variant="primary"
@@ -1110,11 +1109,11 @@ export default function Academy() {
 
       {/* 1. Youth Pathway Infrastructure & Prestige Telemetry Strip */}
       <section
-        className="grid grid-cols-1 divide-y divide-[#162638] overflow-hidden rounded-lg border border-[#162638] bg-[#07111c] sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+        className="grid grid-cols-1 divide-y divide-[#1E3250] overflow-hidden rounded-lg border border-[#1E3250] bg-[#0F1C30] sm:grid-cols-3 sm:divide-x sm:divide-y-0"
         data-testid="academy-facility-stats"
       >
         <div className="min-w-0 p-4 sm:p-5">
-          <div className="mb-2 flex items-center justify-between text-[#34d399]">
+          <div className="mb-2 flex items-center justify-between text-[#22C58B]">
             <span className="text-[10px] font-bold uppercase tracking-[0.14em]">
               Infrastructure
             </span>
@@ -1125,25 +1124,25 @@ export default function Academy() {
             {facilityLevel == null ? "Not filed" : `Level ${facilityLevel}`}
             {facilityLevel == null ? null : <span className="text-sm text-slate-500">/5</span>}
           </p>
-          <p className="gx-mono tabular-nums mt-1 text-[11px] text-[#34d399]">
+          <p className="gx-mono tabular-nums mt-1 text-[11px] text-[#22C58B]">
             {facilityLevel == null
               ? "Growth speed is not filed"
               : `+${facilityLevel * 4}% Regen Growth Speed`}
           </p>
         </div>
 
-        <div className="min-w-0 bg-[#050c15]/50 p-4 sm:p-5">
-          <div className="mb-2 flex items-center justify-between text-[#d4a24c]">
+        <div className="min-w-0 bg-[#050B14]/50 p-4 sm:p-5">
+          <div className="mb-2 flex items-center justify-between text-[#D4AF37]">
             <span className="text-[10px] font-bold uppercase tracking-[0.14em]">
               Club Standing
             </span>
             <Award size={15} />
           </div>
           <p className="text-xs font-medium text-slate-400">Prestige Tier Impact</p>
-          <p className="gx-mono tabular-nums mt-1 text-2xl font-bold text-[#d4a24c]">
+          <p className="gx-mono tabular-nums mt-1 text-2xl font-bold text-[#D4AF37]">
             {prestigeTier == null ? "Not filed" : `Tier ${prestigeTier}`}
           </p>
-          <p className="gx-mono tabular-nums mt-1 text-[11px] text-[#d4a24c]/90">
+          <p className="gx-mono tabular-nums mt-1 text-[11px] text-[#D4AF37]/90">
             {prestigeTier == null
               ? "Potential ceiling is not filed"
               : `+${Math.max(0, 6 - prestigeTier) * 3} Max Potential Ceiling`}
@@ -1152,10 +1151,10 @@ export default function Academy() {
 
         <div className="min-w-0 p-4 sm:p-5">
           <div className="mb-2 flex items-center justify-between text-slate-300">
-            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#34d399]">
+            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#22C58B]">
               Staff Leadership
             </span>
-            <Sparkles size={15} className="text-[#d4a24c]" />
+            <Sparkles size={15} className="text-[#D4AF37]" />
           </div>
           <p className="text-xs font-medium text-slate-400">HOYD Youth Rating</p>
           <p className="gx-mono tabular-nums mt-1 text-2xl font-bold text-white">
@@ -1177,14 +1176,14 @@ export default function Academy() {
       <BuildASonDesk club={club} onOrderUpdated={refresh} />
 
       {/* 2. Category Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#162638] pb-3">
-        <div className="inline-flex flex-wrap gap-1 rounded-lg border border-[#162638] bg-[#050c15] p-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E3250] pb-3">
+        <div className="inline-flex flex-wrap gap-1 rounded-lg border border-[#1E3250] bg-[#050B14] p-1">
           <button
             type="button"
             onClick={() => setCategoryTab("all")}
             className={`gx-mono tabular-nums rounded-md px-3 py-1.5 text-xs font-bold transition-colors ${
               categoryTab === "all"
-                ? "bg-[#34d399] text-[#050c15]"
+                ? "bg-[#22C58B] text-[#050B14]"
                 : "text-slate-400 hover:text-white"
             }`}
           >
@@ -1195,7 +1194,7 @@ export default function Academy() {
             onClick={() => setCategoryTab("prospects")}
             className={`gx-mono tabular-nums rounded-md px-3 py-1.5 text-xs font-bold transition-colors ${
               categoryTab === "prospects"
-                ? "bg-[#34d399] text-[#050c15]"
+                ? "bg-[#22C58B] text-[#050B14]"
                 : "text-slate-400 hover:text-white"
             }`}
           >
@@ -1206,7 +1205,7 @@ export default function Academy() {
             onClick={() => setCategoryTab("promoted")}
             className={`gx-mono tabular-nums rounded-md px-3 py-1.5 text-xs font-bold transition-colors ${
               categoryTab === "promoted"
-                ? "bg-[#34d399] text-[#050c15]"
+                ? "bg-[#22C58B] text-[#050B14]"
                 : "text-slate-400 hover:text-white"
             }`}
           >

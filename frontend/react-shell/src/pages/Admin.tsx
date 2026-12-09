@@ -6,7 +6,7 @@ import { Activity, Coins, Lock, RefreshCw, ShieldCheck, Sliders, Trophy } from "
 import { api, errMsg } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { fmt, label } from "@/lib/owner";
-import { Btn, Chip, Coin, Empty, Loading, PageHeader, Panel, Stat } from "@/components/gtex/ui";
+import { Btn, Chip, Coin, Empty, Loading, PageHeader, Panel } from "@/components/gtex/ui";
 import { AdminAiPanel } from "./AdminAiPanel";
 import { CompetitionsTab, EconomyTab, GameClockPanel, NamedCupPrizePanel, PlayersTab, QueuesTab, RailsAndTreasuryTab, UsersTab } from "./AdminControls";
 
@@ -98,36 +98,49 @@ function GodModeControlDesk() {
     <div className="space-y-6" data-testid="admin-godmode-section">
       {/* Treasury & Ecosystem Telemetry */}
       <Panel
-        eyebrow="Money and prizes"
         title="Fees, prize money, and the season"
         testid="admin-godmode-treasury"
       >
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          <Stat
-            label={Number(td?.platform_coin_balance ?? 0) < 0 ? "Coin already given out" : "Coin the platform still holds"}
-            value={<Coin amount={Math.abs(Number(td?.platform_coin_balance ?? 0))} />}
-            tone="good"
-          />
-          <Stat
-            label="Player sales, total"
-            value={<Coin amount={Number(td?.manager_trade_volume_credits ?? 0)} />}
-          />
-          <Stat
-            label="Fees kept from those sales"
-            value={<Coin amount={Number(td?.manager_trade_fee_revenue_credits ?? 0)} />}
-            tone="good"
-          />
-          <Stat
-            label="Sales still open / sales finished"
-            value={`${fmt(td?.open_manager_listing_count ?? 0)} / ${fmt(td?.settled_manager_trade_count ?? 0)}`}
-          />
+        <div className="grid grid-cols-2 divide-y divide-[#1E3250] rounded-[10px] border border-[#1E3250] bg-[#050B14] md:grid-cols-4 md:divide-x md:divide-y-0">
+          <div className="min-w-0 px-4 py-3.5">
+            <span className="block truncate text-[11px] font-medium text-[#6B7E9B]">
+              {Number(td?.platform_coin_balance ?? 0) < 0 ? "Coin already given out" : "Coin the platform still holds"}
+            </span>
+            <div className="mt-1 text-lg font-bold text-[#22C58B]">
+              <Coin amount={Math.abs(Number(td?.platform_coin_balance ?? 0))} />
+            </div>
+          </div>
+          <div className="min-w-0 px-4 py-3.5">
+            <span className="block truncate text-[11px] font-medium text-[#6B7E9B]">
+              Player sales, total
+            </span>
+            <div className="mt-1 text-lg font-bold text-[#F2F5FA]">
+              <Coin amount={Number(td?.manager_trade_volume_credits ?? 0)} />
+            </div>
+          </div>
+          <div className="min-w-0 px-4 py-3.5">
+            <span className="block truncate text-[11px] font-medium text-[#6B7E9B]">
+              Fees kept from those sales
+            </span>
+            <div className="mt-1 text-lg font-bold text-[#22C58B]">
+              <Coin amount={Number(td?.manager_trade_fee_revenue_credits ?? 0)} />
+            </div>
+          </div>
+          <div className="min-w-0 px-4 py-3.5">
+            <span className="block truncate text-[11px] font-medium text-[#6B7E9B]">
+              Sales still open / sales finished
+            </span>
+            <div className="gx-mono mt-1 text-lg font-bold tabular-nums text-[#F2F5FA]">
+              {fmt(td?.open_manager_listing_count ?? 0)} / {fmt(td?.settled_manager_trade_count ?? 0)}
+            </div>
+          </div>
         </div>
 
         <div className="mt-6 grid gap-4 lg:grid-cols-2">
           {/* Commissions Control */}
-          <div className="rounded-xl border border-white/10 bg-slate-950/60 p-4 space-y-3">
+          <div className="rounded-[10px] border border-[#1E3250] bg-[#050B14] p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#22C58B] flex items-center gap-1.5">
                 <Sliders size={14} /> Fees on buying, selling, and cashing out
               </span>
               <Chip tone="emerald">100 = 1%</Chip>
@@ -313,7 +326,7 @@ export default function Admin() {
   };
   return (
     <div data-testid="admin-page" className="space-y-6">
-      <PageHeader eyebrow="Admin desk" title="Run the platform" sub="Plain controls for the game clock, coin, the jackpot, and competition prizes. Entry to GTEX competitions stays free." />
+      <PageHeader title="Run the platform" sub="Plain controls for the game clock, coin, the jackpot, and competition prizes. Entry to GTEX competitions stays free." />
       <Panel eyebrow="Start here" title="What each job actually does" testid="admin-plain-guide">
         <div className="grid gap-4 text-sm leading-relaxed text-slate-300 md:grid-cols-2">
           <div>
@@ -344,14 +357,16 @@ export default function Admin() {
       </Panel>
       <GameClockPanel />
       <NamedCupPrizePanel />
-      <div className="flex flex-wrap gap-2 border-b border-white/10 pb-3" data-testid="admin-tabs">
+      <div className="flex flex-wrap gap-2 border-b border-[#1E3250] pb-3" data-testid="admin-tabs">
         {ADMIN_TABS.map((t) => (
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
             data-testid={`admin-tab-${t.id}-btn`}
-            className={`rounded-sm px-3 py-1.5 text-xs font-bold transition-all ${
-              tab === t.id ? "border border-emerald-500/50 bg-emerald-500/10 text-emerald-300" : "border border-transparent text-slate-400 hover:border-white/10 hover:text-white"
+            className={`rounded-[10px] border px-3 py-1.5 text-xs font-bold transition-colors ${
+              tab === t.id
+                ? "border-[#D4AF37] bg-[#D4AF37] text-[#08111E]"
+                : "border-[#1E3250] bg-[#050B14] text-[#9BAAC2] hover:border-[#2E4A73] hover:text-[#F2F5FA]"
             }`}
           >
             {t.label}

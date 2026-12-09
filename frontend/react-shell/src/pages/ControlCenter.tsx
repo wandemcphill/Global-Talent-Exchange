@@ -45,12 +45,7 @@ import { ProductIntroVideo } from "@/components/gtex/ProductIntroVideo";
 import { useAuth } from "@/lib/auth";
 import { ClubOperationsCentre3D } from "@/components/gtex/ClubOperationsCentre3D";
 import { VogueStaffStill } from "@/components/gtex/StaticPresentation";
-import {
-  HolographicPlayerCard,
-  placeFirstTeamOnPitch,
-  TacticalPitch25D,
-  TelemetrySparklineCard,
-} from "@/components/gtex/ApexWidgets";
+import { placeFirstTeamOnPitch } from "@/components/gtex/ApexWidgets";
 
 function SectionHeading({
   eyebrow,
@@ -58,24 +53,22 @@ function SectionHeading({
   meta,
   action,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   meta?: string;
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#1b2b3e] pb-3">
-      <div className="min-w-0">
-        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4a24c]">
-          {eyebrow}
-        </p>
-        <h2 className="gx-display mt-0.5 text-xl font-black uppercase tracking-wide text-white sm:text-2xl">
+    <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#1E3250] pb-2.5">
+      <div className="min-w-0 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+        <h2 className="gx-display text-xl font-black uppercase tracking-tight text-[#F2F5FA] sm:text-2xl">
           {title}
         </h2>
+        {eyebrow && <span className="text-xs font-medium text-[#9BAAC2]">{eyebrow}</span>}
       </div>
       {(meta || action) && (
         <div className="flex flex-wrap items-center gap-3">
-          {meta && <span className="font-mono text-[11px] text-slate-400">{meta}</span>}
+          {meta && <span className="gx-mono text-[11px] text-[#6B7E9B]">{meta}</span>}
           {action}
         </div>
       )}
@@ -131,70 +124,69 @@ function ClubTreasuryMove({ clubId, onMoved }: { clubId?: string; onMoved: () =>
   };
   return (
     <section
-      className="rounded-xl border border-[#1d3345] bg-[#07111c] p-4 sm:p-5"
+      className="rounded-[10px] border border-[#1E3250] bg-[#0F1C30] p-4"
       data-testid="club-treasury-move"
     >
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex items-start justify-between gap-3 border-b border-[#1E3250] pb-3">
         <div className="min-w-0">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-400">
-            Capital Injection · Club Treasury
-          </p>
-          <h3 className="gx-display mt-0.5 text-lg font-black uppercase tracking-wide text-white sm:text-xl">
-            Move coins from your wallet into the club
+          <h3 className="gx-display text-base font-black uppercase tracking-wide text-[#F2F5FA]">
+            Capital Injection
           </h3>
-          <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-400">
-            Your personal wallet and the club treasury are separate. GTX pays for players,
-            facilities, and founding season salaries. Fan Coin pays later staff contracts and
-            academy youth contracts.
+          <p className="mt-0.5 text-xs text-[#9BAAC2]">
+            Transfer from personal wallet into club treasury
           </p>
         </div>
-        <div className="shrink-0 rounded-lg border border-[#1d3345] bg-[#050c15] px-4 py-2.5 text-left lg:text-right">
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400">
-            In the club now
-          </p>
-          <p className="gx-mono mt-0.5 text-lg font-extrabold tabular-nums text-white">
+        <div className="shrink-0 rounded-[8px] border border-[#1E3250] bg-[#050B14] px-2.5 py-1.5 text-right">
+          <p className="text-[10px] font-semibold text-[#9BAAC2]">Club Balance</p>
+          <p className="gx-mono text-sm font-bold tabular-nums text-[#F2F5FA]">
             {fmt(clubBalance)}{" "}
-            <span className={currency === "FAN" ? "text-xs text-[#d4a24c]" : "text-xs text-emerald-400"}>
+            <span className={currency === "FAN" ? "text-[11px] text-[#E8C766]" : "text-[11px] text-[#22C58B]"}>
               {currency === "FAN" ? "FAN" : "GTX"}
             </span>
           </p>
         </div>
       </div>
-      <div className="mt-4 flex flex-col gap-3 border-t border-[#162638] pt-4 sm:flex-row sm:flex-wrap sm:items-end">
-        <div className="inline-flex w-fit rounded-lg border border-[#1d3345] bg-[#050c15] p-1">
+
+      <div className="mt-3 space-y-3">
+        <div className="inline-flex w-full rounded-[8px] border border-[#1E3250] bg-[#050B14] p-1">
           {(["GTEX", "FAN"] as const).map((item) => (
             <button
               key={item}
               type="button"
               onClick={() => setCurrency(item)}
-              className={`rounded-md px-3 py-1.5 text-xs font-bold transition-colors ${
+              className={`flex-1 rounded-[6px] px-3 py-1 text-xs font-bold transition-colors ${
                 currency === item
-                  ? "bg-emerald-400 text-slate-950"
-                  : "text-slate-300 hover:text-white"
+                  ? item === "FAN"
+                    ? "bg-[#E8C766] text-[#08111E]"
+                    : "bg-[#22C58B] text-[#08111E]"
+                  : "text-[#9BAAC2] hover:text-[#F2F5FA]"
               }`}
             >
-              {item === "FAN" ? "Fan Coin" : "GTX"}
+              {item === "FAN" ? "Fan Coin" : "GTEX Coin"}
             </button>
           ))}
         </div>
-        <label className="block min-w-0 flex-1 text-xs text-slate-400 sm:flex-none">
-          <span className="font-mono text-[11px] tabular-nums">
-            Wallet available: <b className="text-slate-200">{fmt(available)}</b>
+
+        <label className="block text-xs text-[#9BAAC2]">
+          <span className="gx-mono text-[11px] tabular-nums">
+            Personal wallet available: <b className="text-[#F2F5FA]">{fmt(available)}</b>
           </span>
           <input
-            className="gx-input mt-1 block w-full tabular-nums sm:w-44"
+            className="gx-input mt-1 block w-full tabular-nums"
             type="number"
             min={1}
             step="0.01"
+            placeholder="Amount to inject"
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
             data-testid="club-treasury-amount"
           />
         </label>
+
         <Btn
           disabled={busy}
           onClick={move}
-          className="w-full justify-center sm:w-auto"
+          className="w-full justify-center"
           data-testid="club-treasury-submit"
         >
           {busy ? "Moving…" : "Move into club"}
@@ -596,9 +588,7 @@ export function ControlCenter() {
   const activePitchPlayers = filedXi.length > 0 ? filedXi : firstTeamPitch;
   const activeFormation =
     clubDetail?.matchday_formation || clubDetail?.tactics?.formation || undefined;
-  const pitchLead = placeFirstTeamOnPitch(activePitchPlayers, activeFormation).find(
-    (slot) => slot.player,
-  );
+  void placeFirstTeamOnPitch(activePitchPlayers, activeFormation);
   const seat = (person: any) => Boolean(person?.name);
   const executives = [
     {
@@ -759,16 +749,15 @@ export function ControlCenter() {
 
   return (
     <div
-      className="mx-auto max-w-[1440px] space-y-6 overflow-x-hidden p-3 sm:p-6 lg:p-8"
+      className="mx-auto max-w-[1440px] space-y-6 overflow-x-hidden"
       data-testid="control-center-screen"
     >
       <LegendInventoryReel context="owner" />
 
       {/* ===================================================================== */}
-      {/* TIER 1: EXECUTIVE CLUB IDENTITY & LIVE TREASURY / VALUATION STRIP     */}
+      {/* FULL-WIDTH CLUB CHARTER BAND (Executive Ownership Posture)            */}
       {/* ===================================================================== */}
-      <section className="overflow-hidden rounded-xl border border-[#1d3345] bg-[#07111c]">
-        {/* Top Executive Header */}
+      <section className="overflow-hidden rounded-[10px] border border-[#1E3250] bg-[#0F1C30]">
         <div className="flex flex-col gap-5 p-4 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-center gap-4 sm:gap-5">
             <Link
@@ -778,7 +767,7 @@ export function ControlCenter() {
                   : "/app/club/studio"
               }
               data-testid="club-home-jersey"
-              className="relative flex h-20 w-16 shrink-0 items-end justify-center rounded-lg border border-[#1d3345] bg-[#050c15] p-1.5 transition-colors hover:border-[#d4a24c]/60 sm:h-24 sm:w-20"
+              className="relative flex h-20 w-16 shrink-0 items-end justify-center rounded-[8px] border border-[#1E3250] bg-[#050B14] p-1.5 transition-colors hover:border-[#D4AF37]/60 sm:h-24 sm:w-20"
               title="Crest and kit"
             >
               {activeClubProfile.crest_url ? (
@@ -794,17 +783,17 @@ export function ControlCenter() {
                     className="absolute top-2 h-2.5 w-7 rounded-sm"
                     style={{
                       background:
-                        homeKit?.secondary_color || activeClubProfile.secondary_color || "#0f172a",
+                        homeKit?.secondary_color || activeClubProfile.secondary_color || "#0F1C30",
                     }}
                   />
                   <span
                     className="flex h-14 w-12 items-start justify-center rounded-b-md border border-white/15 pt-2.5 text-[10px] font-black sm:h-[4.25rem] sm:w-14 sm:text-[11px]"
                     style={{
                       background:
-                        homeKit?.primary_color || activeClubProfile.primary_color || "#10b981",
+                        homeKit?.primary_color || activeClubProfile.primary_color || "#22C58B",
                       color:
-                        homeKit?.accent_color || activeClubProfile.secondary_color || "#070b11",
-                      boxShadow: `inset 0 -14px 0 ${homeKit?.shorts_color || homeKit?.secondary_color || "#0f172a"}`,
+                        homeKit?.accent_color || activeClubProfile.secondary_color || "#08111E",
+                      boxShadow: `inset 0 -14px 0 ${homeKit?.shorts_color || homeKit?.secondary_color || "#08111E"}`,
                     }}
                   >
                     {(
@@ -822,28 +811,24 @@ export function ControlCenter() {
 
             <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-                  {activeClubProfile.stage || "Active Simulation"}
-                </span>
-                <span className="font-mono text-[11px] tabular-nums text-slate-400">
+                <Chip tone="emerald">{activeClubProfile.stage || "Active Charter"}</Chip>
+                <span className="gx-mono text-[11px] tabular-nums text-[#6B7E9B]">
                   ID: {activeClubProfile.club_id?.slice(0, 8)}
                 </span>
                 {unifiedPrestige != null && (
-                  <span className="rounded border border-[#d4a24c]/35 bg-[#d4a24c]/10 px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#d4a24c]">
-                    PRESTIGE {unifiedPrestige}/100
-                  </span>
+                  <Chip tone="gold">PRESTIGE {unifiedPrestige}/100</Chip>
                 )}
               </div>
-              <h1 className="gx-display truncate text-3xl font-black uppercase leading-none tracking-tight text-white sm:text-4xl lg:text-5xl">
+              <h1 className="gx-display truncate text-3xl font-black uppercase leading-none tracking-tight text-[#F2F5FA] sm:text-4xl lg:text-5xl">
                 {activeClubProfile.club_name || "Football Club HQ"}
               </h1>
-              <p className="text-xs leading-5 text-slate-300 sm:text-sm">
-                <span className="font-semibold text-[#d4a24c]">
+              <p className="text-xs leading-5 text-[#9BAAC2] sm:text-sm">
+                <span className="font-semibold text-[#D4AF37]">
                   {activeClubProfile.division_name || "Foundation"}
                 </span>{" "}
-                · {activeClubProfile.competition?.name || "Not entered in a competition yet"} ·
-                Managed by{" "}
-                <b className="text-white">{staffMap.first_team_manager?.name || "your staff"}</b>
+                · {activeClubProfile.competition?.name || "Open for free competition entry"} ·
+                Head Coach:{" "}
+                <b className="text-[#F2F5FA]">{staffMap.first_team_manager?.name || "Vacant"}</b>
               </p>
             </div>
           </div>
@@ -855,16 +840,16 @@ export function ControlCenter() {
               className="gx-btn gx-btn-secondary flex items-center gap-1.5 text-xs"
               data-testid="view-public-club-home-btn"
             >
-              <BookOpen size={14} className="text-[#d4a24c]" />
+              <BookOpen size={14} className="text-[#D4AF37]" />
               <span>Public Club Profile</span>
-              <ExternalLink size={12} className="text-slate-400" />
+              <ExternalLink size={12} className="text-[#9BAAC2]" />
             </Link>
             <Link
               to="/app/trophies"
               className="gx-btn gx-btn-secondary flex items-center gap-1.5 text-xs"
               data-testid="trophy-dynasty-shortcut-btn"
             >
-              <Trophy size={14} className="text-[#d4a24c]" />
+              <Trophy size={14} className="text-[#D4AF37]" />
               <span>Honors & Dynasty</span>
             </Link>
             <Link
@@ -873,766 +858,663 @@ export function ControlCenter() {
               data-testid="transfer-hub-shortcut-btn"
             >
               <Compass size={14} />
-              <span>Transfer Workspace</span>
+              <span>Transfer Hub</span>
             </Link>
           </div>
         </div>
 
-        {/* Live Financial & Prestige Command Strip (1px divided ledger) */}
-        <div className="grid grid-cols-1 divide-y divide-[#162638] border-t border-[#162638] bg-[#050c15] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-          <div className="p-4 sm:border-b sm:border-r sm:border-[#162638] lg:border-b-0 lg:border-r-0">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
-              Your GTEX Coin
-            </p>
+        {/* 1px-Divided Valuation & Dual-Currency Liquidity Ledger Strip */}
+        <div className="grid grid-cols-1 divide-y divide-[#1E3250] border-t border-[#1E3250] bg-[#050B14] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+          <div className="p-4 sm:border-b sm:border-r sm:border-[#1E3250] lg:border-b-0 lg:border-r-0">
+            <p className="text-[11px] font-medium text-[#9BAAC2]">Your Personal GTEX Coin</p>
             <p
-              className="gx-mono mt-1 text-2xl font-black tabular-nums text-white"
+              className="gx-mono mt-1 text-xl font-black tabular-nums text-[#F2F5FA] sm:text-2xl"
               data-testid="home-personal-gtex"
             >
-              {fmt(wallet.gtex_total)} <span className="text-xs font-bold text-emerald-400">GTX</span>
+              {fmt(wallet.gtex_total)} <span className="text-xs font-bold text-[#22C58B]">GTX</span>
             </p>
-            <p className="mt-1 text-[11px] leading-4 text-slate-400">
-              Personal wallet. Club cash is separate. Withdrawable:{" "}
-              <b className="font-mono tabular-nums text-emerald-400">
+            <p className="mt-1 text-[11px] text-[#6B7E9B]">
+              Withdrawable:{" "}
+              <b className="gx-mono tabular-nums text-[#22C58B]">
                 {fmt(wallet.withdrawable ?? wallet.gtex_earned)}
               </b>
             </p>
           </div>
 
-          <div className="p-4 sm:border-b sm:border-[#162638] lg:border-b-0">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
-              Fan Tokens (FAN)
+          <div className="p-4 sm:border-b sm:border-[#1E3250] lg:border-b-0">
+            <p className="text-[11px] font-medium text-[#9BAAC2]">Club Cash & Fan Reserve</p>
+            <p className="gx-mono mt-1 text-xl font-black tabular-nums text-[#22C58B] sm:text-2xl">
+              {fmt(clubDetail?.economy?.cash_gtex ?? data.economy?.club_cash_total ?? 0)}{" "}
+              <span className="text-xs font-bold">GTX</span>
             </p>
-            <p className="gx-mono mt-1 text-2xl font-black tabular-nums text-[#d4a24c]">
-              {fmt(wallet.fan_total)} <span className="text-xs font-bold text-[#d4a24c]/80">FAN</span>
+            <p className="mt-1 text-[11px] text-[#6B7E9B]">
+              Personal Fan Coin:{" "}
+              <b className="gx-mono tabular-nums text-[#E8C766]">{fmt(wallet.fan_total)} FAN</b>
             </p>
-            <p className="mt-1 text-[11px] leading-4 text-slate-400">Community & Voting Reserve</p>
           </div>
 
-          <div className="p-4 sm:border-r sm:border-[#162638] lg:border-r-0">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
-              Club Valuation
-            </p>
-            <p className="gx-mono mt-1 text-2xl font-black tabular-nums text-emerald-300">
+          <div className="p-4 sm:border-r sm:border-[#1E3250] lg:border-r-0">
+            <p className="text-[11px] font-medium text-[#9BAAC2]">Club Valuation</p>
+            <p className="gx-mono mt-1 text-xl font-black tabular-nums text-[#F2F5FA] sm:text-2xl">
               {activeClubProfile.value != null ? fmt(activeClubProfile.value) : "Not valued"}{" "}
-              <span className="text-xs font-bold text-emerald-400/80">GTX</span>
+              <span className="text-xs font-bold text-[#D4AF37]">GTX</span>
             </p>
-            <p className="mt-1 text-[11px] leading-4 text-slate-400">
+            <p className="mt-1 text-[11px] text-[#6B7E9B]">
               Trend:{" "}
-              <b className="font-mono tabular-nums text-emerald-400">
+              <b className="gx-mono tabular-nums text-[#22C58B]">
                 +{activeClubProfile.value_trend ?? "0.0"}%
               </b>
             </p>
           </div>
 
           <div className="p-4">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
-              Broadcast & TV Rights
-            </p>
-            <p className="gx-mono mt-1 text-2xl font-black tabular-nums text-sky-300">
+            <p className="text-[11px] font-medium text-[#9BAAC2]">Broadcast & TV Rights</p>
+            <p className="gx-mono mt-1 text-xl font-black tabular-nums text-[#4E8DF5] sm:text-2xl">
               {tvRevenue ? `${fmt(tvRevenue)} GTX` : "No fee recorded"}
             </p>
-            <p className="mt-1 text-[11px] leading-4 text-slate-400">
-              Continental Matchday Allocation
-            </p>
+            <p className="mt-1 text-[11px] text-[#6B7E9B]">Continental Matchday Allocation</p>
           </div>
-        </div>
-      </section>
-
-      {/* Owner Priority Action Strip + Referral */}
-      <section
-        className="rounded-xl border border-[#1d3345] bg-[#07111c] p-4 sm:p-5"
-        data-testid="owner-start-strip"
-      >
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-400">
-              {squadReady ? "Play the next match" : "Your club still needs a match"}
-            </p>
-            <h2 className="gx-display mt-0.5 text-xl font-black uppercase text-white sm:text-2xl">
-              {squadReady ? "Find a club and send the fixture" : "Sign the squad, then send a match"}
-            </h2>
-          </div>
-          <p className="max-w-md text-xs leading-5 text-slate-400">
-            Entry is free. Matches lists every club. Challenge Match sends them a fixture. Find
-            Instant Match pairs you straight away.
-          </p>
-        </div>
-
-        <div className="mt-4 grid gap-3 md:grid-cols-3">
-          <Link
-            to="/app/transfer-hub"
-            data-testid="owner-start-sign"
-            className="rounded-lg border border-[#1a2c40] bg-[#050c15] p-3.5 transition-colors hover:border-emerald-400/60"
-          >
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-400">
-              1 · Squad
-            </p>
-            <p className="mt-1 text-sm font-bold text-white">Sign players</p>
-            <p className="mt-1 text-xs leading-5 text-slate-400">
-              {squadReady
-                ? `${activePitchPlayers.length} on the sheet. Add the players you still want.`
-                : "A match needs a squad. The welcome grant signs active players at GSI 74 and under."}
-            </p>
-          </Link>
-          <Link
-            to="/app/competitions#find-clubs"
-            data-testid="owner-start-match"
-            className="rounded-lg border border-[#1a2c40] bg-[#050c15] p-3.5 transition-colors hover:border-[#d4a24c]/60"
-          >
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#d4a24c]">
-              2 · Match
-            </p>
-            <p className="mt-1 text-sm font-bold text-white">Find a club and play</p>
-            <p className="mt-1 text-xs leading-5 text-slate-400">
-              Open the club directory, send a challenge, or take an instant match. Entry is free.
-            </p>
-          </Link>
-          <Link
-            to="/app/community?tab=channels"
-            data-testid="owner-start-chat"
-            className="rounded-lg border border-[#1a2c40] bg-[#050c15] p-3.5 transition-colors hover:border-sky-400/60"
-          >
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-sky-400">
-              3 · Chat
-            </p>
-            <p className="mt-1 text-sm font-bold text-white">General lounge</p>
-            <p className="mt-1 text-xs leading-5 text-slate-400">
-              The club chat is open to every owner. Ask for a match in the lounge.
-            </p>
-          </Link>
-        </div>
-
-        <div className="mt-3">
-          <InviteStrip />
-        </div>
-      </section>
-
-      {/* Apex Executive Telemetry Deck */}
-      <section
-        className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12"
-        data-testid="apex-command-deck"
-      >
-        <div className="min-w-0 lg:col-span-4">
-          <HolographicPlayerCard
-            name={pitchLead?.player?.name || "First-team sheet"}
-            position={pitchLead?.player?.position || "ST"}
-            overall={Number(pitchLead?.ovr || 0)}
-            potential={Number(pitchLead?.player?.potential || 0)}
-            clubName={activeClubProfile.club_name || "GTEX FC"}
-            priceGtx={Number(pitchLead?.player?.value_coin || 0)}
-            jerseyNumber={pitchLead?.shirt}
-            portraitUrl={
-              pitchLead?.player?.portrait_url || (pitchLead?.player as any)?.portraitUrl || null
-            }
-            badgeLabel="★ CLUB TALISMAN FOIL"
-            actionLabel="Inspect Squad →"
-            onAction={() => navigate("/app/squad")}
-          />
-        </div>
-        <div className="flex min-w-0 lg:col-span-4">
-          <div className="w-full">
-            <TelemetrySparklineCard
-              title="CLUB TREASURY"
-              subtitle={`${activeClubProfile.club_name || "Club"} · ${fmt(clubDetail?.economy?.gifts_fan_coin || 0)} Fan Coin`}
-              amount={Number(clubDetail?.economy?.cash_gtex || 0)}
-              currency="GTX"
-            />
-          </div>
-        </div>
-        <div className="min-w-0 lg:col-span-4">
-          <TacticalPitch25D
-            formation={activeFormation}
-            players={activePitchPlayers}
-            onSelectPlayer={() => navigate("/app/squad")}
-          />
         </div>
       </section>
 
       {/* ===================================================================== */}
-      {/* TIER 2: OPERATIONS CENTRE, DAILY BRIEFING & URGENT DECISIONS          */}
+      {/* ASYMMETRIC 2-COLUMN BOARDROOM: PRIMARY OPS (8) + ACTION RAIL (4)      */}
       {/* ===================================================================== */}
-      <section className="space-y-4">
-        <SectionHeading
-          eyebrow="Operations & Governance"
-          title="Daily Owner Briefing & Living Operations Centre"
-          meta="Synchronized with world time"
-        />
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+        {/* PRIMARY COLUMN: Briefing, 3D Operations, Leadership & Commercials */}
+        <div className="min-w-0 space-y-6 xl:col-span-8">
+          <OwnerBriefingPanel
+            clubId={activeClubProfile.club_id}
+            initialData={data.daily_briefing}
+            onSelectDestination={(destKey) => setSelectedOpsDestination(destKey)}
+            onDecisionExecuted={refresh}
+          />
 
-        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
-          <div className="min-w-0 xl:col-span-7">
-            <OwnerBriefingPanel
-              clubId={activeClubProfile.club_id}
-              initialData={data.daily_briefing}
-              onSelectDestination={(destKey) => setSelectedOpsDestination(destKey)}
-              onDecisionExecuted={refresh}
+          <ClubOperationsCentre3D
+            clubId={activeClubProfile.club_id}
+            selectedDestinationKey={selectedOpsDestination}
+            onSelectDestinationKey={(destKey) => setSelectedOpsDestination(destKey)}
+            onHubUpdated={refresh}
+          />
+
+          {/* Executive Boardroom Triumvirate & Institutional Pulse */}
+          <section className="space-y-4">
+            <SectionHeading
+              title="Leadership Triumvirate & Institutional Pulse"
+              eyebrow="Appointed executives reporting to ownership"
             />
-          </div>
-          <div className="min-w-0 xl:col-span-5">
-            <WorldClockCard />
-          </div>
-        </div>
 
-        <ClubOperationsCentre3D
-          clubId={activeClubProfile.club_id}
-          selectedDestinationKey={selectedOpsDestination}
-          onSelectDestinationKey={(destKey) => setSelectedOpsDestination(destKey)}
-          onHubUpdated={refresh}
-        />
-      </section>
-
-      {/* Matchday Rail & Urgent Boardroom Decisions */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Matchday Command Rail (7 cols) */}
-        <section className="rounded-xl border border-[#1d3345] bg-[#07111c] p-4 sm:p-5 lg:col-span-7">
-          <div className="flex items-center justify-between gap-2 border-b border-[#162638] pb-3">
-            <div className="flex items-center gap-2">
-              <Trophy size={16} className="text-[#d4a24c]" />
-              <h3 className="gx-display text-lg font-black uppercase tracking-wide text-white sm:text-xl">
-                Matchday Rail & Schedule
-              </h3>
-            </div>
-            <Link
-              to="/app/competitions"
-              className="font-mono text-[11px] font-bold uppercase text-emerald-400 hover:text-emerald-300"
+            <div
+              className="grid grid-cols-1 divide-y divide-[#1E3250] overflow-hidden rounded-[10px] border border-[#1E3250] bg-[#0F1C30] md:grid-cols-3 md:divide-x md:divide-y-0"
+              data-testid="executive-triumvirate-strip"
             >
-              All Fixtures →
-            </Link>
-          </div>
-
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {/* Next Upcoming Match */}
-            <div className="flex flex-col justify-between space-y-3 rounded-lg border border-emerald-500/30 bg-[#050c15] p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded border border-emerald-500/30 bg-emerald-950/80 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-300">
-                  <Radio size={10} className="text-emerald-400" /> NEXT FIXTURE
-                </span>
-                {upcomingFixture?.round && (
-                  <span className="font-mono text-[10px] tabular-nums text-slate-400">
-                    Round {upcomingFixture.round}
-                  </span>
-                )}
-              </div>
-              {upcomingFixture ? (
-                <div className="space-y-1">
-                  <p className="text-sm font-bold uppercase text-white">
-                    {upcomingFixture.home_name || activeClubProfile.club_name}
-                  </p>
-                  <p className="font-mono text-xs font-black uppercase text-emerald-400">vs</p>
-                  <p className="text-sm font-bold uppercase text-white">
-                    {upcomingFixture.away_name || "Opponent"}
-                  </p>
-                </div>
-              ) : (
-                <div className="py-2">
-                  <p className="text-xs font-bold text-slate-200">No fixture yet</p>
-                  <p className="mt-0.5 text-[11px] text-slate-400">
-                    {activeClubProfile.division_name || "Foundation"} · entry is free
-                  </p>
-                </div>
-              )}
-              {filedXi.length > 0 ? (
-                <p className="text-[11px] leading-5 text-slate-300" data-testid="console-filed-xi">
-                  Filed eleven: {filedXi.map((player: any) => player.name).join(", ")}
-                </p>
-              ) : (
-                <p className="text-[11px] text-slate-500">No eleven filed yet.</p>
-              )}
-              <Link
-                to="/app/squad?sheet=academy"
-                className="text-[11px] font-semibold text-emerald-300 hover:underline"
-              >
-                <span className="tabular-nums">{academyReady}</span> academy{" "}
-                {academyReady === 1 ? "player is" : "players are"} ready to move
-              </Link>
-              <Link
-                to={
-                  upcomingFixture
-                    ? `/app/competitions/${upcomingFixture.competition_id}`
-                    : "/app/competitions"
-                }
-                className="gx-btn gx-btn-primary mt-1 w-full text-center text-xs font-bold"
-                data-testid="console-enter-competition"
-              >
-                {upcomingFixture ? "Match Briefing & Overview" : "Enter a competition"}
-              </Link>
-            </div>
-
-            {/* Latest Result */}
-            <div className="flex flex-col justify-between space-y-3 rounded-lg border border-[#1a2c40] bg-[#050c15] p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="rounded border border-[#24384e] bg-[#0b1625] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-slate-300">
-                  LATEST RESULT
-                </span>
-                {recentResult?.round && (
-                  <span className="font-mono text-[10px] tabular-nums text-slate-400">
-                    Round {recentResult.round}
-                  </span>
-                )}
-              </div>
-              {recentResult ? (
-                <div className="space-y-1">
-                  <p className="text-sm font-semibold text-slate-200">
-                    {recentResult.home_name || activeClubProfile.club_name}
-                  </p>
-                  <p className="gx-mono text-2xl font-black tabular-nums text-[#d4a24c]">
-                    {recentResult.home_goals} - {recentResult.away_goals}
-                  </p>
-                  <p className="text-sm font-semibold text-slate-200">
-                    {recentResult.away_name || "Opponent"}
-                  </p>
-                </div>
-              ) : (
-                <div className="py-2">
-                  <p className="text-xs font-bold text-slate-200">No Results Recorded Yet</p>
-                  <p className="mt-0.5 text-[11px] text-slate-400">
-                    Completed match reports will show here.
-                  </p>
-                </div>
-              )}
-              <Link
-                to={recentResult ? `/app/match/${recentResult.id}` : "/app/competitions"}
-                className="gx-btn gx-btn-secondary mt-1 w-full text-center text-xs font-bold"
-              >
-                Match Report & Highlights
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* Action Queue & Decisions Awaiting Attention (5 cols) */}
-        <section className="rounded-xl border border-[#1d3345] bg-[#07111c] p-4 sm:p-5 lg:col-span-5">
-          <div className="flex items-center justify-between gap-2 border-b border-[#162638] pb-3">
-            <div className="flex items-center gap-2">
-              <ShieldAlert size={16} className="text-[#d4a24c]" />
-              <h3 className="gx-display text-lg font-black uppercase tracking-wide text-white sm:text-xl">
-                Decisions Awaiting Action
-              </h3>
-            </div>
-            <Link
-              to="/app/inbox"
-              className="font-mono text-[11px] font-bold uppercase tabular-nums text-[#d4a24c] hover:text-amber-300"
-            >
-              Inbox ({pendingInbox.length}) →
-            </Link>
-          </div>
-
-          <div className="mt-4 space-y-2.5">
-            {pendingInbox.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-[#1d3345] bg-[#050c15] p-6 text-center text-xs text-slate-400">
-                <CheckCircle2 size={22} className="mx-auto mb-2 text-emerald-400" />
-                <p className="font-bold uppercase text-white">All Boardroom Actions Resolved</p>
-                <p className="mt-0.5 text-[11px] text-slate-500">
-                  Manager, transfers, and facility tasks up to date.
-                </p>
-              </div>
-            ) : (
-              pendingInbox
-                .slice(0, 3)
-                .map((item: any) => <InboxItem key={item.id} item={item} onDone={() => {}} />)
-            )}
-          </div>
-        </section>
-      </div>
-
-      {/* Boardroom Leadership & Institutional Standing */}
-      <section className="space-y-4">
-        <SectionHeading
-          eyebrow="Executive Boardroom & Standing"
-          title="Leadership Triumvirate & Institutional Pulse"
-        />
-
-        {/* Executive Boardroom Triumvirate (Manager, GM, HOYD) */}
-        <div
-          className="grid grid-cols-1 divide-y divide-[#162638] overflow-hidden rounded-xl border border-[#1d3345] bg-[#07111c] md:grid-cols-3 md:divide-x md:divide-y-0"
-          data-testid="executive-triumvirate-strip"
-        >
-          {executives.map((exec) => (
-            <Link
-              key={exec.roleKey}
-              to={exec.to}
-              className="group flex flex-col justify-between space-y-3 p-4 transition-colors hover:bg-[#0b1625] sm:p-5"
-            >
-              <div className="space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span
-                    className={`font-mono text-[10px] font-bold uppercase tracking-[0.16em] ${exec.accent}`}
-                  >
-                    {exec.roleLabel}
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    {exec.mood != null && (
-                      <Chip tone={exec.mood >= 70 ? "emerald" : exec.mood >= 50 ? "gold" : "red"}>
-                        <span className="tabular-nums">Mood {exec.mood}</span>
-                      </Chip>
-                    )}
-                    {exec.poachingRisk === "high" && exec.name !== "Seat empty" && (
-                      <Chip tone="red">Poach Risk</Chip>
-                    )}
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  {exec.portrait ? (
-                    <img
-                      src={exec.portrait}
-                      alt=""
-                      className="h-11 w-11 shrink-0 rounded-full border border-[#1d3345] object-cover"
-                    />
-                  ) : null}
-                  <div className="min-w-0 flex-1">
-                    <h3 className="gx-display truncate text-lg font-bold uppercase text-white group-hover:text-emerald-300">
-                      {exec.name}
-                    </h3>
-                    {exec.secretTrait ? (
-                      <span className="mt-0.5 inline-block rounded border border-[#d4a24c]/25 bg-[#d4a24c]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#d4a24c]">
-                        {exec.secretTrait}
+              {executives.map((exec) => (
+                <Link
+                  key={exec.roleKey}
+                  to={exec.to}
+                  className="group flex flex-col justify-between space-y-3 p-4 transition-colors hover:bg-[#162742]"
+                >
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className={`text-[11px] font-semibold ${exec.accent}`}>
+                        {exec.roleLabel}
                       </span>
-                    ) : null}
+                      <div className="flex items-center gap-1.5">
+                        {exec.mood != null && (
+                          <Chip tone={exec.mood >= 70 ? "emerald" : exec.mood >= 50 ? "gold" : "red"}>
+                            <span className="tabular-nums">Mood {exec.mood}</span>
+                          </Chip>
+                        )}
+                        {exec.poachingRisk === "high" && exec.name !== "Seat empty" && (
+                          <Chip tone="red">Poach Risk</Chip>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      {exec.portrait ? (
+                        <img
+                          src={exec.portrait}
+                          alt=""
+                          className="h-10 w-10 shrink-0 rounded-full border border-[#2E4A73] object-cover"
+                        />
+                      ) : null}
+                      <div className="min-w-0 flex-1">
+                        <h3 className="gx-display truncate text-lg font-bold uppercase text-[#F2F5FA] group-hover:text-[#D4AF37]">
+                          {exec.name}
+                        </h3>
+                        {exec.secretTrait ? (
+                          <span className="mt-0.5 inline-block rounded border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#E8C766]">
+                            {exec.secretTrait}
+                          </span>
+                        ) : null}
+                      </div>
+                    </div>
+                    <p className="line-clamp-2 text-xs leading-5 text-[#9BAAC2]">
+                      <b className="text-[#F2F5FA]">Agenda:</b> {exec.agenda}
+                    </p>
                   </div>
-                </div>
-                <p className="line-clamp-2 text-xs leading-5 text-slate-400">
-                  <b className="text-slate-300">Agenda:</b> {exec.agenda}
-                </p>
-              </div>
-              {exec.roleKey === "first_team_manager" && clubDetail?.tactics?.formation ? (
-                <p
-                  className="border-t border-[#162638] pt-2 font-mono text-[11px] tabular-nums text-emerald-300"
-                  data-testid="dashboard-manager-tactics"
-                >
-                  {clubDetail.tactics.formation}
-                  {Array.isArray(clubDetail.tactics.formations) &&
-                  clubDetail.tactics.formations.length > 1
-                    ? ` (${clubDetail.tactics.formations.join(" · ")})`
-                    : ""}
-                  {clubDetail.tactics.style ? ` · ${clubDetail.tactics.style}` : ""}
-                  {clubDetail.tactics.tactical_flexibility != null
-                    ? ` · flexibility ${clubDetail.tactics.tactical_flexibility}`
-                    : ""}
-                  {clubDetail.tactics.youth_development != null
-                    ? ` · youth ${clubDetail.tactics.youth_development}`
-                    : ""}
-                  {clubDetail.tactics.tactical_match_bonus != null
-                    ? ` · match ${clubDetail.tactics.tactical_match_bonus > 0 ? "+" : ""}${clubDetail.tactics.tactical_match_bonus}`
-                    : ""}
-                </p>
-              ) : null}
-            </Link>
-          ))}
-        </div>
-
-        {/* Institutional Pulse: Supporters, Media & Archive */}
-        <div
-          className="grid grid-cols-1 divide-y divide-[#162638] overflow-hidden rounded-xl border border-[#1d3345] bg-[#07111c] md:grid-cols-3 md:divide-x md:divide-y-0"
-          data-testid="institutional-pulse-strip"
-        >
-          <Link
-            to="/app/story"
-            data-testid="control-center-supporters-card"
-            className="group space-y-2 p-4 transition-colors hover:bg-[#0b1625] sm:p-5"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-400">
-                Supporter Ecosystem
-              </span>
-              <Chip
-                tone={
-                  clubDetail?.supporters_summary?.overall_sentiment == null
-                    ? "default"
-                    : clubDetail.supporters_summary.overall_sentiment >= 65
-                      ? "emerald"
-                      : clubDetail.supporters_summary.overall_sentiment >= 45
-                        ? "gold"
-                        : "red"
-                }
-              >
-                <span className="tabular-nums">
-                  {clubDetail?.supporters_summary?.overall_sentiment == null
-                    ? "No sentiment filed"
-                    : `Sentiment ${clubDetail.supporters_summary.overall_sentiment}/100`}
-                </span>
-              </Chip>
-            </div>
-            <h3 className="gx-display text-base font-bold uppercase text-white group-hover:text-emerald-300">
-              {clubDetail?.supporters_summary?.identity_archetype
-                ? label(clubDetail.supporters_summary.identity_archetype)
-                : "No supporter profile yet"}
-            </h3>
-            <p className="text-xs text-slate-400">
-              Protest stage:{" "}
-              <b className="text-slate-200">
-                {label(clubDetail?.supporters_summary?.protest_stage || "none")}
-              </b>{" "}
-              · Gate modifier:{" "}
-              <b className="font-mono tabular-nums text-emerald-300">
-                {(clubDetail?.supporters_summary?.attendance_modifier_pct ?? 0) >= 0 ? "+" : ""}
-                {clubDetail?.supporters_summary?.attendance_modifier_pct ?? 0}%
-              </b>
-            </p>
-          </Link>
-
-          <Link
-            to="/app/newsroom"
-            data-testid="control-center-media-card"
-            className="group space-y-2 p-4 transition-colors hover:bg-[#0b1625] sm:p-5"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-sky-400">
-                Media Scrutiny
-              </span>
-              <Chip tone="blue">
-                <span className="tabular-nums">
-                  {clubDetail?.media_standing?.public_reputation_score == null
-                    ? "No standing filed"
-                    : `Rep ${clubDetail.media_standing.public_reputation_score}`}
-                </span>
-              </Chip>
-            </div>
-            <h3 className="gx-display text-base font-bold uppercase text-white group-hover:text-sky-300">
-              {clubDetail?.media_standing?.reputation_tier || "No media standing yet"}
-            </h3>
-            <p className="text-xs text-slate-400">
-              Leadership pressure:{" "}
-              <b className="font-mono tabular-nums text-[#d4a24c]">
-                {clubDetail?.media_standing?.leadership_pressure_index == null
-                  ? "not filed"
-                  : `${clubDetail.media_standing.leadership_pressure_index}/100`}
-              </b>{" "}
-              · Commercial:{" "}
-              <b className="font-mono tabular-nums text-emerald-300">
-                {clubDetail?.media_standing?.commercial_attractiveness_index == null
-                  ? "not filed"
-                  : `${clubDetail.media_standing.commercial_attractiveness_index}/100`}
-              </b>
-            </p>
-          </Link>
-
-          <Link
-            to="/app/story"
-            data-testid="control-center-history-card"
-            className="group space-y-2 p-4 transition-colors hover:bg-[#0b1625] sm:p-5"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#d4a24c]">
-                Institutional Archive
-              </span>
-              <Chip tone="gold">Durable Ledger</Chip>
-            </div>
-            <h3 className="gx-display text-base font-bold uppercase text-white group-hover:text-[#d4a24c]">
-              Club History, Tenures & Records
-            </h3>
-            <p className="text-xs text-slate-400">
-              Unified rep:{" "}
-              <b className="font-mono tabular-nums text-[#d4a24c]">
-                {unifiedPrestige ?? "not filed"}
-                {unifiedPrestige != null ? "/100" : ""}
-              </b>{" "}
-              · Correlated chains:{" "}
-              <b className="font-mono tabular-nums text-white">
-                {(institutionalPulse?.unified_timeline || []).length}
-              </b>{" "}
-              {(institutionalPulse?.staff_and_governance?.supporter_driven_agenda || []).length >
-                0 && (
-                <span className="font-semibold text-rose-300">
-                  · {institutionalPulse.staff_and_governance.supporter_driven_agenda.length} board
-                  alert
-                </span>
-              )}
-            </p>
-          </Link>
-        </div>
-      </section>
-
-      {/* ===================================================================== */}
-      {/* TIER 3: EXECUTIVE ACTIONS, PRESENTATION & WORLD CLUB DISCOVERY        */}
-      {/* ===================================================================== */}
-      <section className="space-y-4">
-        <SectionHeading
-          eyebrow="Executive Actions"
-          title="Capital Injection, Media & Revenue Command"
-        />
-
-        {/* Capital Injection */}
-        <ClubTreasuryMove clubId={activeClubProfile.club_id} onMoved={refresh} />
-
-        {/* Ecosystem Revenue, Press Conference & Win Bonus Command */}
-        <section
-          className="overflow-hidden rounded-xl border border-[#1d3345] bg-[#07111c]"
-          data-testid="ecosystem-revenue-card"
-        >
-          <div className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <Coins className="shrink-0 text-[#d4a24c]" size={17} />
-                <h3 className="gx-display text-lg font-black uppercase text-white sm:text-xl">
-                  Ecosystem Revenue & Win Bonus Command
-                </h3>
-              </div>
-              <p className="mt-1 text-xs text-slate-400">
-                TV broadcast allocation, participation grants, prize recycling, and squad win bonus
-                incentives.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => setPressConferenceOpen(true)}
-                className="gx-btn gx-btn-secondary flex items-center gap-2 text-xs"
-                data-testid="press-conference-btn"
-              >
-                <Radio size={14} className="text-sky-300" />
-                <span>Convene Press Conference</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setWinBonusOpen(true)}
-                className="gx-btn gx-btn-primary flex items-center gap-2 text-xs"
-                data-testid="pledge-win-bonus-btn"
-              >
-                <Flame size={14} className="text-slate-950" />
-                <span>Pledge Win Bonus</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 divide-y divide-[#162638] border-t border-[#162638] bg-[#050c15] lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-            <div className="border-r border-[#162638] p-4 lg:border-r-0">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                TV Broadcast Rights
-              </p>
-              <p className="gx-mono mt-1 text-xl font-black tabular-nums text-sky-300">
-                {fmt(waterfall.club_tv_revenue_gtex ?? 0)} <span className="text-xs">GTX</span>
-              </p>
-              <p className="mt-0.5 text-[10px] text-slate-500">Continental pool share</p>
-            </div>
-            <div className="p-4">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Competition Grants
-              </p>
-              <p className="gx-mono mt-1 text-xl font-black tabular-nums text-emerald-300">
-                {fmt(waterfall.club_competition_grants_gtex ?? 0)}{" "}
-                <span className="text-xs">GTX</span>
-              </p>
-              <p className="mt-0.5 text-[10px] text-slate-500">Participation stipend</p>
-            </div>
-            <div className="border-r border-[#162638] p-4 lg:border-r-0">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Prize Winnings
-              </p>
-              <p className="gx-mono mt-1 text-xl font-black tabular-nums text-[#d4a24c]">
-                {fmt(waterfall.club_prize_winnings_gtex ?? 0)} <span className="text-xs">GTX</span>
-              </p>
-              <p className="mt-0.5 text-[10px] text-slate-500">Matchday performance</p>
-            </div>
-            <div className="p-4">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Matchday Gate & Misc
-              </p>
-              <p className="gx-mono mt-1 text-xl font-black tabular-nums text-slate-100">
-                {fmt(waterfall.club_matchday_revenue_gtex ?? 0)} <span className="text-xs">GTX</span>
-              </p>
-              <p className="mt-0.5 text-[10px] text-slate-500">Turnstile & concessions</p>
-            </div>
-          </div>
-
-          <div className="flex flex-col justify-between gap-2 border-t border-[#162638] bg-[#07111c] px-4 py-3 text-xs text-slate-300 sm:flex-row sm:items-center sm:px-5">
-            <div className="flex items-center gap-2">
-              <Sparkles size={14} className="shrink-0 text-emerald-400" />
-              <span>
-                Ecosystem Fee Recycling: <b className="text-white">40% TV Broadcast Pool</b> ·{" "}
-                <b className="text-white">35% Competition Prizes</b> ·{" "}
-                <b className="text-white">25% Global Jackpot Pool</b>
-              </span>
-            </div>
-            <Link
-              to="/app/jackpot"
-              className="shrink-0 font-mono text-[11px] font-bold uppercase text-emerald-400 hover:text-emerald-300"
-            >
-              View Jackpot Pool →
-            </Link>
-          </div>
-        </section>
-
-        {/* Official Club Presentation */}
-        <section
-          className="space-y-4 rounded-xl border border-[#d4a24c]/30 bg-[#07111c] p-4 sm:p-5"
-          data-testid="executive-3d-suite"
-        >
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-            <div>
-              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4a24c]">
-                Official pictures
-              </p>
-              <h3 className="gx-display mt-0.5 text-xl font-black uppercase text-white">
-                Club presentation
-              </h3>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {[
-                { id: "manager_arrival", label: "Manager arrival" },
-                { id: "signing_walkout", label: "Signing walkout" },
-                { id: "world_gala", label: "Awards gala" },
-                { id: "luxury_turntable", label: "Luxury vault" },
-                { id: "boardroom_clash", label: "Boardroom" },
-                { id: "club_takeover", label: "Club takeover" },
-                { id: "facility_upgrade", label: "Stadium campus" },
-                { id: "competition_final", label: "Finals plinth" },
-                { id: "private_jet_flex", label: "Executive jet" },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActive3DScene(tab.id)}
-                  className={`rounded-md px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors ${
-                    active3DScene === tab.id
-                      ? "bg-[#d4a24c] text-slate-950"
-                      : "border border-[#1d3345] bg-[#050c15] text-slate-300 hover:border-[#d4a24c]/40 hover:text-white"
-                  }`}
-                >
-                  {tab.label}
-                </button>
+                  {exec.roleKey === "first_team_manager" && clubDetail?.tactics?.formation ? (
+                    <p
+                      className="border-t border-[#1E3250] pt-2 gx-mono text-[11px] tabular-nums text-[#22C58B]"
+                      data-testid="dashboard-manager-tactics"
+                    >
+                      {clubDetail.tactics.formation}
+                      {Array.isArray(clubDetail.tactics.formations) &&
+                      clubDetail.tactics.formations.length > 1
+                        ? ` (${clubDetail.tactics.formations.join(" · ")})`
+                        : ""}
+                      {clubDetail.tactics.style ? ` · ${clubDetail.tactics.style}` : ""}
+                      {clubDetail.tactics.tactical_flexibility != null
+                        ? ` · flexibility ${clubDetail.tactics.tactical_flexibility}`
+                        : ""}
+                      {clubDetail.tactics.youth_development != null
+                        ? ` · youth ${clubDetail.tactics.youth_development}`
+                        : ""}
+                      {clubDetail.tactics.tactical_match_bonus != null
+                        ? ` · match ${clubDetail.tactics.tactical_match_bonus > 0 ? "+" : ""}${clubDetail.tactics.tactical_match_bonus}`
+                        : ""}
+                    </p>
+                  ) : null}
+                </Link>
               ))}
             </div>
-          </div>
 
-          <VogueStaffStill
-            scene={active3DScene}
-            clubName={activeClubProfile.club_name || "Your club"}
-            people={executives.map((exec) => {
-              const record =
-                (staffMap as Record<string, { portrait_url?: string; photo_url?: string }>)[
-                  exec.roleKey
-                ] || {};
-              return {
-                name: exec.name,
-                role: exec.roleLabel,
-                detail: exec.agenda,
-                portraitUrl:
-                  record.portrait_url ||
-                  record.photo_url ||
-                  (exec.roleKey === "first_team_manager"
-                    ? clubDetail?.manager_profile?.portrait_url
-                    : null),
-                rating: exec.mood,
-              };
-            })}
-            quote={
-              executives[
-                active3DScene === "luxury_turntable" || active3DScene === "boardroom_clash"
-                  ? 1
-                  : active3DScene === "facility_upgrade"
-                    ? 2
-                    : 0
-              ]?.secretTrait
-            }
-          />
-        </section>
-      </section>
+            {/* Institutional Pulse: Supporters, Media & Archive */}
+            <div
+              className="grid grid-cols-1 divide-y divide-[#1E3250] overflow-hidden rounded-[10px] border border-[#1E3250] bg-[#0F1C30] md:grid-cols-3 md:divide-x md:divide-y-0"
+              data-testid="institutional-pulse-strip"
+            >
+              <Link
+                to="/app/story"
+                data-testid="control-center-supporters-card"
+                className="group space-y-2 p-4 transition-colors hover:bg-[#162742]"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-[#22C58B]">
+                    Supporter Ecosystem
+                  </span>
+                  <Chip
+                    tone={
+                      clubDetail?.supporters_summary?.overall_sentiment == null
+                        ? "default"
+                        : clubDetail.supporters_summary.overall_sentiment >= 65
+                          ? "emerald"
+                          : clubDetail.supporters_summary.overall_sentiment >= 45
+                            ? "gold"
+                            : "red"
+                    }
+                  >
+                    <span className="tabular-nums">
+                      {clubDetail?.supporters_summary?.overall_sentiment == null
+                        ? "No sentiment"
+                        : `Sentiment ${clubDetail.supporters_summary.overall_sentiment}/100`}
+                    </span>
+                  </Chip>
+                </div>
+                <h3 className="gx-display text-base font-bold uppercase text-[#F2F5FA] group-hover:text-[#D4AF37]">
+                  {clubDetail?.supporters_summary?.identity_archetype
+                    ? label(clubDetail.supporters_summary.identity_archetype)
+                    : "No supporter profile yet"}
+                </h3>
+                <p className="text-xs text-[#9BAAC2]">
+                  Protest:{" "}
+                  <b className="text-[#F2F5FA]">
+                    {label(clubDetail?.supporters_summary?.protest_stage || "none")}
+                  </b>{" "}
+                  · Gate:{" "}
+                  <b className="gx-mono tabular-nums text-[#22C58B]">
+                    {(clubDetail?.supporters_summary?.attendance_modifier_pct ?? 0) >= 0 ? "+" : ""}
+                    {clubDetail?.supporters_summary?.attendance_modifier_pct ?? 0}%
+                  </b>
+                </p>
+              </Link>
+
+              <Link
+                to="/app/newsroom"
+                data-testid="control-center-media-card"
+                className="group space-y-2 p-4 transition-colors hover:bg-[#162742]"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-[#4E8DF5]">Media Scrutiny</span>
+                  <Chip tone="blue">
+                    <span className="tabular-nums">
+                      {clubDetail?.media_standing?.public_reputation_score == null
+                        ? "No standing"
+                        : `Rep ${clubDetail.media_standing.public_reputation_score}`}
+                    </span>
+                  </Chip>
+                </div>
+                <h3 className="gx-display text-base font-bold uppercase text-[#F2F5FA] group-hover:text-[#4E8DF5]">
+                  {clubDetail?.media_standing?.reputation_tier || "No media standing yet"}
+                </h3>
+                <p className="text-xs text-[#9BAAC2]">
+                  Pressure:{" "}
+                  <b className="gx-mono tabular-nums text-[#E8C766]">
+                    {clubDetail?.media_standing?.leadership_pressure_index == null
+                      ? "not filed"
+                      : `${clubDetail.media_standing.leadership_pressure_index}/100`}
+                  </b>{" "}
+                  · Commercial:{" "}
+                  <b className="gx-mono tabular-nums text-[#22C58B]">
+                    {clubDetail?.media_standing?.commercial_attractiveness_index == null
+                      ? "not filed"
+                      : `${clubDetail.media_standing.commercial_attractiveness_index}/100`}
+                  </b>
+                </p>
+              </Link>
+
+              <Link
+                to="/app/story"
+                data-testid="control-center-history-card"
+                className="group space-y-2 p-4 transition-colors hover:bg-[#162742]"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-[#D4AF37]">
+                    Institutional Archive
+                  </span>
+                  <Chip tone="gold">Ledger</Chip>
+                </div>
+                <h3 className="gx-display text-base font-bold uppercase text-[#F2F5FA] group-hover:text-[#D4AF37]">
+                  Club History, Tenures & Records
+                </h3>
+                <p className="text-xs text-[#9BAAC2]">
+                  Rep:{" "}
+                  <b className="gx-mono tabular-nums text-[#D4AF37]">
+                    {unifiedPrestige ?? "not filed"}
+                    {unifiedPrestige != null ? "/100" : ""}
+                  </b>{" "}
+                  · Chains:{" "}
+                  <b className="gx-mono tabular-nums text-[#F2F5FA]">
+                    {(institutionalPulse?.unified_timeline || []).length}
+                  </b>
+                  {(institutionalPulse?.staff_and_governance?.supporter_driven_agenda || []).length >
+                    0 && (
+                    <span className="font-semibold text-[#E5534B]">
+                      {" "}
+                      · {institutionalPulse.staff_and_governance.supporter_driven_agenda.length}{" "}
+                      board alert
+                    </span>
+                  )}
+                </p>
+              </Link>
+            </div>
+          </section>
+
+          {/* Ecosystem Revenue, Press Conference & Win Bonus Command */}
+          <section
+            className="overflow-hidden rounded-[10px] border border-[#1E3250] bg-[#0F1C30]"
+            data-testid="ecosystem-revenue-card"
+          >
+            <div className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <Coins className="shrink-0 text-[#D4AF37]" size={17} />
+                  <h3 className="gx-display text-lg font-black uppercase text-[#F2F5FA] sm:text-xl">
+                    Ecosystem Revenue & Win Bonus Command
+                  </h3>
+                </div>
+                <p className="mt-1 text-xs text-[#9BAAC2]">
+                  TV broadcast allocation, competition grants, prize recycling, and squad win bonus
+                  incentives.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPressConferenceOpen(true)}
+                  className="gx-btn gx-btn-secondary flex items-center gap-2 text-xs"
+                  data-testid="press-conference-btn"
+                >
+                  <Radio size={14} className="text-[#4E8DF5]" />
+                  <span>Convene Press Conference</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setWinBonusOpen(true)}
+                  className="gx-btn gx-btn-primary flex items-center gap-2 text-xs"
+                  data-testid="pledge-win-bonus-btn"
+                >
+                  <Flame size={14} className="text-[#08111E]" />
+                  <span>Pledge Win Bonus</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 divide-y divide-[#1E3250] border-t border-[#1E3250] bg-[#050B14] lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+              <div className="border-r border-[#1E3250] p-4 lg:border-r-0">
+                <p className="text-[11px] font-medium text-[#9BAAC2]">TV Broadcast Rights</p>
+                <p className="gx-mono mt-1 text-lg font-black tabular-nums text-[#4E8DF5]">
+                  {fmt(waterfall.club_tv_revenue_gtex ?? 0)} <span className="text-xs">GTX</span>
+                </p>
+                <p className="mt-0.5 text-[10px] text-[#6B7E9B]">Continental pool share</p>
+              </div>
+              <div className="p-4">
+                <p className="text-[11px] font-medium text-[#9BAAC2]">Competition Grants</p>
+                <p className="gx-mono mt-1 text-lg font-black tabular-nums text-[#22C58B]">
+                  {fmt(waterfall.club_competition_grants_gtex ?? 0)}{" "}
+                  <span className="text-xs">GTX</span>
+                </p>
+                <p className="mt-0.5 text-[10px] text-[#6B7E9B]">Participation stipend</p>
+              </div>
+              <div className="border-r border-[#1E3250] p-4 lg:border-r-0">
+                <p className="text-[11px] font-medium text-[#9BAAC2]">Prize Winnings</p>
+                <p className="gx-mono mt-1 text-lg font-black tabular-nums text-[#E8C766]">
+                  {fmt(waterfall.club_prize_winnings_gtex ?? 0)}{" "}
+                  <span className="text-xs">GTX</span>
+                </p>
+                <p className="mt-0.5 text-[10px] text-[#6B7E9B]">Matchday performance</p>
+              </div>
+              <div className="p-4">
+                <p className="text-[11px] font-medium text-[#9BAAC2]">Matchday Gate & Misc</p>
+                <p className="gx-mono mt-1 text-lg font-black tabular-nums text-[#F2F5FA]">
+                  {fmt(waterfall.club_matchday_revenue_gtex ?? 0)}{" "}
+                  <span className="text-xs">GTX</span>
+                </p>
+                <p className="mt-0.5 text-[10px] text-[#6B7E9B]">Turnstile & concessions</p>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between gap-2 border-t border-[#1E3250] bg-[#0F1C30] px-4 py-3 text-xs text-[#9BAAC2] sm:flex-row sm:items-center sm:px-5">
+              <div className="flex items-center gap-2">
+                <Sparkles size={14} className="shrink-0 text-[#D4AF37]" />
+                <span>
+                  Ecosystem Fee Recycling: <b className="text-[#F2F5FA]">40% TV Broadcast</b> ·{" "}
+                  <b className="text-[#F2F5FA]">35% Competition Prizes</b> ·{" "}
+                  <b className="text-[#F2F5FA]">25% Global Jackpot</b>
+                </span>
+              </div>
+              <Link
+                to="/app/jackpot"
+                className="shrink-0 gx-mono text-[11px] font-bold uppercase text-[#D4AF37] hover:text-[#E8C766]"
+              >
+                View Jackpot Pool →
+              </Link>
+            </div>
+          </section>
+
+          {/* Official Club Presentation */}
+          <section
+            className="space-y-4 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] p-4 sm:p-5"
+            data-testid="executive-3d-suite"
+          >
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div>
+                <h3 className="gx-display text-xl font-black uppercase text-[#F2F5FA]">
+                  Club Presentation
+                </h3>
+                <p className="text-xs text-[#9BAAC2]">Official ownership & press scenes</p>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { id: "manager_arrival", label: "Manager arrival" },
+                  { id: "signing_walkout", label: "Signing walkout" },
+                  { id: "world_gala", label: "Awards gala" },
+                  { id: "luxury_turntable", label: "Luxury vault" },
+                  { id: "boardroom_clash", label: "Boardroom" },
+                  { id: "club_takeover", label: "Club takeover" },
+                  { id: "facility_upgrade", label: "Stadium campus" },
+                  { id: "competition_final", label: "Finals plinth" },
+                  { id: "private_jet_flex", label: "Executive jet" },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActive3DScene(tab.id)}
+                    className={`rounded-[6px] px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                      active3DScene === tab.id
+                        ? "bg-[#D4AF37] text-[#08111E]"
+                        : "border border-[#1E3250] bg-[#050B14] text-[#9BAAC2] hover:border-[#2E4A73] hover:text-[#F2F5FA]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <VogueStaffStill
+              scene={active3DScene}
+              clubName={activeClubProfile.club_name || "Your club"}
+              people={executives.map((exec) => {
+                const record =
+                  (staffMap as Record<string, { portrait_url?: string; photo_url?: string }>)[
+                    exec.roleKey
+                  ] || {};
+                return {
+                  name: exec.name,
+                  role: exec.roleLabel,
+                  detail: exec.agenda,
+                  portraitUrl:
+                    record.portrait_url ||
+                    record.photo_url ||
+                    (exec.roleKey === "first_team_manager"
+                      ? clubDetail?.manager_profile?.portrait_url
+                      : null),
+                  rating: exec.mood,
+                };
+              })}
+              quote={
+                executives[
+                  active3DScene === "luxury_turntable" || active3DScene === "boardroom_clash"
+                    ? 1
+                    : active3DScene === "facility_upgrade"
+                      ? 2
+                      : 0
+                ]?.secretTrait
+              }
+            />
+          </section>
+        </div>
+
+        {/* COMPACT OWNERSHIP ACTION RAIL (4 cols): Clock, Fixture, Capital Injection, Governance Inbox */}
+        <aside className="min-w-0 space-y-5 xl:col-span-4" aria-label="Ownership action rail">
+          <WorldClockCard />
+
+          {/* Next Fixture & Latest Result */}
+          <section className="rounded-[10px] border border-[#1E3250] bg-[#0F1C30] p-4">
+            <div className="flex items-center justify-between gap-2 border-b border-[#1E3250] pb-2.5">
+              <div className="flex items-center gap-2">
+                <Trophy size={15} className="text-[#D4AF37]" />
+                <h3 className="gx-display text-base font-black uppercase tracking-wide text-[#F2F5FA]">
+                  Matchday Rail
+                </h3>
+              </div>
+              <Link
+                to="/app/competitions"
+                className="gx-mono text-[11px] font-bold uppercase text-[#D4AF37] hover:text-[#E8C766]"
+              >
+                Fixtures →
+              </Link>
+            </div>
+
+            <div className="mt-3 space-y-3">
+              <div className="rounded-[8px] border border-[#22C58B]/35 bg-[#050B14] p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded border border-[#22C58B]/35 bg-[#22C58B]/10 px-2 py-0.5 gx-mono text-[10px] font-bold uppercase text-[#22C58B]">
+                    <Radio size={10} /> NEXT FIXTURE
+                  </span>
+                  {upcomingFixture?.round && (
+                    <span className="gx-mono text-[10px] tabular-nums text-[#9BAAC2]">
+                      Round {upcomingFixture.round}
+                    </span>
+                  )}
+                </div>
+                {upcomingFixture ? (
+                  <div className="space-y-0.5">
+                    <p className="text-sm font-bold uppercase text-[#F2F5FA]">
+                      {upcomingFixture.home_name || activeClubProfile.club_name}
+                    </p>
+                    <p className="gx-mono text-[11px] font-bold uppercase text-[#D4AF37]">vs</p>
+                    <p className="text-sm font-bold uppercase text-[#F2F5FA]">
+                      {upcomingFixture.away_name || "Opponent"}
+                    </p>
+                  </div>
+                ) : (
+                  <div>
+                    <p className="text-xs font-semibold text-[#F2F5FA]">No fixture scheduled</p>
+                    <p className="mt-0.5 text-[11px] text-[#9BAAC2]">
+                      {activeClubProfile.division_name || "Foundation"} · free entry
+                    </p>
+                  </div>
+                )}
+                {filedXi.length > 0 ? (
+                  <p className="text-[11px] leading-4 text-[#9BAAC2]" data-testid="console-filed-xi">
+                    Filed eleven: {filedXi.map((player: any) => player.name).join(", ")}
+                  </p>
+                ) : (
+                  <p className="text-[11px] text-[#6B7E9B]">No eleven filed yet.</p>
+                )}
+                <Link
+                  to="/app/squad?sheet=academy"
+                  className="block text-[11px] font-semibold text-[#22C58B] hover:underline"
+                >
+                  <span className="tabular-nums">{academyReady}</span> academy{" "}
+                  {academyReady === 1 ? "player" : "players"} ready for promotion
+                </Link>
+                <Link
+                  to={
+                    upcomingFixture
+                      ? `/app/competitions/${upcomingFixture.competition_id}`
+                      : "/app/competitions"
+                  }
+                  className="gx-btn gx-btn-primary w-full text-center text-xs font-bold"
+                  data-testid="console-enter-competition"
+                >
+                  {upcomingFixture ? "Match Briefing" : "Enter a competition"}
+                </Link>
+              </div>
+
+              <div className="rounded-[8px] border border-[#1E3250] bg-[#050B14] p-3.5 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="gx-mono text-[10px] font-bold uppercase text-[#9BAAC2]">
+                    LATEST RESULT
+                  </span>
+                  {recentResult?.round && (
+                    <span className="gx-mono text-[10px] tabular-nums text-[#6B7E9B]">
+                      Round {recentResult.round}
+                    </span>
+                  )}
+                </div>
+                {recentResult ? (
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0 text-xs font-semibold text-[#F2F5FA]">
+                      <p className="truncate">
+                        {recentResult.home_name || activeClubProfile.club_name}
+                      </p>
+                      <p className="truncate text-[#9BAAC2]">
+                        {recentResult.away_name || "Opponent"}
+                      </p>
+                    </div>
+                    <p className="gx-mono shrink-0 text-xl font-black tabular-nums text-[#D4AF37]">
+                      {recentResult.home_goals} - {recentResult.away_goals}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-xs text-[#6B7E9B]">Completed match reports appear here.</p>
+                )}
+                <Link
+                  to={recentResult ? `/app/match/${recentResult.id}` : "/app/competitions"}
+                  className="gx-btn gx-btn-secondary w-full py-1.5 text-center text-xs"
+                >
+                  Match Report & Highlights
+                </Link>
+              </div>
+            </div>
+          </section>
+
+          {/* Capital Injection */}
+          <ClubTreasuryMove clubId={activeClubProfile.club_id} onMoved={refresh} />
+
+          {/* Governance Inbox */}
+          <section className="rounded-[10px] border border-[#1E3250] bg-[#0F1C30] p-4">
+            <div className="flex items-center justify-between gap-2 border-b border-[#1E3250] pb-2.5">
+              <div className="flex items-center gap-2">
+                <ShieldAlert size={15} className="text-[#D4AF37]" />
+                <h3 className="gx-display text-base font-black uppercase tracking-wide text-[#F2F5FA]">
+                  Governance Inbox
+                </h3>
+              </div>
+              <Link
+                to="/app/inbox"
+                className="gx-mono text-[11px] font-bold uppercase tabular-nums text-[#D4AF37] hover:text-[#E8C766]"
+              >
+                Inbox ({pendingInbox.length}) →
+              </Link>
+            </div>
+            <div className="mt-3 space-y-2.5">
+              {pendingInbox.length === 0 ? (
+                <div className="rounded-[8px] border border-dashed border-[#2E4A73] bg-[#050B14] p-5 text-center text-xs text-[#9BAAC2]">
+                  <CheckCircle2 size={20} className="mx-auto mb-1.5 text-[#22C58B]" />
+                  <p className="font-semibold text-[#F2F5FA]">All Boardroom Actions Resolved</p>
+                  <p className="mt-0.5 text-[11px] text-[#6B7E9B]">
+                    Manager, transfers, and facility tasks up to date.
+                  </p>
+                </div>
+              ) : (
+                pendingInbox
+                  .slice(0, 3)
+                  .map((item: any) => <InboxItem key={item.id} item={item} onDone={() => {}} />)
+              )}
+            </div>
+          </section>
+
+          {/* Owner Priority Quick Actions & Referral */}
+          <section
+            className="rounded-[10px] border border-[#1E3250] bg-[#0F1C30] p-4 space-y-3"
+            data-testid="owner-start-strip"
+          >
+            <div>
+              <h3 className="gx-display text-base font-black uppercase text-[#F2F5FA]">
+                {squadReady ? "Owner Quick Actions" : "Club Readiness Checklist"}
+              </h3>
+              <p className="text-xs text-[#9BAAC2]">
+                Competitions are free to enter. Sign players, challenge rivals, or open the lounge.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Link
+                to="/app/transfer-hub"
+                data-testid="owner-start-sign"
+                className="block rounded-[8px] border border-[#1E3250] bg-[#050B14] px-3 py-2.5 transition-colors hover:border-[#22C58B]/60"
+              >
+                <p className="text-xs font-bold text-[#F2F5FA]">1. Sign players</p>
+                <p className="mt-0.5 text-[11px] text-[#9BAAC2]">
+                  {squadReady
+                    ? `${activePitchPlayers.length} registered on the squad sheet.`
+                    : "Recruit active players with your launch grant."}
+                </p>
+              </Link>
+              <Link
+                to="/app/competitions#find-clubs"
+                data-testid="owner-start-match"
+                className="block rounded-[8px] border border-[#1E3250] bg-[#050B14] px-3 py-2.5 transition-colors hover:border-[#D4AF37]/60"
+              >
+                <p className="text-xs font-bold text-[#F2F5FA]">2. Find a club and play</p>
+                <p className="mt-0.5 text-[11px] text-[#9BAAC2]">
+                  Send a fixture challenge or take an instant match.
+                </p>
+              </Link>
+              <Link
+                to="/app/community?tab=channels"
+                data-testid="owner-start-chat"
+                className="block rounded-[8px] border border-[#1E3250] bg-[#050B14] px-3 py-2.5 transition-colors hover:border-[#4E8DF5]/60"
+              >
+                <p className="text-xs font-bold text-[#F2F5FA]">3. General lounge</p>
+                <p className="mt-0.5 text-[11px] text-[#9BAAC2]">
+                  Coordinate fixtures with other club owners.
+                </p>
+              </Link>
+            </div>
+            <InviteStrip />
+          </section>
+        </aside>
+      </div>
 
       {/* Operational Workspace Launchers */}
-      <section className="space-y-4">
+      <section className="space-y-3">
         <SectionHeading
-          eyebrow="Department Directory"
           title="Club Operations Workspaces"
-          meta={`${executiveWorkspaces.length} Integrated Executive Suites`}
+          eyebrow={`${executiveWorkspaces.length} integrated departments`}
         />
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
           {executiveWorkspaces.map((op) => {
@@ -1641,16 +1523,16 @@ export function ControlCenter() {
               <Link
                 key={op.to}
                 to={op.to}
-                className="group flex items-center gap-3 rounded-lg border border-[#1d3345] bg-[#07111c] p-3 transition-colors hover:border-emerald-400/50 hover:bg-[#0b1625]"
+                className="group flex items-center gap-3 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] p-3 transition-colors hover:border-[#D4AF37]/50 hover:bg-[#162742]"
               >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#1a2c40] bg-[#050c15]">
-                  <Icon size={17} className={op.color} />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-[#1E3250] bg-[#050B14]">
+                  <Icon size={16} className={op.color} />
                 </div>
                 <div className="min-w-0">
-                  <p className="gx-display truncate text-xs font-bold uppercase text-white group-hover:text-emerald-300">
+                  <p className="gx-display truncate text-xs font-bold uppercase text-[#F2F5FA] group-hover:text-[#D4AF37]">
                     {op.label}
                   </p>
-                  <p className="truncate text-[10px] text-slate-400">{op.sub}</p>
+                  <p className="truncate text-[10px] text-[#9BAAC2]">{op.sub}</p>
                 </div>
               </Link>
             );

@@ -273,21 +273,18 @@ export default function ClubCampus() {
   return (
     <div className="space-y-6 pb-12" data-testid="club-campus-page">
       {/* Flagship Header Banner */}
-      <div className="relative rounded-3xl border border-emerald-500/30 bg-gradient-to-br from-slate-950 via-emerald-950/35 to-slate-900 p-6 overflow-hidden shadow-2xl">
+      <div className="relative overflow-hidden rounded-[10px] border border-[#2E4A73] bg-[#0F1C30] p-6">
         <div
-          className="absolute inset-0 opacity-20 bg-cover bg-center pointer-events-none"
+          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-15"
           style={{ backgroundImage: `url(${resolveImg("/img/prestige/10_club_campus_build_mode.png")})` }}
         />
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold mb-2">
-              <Compass className="w-3.5 h-3.5" /> GTEX INTERACTIVE 3D ARCHITECTURAL SUITE
-            </div>
-            <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight">
+            <h1 className="gx-display text-3xl font-black uppercase tracking-tight text-[#F2F5FA] md:text-4xl">
               {campus?.club_name || active?.club_name} · Club Campus Builder
             </h1>
-            <p className="text-sm text-slate-300 max-w-2xl mt-1">
-              Sims-inspired 3D campus masterplanning. Place, rotate, and upgrade modular stadium stands, heated training
+            <p className="mt-1 max-w-2xl text-sm text-[#9BAAC2]">
+              Interactive 3D campus masterplanning. Place, rotate, and upgrade modular stadium stands, heated training
               pitches, biomechanics labs, hydrotherapy pools, and academy boarding complexes against the real GTEX
               treasury.
             </p>
@@ -298,7 +295,7 @@ export default function ClubCampus() {
               <select
                 value={clubId}
                 onChange={(e) => select(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white"
+                className="gx-input w-auto text-sm"
               >
                 {clubs.map((c: any) => (
                   <option key={c.club_id} value={c.club_id}>
@@ -307,75 +304,78 @@ export default function ClubCampus() {
                 ))}
               </select>
             )}
-            <div className="px-4 py-2.5 rounded-2xl bg-slate-900/90 border border-emerald-500/30">
-              <div className="text-[11px] uppercase tracking-wider text-slate-400">Club Treasury</div>
-              <div className="text-lg font-black text-emerald-400">
-                {fmt(campus?.cash_balance_gtex)} <span className="text-xs font-semibold">GTEX</span>
+            <div className="grid grid-cols-2 divide-x divide-[#1E3250] overflow-hidden rounded-[10px] border border-[#1E3250] bg-[#050B14]">
+              <div className="px-4 py-2.5">
+                <div className="text-[11px] font-semibold text-[#6B7E9B]">Club Treasury</div>
+                <div className="gx-mono text-lg font-black tabular-nums text-[#22C58B]">
+                  {fmt(campus?.cash_balance_gtex)} <span className="text-xs font-semibold">GTX</span>
+                </div>
               </div>
-            </div>
-            <div className="px-4 py-2.5 rounded-2xl bg-slate-900/90 border border-amber-500/30">
-              <div className="text-[11px] uppercase tracking-wider text-slate-400">Prestige & World Day</div>
-              <div className="text-lg font-black text-amber-300">
-                {campus?.prestige == null ? "Not filed" : campus.prestige} <span className="text-xs font-normal text-slate-300">· Day {campus?.world_day ?? "—"}</span>
+              <div className="px-4 py-2.5">
+                <div className="text-[11px] font-semibold text-[#6B7E9B]">Prestige &amp; World Day</div>
+                <div className="gx-mono text-lg font-black tabular-nums text-[#D4AF37]">
+                  {campus?.prestige == null ? "Not filed" : campus.prestige}{" "}
+                  <span className="text-xs font-normal text-[#9BAAC2]">· Day {campus?.world_day ?? "—"}</span>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Live Gameplay Impact KPIs */}
-        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-5 gap-3 mt-5 pt-5 border-t border-white/10">
-          <div className="rounded-xl bg-slate-950/75 border border-white/10 p-3">
-            <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
-              <Building2 className="w-3.5 h-3.5 text-amber-400" /> Stadium Capacity
+        {/* Live Gameplay Impact KPIs — Compact Tabular Ledger Strip */}
+        <div className="relative z-10 mt-5 grid grid-cols-2 divide-y divide-[#1E3250] overflow-hidden rounded-[10px] border border-[#1E3250] bg-[#050B14] sm:grid-cols-5 sm:divide-x sm:divide-y-0">
+          <div className="p-3">
+            <div className="flex items-center gap-1.5 text-[11px] text-[#9BAAC2]">
+              <Building2 className="h-3.5 w-3.5 text-[#D4AF37]" /> Stadium Capacity
             </div>
-            <div className="text-base font-black text-white mt-0.5">
+            <div className="gx-mono mt-0.5 text-base font-black tabular-nums text-[#F2F5FA]">
               {fmt(metrics.stadium_capacity || 30000)} seats
             </div>
-            <div className="text-[10px] text-slate-400 mt-0.5">
+            <div className="mt-0.5 text-[10px] text-[#6B7E9B]">
               Home Adv +{metrics.home_advantage_bonus || 3} · Travel +{metrics.away_travel_readiness_pct || 10}%
             </div>
           </div>
-          <div className="rounded-xl bg-slate-950/75 border border-white/10 p-3">
-            <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
-              <TrendingUp className="w-3.5 h-3.5 text-emerald-400" /> Matchday Revenue
+          <div className="p-3">
+            <div className="flex items-center gap-1.5 text-[11px] text-[#9BAAC2]">
+              <TrendingUp className="h-3.5 w-3.5 text-[#22C58B]" /> Matchday Revenue
             </div>
-            <div className="text-base font-black text-emerald-300 mt-0.5">
+            <div className="gx-mono mt-0.5 text-base font-black tabular-nums text-[#22C58B]">
               +{metrics.matchday_revenue_bonus_pct || 15}%
             </div>
-            <div className="text-[10px] text-slate-400 mt-0.5">
+            <div className="mt-0.5 text-[10px] text-[#6B7E9B]">
               VIP +{fmt(metrics.vip_hospitality_flat_gtex || 0)} GTX · TV +{metrics.broadcast_revenue_bonus_pct || 4}%
             </div>
           </div>
-          <div className="rounded-xl bg-slate-950/75 border border-white/10 p-3">
-            <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-sky-400" /> Training Velocity
+          <div className="p-3">
+            <div className="flex items-center gap-1.5 text-[11px] text-[#9BAAC2]">
+              <Sparkles className="h-3.5 w-3.5 text-[#4E8DF5]" /> Training Velocity
             </div>
-            <div className="text-base font-black text-sky-300 mt-0.5">
+            <div className="gx-mono mt-0.5 text-base font-black tabular-nums text-[#4E8DF5]">
               +{metrics.training_efficiency_bonus_pct || 20}%
             </div>
-            <div className="text-[10px] text-slate-400 mt-0.5">
+            <div className="mt-0.5 text-[10px] text-[#6B7E9B]">
               Cohesion +{metrics.tactical_cohesion_pct || 8}% · Regen Dev +{metrics.regen_development_speed_pct || 14}%
             </div>
           </div>
-          <div className="rounded-xl bg-slate-950/75 border border-white/10 p-3">
-            <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
-              <HeartPulse className="w-3.5 h-3.5 text-cyan-400" /> Injury &amp; Recovery
+          <div className="p-3">
+            <div className="flex items-center gap-1.5 text-[11px] text-[#9BAAC2]">
+              <HeartPulse className="h-3.5 w-3.5 text-[#22C58B]" /> Injury &amp; Recovery
             </div>
-            <div className="text-base font-black text-cyan-300 mt-0.5">
+            <div className="gx-mono mt-0.5 text-base font-black tabular-nums text-[#F2F5FA]">
               -{metrics.injury_reduction_pct || 22}% Risk
             </div>
-            <div className="text-[10px] text-slate-400 mt-0.5">
+            <div className="mt-0.5 text-[10px] text-[#6B7E9B]">
               Rehab +{metrics.rehab_daily_bonus_days || 2}d/tick · Fit +{metrics.daily_fitness_recovery || 10}/d
             </div>
           </div>
-          <div className="rounded-xl bg-slate-950/75 border border-white/10 p-3">
-            <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
-              <GraduationCap className="w-3.5 h-3.5 text-purple-400" /> Academy Ceiling
+          <div className="p-3">
+            <div className="flex items-center gap-1.5 text-[11px] text-[#9BAAC2]">
+              <GraduationCap className="h-3.5 w-3.5 text-[#D4AF37]" /> Academy Ceiling
             </div>
-            <div className="text-base font-black text-purple-300 mt-0.5">
+            <div className="gx-mono mt-0.5 text-base font-black tabular-nums text-[#E8C766]">
               +{metrics.academy_ceiling_bonus || 6} OVR
             </div>
-            <div className="text-[10px] text-slate-400 mt-0.5">
+            <div className="mt-0.5 text-[10px] text-[#6B7E9B]">
               Intake Quality +{metrics.regen_intake_quality_pct || 18}% · +{metrics.academy_intake_bonus_count || 0} slots
             </div>
           </div>
@@ -384,7 +384,7 @@ export default function ClubCampus() {
 
       {/* Mode Switcher Tabs + Quick Links */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5 rounded-[10px] border border-[#1E3250] bg-[#050B14] p-1.5">
           {[
             { id: "3d_builder", label: "3D Campus Build Mode", icon: Compass },
             { id: "stadium", label: "Stadium Expansion Architect", icon: Building2 },
@@ -401,13 +401,9 @@ export default function ClubCampus() {
                 key={t.id}
                 type="button"
                 onClick={() => setViewTab(t.id as any)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition ${
-                  viewTab === t.id
-                    ? "bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20"
-                    : "bg-slate-900 text-slate-300 border border-white/10 hover:bg-slate-800"
-                }`}
+                className={`gx-btn ${viewTab === t.id ? "gx-btn-primary" : "gx-btn-ghost"}`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="h-4 w-4" />
                 {t.label}
               </button>
             );
@@ -415,23 +411,14 @@ export default function ClubCampus() {
         </div>
 
         <div className="flex items-center gap-2 text-xs">
-          <Link
-            to="/app/showroom"
-            className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 flex items-center gap-1"
-          >
-            Owner&apos;s Office <ArrowUpRight className="w-3.5 h-3.5" />
+          <Link to="/app/showroom" className="gx-btn gx-btn-secondary px-3 py-2 text-xs">
+            Owner&apos;s Office <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
-          <Link
-            to="/app/inbox"
-            className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 flex items-center gap-1"
-          >
-            Club Comms <ArrowUpRight className="w-3.5 h-3.5" />
+          <Link to="/app/inbox" className="gx-btn gx-btn-secondary px-3 py-2 text-xs">
+            Club Comms <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
-          <Link
-            to="/app/newsroom"
-            className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 flex items-center gap-1"
-          >
-            GTEX Newsroom <ArrowUpRight className="w-3.5 h-3.5" />
+          <Link to="/app/newsroom" className="gx-btn gx-btn-secondary px-3 py-2 text-xs">
+            GTEX Newsroom <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </div>
@@ -442,86 +429,44 @@ export default function ClubCampus() {
           {/* 6-Category Owner Facility Status Overview Strip */}
           <div
             data-testid="campus-owner-status-summary"
-            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"
+            className="grid grid-cols-2 divide-y divide-[#1E3250] overflow-hidden rounded-[10px] border border-[#1E3250] bg-[#0F1C30] sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0"
           >
-            <div className="rounded-xl bg-slate-900/95 border border-white/10 p-3 flex items-center justify-between">
-              <div>
-                <div className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">
-                  Existing on Grid
-                </div>
-                <div className="text-lg font-black text-white">{existingCount}</div>
-                <div className="text-[9px] text-slate-400">Active + Operational</div>
-              </div>
-              <span className="px-2 py-0.5 rounded bg-white/10 text-[10px] font-bold text-slate-200">
-                Total Placed
-              </span>
+            <div className="p-3">
+              <div className="text-[10px] font-semibold text-[#9BAAC2]">Existing on Grid</div>
+              <div className="gx-mono text-lg font-black tabular-nums text-[#F2F5FA]">{existingCount}</div>
+              <div className="text-[10px] text-[#6B7E9B]">Active + Operational</div>
             </div>
 
-            <div className="rounded-xl bg-slate-900/95 border border-emerald-500/30 p-3 flex items-center justify-between">
-              <div>
-                <div className="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">
-                  Available to Construct
-                </div>
-                <div className="text-lg font-black text-emerald-400">
-                  {availableToConstructCount} / {moduleCatalog.length}
-                </div>
-                <div className="text-[9px] text-emerald-300/75">Catalog Unlocked</div>
+            <div className="p-3">
+              <div className="text-[10px] font-semibold text-[#22C58B]">Available to Construct</div>
+              <div className="gx-mono text-lg font-black tabular-nums text-[#22C58B]">
+                {availableToConstructCount} / {moduleCatalog.length}
               </div>
-              <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-[10px] font-bold text-emerald-300">
-                Blueprints
-              </span>
+              <div className="text-[10px] text-[#6B7E9B]">Catalog Unlocked</div>
             </div>
 
-            <div className="rounded-xl bg-slate-900/95 border border-amber-500/30 p-3 flex items-center justify-between">
-              <div>
-                <div className="text-[10px] uppercase tracking-wider text-amber-300 font-bold">
-                  Under Construction
-                </div>
-                <div className="text-lg font-black text-amber-400">{underConstructionCount}</div>
-                <div className="text-[9px] text-amber-300/75">Active Works (Stg 1–5)</div>
-              </div>
-              <span className="px-2 py-0.5 rounded bg-amber-500/15 text-[10px] font-bold text-amber-300">
-                Active Sites
-              </span>
+            <div className="p-3">
+              <div className="text-[10px] font-semibold text-[#D4AF37]">Under Construction</div>
+              <div className="gx-mono text-lg font-black tabular-nums text-[#D4AF37]">{underConstructionCount}</div>
+              <div className="text-[10px] text-[#6B7E9B]">Active Works (Stg 1–5)</div>
             </div>
 
-            <div className="rounded-xl bg-slate-900/95 border border-purple-500/30 p-3 flex items-center justify-between">
-              <div>
-                <div className="text-[10px] uppercase tracking-wider text-purple-300 font-bold">
-                  Ready for Completion
-                </div>
-                <div className="text-lg font-black text-purple-300">{readyForCompletionCount}</div>
-                <div className="text-[9px] text-purple-300/75">In Stage 5 Fit-Out</div>
-              </div>
-              <span className="px-2 py-0.5 rounded bg-purple-500/15 text-[10px] font-bold text-purple-300">
-                Final Stage
-              </span>
+            <div className="p-3">
+              <div className="text-[10px] font-semibold text-[#E8C766]">Ready for Completion</div>
+              <div className="gx-mono text-lg font-black tabular-nums text-[#E8C766]">{readyForCompletionCount}</div>
+              <div className="text-[10px] text-[#6B7E9B]">In Stage 5 Fit-Out</div>
             </div>
 
-            <div className="rounded-xl bg-slate-900/95 border border-teal-500/30 p-3 flex items-center justify-between">
-              <div>
-                <div className="text-[10px] uppercase tracking-wider text-teal-300 font-bold">
-                  Already Completed
-                </div>
-                <div className="text-lg font-black text-teal-300">{completedCount}</div>
-                <div className="text-[9px] text-teal-300/75">Stage 6 Operational</div>
-              </div>
-              <span className="px-2 py-0.5 rounded bg-teal-500/15 text-[10px] font-bold text-teal-300">
-                Operational
-              </span>
+            <div className="p-3">
+              <div className="text-[10px] font-semibold text-[#22C58B]">Already Completed</div>
+              <div className="gx-mono text-lg font-black tabular-nums text-[#22C58B]">{completedCount}</div>
+              <div className="text-[10px] text-[#6B7E9B]">Stage 6 Operational</div>
             </div>
 
-            <div className="rounded-xl bg-slate-900/95 border border-sky-500/30 p-3 flex items-center justify-between">
-              <div>
-                <div className="text-[10px] uppercase tracking-wider text-sky-300 font-bold">
-                  Eligible for Upgrade
-                </div>
-                <div className="text-lg font-black text-sky-300">{eligibleForUpgradeCount}</div>
-                <div className="text-[9px] text-sky-300/75">Operational Tier L1–L4</div>
-              </div>
-              <span className="px-2 py-0.5 rounded bg-sky-500/15 text-[10px] font-bold text-sky-300">
-                Upgradeable
-              </span>
+            <div className="p-3">
+              <div className="text-[10px] font-semibold text-[#4E8DF5]">Eligible for Upgrade</div>
+              <div className="gx-mono text-lg font-black tabular-nums text-[#4E8DF5]">{eligibleForUpgradeCount}</div>
+              <div className="text-[10px] text-[#6B7E9B]">Operational Tier L1–L4</div>
             </div>
           </div>
 

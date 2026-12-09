@@ -84,9 +84,9 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('Club funds'));
-      await _pumpUntilText(tester, 'GTC capital rail');
+      await _pumpUntilText(tester, 'GTX capital rail');
       expect(find.text('Wallet & Capital'), findsWidgets);
-      expect(find.text('Top up GTC'), findsOneWidget);
+      expect(find.text('Top up GTX'), findsOneWidget);
 
       expect(find.byTooltip('Creator community'), findsNothing);
 
@@ -134,8 +134,8 @@ void main() {
 
       await tester.ensureVisible(walletNavChip);
       await tester.tap(walletNavChip);
-      await _pumpUntilText(tester, 'GTC capital rail');
-      expect(find.text('Top up GTC'), findsOneWidget);
+      await _pumpUntilText(tester, 'GTX capital rail');
+      expect(find.text('Top up GTX'), findsOneWidget);
       await tester.pumpAndSettle();
     },
   );
@@ -178,8 +178,8 @@ void main() {
       await _pumpUntilText(tester, 'Wallet command desk');
       expect(find.text('Club Wallet'), findsOneWidget);
       expect(find.text('Wallet command desk'), findsOneWidget);
-      expect(find.text('GTC'), findsWidgets);
-      expect(find.text('FNC'), findsWidgets);
+      expect(find.text('GTX'), findsWidgets);
+      expect(find.text('FAN'), findsWidgets);
       await tester.pageBack();
       await tester.pumpAndSettle();
       await _pumpUntilText(tester, 'Money moves');

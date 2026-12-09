@@ -15,6 +15,8 @@ class GtexMatchVisualTokens {
   static const Color textSecondary = GtexNavyColors.textSecondary;
   static const Color textTertiary = GtexNavyColors.textTertiary;
   static const Color live = GtexNavyColors.success;
+  static const Color liveSignal = GtexNavyColors.live;
+  static const Color gold = GtexNavyColors.gold500;
   static const Color amber = GtexNavyColors.warning;
   static const Color red = GtexNavyColors.danger;
   static const Color blue = GtexNavyColors.info;
@@ -50,6 +52,7 @@ class GtexMatchVisualTokens {
     color: textPrimary,
     fontFamily: 'JetBrains Mono',
     fontWeight: FontWeight.w800,
+    fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
   );
 }
 

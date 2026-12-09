@@ -80,7 +80,7 @@ class GtexPlatformMapSection extends StatelessWidget {
             style: TextStyle(
               color: kTextPrimary,
               fontSize: isNarrow ? 36 : 56,
-              height: 0.95,
+              height: 1.16,
               letterSpacing: -1.2,
               fontWeight: FontWeight.w900,
               fontFamily: kFontCondensed,

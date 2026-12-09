@@ -839,7 +839,7 @@ class _PitchPlayerMarker extends StatelessWidget {
             child: Text(
               '${player.shirtNumber}',
               style: const TextStyle(
-                color: Color(0xFF0A0C0F),
+                color: GtexMatchVisualTokens.surfaceBase,
                 fontWeight: FontWeight.w900,
                 fontSize: 9.5,
                 fontFamily: 'JetBrains Mono',

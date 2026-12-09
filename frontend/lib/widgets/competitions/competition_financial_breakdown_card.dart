@@ -18,7 +18,7 @@ class CompetitionFinancialBreakdownCard extends StatelessWidget {
     this.matchType,
     this.grossPot,
     this.netPayoutPot,
-    this.prizeMode = 'entry_funded',
+    this.prizeMode = 'gtex_funded',
     this.isRanked = true,
     this.remainingSlots,
     this.projected = false,
@@ -45,7 +45,7 @@ class CompetitionFinancialBreakdownCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double grossPool = grossPot ?? entryFee * participantCount;
+    final tokens = GteShellTheme.tokensOf(context);
     final double resolvedPrizePool = netPayoutPot ?? prizePool;
     return GteSurfacePanel(
       child: Column(
@@ -55,38 +55,28 @@ class CompetitionFinancialBreakdownCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             projected
-                ? 'Projected fees at full capacity with transparent payout and secure escrow wording.'
-                : 'Live pot, platform fee, escrow, and ranking summary for this competition.',
+                ? 'FREE ENTRY · GTEX PRIZE POOL. Every competition is free to enter with prizes funded by GTEX.'
+                : 'FREE ENTRY · GTEX PRIZE POOL. Zero buy-in, zero entry fees, and transparent GTEX-funded prizes.',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 18),
-          _MoneyRow(
-            label: 'Entry fee',
-            value: '${_formatAmount(entryFee, currency)} per player',
+          const _MoneyRow(
+            label: 'Entry',
+            value: 'FREE ENTRY',
           ),
-          _MoneyRow(
-            label: projected ? 'Projected gross pool' : 'Gross pool',
-            value: _formatAmount(grossPool, currency),
+          const _MoneyRow(
+            label: 'Prize funding',
+            value: 'GTEX Prize Pool',
           ),
-          _MoneyRow(
-            label:
-                'Platform service fee (${(platformFeePct * 100).toStringAsFixed(0)}%)',
-            value: _formatAmount(platformFeeAmount, currency),
-          ),
-          if (hostFeePct > 0 || hostFeeAmount > 0)
-            _MoneyRow(
-              label: 'Host fee (${(hostFeePct * 100).toStringAsFixed(0)}%)',
-              value: _formatAmount(hostFeeAmount, currency),
-            ),
           if (remainingSlots != null)
             _MoneyRow(label: 'Remaining slots', value: '$remainingSlots'),
           const Divider(height: 28),
           _MoneyRow(
-            label:
-                prizeMode == 'host_funded_fixed'
-                    ? 'Advertised net prizes'
-                    : 'Prize pool',
-            value: _formatAmount(resolvedPrizePool, currency),
+            label: 'GTEX Prize Pool',
+            value:
+                resolvedPrizePool > 0
+                    ? _formatAmount(resolvedPrizePool, currency)
+                    : 'GTEX Funded',
             emphasize: true,
           ),
           _MoneyRow(
@@ -97,11 +87,11 @@ class CompetitionFinancialBreakdownCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              const Icon(Icons.shield_outlined, color: GteShellTheme.accent),
+              Icon(Icons.shield_outlined, color: tokens.positive),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Entry fees are held in secure escrow until the published rules settle the transparent payout.',
+                  'Every GTEX competition is free to enter. Prize coin is funded by GTEX and never taken from entrants.',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ),
@@ -112,7 +102,7 @@ class CompetitionFinancialBreakdownCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                const Icon(Icons.lock_outline, color: GteShellTheme.accentWarm),
+                Icon(Icons.verified_outlined, color: tokens.accent),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -142,6 +132,7 @@ class _MoneyRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = GteShellTheme.tokensOf(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
@@ -160,7 +151,7 @@ class _MoneyRow extends StatelessWidget {
             style:
                 emphasize
                     ? Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: GteShellTheme.accent,
+                      color: tokens.positive,
                     )
                     : Theme.of(context).textTheme.titleMedium,
           ),
@@ -171,10 +162,11 @@ class _MoneyRow extends StatelessWidget {
 }
 
 String _formatAmount(double value, String currency) {
-  if (currency.toLowerCase() == 'credit') {
+  final String normalized = currency.trim().toLowerCase();
+  if (normalized == 'credit' || normalized == 'fan' || normalized == 'fnc') {
     return gteFormatFanCoins(value);
   }
-  if (currency.toLowerCase() == 'coin') {
+  if (normalized == 'coin' || normalized == 'gtx' || normalized == 'gtc') {
     return gteFormatCredits(value);
   }
   final bool whole = value == value.roundToDouble();

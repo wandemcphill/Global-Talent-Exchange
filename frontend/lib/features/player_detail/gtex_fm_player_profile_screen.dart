@@ -13,19 +13,19 @@ import '../../widgets/gte_order_ticket_sheet.dart';
 import 'widgets/matchday_form_card.dart';
 import 'widgets/ownership_consequence_card.dart';
 
-// The profile draws from the shared GTEX tokens so it sits in the same
-// visual language as the market surfaces that link into it.
-const Color _bg = GtexColors.surfaceBase;
-const Color _panel = GtexColors.surfaceRaised;
-const Color _border = GtexColors.surfaceBorder;
-const Color _text = GtexColors.textPrimary;
-const Color _textSecondary = GtexColors.textSecondary;
-const Color _textMuted = GtexColors.textTertiary;
-const Color _green = GtexColors.accentPrimary;
-const Color _amber = GtexColors.accentAmber;
-const Color _orange = GtexColors.accentWarn;
-const Color _red = GtexColors.accentRed;
-const Color _blue = GtexColors.accentBlue;
+// The profile draws from the canonical GTEX Dark Navy & Gold tokens so it
+// sits in the same visual language as the market surfaces that link into it.
+const Color _bg = GtexNavyColors.bgBase;
+const Color _panel = GtexNavyColors.bgRaised;
+const Color _border = GtexNavyColors.lineSubtle;
+const Color _text = GtexNavyColors.textPrimary;
+const Color _textSecondary = GtexNavyColors.textSecondary;
+const Color _textMuted = GtexNavyColors.textTertiary;
+const Color _green = GtexNavyColors.success;
+const Color _amber = GtexNavyColors.gold500;
+const Color _orange = GtexNavyColors.warning;
+const Color _red = GtexNavyColors.danger;
+const Color _blue = GtexNavyColors.info;
 
 const String _condensed = 'BarlowCondensed';
 
@@ -1168,6 +1168,7 @@ class _StatBar extends StatelessWidget {
                 color: _color,
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
+                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
               ),
             ),
           ),
@@ -1178,7 +1179,7 @@ class _StatBar extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: _isKnown ? (value / 99).clamp(0.0, 1.0) : 0,
                 minHeight: 6,
-                backgroundColor: const Color(0xFF1E252E),
+                backgroundColor: GtexNavyColors.bgOverlay,
                 valueColor: AlwaysStoppedAnimation<Color>(_color),
               ),
             ),
@@ -1415,7 +1416,7 @@ class _TransferCard extends StatelessWidget {
     if (amount == null || amount <= 0) {
       return null;
     }
-    return '${amount.toStringAsFixed(0)} GTC / wk';
+    return '${amount.toStringAsFixed(0)} GTX / wk';
   }
 
   String? _buyClause(GteMarketPlayerListItem? item) {
@@ -1423,7 +1424,7 @@ class _TransferCard extends StatelessWidget {
     if (amount == null || amount <= 0) {
       return null;
     }
-    return '${amount.toStringAsFixed(0)} GTC';
+    return '${amount.toStringAsFixed(0)} GTX';
   }
 
   String? _terms(Map<String, Object?>? terms) {
@@ -1547,7 +1548,7 @@ class _MarketCard extends StatelessWidget {
     final double? credits =
         mp.quotedMarketPriceCredits ?? mp.snapshotMarketPriceCredits;
     if (credits != null && credits > 0) {
-      return '${_compact(credits)} GTC';
+      return '${_compact(credits)} GTX';
     }
     return _unpricedLabel;
   }

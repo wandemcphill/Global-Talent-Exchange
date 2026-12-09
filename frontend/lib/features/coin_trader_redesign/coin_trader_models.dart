@@ -427,7 +427,7 @@ class GtexCoinTraderRate {
     );
   }
 
-  String get coinCode => coinUnit == 'CREDIT' ? 'FNC' : 'GTC';
+  String get coinCode => coinUnit == 'CREDIT' ? 'FAN' : 'GTX';
 
   String get coinName => coinUnit == 'CREDIT' ? 'Fan Coin' : 'GTEX Coin';
 
@@ -571,7 +571,7 @@ class GtexCoinTradeOrder {
 
   String get directionLabel => isUserSells ? 'User sells' : 'User buys';
 
-  String get coinCode => coinUnit == 'CREDIT' ? 'FNC' : 'GTC';
+  String get coinCode => coinUnit == 'CREDIT' ? 'FAN' : 'GTX';
 
   String get coinName => coinUnit == 'CREDIT' ? 'Fan Coin' : 'GTEX Coin';
 

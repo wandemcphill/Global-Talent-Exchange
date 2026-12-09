@@ -38,12 +38,12 @@ export const TrustAndIntegritySection: React.FC = () => {
   ];
 
   return (
-    <section id="trust" className="border-b border-[#22385A] bg-[#081120] py-20 sm:py-28">
+    <section id="trust" className="border-b border-[#1E3250] bg-[#08111E] py-20 sm:py-28">
       <div className="mx-auto max-w-[1440px] px-6 sm:px-12">
         {/* Section Masthead */}
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="h-2 w-2 rounded-full bg-[#36E38A] shadow-[0_0_8px_#36E38A]"></span>
+            <span className="h-2 w-2 rounded-full bg-[#22C58B]"></span>
             <p className="font-['Barlow_Condensed'] text-xs font-bold uppercase tracking-[0.2em] text-[#36E38A]">
               Integrity, Compliance & Security
             </p>
@@ -63,7 +63,7 @@ export const TrustAndIntegritySection: React.FC = () => {
             return (
               <div
                 key={c.title}
-                className="flex flex-col justify-between rounded-2xl border border-[#22385A] bg-[#13233A] p-6 sm:p-8 transition-colors hover:border-[#2F4C75]"
+                className="flex flex-col justify-between rounded-2xl border border-[#1E3250] bg-[#0F1C30] p-6 sm:p-8 transition-colors hover:border-[#2F4C75]"
               >
                 <div>
                   <div className="flex items-center gap-2">

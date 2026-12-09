@@ -36,5 +36,22 @@
 - **Browser Sweep:** All 13 redesigned 2D routes (`/app`, `/app/my-clubs`, `/app/market`, `/app/transfers`, `/app/finance`, `/app/coin-traders`, `/app/squad`, `/app/lineup`, `/app/staff`, `/app/academy`, `/app/competitions`, `/app/community`, `/club/harbour-athletic`) verified across `1440px`, `1366px`, `768px`, `390px`, and `360px`.
 - **Defect Found & Fixed:** Initial `360px` sweep caught a `21–28px` horizontal overflow caused by the topbar wallet pill and `"Sign out"` button label in `AppShell.tsx`. Made the label and pill padding responsive (`hidden sm:inline`), rebuilt, and re-verified **0 horizontal overflows across all 13 routes at `360px`**.
 
-## 5. `PlayerCard.tsx` & `ApexWidgets.tsx` (Pseudo-3D Elimination)
-- **Status:** Implemented & Unit-Tested (8/8 Jest tests passing); all `preserve-3d` / `translateZ` / `rotateX` / `rotateY` transforms removed and replaced with 2D editorial elevation + pointer sheen. `ICON · 1 OF 1` legend badge preserved. Pending live `/app/market` screenshot verification.
+## 6. `PlayerCard.tsx` & `ApexWidgets.tsx` (Pseudo-3D Elimination)
+- **Status:** Implemented & Unit-Tested (8/8 Jest tests passing); all `preserve-3d` / `translateZ` / `rotateX` / `rotateY` transforms removed and replaced with 2D editorial elevation + pointer sheen. `ICON · 1 OF 1` legend badge preserved.
+
+## 7. Stage 5 Live Browser Visual QA — Round 1 → Remediation → Round 2 (2026-12-09)
+- **Test Harness & Viewports:** Compiled production builds served locally for **React Web** (`http://127.0.0.1:3000`) and **Flutter Web** (`http://127.0.0.1:8081`), inspected live across **Desktop (`1440×900`)** and **Mobile (`375×812`)**.
+- **Round 1 Findings (Remediated):**
+  - **React Web (4 defects fixed):**
+    1. Broken `/assets/stadium_bg.png` background image on `/login` (`AuthPage.tsx`) — replaced with canonical Dark Navy & Gold gradient/atmospheric backdrop.
+    2. UTF-8 mojibake (`â€”` / `â€¢`) in landing & UI copy — normalized to clean Unicode punctuation (`—` / `·`).
+    3. Residual `GTC` / `FNC` ticker copy on public landing sections — migrated cleanly to canonical `GTX` / `FAN` tokens.
+    4. Empty ad container rendering blank space in `InventoryAdvert.tsx` — collapsed cleanly when no creative is active.
+  - **Flutter Web (2 polish items fixed):**
+    1. Tight mobile headline leading on the landing hero (`gtex_22_home_screen.dart`) — relaxed line-height for clean multi-line legibility at `375×812`.
+    2. Duplicate top-left `GTEX` navbar lockup (`gtex_home_nav.dart`) — deduplicated to a single crisp brand lockup.
+- **Round 2 Re-Verification (Both Stacks Rebuilt):**
+  - **React Web (`1440×900` & `375×812`):** **PASS** — zero broken assets, zero mojibake, zero `GTC`/`FNC` leaks, zero blank ad boxes, and **zero horizontal overflow** across all tested routes/viewports.
+  - **Flutter Web (`1440×900` & `375×812`):** **PASS** — clean single `GTEX` navbar lockup, balanced mobile hero typography, and **zero horizontal overflow** across all tested routes/viewports.
+  - **Impeccable Static Audit (`impeccable detect --json`):** **`0` findings** across `src/pages`, `src/components/gtex`, `src/components/landing`, `AuthPage.tsx`, and `InventoryAdvert.tsx`.
+  - **Auth Scope Note:** Local SQLite `/api/v2/auth/login` timed out during live browser QA; authenticated `/app` surfaces were verified by the full React Jest suite (**111/111 suites, 637/637 tests PASSED**) and Flutter widget/integration suites (**54 + 156 + 329 + 140 + 20 tests passing**).

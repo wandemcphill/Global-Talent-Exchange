@@ -14,60 +14,54 @@ export default function CoinTraders() {
   return (
     <div className="min-w-0 overflow-x-hidden space-y-5 p-4 sm:p-6 lg:p-8" data-testid="coin-traders-screen">
       {isTrader && <ProductIntroVideo audience="trader" />}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#162638] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E3250] pb-3">
         <Link
           to="/app"
-          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400 transition-colors hover:text-white"
+          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#9BAAC2] transition-colors hover:text-[#F2F5FA]"
         >
           <ArrowLeft size={14} /> Back to GTEX
         </Link>
-        <span className="gx-mono text-[11px] uppercase tracking-widest text-emerald-400">
+        <span className="gx-mono text-[11px] font-semibold tracking-wide text-[#22C58B]">
           P2P Exchange · Escrow Settlement
         </span>
       </div>
-      <section className="min-w-0 border border-[#1d3345] bg-[#07111c] p-5 sm:p-7">
+      <section className="min-w-0 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-          <span className="flex size-11 shrink-0 items-center justify-center border border-[#d4a24c]/35 bg-[#050c15] text-[#d4a24c]">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-[#D4AF37]/35 bg-[#050B14] text-[#D4AF37]">
             <CandlestickChart size={22} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="gx-eyebrow mb-1.5 text-[#d4a24c]">
-              User wallet · optional trader capability
-            </p>
-            <h1 className="gx-display text-2xl font-black uppercase tracking-tight text-white sm:text-3xl">
-              Trade GTEX Coin. Apply to operate a desk.
+            <h1 className="gx-h2 text-[#F2F5FA]">
+              Trade GTEX Coin. Apply to Operate a Desk.
             </h1>
-            <p className="mt-2.5 max-w-3xl text-sm leading-6 text-slate-300">
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-[#9BAAC2]">
               Coin traders are the better-value way to buy and sell{" "}
-              <span className="font-semibold text-emerald-400">GTEX Coin</span>. Buying and selling
-              through a verified trader guarantees more value for money than paying the platform
-              treasury rate. Members use this desk for their own orders. Running a desk is a
-              separate approved application.
+              <span className="font-semibold text-[#22C58B]">GTEX Coin (GTX)</span> and{" "}
+              <span className="font-semibold text-[#E8C766]">Fan Coin (FAN)</span>. Buying and
+              selling through a verified trader guarantees more value for money than paying the
+              platform treasury rate. Members use this desk for their own orders; running a desk is
+              a separate approved application.
             </p>
           </div>
         </div>
-        <div className="mt-5 grid grid-cols-1 gap-3 border-t border-[#162638] pt-4 text-xs sm:grid-cols-3">
-          <div className="min-w-0">
-            <span className="block text-[10px] uppercase tracking-wider text-slate-500">
-              Primary Rail
-            </span>
-            <span className="gx-mono tabular-nums font-semibold text-emerald-400">
-              GTEX Coin (GTX) · Verified P2P
+        <div className="mt-5 grid grid-cols-1 divide-y divide-[#1E3250] rounded-[10px] border border-[#1E3250] bg-[#050B14] text-xs sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="min-w-0 px-4 py-3">
+            <span className="block text-[11px] font-medium text-[#6B7E9B]">Primary Rail</span>
+            <span className="gx-mono mt-0.5 block tabular-nums font-semibold text-[#22C58B]">
+              GTX · Verified P2P Liquidity
             </span>
           </div>
-          <div className="min-w-0">
-            <span className="block text-[10px] uppercase tracking-wider text-slate-500">
+          <div className="min-w-0 px-4 py-3">
+            <span className="block text-[11px] font-medium text-[#6B7E9B]">
               Settlement Protection
             </span>
-            <span className="font-medium text-slate-200">
+            <span className="mt-0.5 block font-medium text-[#F2F5FA]">
               Escrow-locked orders · Live trader quotes
             </span>
           </div>
-          <div className="min-w-0">
-            <span className="block text-[10px] uppercase tracking-wider text-slate-500">
-              Desk Capability
-            </span>
-            <span className="font-medium text-amber-300">
+          <div className="min-w-0 px-4 py-3">
+            <span className="block text-[11px] font-medium text-[#6B7E9B]">Desk Capability</span>
+            <span className="mt-0.5 block font-medium text-[#E8C766]">
               Separate approved merchant application
             </span>
           </div>

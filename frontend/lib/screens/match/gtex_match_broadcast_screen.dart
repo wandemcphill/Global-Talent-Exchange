@@ -11,6 +11,7 @@ import 'package:gte_frontend/models/platform/gtex_platform_experience.dart';
 import 'package:gte_frontend/services/match_3d_monetization_service.dart';
 import 'package:gte_frontend/services/match_viewer_mapper.dart';
 import 'package:gte_frontend/data/match_gift_api.dart';
+import 'package:gte_frontend/ui_gtex/theme/gtex_colors.dart';
 import 'package:gte_frontend/widgets/match/broadcast/gtex_gift_delivery_dialog.dart';
 import 'package:gte_frontend/widgets/match/broadcast/gtex_gifting_sheet.dart';
 import 'package:gte_frontend/widgets/match/broadcast/gtex_broadcast_hud_layer.dart';
@@ -365,7 +366,7 @@ class _GtexMatchBroadcastScreenState extends State<GtexMatchBroadcastScreen>
             snapshot.connectionState == ConnectionState.waiting;
         if (loading) {
           return const Scaffold(
-            backgroundColor: Color(0xFF08111B),
+            backgroundColor: GtexNavyColors.bgBase,
             body: Center(child: CircularProgressIndicator()),
           );
         }
@@ -461,7 +462,7 @@ class _GtexMatchBroadcastScreenState extends State<GtexMatchBroadcastScreen>
           behavior: HitTestBehavior.opaque,
           onTap: controller.showControls,
           child: Scaffold(
-            backgroundColor: const Color(0xFF07111A),
+            backgroundColor: GtexNavyColors.bgBase,
             appBar:
                 widget.platformMode == GtexPlatformMode.tv
                     ? null
@@ -490,7 +491,7 @@ class _GtexMatchBroadcastScreenState extends State<GtexMatchBroadcastScreen>
     String? message,
   }) {
     return Scaffold(
-      backgroundColor: const Color(0xFF08111B),
+      backgroundColor: GtexNavyColors.bgBase,
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),

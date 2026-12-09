@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Award, Compass, Dna, Filter, Flame, Globe2, Search, ShieldAlert, Sparkles, Trophy, Users } from "lucide-react";
+import { ArrowRight, Award, Compass, Dna, Flame, Search, Trophy } from "lucide-react";
 import { api } from "@/lib/api";
 import { useActiveClub } from "@/lib/owner";
 import { journeyLinks, readJourneyParams } from "@/lib/playerJourney";
@@ -72,7 +72,6 @@ export function RegenWorld() {
     navigate({ search: nextSearch ? `?${nextSearch}` : "" }, { replace: true });
   };
 
-  // Canonical Query 1: Scouting Feed
   const { data: scoutingData, isLoading: loadingScouting } = useQuery({
     queryKey: ["regen-scouting-feed"],
     queryFn: async () => {
@@ -85,7 +84,6 @@ export function RegenWorld() {
     },
   });
 
-  // Canonical Query 2: Rising Stars
   const { data: risingData, isLoading: loadingRising } = useQuery({
     queryKey: ["regen-rising-stars"],
     queryFn: async () => {
@@ -98,7 +96,6 @@ export function RegenWorld() {
     },
   });
 
-  // Canonical Query 3: Bloodlines
   const { data: bloodlinesData, isLoading: loadingBloodlines } = useQuery({
     queryKey: ["regen-bloodlines"],
     queryFn: async () => {
@@ -112,7 +109,6 @@ export function RegenWorld() {
     enabled: tab === "bloodlines",
   });
 
-  // Canonical Query 4: Rankings
   const { data: rankingsData, isLoading: loadingRankings } = useQuery({
     queryKey: ["regen-rankings"],
     queryFn: async () => {
@@ -126,7 +122,6 @@ export function RegenWorld() {
     enabled: tab === "rankings",
   });
 
-  // Canonical Query 5: Hall of Fame
   const { data: hallData, isLoading: loadingHall } = useQuery({
     queryKey: ["regen-hall-of-fame"],
     queryFn: async () => {
@@ -140,7 +135,6 @@ export function RegenWorld() {
     enabled: tab === "hall",
   });
 
-  // Canonical Query 6: Generation Tracking Stats
   const { data: trackingData } = useQuery({
     queryKey: ["regen-tracking-stats"],
     queryFn: async () => {
@@ -167,7 +161,6 @@ export function RegenWorld() {
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [scoutingData, risingData]);
 
-  // Current active prospect list (strictly deduplicated by player ID and normalized identity)
   const activeItems = useMemo(() => {
     let list: any[] = [];
     if (tab === "feed") list = scoutingData || [];
@@ -240,54 +233,51 @@ export function RegenWorld() {
   };
 
   return (
-    <div className="space-y-8 p-4 sm:p-8" data-testid="regen-world-screen">
-      {/* World Introduction Hero Banner */}
-      <section className="relative overflow-hidden rounded-2xl border border-gtex-graphite bg-gradient-to-br from-gtex-slate via-[#07191B] to-gtex-midnight p-6 sm:p-10 shadow-2xl ring-1 ring-white/5">
-        <div className="pointer-events-none absolute right-0 top-0 h-full w-1/2 bg-[radial-gradient(ellipse_at_70%_20%,rgba(16,185,129,0.2),transparent_75%)]" />
-        <div className="relative z-10 max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-950/80 px-3 py-1 text-[11px] font-black uppercase tracking-widest text-emerald-300 backdrop-blur-sm">
-            <Sparkles size={12} /> GLOBAL REGEN UNIVERSE
-          </div>
-          <h1 className="gx-display mt-3 text-4xl sm:text-6xl font-black uppercase tracking-tight text-white leading-none">
+    <div className="space-y-6 p-4 sm:p-8" data-testid="regen-world-screen">
+      {/* World Scouting Index Header & Tabular Ledger */}
+      <section className="rounded-[10px] border border-[#2E4A73] bg-[#0F1C30] p-6 sm:p-8">
+        <div className="max-w-3xl">
+          <h1 className="gx-display text-4xl font-black uppercase leading-none tracking-tight text-[#F2F5FA] sm:text-5xl">
             Talent Discovery Command
           </h1>
-          <p className="mt-2 text-sm sm:text-base text-emerald-100/70">
-            A living, generation-driven football scouting universe. Explore next-gen prospects, tracked bloodlines, and world ranking leaderboards.
+          <p className="mt-2 text-sm text-[#9BAAC2]">
+            Generation-driven global scouting index. Track next-gen academy prospects, founding bloodlines, and world
+            ranking leaderboards.
           </p>
+        </div>
 
-            {/* Quick World Stats Ticker */}
-            <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
-              <div className="rounded-lg border border-gtex-graphite bg-gtex-midnight/70 p-3.5">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Gen Active</p>
-                <p className="gx-mono text-xl font-black text-emerald-300">
-                  Gen {trackingData?.current_generation ?? "1"}
-                </p>
-              </div>
-              <div className="rounded-lg border border-gtex-graphite bg-gtex-midnight/70 p-3.5">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Seeded</p>
-                <p className="gx-mono text-xl font-black text-white">
-                  {trackingData?.total_regens_generated != null ? `${trackingData.total_regens_generated}` : "—"}
-                </p>
-              </div>
-              <div className="rounded-lg border border-gtex-graphite bg-gtex-midnight/70 p-3.5">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Top Potential</p>
-                <p className="gx-mono text-xl font-black text-amber-300">
-                  {trackingData?.top_potential != null ? `${trackingData.top_potential} POT` : "—"}
-                </p>
-              </div>
-              <div className="rounded-lg border border-gtex-graphite bg-gtex-midnight/70 p-3.5">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Scouted Nations</p>
-                <p className="gx-mono text-xl font-black text-cyan-300">
-                  {trackingData?.nations_count != null ? `${trackingData.nations_count} Regions` : "—"}
-                </p>
-              </div>
-            </div>
+        {/* Compact Tabular Ledger Strip */}
+        <div className="mt-6 grid grid-cols-2 divide-y divide-[#1E3250] overflow-hidden rounded-[10px] border border-[#1E3250] bg-[#050B14] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          <div className="p-3.5">
+            <p className="text-[11px] font-semibold text-[#6B7E9B]">Gen Active</p>
+            <p className="gx-mono mt-1 text-xl font-bold tabular-nums text-[#22C58B]">
+              Gen {trackingData?.current_generation ?? "1"}
+            </p>
+          </div>
+          <div className="p-3.5">
+            <p className="text-[11px] font-semibold text-[#6B7E9B]">Total Seeded</p>
+            <p className="gx-mono mt-1 text-xl font-bold tabular-nums text-[#F2F5FA]">
+              {trackingData?.total_regens_generated != null ? `${trackingData.total_regens_generated}` : "—"}
+            </p>
+          </div>
+          <div className="p-3.5">
+            <p className="text-[11px] font-semibold text-[#6B7E9B]">Top Potential</p>
+            <p className="gx-mono mt-1 text-xl font-bold tabular-nums text-[#D4AF37]">
+              {trackingData?.top_potential != null ? `${trackingData.top_potential} POT` : "—"}
+            </p>
+          </div>
+          <div className="p-3.5">
+            <p className="text-[11px] font-semibold text-[#6B7E9B]">Scouted Nations</p>
+            <p className="gx-mono mt-1 text-xl font-bold tabular-nums text-[#4E8DF5]">
+              {trackingData?.nations_count != null ? `${trackingData.nations_count} Regions` : "—"}
+            </p>
+          </div>
         </div>
       </section>
 
       {/* Navigation Lanes */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gtex-graphite pb-4">
-        <nav className="flex flex-wrap gap-2" data-testid="regen-world-tabs">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-[#1E3250] bg-[#050B14] p-1.5">
+        <nav className="flex flex-wrap gap-1.5" data-testid="regen-world-tabs">
           {[
             { id: "feed", label: "Scouting Feed", icon: Compass },
             { id: "rising", label: "Rising Stars (U21)", icon: Flame },
@@ -302,11 +292,7 @@ export function RegenWorld() {
                 key={item.id}
                 onClick={() => handleTabChange(item.id as any)}
                 data-testid={`tab-${item.id}`}
-                className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition-all ${
-                  active
-                    ? "bg-emerald-500 text-slate-950 shadow-[0_0_16px_rgba(16,185,129,0.4)]"
-                    : "border border-white/10 bg-slate-900/60 text-slate-300 hover:border-emerald-400/40 hover:text-white"
-                }`}
+                className={`gx-btn ${active ? "gx-btn-primary" : "gx-btn-ghost"}`}
               >
                 <Icon size={14} />
                 {item.label}
@@ -318,9 +304,12 @@ export function RegenWorld() {
 
       {/* Discovery Filters Bar (Active for Feed & Rising) */}
       {(tab === "feed" || tab === "rising") && (
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-slate-900/60 p-4 rounded-xl border border-white/10" data-testid="regen-filter-bar">
+        <div
+          className="grid grid-cols-1 gap-3 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] p-4 sm:grid-cols-4"
+          data-testid="regen-filter-bar"
+        >
           <div className="relative sm:col-span-2">
-            <Search className="absolute left-3 top-3 size-4 text-slate-500" />
+            <Search className="absolute left-3 top-3 size-4 text-[#6B7E9B]" />
             <input
               type="text"
               placeholder="Search prospects by name, archetype or serial..."
@@ -362,12 +351,15 @@ export function RegenWorld() {
         </div>
       )}
 
-            {/* Scouting Presentation Switcher (Layer 3) */}
+      {/* Scouting Presentation Switcher */}
       {(tab === "feed" || tab === "rising") && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 p-2" data-testid="scouting-view-switcher">
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[#1E3250] bg-[#050B14] p-2"
+          data-testid="scouting-view-switcher"
+        >
           <div className="flex items-center gap-2 pl-2">
-            <span className="text-xs font-bold text-slate-400">Presentation Mode:</span>
-            <span className="rounded bg-white/10 px-2 py-0.5 text-[10px] font-black uppercase text-emerald-300">
+            <span className="text-xs font-semibold text-[#9BAAC2]">Presentation Mode:</span>
+            <span className="gx-mono rounded border border-[#D4AF37]/35 bg-[#D4AF37]/10 px-2 py-0.5 text-[10px] font-bold uppercase text-[#E8C766]">
               {viewMode}
             </span>
           </div>
@@ -375,10 +367,8 @@ export function RegenWorld() {
             <button
               type="button"
               onClick={() => setViewMode("cards")}
-              className={`rounded px-3 py-1.5 text-xs font-bold uppercase transition-all ${
-                viewMode === "cards"
-                  ? "bg-emerald-500 text-slate-950 shadow"
-                  : "text-slate-400 hover:text-white"
+              className={`rounded-[8px] px-3 py-1.5 text-xs font-bold uppercase transition-colors ${
+                viewMode === "cards" ? "bg-[#D4AF37] text-[#08111E]" : "text-[#9BAAC2] hover:text-[#F2F5FA]"
               }`}
               data-testid="scouting-mode-cards"
             >
@@ -387,10 +377,8 @@ export function RegenWorld() {
             <button
               type="button"
               onClick={() => setViewMode("table")}
-              className={`rounded px-3 py-1.5 text-xs font-bold uppercase transition-all ${
-                viewMode === "table"
-                  ? "bg-emerald-500 text-slate-950 shadow"
-                  : "text-slate-400 hover:text-white"
+              className={`rounded-[8px] px-3 py-1.5 text-xs font-bold uppercase transition-colors ${
+                viewMode === "table" ? "bg-[#D4AF37] text-[#08111E]" : "text-[#9BAAC2] hover:text-[#F2F5FA]"
               }`}
               data-testid="scouting-mode-table"
             >
@@ -399,10 +387,8 @@ export function RegenWorld() {
             <button
               type="button"
               onClick={() => setViewMode("development")}
-              className={`rounded px-3 py-1.5 text-xs font-bold uppercase transition-all ${
-                viewMode === "development"
-                  ? "bg-emerald-500 text-slate-950 shadow"
-                  : "text-slate-400 hover:text-white"
+              className={`rounded-[8px] px-3 py-1.5 text-xs font-bold uppercase transition-colors ${
+                viewMode === "development" ? "bg-[#D4AF37] text-[#08111E]" : "text-[#9BAAC2] hover:text-[#F2F5FA]"
               }`}
               data-testid="scouting-mode-dev"
             >
@@ -412,19 +398,26 @@ export function RegenWorld() {
         </div>
       )}
 
-{/* Main Content Area */}
+      {/* Main Content Area */}
       {tab === "feed" || tab === "rising" ? (
         <div>
           {loadingScouting || loadingRising ? (
             <Loading label="Calibrating talent discovery grid..." />
           ) : activeItems.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-white/10 p-12 text-center" data-testid="regen-empty-state">
-              <Compass className="mx-auto size-10 text-emerald-400/50 mb-3" />
-              <p className="gx-display text-xl font-bold uppercase text-white">No prospects match current filters</p>
-              <p className="text-sm text-slate-400 mt-1">Try resetting position or region filters.</p>
+            <div
+              className="rounded-[10px] border border-dashed border-[#2E4A73] bg-[#0F1C30] p-12 text-center"
+              data-testid="regen-empty-state"
+            >
+              <Compass className="mx-auto mb-3 size-10 text-[#D4AF37]/60" />
+              <p className="gx-display text-xl font-bold uppercase text-[#F2F5FA]">No prospects match current filters</p>
+              <p className="mt-1 text-sm text-[#9BAAC2]">Try resetting position or region filters.</p>
               <button
                 type="button"
-                onClick={() => { setSearch(""); setPositionFilter("ALL"); setOriginFilter("ALL"); }}
+                onClick={() => {
+                  setSearch("");
+                  setPositionFilter("ALL");
+                  setOriginFilter("ALL");
+                }}
                 className="gx-btn gx-btn-secondary mt-4"
               >
                 Reset Filters
@@ -443,7 +436,10 @@ export function RegenWorld() {
               onAddToWatchlist={handleAddToWatchlist}
             />
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 place-items-center" data-testid="regen-grid">
+            <div
+              className="grid grid-cols-1 place-items-center gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+              data-testid="regen-grid"
+            >
               {activeItems.map((item: any, idx: number) => {
                 const p = item.player || item;
                 const id = p.id || p.player_id || item.player_id || `prospect-${idx}`;
@@ -476,27 +472,34 @@ export function RegenWorld() {
         </div>
       ) : tab === "bloodlines" ? (
         <div className="space-y-4" data-testid="regen-bloodlines-view">
-          <p className="gx-eyebrow text-emerald-400">Founding DNA Lineages</p>
+          <h2 className="gx-display text-2xl font-extrabold uppercase text-[#F2F5FA]">Founding DNA Lineages</h2>
           {loadingBloodlines ? (
             <Loading label="Tracing genetic pedigree..." />
           ) : bloodlinesData && bloodlinesData.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {bloodlinesData.map((bl: any) => (
-                <div key={bl.id} className="rounded-xl border border-emerald-500/30 bg-[#051310] p-5 shadow-lg space-y-3">
+                <div
+                  key={bl.id}
+                  className="space-y-3 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] p-5"
+                >
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-xs font-black uppercase text-emerald-300">
+                    <span className="flex items-center gap-1.5 text-xs font-bold uppercase text-[#22C58B]">
                       <Dna size={14} /> Gen {bl.generation || 1}
                     </span>
-                    <span className="gx-mono text-xs font-bold text-amber-300">{bl.count || 0} Lineage Seeds</span>
+                    <span className="gx-mono text-xs font-bold tabular-nums text-[#D4AF37]">
+                      {bl.count || 0} Lineage Seeds
+                    </span>
                   </div>
-                  <h3 className="gx-display text-xl font-bold uppercase text-white">{bl.name}</h3>
-                  <p className="text-xs text-slate-300">{bl.archetypes || bl.description || "Balanced Physical & Technical Traits"}</p>
+                  <h3 className="gx-display text-xl font-bold uppercase text-[#F2F5FA]">{bl.name}</h3>
+                  <p className="text-xs text-[#9BAAC2]">
+                    {bl.archetypes || bl.description || "Balanced Physical & Technical Traits"}
+                  </p>
                 </div>
               ))}
             </div>
           ) : (
             <div className="space-y-6" data-testid="bloodlines-empty-state">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
                 {[
                   {
                     name: "Owner's Bloodline Scion (Build-A-Son)",
@@ -523,20 +526,25 @@ export function RegenWorld() {
                     desc: "Overlooked at age 14 and driven by relentless after-hours training to prove every doubter wrong.",
                   },
                 ].map((arch) => (
-                  <div key={arch.name} className="rounded-xl border border-emerald-500/30 bg-[#051310] p-5 shadow-lg space-y-2 text-left">
-                    <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-1.5 text-[10px] font-black uppercase text-emerald-300">
+                  <div
+                    key={arch.name}
+                    className="space-y-2 rounded-[10px] border border-[#1E3250] bg-[#0F1C30] p-5 text-left"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase text-[#22C58B]">
                         <Dna size={13} /> {arch.gen}
                       </span>
-                      <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-300">{arch.perk}</span>
+                      <span className="rounded border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2 py-0.5 text-[10px] font-bold text-[#E8C766]">
+                        {arch.perk}
+                      </span>
                     </div>
-                    <h3 className="gx-display text-lg font-bold uppercase text-white">{arch.name}</h3>
-                    <p className="text-xs text-slate-300 leading-relaxed">{arch.desc}</p>
+                    <h3 className="gx-display text-lg font-bold uppercase text-[#F2F5FA]">{arch.name}</h3>
+                    <p className="text-xs leading-relaxed text-[#9BAAC2]">{arch.desc}</p>
                     {arch.name.includes("Build-A-Son") && (
                       <button
                         type="button"
                         onClick={() => navigate("/app/academy#build-a-son")}
-                        className="mt-2 inline-flex items-center gap-1.5 rounded bg-emerald-500/20 px-2.5 py-1 text-xs font-bold text-emerald-300 hover:bg-emerald-500/30 transition-colors"
+                        className="gx-btn gx-btn-secondary mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
                         data-testid="goto-build-a-son-btn"
                       >
                         <span>Build A Son in Academy</span>
@@ -546,9 +554,15 @@ export function RegenWorld() {
                   </div>
                 ))}
               </div>
-              <Dna className="mx-auto size-10 text-emerald-400/50 mb-3" />
-              <p className="gx-display text-xl font-bold uppercase text-white">No active DNA lineages recorded</p>
-              <p className="text-sm text-slate-400 mt-1">Founding bloodlines are established as academy regens graduate through competitive seasons.</p>
+              <div className="rounded-[10px] border border-dashed border-[#2E4A73] bg-[#050B14] p-8 text-center">
+                <Dna className="mx-auto mb-3 size-10 text-[#D4AF37]/60" />
+                <p className="gx-display text-xl font-bold uppercase text-[#F2F5FA]">
+                  No active DNA lineages recorded
+                </p>
+                <p className="mt-1 text-sm text-[#9BAAC2]">
+                  Founding bloodlines are established as academy regens graduate through competitive seasons.
+                </p>
+              </div>
             </div>
           )}
         </div>
@@ -565,15 +579,25 @@ export function RegenWorld() {
             overallRating={Number(rankingsData?.[0]?.rating ?? rankingsData?.[0]?.overall_rating ?? 0)}
             quote={rankingsData?.[0]?.quote || ""}
             stats={[
-              { label: "World Rank", value: rankingsData?.[0]?.rank == null ? "—" : `#${rankingsData[0].rank}`, accent: "#F5B83D" },
-              { label: "Gala Score", value: rankingsData?.[0]?.score == null ? "—" : `${rankingsData[0].score} PTS`, accent: "#00E676" },
+              {
+                label: "World Rank",
+                value: rankingsData?.[0]?.rank == null ? "—" : `#${rankingsData[0].rank}`,
+                accent: "#D4AF37",
+              },
+              {
+                label: "Gala Score",
+                value: rankingsData?.[0]?.score == null ? "—" : `${rankingsData[0].score} PTS`,
+                accent: "#22C58B",
+              },
             ]}
           />
-          <p className="gx-eyebrow text-emerald-400">Official GTEX World Leaderboard</p>
+          <h2 className="gx-display text-2xl font-extrabold uppercase text-[#F2F5FA]">
+            Official GTEX World Leaderboard
+          </h2>
           {loadingRankings ? (
             <Loading label="Querying rankings engine..." />
           ) : rankingsData && rankingsData.length > 0 ? (
-            <div className="overflow-hidden rounded-xl border border-white/10 bg-slate-900/60 shadow-xl">
+            <div className="overflow-hidden rounded-[10px] border border-[#1E3250] bg-[#0F1C30]">
               <table className="gx-table w-full">
                 <thead>
                   <tr>
@@ -589,23 +613,30 @@ export function RegenWorld() {
                     <tr
                       key={entry.id || entry.rank}
                       onClick={() => entry.player_id && updateSelectedPlayer(entry.player_id)}
-                      className="cursor-pointer hover:bg-emerald-500/10 transition-colors"
+                      className="cursor-pointer transition-colors hover:bg-[#162742]"
                     >
-                      <td className="gx-mono font-black text-amber-300">#{entry.rank}</td>
-                      <td className="font-bold text-white uppercase">{entry.player_name || entry.name}</td>
-                      <td className="gx-mono text-emerald-400">{entry.position || "MID"}</td>
-                      <td className="text-slate-400 text-xs">{entry.category || "Overall"}</td>
-                      <td className="gx-mono font-bold text-right text-emerald-300">{entry.score ?? entry.ranking_score ?? "—"} pts</td>
+                      <td className="gx-mono font-black tabular-nums text-[#D4AF37]">#{entry.rank}</td>
+                      <td className="font-bold uppercase text-[#F2F5FA]">{entry.player_name || entry.name}</td>
+                      <td className="gx-mono text-[#22C58B]">{entry.position || "MID"}</td>
+                      <td className="text-xs text-[#9BAAC2]">{entry.category || "Overall"}</td>
+                      <td className="gx-mono text-right font-bold tabular-nums text-[#22C58B]">
+                        {entry.score ?? entry.ranking_score ?? "—"} pts
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-white/10 p-12 text-center" data-testid="rankings-empty-state">
-              <Trophy className="mx-auto size-10 text-emerald-400/50 mb-3" />
-              <p className="gx-display text-xl font-bold uppercase text-white">Leaderboards calibrating</p>
-              <p className="text-sm text-slate-400 mt-1">Global rankings are updated following competitive matchday results.</p>
+            <div
+              className="rounded-[10px] border border-dashed border-[#2E4A73] bg-[#0F1C30] p-12 text-center"
+              data-testid="rankings-empty-state"
+            >
+              <Trophy className="mx-auto mb-3 size-10 text-[#D4AF37]/60" />
+              <p className="gx-display text-xl font-bold uppercase text-[#F2F5FA]">Leaderboards calibrating</p>
+              <p className="mt-1 text-sm text-[#9BAAC2]">
+                Global rankings are updated following competitive matchday results.
+              </p>
             </div>
           )}
         </div>
@@ -621,44 +652,60 @@ export function RegenWorld() {
             subjectName={hallData?.[0]?.player_name || hallData?.[0]?.name || "GTEX Legend"}
             overallRating={96}
             stats={[
-              { label: "Career Trophies", value: `${hallData?.[0]?.total_awards ?? 7}`, accent: "#F5B83D" },
-              { label: "Legacy Score", value: `${hallData?.[0]?.legacy_score ?? "99.4"}`, accent: "#00E676" },
+              { label: "Career Trophies", value: `${hallData?.[0]?.total_awards ?? 7}`, accent: "#D4AF37" },
+              { label: "Legacy Score", value: `${hallData?.[0]?.legacy_score ?? "99.4"}`, accent: "#22C58B" },
             ]}
           />
-          <p className="gx-eyebrow text-amber-400">Regen Hall of Fame</p>
+          <h2 className="gx-display text-2xl font-extrabold uppercase text-[#F2F5FA]">Regen Hall of Fame</h2>
           {loadingHall ? (
             <Loading label="Consulting immortals archive..." />
           ) : hallData && hallData.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {hallData.map((entry: any) => (
-                <div key={entry.id} className="rounded-xl border border-amber-400/40 bg-gradient-to-b from-[#1c1407] to-[#0c0903] p-5 shadow-2xl space-y-2">
-                  <div className="flex items-center gap-2 text-amber-400">
+                <div
+                  key={entry.id}
+                  className="space-y-3 rounded-[10px] border border-[#D4AF37]/50 bg-[#0F1C30] p-5"
+                >
+                  <div className="flex items-center gap-2 text-[#D4AF37]">
                     <Trophy size={16} />
-                    <span className="text-xs font-black uppercase tracking-wider">Immortalized Legend</span>
+                    <span className="text-xs font-bold uppercase">Immortalized Legend</span>
                   </div>
-                  <h3 className="gx-display text-2xl font-black uppercase text-white">{entry.player_name || entry.name}</h3>
-                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-amber-500/20 text-center">
+                  <h3 className="gx-display text-2xl font-black uppercase text-[#F2F5FA]">
+                    {entry.player_name || entry.name}
+                  </h3>
+                  <div className="grid grid-cols-3 divide-x divide-[#1E3250] rounded-[8px] border border-[#1E3250] bg-[#050B14] py-2 text-center">
                     <div>
-                      <p className="gx-display text-xl font-bold text-amber-300">{entry.total_awards ?? 0}</p>
-                      <p className="text-[9px] uppercase text-slate-400">Trophies</p>
+                      <p className="gx-mono text-lg font-bold tabular-nums text-[#D4AF37]">
+                        {entry.total_awards ?? 0}
+                      </p>
+                      <p className="text-[10px] text-[#6B7E9B]">Trophies</p>
                     </div>
                     <div>
-                      <p className="gx-display text-xl font-bold text-emerald-300">{entry.legacy_score ?? "0.0"}</p>
-                      <p className="text-[9px] uppercase text-slate-400">Legacy</p>
+                      <p className="gx-mono text-lg font-bold tabular-nums text-[#22C58B]">
+                        {entry.legacy_score ?? "0.0"}
+                      </p>
+                      <p className="text-[10px] text-[#6B7E9B]">Legacy</p>
                     </div>
                     <div>
-                      <p className="gx-display text-xl font-bold text-white">{entry.seasons_active ?? 1}</p>
-                      <p className="text-[9px] uppercase text-slate-400">Seasons</p>
+                      <p className="gx-mono text-lg font-bold tabular-nums text-[#F2F5FA]">
+                        {entry.seasons_active ?? 1}
+                      </p>
+                      <p className="text-[10px] text-[#6B7E9B]">Seasons</p>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-white/10 p-12 text-center" data-testid="hall-empty-state">
-              <Award className="mx-auto size-10 text-amber-400/50 mb-3" />
-              <p className="gx-display text-xl font-bold uppercase text-white">No legends inducted yet</p>
-              <p className="text-sm text-slate-400 mt-1">Hall of Fame inductions take place at the end of each global season cycle.</p>
+            <div
+              className="rounded-[10px] border border-dashed border-[#2E4A73] bg-[#0F1C30] p-12 text-center"
+              data-testid="hall-empty-state"
+            >
+              <Award className="mx-auto mb-3 size-10 text-[#D4AF37]/60" />
+              <p className="gx-display text-xl font-bold uppercase text-[#F2F5FA]">No legends inducted yet</p>
+              <p className="mt-1 text-sm text-[#9BAAC2]">
+                Hall of Fame inductions take place at the end of each global season cycle.
+              </p>
             </div>
           )}
         </div>

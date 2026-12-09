@@ -252,17 +252,7 @@ export function FormationInventoryAdvert({ players: provided }: { players?: Show
   const players = useInventory(provided);
   const index = useRotateIndex();
   const sheet = players ? buildFormationSheet(players, index) : null;
-  if (!players) {
-    return (
-      <section
-        data-testid="formation-inventory-advert"
-        className="mx-auto my-3 max-w-5xl px-4 sm:px-6"
-      >
-        <div className="h-24 animate-pulse rounded-2xl border border-white/10 bg-slate-900/70" />
-      </section>
-    );
-  }
-  if (!sheet) return null;
+  if (!players || !sheet) return null;
   const mix = [
     sheet.xi.some((row) => row.player.kind === "legend") ? "legends" : null,
     sheet.xi.some((row) => row.player.kind === "regen") ? "regens" : null,

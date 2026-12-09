@@ -59,12 +59,12 @@ export const ClubValuationSection: React.FC = () => {
   ];
 
   return (
-    <section className="border-b border-[#22385A] bg-[#081120] py-20 sm:py-28">
+    <section className="border-b border-[#1E3250] bg-[#08111E] py-20 sm:py-28">
       <div className="mx-auto max-w-[1440px] px-6 sm:px-12">
         {/* Section Masthead */}
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="h-2 w-2 rounded-full bg-[#D4AF37] shadow-[0_0_8px_#D4AF37]"></span>
+            <span className="h-2 w-2 rounded-full bg-[#D4AF37]"></span>
             <p className="font-['Barlow_Condensed'] text-xs font-bold uppercase tracking-[0.2em] text-[#D4AF37]">
               Commercial Football & Equity
             </p>
@@ -78,7 +78,7 @@ export const ClubValuationSection: React.FC = () => {
         </div>
 
         {/* 6-Pillar Formula Visual Panel */}
-        <div className="mt-10 rounded-2xl border border-[#2F4C75] bg-[#13233A] p-6 sm:p-8">
+        <div className="mt-10 rounded-2xl border border-[#2F4C75] bg-[#0F1C30] p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="rounded bg-[#D4AF37]/15 px-3 py-1 font-['Barlow_Condensed'] text-xs font-bold uppercase text-[#D4AF37] border border-[#D4AF37]/30">
               OFFICIAL SIX-PILLAR VALUATION AUDIT
@@ -88,7 +88,7 @@ export const ClubValuationSection: React.FC = () => {
             </span>
           </div>
 
-          <div className="mt-4 rounded-xl border border-[#22385A] bg-[#0B1626] p-4 text-center">
+          <div className="mt-4 rounded-xl border border-[#1E3250] bg-[#050B14] p-4 text-center">
             <p className="font-['Barlow_Condensed'] text-xs sm:text-sm font-black tracking-wider text-[#E8C766]">
               TOTAL CLUB VALUATION = 1st TEAM + RESERVES + U19 + ACADEMY + STADIUM + ENHANCEMENTS
             </p>
@@ -100,7 +100,7 @@ export const ClubValuationSection: React.FC = () => {
               return (
                 <div
                   key={pillar.num}
-                  className="rounded-xl border border-[#22385A] bg-[#0B1626]/60 p-4 transition-colors hover:border-[#2F4C75]"
+                  className="rounded-xl border border-[#1E3250] bg-[#050B14]/60 p-4 transition-colors hover:border-[#2F4C75]"
                 >
                   <div className="flex items-center justify-between">
                     <span
@@ -126,7 +126,7 @@ export const ClubValuationSection: React.FC = () => {
         {/* Commercial Sponsorships & Secondary Market */}
         <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Commercial Sponsorship Inventory */}
-          <div className="rounded-2xl border border-[#22385A] bg-[#13233A] p-6 sm:p-8">
+          <div className="rounded-2xl border border-[#1E3250] bg-[#0F1C30] p-6 sm:p-8">
             <span className="rounded bg-[#38BDF8]/15 px-2.5 py-1 font-['Barlow_Condensed'] text-xs font-bold uppercase text-[#38BDF8] border border-[#38BDF8]/30">
               COMMERCIAL INVENTORY
             </span>
@@ -154,7 +154,7 @@ export const ClubValuationSection: React.FC = () => {
           </div>
 
           {/* Secondary Market */}
-          <div className="rounded-2xl border border-[#22385A] bg-[#13233A] p-6 sm:p-8">
+          <div className="rounded-2xl border border-[#1E3250] bg-[#0F1C30] p-6 sm:p-8">
             <span className="rounded bg-[#D4AF37]/15 px-2.5 py-1 font-['Barlow_Condensed'] text-xs font-bold uppercase text-[#D4AF37] border border-[#D4AF37]/30">
               SECONDARY MARKET
             </span>

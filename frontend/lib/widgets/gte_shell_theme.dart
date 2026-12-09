@@ -12,25 +12,25 @@ import '../theme/gte_theme_tokens.dart';
 class GteShellTheme {
   const GteShellTheme._();
 
-  static const Color background = Color(0xFF050D09);
-  static const Color backgroundSoft = Color(0xFF08140F);
-  static const Color panel = Color(0xFF0E1F17);
-  static const Color panelStrong = Color(0xFF13291E);
-  static const Color panelElevated = Color(0xFF183324);
-  static const Color stroke = Color(0xFF20402F);
-  static const Color accent = Color(0xFF34D57F);
-  static const Color accentWarm = Color(0xFF70F0C0);
-  static const Color accentArena = Color(0xFFFF5B3A);
-  static const Color accentCapital = Color(0xFFF4C24D);
-  static const Color accentCommunity = Color(0xFF49DDA1);
-  static const Color accentClub = Color(0xFF66D7FF);
-  static const Color accentAdmin = Color(0xFFFF7B5C);
-  static const Color textPrimary = Color(0xFFEDF1E8);
-  static const Color textMuted = Color(0xFF8EA596);
+  static const Color background = Color(0xFF08111E);
+  static const Color backgroundSoft = Color(0xFF050B14);
+  static const Color panel = Color(0xFF0F1C30);
+  static const Color panelStrong = Color(0xFF162742);
+  static const Color panelElevated = Color(0xFF162742);
+  static const Color stroke = Color(0xFF1E3250);
+  static const Color accent = Color(0xFFD4AF37);
+  static const Color accentWarm = Color(0xFFE8C766);
+  static const Color accentArena = Color(0xFFF0523A);
+  static const Color accentCapital = Color(0xFFD4AF37);
+  static const Color accentCommunity = Color(0xFF22C58B);
+  static const Color accentClub = Color(0xFF4E8DF5);
+  static const Color accentAdmin = Color(0xFFEFA83B);
+  static const Color textPrimary = Color(0xFFF2F5FA);
+  static const Color textMuted = Color(0xFF9BAAC2);
   static const Color textSecondary = textMuted;
-  static const Color positive = Color(0xFF69F3A4);
-  static const Color negative = Color(0xFFFF6A6A);
-  static const Color warning = Color(0xFFFFC857);
+  static const Color positive = Color(0xFF22C58B);
+  static const Color negative = Color(0xFFE5534B);
+  static const Color warning = Color(0xFFEFA83B);
 
   static GteThemeDefinition _activeDefinition = GteThemeRegistry.defaultTheme;
 
@@ -412,13 +412,13 @@ Color _surfaceTint(
 
 BoxDecoration gteBackdropDecoration() {
   return BoxDecoration(
-    color: const Color(0xFF050D09),
+    color: const Color(0xFF08111E),
     image: DecorationImage(
       image: const AssetImage('assets/media/gtex_matchday_wallpaper.png'),
       fit: BoxFit.cover,
       alignment: Alignment.center,
       colorFilter: ColorFilter.mode(
-        Colors.black.withValues(alpha: 0.42),
+        const Color(0xFF08111E).withValues(alpha: 0.72),
         BlendMode.darken,
       ),
     ),

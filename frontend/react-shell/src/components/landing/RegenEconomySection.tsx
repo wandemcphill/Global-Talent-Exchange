@@ -68,12 +68,12 @@ export const RegenEconomySection: React.FC = () => {
   const activeRegen: RegenTalentProfile = kFeaturedRegens[selectedRegenIndex];
 
   return (
-    <section id="regens" className="border-b border-[#22385A] bg-[#0B1626] py-20 sm:py-28">
+    <section id="regens" className="border-b border-[#1E3250] bg-[#08111E] py-20 sm:py-28">
       <div className="mx-auto max-w-[1440px] px-6 sm:px-12">
         {/* Section Masthead */}
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="h-2 w-2 rounded-full bg-[#D4AF37] shadow-[0_0_8px_#D4AF37]"></span>
+            <span className="h-2 w-2 rounded-full bg-[#D4AF37]"></span>
             <p className="font-['Barlow_Condensed'] text-xs font-bold uppercase tracking-[0.2em] text-[#D4AF37]">
               Player Development & The Regen Economy
             </p>
@@ -100,7 +100,7 @@ export const RegenEconomySection: React.FC = () => {
                   className={`flex items-center gap-3 rounded-xl border p-3.5 text-left transition-all ${
                     isSelected
                       ? "border-white/30 bg-[#1A2E4A]"
-                      : "border-[#22385A] bg-[#13233A] hover:border-[#2F4C75]"
+                      : "border-[#1E3250] bg-[#0F1C30] hover:border-[#2F4C75]"
                   }`}
                   style={{
                     borderColor: isSelected ? step.accentColor : undefined,
@@ -135,7 +135,7 @@ export const RegenEconomySection: React.FC = () => {
 
         {/* Active Step Detail Banner */}
         <div
-          className="mt-4 rounded-xl border bg-[#13233A] p-5"
+          className="mt-4 rounded-xl border bg-[#0F1C30] p-5"
           style={{ borderColor: `${activeStep.accentColor}50` }}
         >
           <div className="flex items-start gap-4">
@@ -161,7 +161,7 @@ export const RegenEconomySection: React.FC = () => {
 
         {/* Featured Regen Talent Dossiers */}
         <div className="mt-14">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#22385A] pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#1E3250] pb-4">
             <div className="flex items-center gap-2">
               <Sparkles size={20} className="text-[#D4AF37]" />
               <h3 className="font-['Barlow_Condensed'] text-base font-extrabold uppercase tracking-widest text-[#D4AF37]">
@@ -169,7 +169,7 @@ export const RegenEconomySection: React.FC = () => {
               </h3>
             </div>
             <span className="font-['Barlow_Condensed'] text-xs font-bold uppercase tracking-wider text-[#6B7A93]">
-              SAMPLE PROFILES â€¢ ILLUSTRATIVE VALUES
+              SAMPLE PROFILES • ILLUSTRATIVE VALUES
             </span>
           </div>
 
@@ -183,8 +183,8 @@ export const RegenEconomySection: React.FC = () => {
                   onClick={() => setSelectedRegenIndex(idx)}
                   className={`rounded-xl border px-4 py-2 font-['Barlow_Condensed'] text-xs font-bold uppercase tracking-wider transition-all ${
                     isSelected
-                      ? "border-[#D4AF37] bg-[#D4AF37]/20 text-[#E8C766] shadow-[0_0_16px_rgba(212,175,55,0.2)]"
-                      : "border-[#22385A] bg-[#13233A] text-[#9AA7BD] hover:border-[#2F4C75]"
+                      ? "border-[#D4AF37] bg-[#D4AF37]/20 text-[#E8C766]"
+                      : "border-[#1E3250] bg-[#0F1C30] text-[#9AA7BD] hover:border-[#2F4C75]"
                   }`}
                 >
                   {regen.name} ({regen.position} • {regen.age})
@@ -202,10 +202,10 @@ export const RegenEconomySection: React.FC = () => {
                   <span className="rounded bg-[#D4AF37]/20 px-2.5 py-1 font-['Barlow_Condensed'] text-xs font-bold uppercase text-[#D4AF37] border border-[#D4AF37]/30">
                     {activeRegen.gsiTierLabel}
                   </span>
-                  <span className="rounded bg-[#13233A] px-2.5 py-1 text-xs text-[#9AA7BD]">
+                  <span className="rounded bg-[#0F1C30] px-2.5 py-1 text-xs text-[#9AA7BD]">
                     {activeRegen.nationality} ({activeRegen.countryCode})
                   </span>
-                  <span className="rounded bg-[#13233A] px-2.5 py-1 text-xs font-bold text-[#F2F4F8]">
+                  <span className="rounded bg-[#0F1C30] px-2.5 py-1 text-xs font-bold text-[#F2F4F8]">
                     {activeRegen.position} • Age {activeRegen.age}
                   </span>
                 </div>
@@ -217,7 +217,7 @@ export const RegenEconomySection: React.FC = () => {
                   {activeRegen.archetype}
                 </p>
 
-                <div className="mt-5 rounded-xl border border-[#22385A] bg-[#13233A] p-4">
+                <div className="mt-5 rounded-xl border border-[#1E3250] bg-[#0F1C30] p-4">
                   <span className="text-[10px] uppercase tracking-wider text-[#6B7A93]">
                     ESTIMATED MARKET VALUE
                   </span>
@@ -241,7 +241,7 @@ export const RegenEconomySection: React.FC = () => {
                   {activeRegen.traits.map((trait) => (
                     <span
                       key={trait}
-                      className="rounded border border-[#22385A] bg-[#0B1626] px-2 py-0.5 text-[10px] text-[#F2F4F8]"
+                      className="rounded border border-[#1E3250] bg-[#08111E] px-2 py-0.5 text-[10px] text-[#F2F4F8]"
                     >
                       {trait}
                     </span>
@@ -278,7 +278,7 @@ export const RegenEconomySection: React.FC = () => {
                           {attr.val}
                         </span>
                       </div>
-                      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#13233A]">
+                      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#0F1C30]">
                         <div
                           className="h-full rounded-full transition-all duration-500"
                           style={{
@@ -292,7 +292,7 @@ export const RegenEconomySection: React.FC = () => {
                 </div>
 
                 {/* Potential Ceiling Highlight */}
-                <div className="mt-8 flex items-center justify-between rounded-xl border border-[#D4AF37]/40 bg-[#13233A] p-4">
+                <div className="mt-8 flex items-center justify-between rounded-xl border border-[#D4AF37]/40 bg-[#0F1C30] p-4">
                   <div>
                     <span className="text-[10px] uppercase tracking-wider text-[#6B7A93]">
                       PEAK POTENTIAL CEILING
@@ -301,7 +301,7 @@ export const RegenEconomySection: React.FC = () => {
                       {activeRegen.potentialLabel}
                     </p>
                   </div>
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#D4AF37] font-['Barlow_Condensed'] text-2xl font-black text-[#0B1626]">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#D4AF37] font-['Barlow_Condensed'] text-2xl font-black text-[#08111E]">
                     {activeRegen.potentialRating}
                   </div>
                 </div>

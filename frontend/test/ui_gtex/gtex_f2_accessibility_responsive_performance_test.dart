@@ -165,7 +165,7 @@ void main() {
             find.text('Approve academy intake shortlist'),
             findsOneWidget,
           );
-          expect(find.text('12,500 GTC'), findsOneWidget);
+          expect(find.text('12,500 GTX'), findsOneWidget);
 
           if (viewport.width < GtexBreakpoints.mobile) {
             expect(find.byType(GtexNavBar), findsOneWidget);
