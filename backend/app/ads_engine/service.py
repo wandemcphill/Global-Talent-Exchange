@@ -10,7 +10,7 @@ from typing import Any
 from fastapi import FastAPI
 from redis import Redis
 from redis.exceptions import RedisError
-from sqlalchemy import func, select, update
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.backbone.scale_events import enqueue_ads_feed_refresh
@@ -226,14 +226,17 @@ def build_sponsored_clip_cache(*, settings: Settings | None = None) -> Sponsored
 
 
 def _counted_ad_event_key(event_name: str, payload: dict[str, Any]) -> str | None:
-    """A client-supplied id that must not move impression or click totals twice."""
+    """An id that must not move impression or click totals twice.
 
-    raw = payload.get("idempotency_key")
-    if not isinstance(raw, str) or not raw.strip():
-        raw = payload.get("event_id")
-    if not isinstance(raw, str) or not raw.strip():
-        return None
-    return f"{event_name}:{raw.strip()[:96]}"
+    A delivery with no id is not counted. A retry of that delivery would
+    otherwise look like a new impression.
+    """
+
+    for field in ("idempotency_key", "event_id", "tracking_token"):
+        raw = payload.get(field)
+        if isinstance(raw, str) and raw.strip():
+            return f"{event_name}:{raw.strip()[:96]}"
+    return None
 
 
 def ensure_sponsored_clip_cache(app: FastAPI, *, settings: Settings | None = None) -> SponsoredClipCache:
@@ -283,45 +286,24 @@ class SponsoredClipTrackingService:
         if impression_delta == 0 and click_delta == 0 and conversion_delta == 0 and watch_delta <= 0:
             return self.session.get(SponsoredClip, ad_id)
 
-        if counted_key:
-            ad = self.session.get(SponsoredClip, ad_id)
-            if ad is None:
-                return None
-            meta = dict(ad.metadata_json or {})
-            seen = [str(item) for item in (meta.get("_counted_event_keys") or []) if str(item)]
-            if counted_key in seen:
-                return ad
-            seen.append(counted_key)
-            meta["_counted_event_keys"] = seen[-200:]
-            ad.metadata_json = meta
-            from sqlalchemy.orm.attributes import flag_modified
-
-            flag_modified(ad, "metadata_json")
-            ad.impressions_served = int(ad.impressions_served or 0) + impression_delta
-            ad.clicks = int(ad.clicks or 0) + click_delta
-            ad.conversions = int(ad.conversions or 0) + conversion_delta
-            ad.total_watch_time_seconds = float(ad.total_watch_time_seconds or 0.0) + watch_delta
-            self.session.flush()
-            self.cache.sync(ad, active=_is_active_campaign(ad, now=_utcnow()))
+        ad = self.session.get(SponsoredClip, ad_id)
+        if ad is None or counted_key is None:
             return ad
+        meta = dict(ad.metadata_json or {})
+        seen = [str(item) for item in (meta.get("_counted_event_keys") or []) if str(item)]
+        if counted_key in seen:
+            return ad
+        seen.append(counted_key)
+        meta["_counted_event_keys"] = seen[-200:]
+        ad.metadata_json = meta
+        from sqlalchemy.orm.attributes import flag_modified
 
-        result = self.session.execute(
-            update(SponsoredClip)
-            .where(SponsoredClip.id == ad_id)
-            .values(
-                impressions_served=func.coalesce(SponsoredClip.impressions_served, 0) + impression_delta,
-                clicks=func.coalesce(SponsoredClip.clicks, 0) + click_delta,
-                conversions=func.coalesce(SponsoredClip.conversions, 0) + conversion_delta,
-                total_watch_time_seconds=func.coalesce(SponsoredClip.total_watch_time_seconds, 0.0) + watch_delta,
-                updated_at=_utcnow(),
-            )
-        )
-        if result.rowcount == 0:
-            return None
+        flag_modified(ad, "metadata_json")
+        ad.impressions_served = int(ad.impressions_served or 0) + impression_delta
+        ad.clicks = int(ad.clicks or 0) + click_delta
+        ad.conversions = int(ad.conversions or 0) + conversion_delta
+        ad.total_watch_time_seconds = float(ad.total_watch_time_seconds or 0.0) + watch_delta
         self.session.flush()
-        ad = self.session.get(SponsoredClip, ad_id, populate_existing=True)
-        if ad is None:
-            return None
         self.cache.sync(ad, active=_is_active_campaign(ad, now=_utcnow()))
         return ad
 

@@ -387,19 +387,25 @@ def test_analytics_events_update_click_watch_and_conversion_metrics() -> None:
                 session,
                 name="sponsored_clip.click",
                 user_id=viewer.id,
-                metadata={"ad_id": created["id"]},
+                metadata={"ad_id": created["id"], "event_id": "click-1"},
+            )
+            analytics.track_event(
+                session,
+                name="sponsored_clip.click",
+                user_id=viewer.id,
+                metadata={"ad_id": created["id"], "event_id": "click-1"},
             )
             analytics.track_event(
                 session,
                 name="sponsored_clip.watch",
                 user_id=viewer.id,
-                metadata={"ad_id": created["id"], "watch_time_seconds": 18},
+                metadata={"ad_id": created["id"], "event_id": "watch-1", "watch_time_seconds": 18},
             )
             analytics.track_event(
                 session,
                 name="sponsored_clip.conversion",
                 user_id=viewer.id,
-                metadata={"ad_id": created["id"]},
+                metadata={"ad_id": created["id"], "event_id": "conversion-1"},
             )
             session.commit()
 

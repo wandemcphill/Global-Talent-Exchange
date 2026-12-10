@@ -41,6 +41,10 @@ A restless academy player is charged 1,250 Fan Coin. The breakthrough inbox used
 
 An instant squad sale uses the filed `value_coin`, with a floor of 50. A client asking price does not raise it. A transfer listing cannot exceed 150% of that filed value. A loan fee cannot exceed 15% of it. A player with no filed value cannot be sold or loaned for an invented price. Evidence: `backend/tests/test_squad_sale_price.py`, 3 passed.
 
+## Advertisement counts
+
+Sponsored impression, click, watch, and conversion totals move only for an event that has an idempotency key, an event id, or a tracking token. Repeating that id does not add another count. An event with none of those ids does not add a count. Evidence: `backend/tests/ads_engine/test_impression_idempotency.py` and three cases in `backend/tests/ads_engine/test_router.py`, 4 passed.
+
 ## Ecosystem pool balances
 
 `ecosystem_waterfall_summary` used to add 50,000, 45,000, and 30,000 to 40%, 35%, and 25% of collected fees. Those opening amounts were not ledger balances. The summary now reads `platform:tv_pool`, `platform:competition_pool`, and `platform:jackpot_pool` and returns 0 when the account does not exist. A read does not create the account. Evidence: `backend/tests/test_waterfall_real_pools.py`, 2 passed. The jackpot screen uses the filed contribution rate and shows "Not filed" when the state or a pool amount is missing. Evidence: `jackpotDisplay.test.ts`, 3 passed.

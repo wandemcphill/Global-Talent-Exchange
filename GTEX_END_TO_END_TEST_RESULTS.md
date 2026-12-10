@@ -206,6 +206,18 @@ Result: 2 passed in 27.67s. React: 3 passed.
 
 An empty database reports TV, competition, and jackpot pools as 0, with no invented 40/35/25 share. A 10 GTEX credit to the TV pool is what the summary returns, and the other two pools stay 0. A missing jackpot status does not become round 1, threshold 500, or a 25% share. A filed rate of 0.1000 displays as 10%, and a balance of 40 against a threshold of 500 is 8% progress.
 
+## Advertisement event identity
+
+Command:
+
+```text
+python -m pytest backend/tests/ads_engine/test_impression_idempotency.py backend/tests/ads_engine/test_router.py::test_analytics_events_update_click_watch_and_conversion_metrics backend/tests/ads_engine/test_router.py::test_sponsored_feed_injects_one_ad_without_duplicate_clip backend/tests/ads_engine/test_router.py::test_budget_cap_stops_serving_after_impression_limit -q
+```
+
+Result: 4 passed in 51.68s.
+
+One impression id, one repeated click id, and one repeated tracking token leave the clip at 2 impressions and 1 click. The unkeyed impression does not add a third. A repeated click id on the analytics path leaves clicks at 1, watch time at 18, and conversions at 1. The sponsored feed still records the first delivery, and a one-impression budget still stops the next serve.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.

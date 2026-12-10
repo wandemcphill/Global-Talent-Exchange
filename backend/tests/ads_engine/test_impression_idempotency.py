@@ -54,8 +54,20 @@ def test_a_repeated_impression_key_counts_once() -> None:
         name="sponsored_clip.click",
         metadata={"ad_id": clip.id, "event_id": "click-1"},
     )
+    service.track_event(
+        name="sponsored_clip.impression",
+        metadata={"ad_id": clip.id, "tracking_token": "serve-1"},
+    )
+    service.track_event(
+        name="sponsored_clip.impression",
+        metadata={"ad_id": clip.id, "tracking_token": "serve-1"},
+    )
+    service.track_event(
+        name="sponsored_clip.impression",
+        metadata={"ad_id": clip.id},
+    )
     session.refresh(clip)
 
-    assert clip.impressions_served == 1
+    assert clip.impressions_served == 2
     assert clip.clicks == 1
     session.close()
