@@ -302,6 +302,18 @@ Result: 2 passed.
 
 Clearing a deposit rate of 60 does not produce a save body. Typing 55 for the deposit rate and 0 for the minimum deposit sends those two numbers.
 
+## Deposit quote
+
+Command:
+
+```text
+npx craco test --watchAll=false --testPathPattern=depositPreview
+```
+
+Result: 2 passed.
+
+A missing rate and a zero rate do not quote coins. ₦6,000 at ₦60 per coin quotes 100 GTX.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.

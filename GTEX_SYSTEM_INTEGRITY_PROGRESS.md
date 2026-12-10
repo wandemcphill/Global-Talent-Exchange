@@ -119,6 +119,10 @@ The admin treasury and coin-circulation panels no longer show 0 when the control
 
 A cleared treasury number is no longer saved as zero. A typed zero is still sent. A blank rate leaves the loaded value in place. Evidence: `adminSettingsSave.test.ts`.
 
+## Deposit quote
+
+A missing GTEX Coin deposit rate no longer quotes one coin per naira. The pay button stays disabled until a positive rate is loaded. ₦6,000 at ₦60 per coin quotes 100 GTX. Evidence: `depositPreview.test.ts`.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.

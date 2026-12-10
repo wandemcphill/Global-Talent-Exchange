@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowRightLeft, Lock, Megaphone, ShieldAlert, Wallet } from "lucide-react";
+import { depositCoinPreview } from "@/lib/depositPreview";
 import { api, errMsg } from "@/lib/api";
 import { publicUrl } from "@/lib/publicPath";
 import { fmt, label, useRefreshOwner } from "@/lib/owner";
@@ -144,10 +145,13 @@ function Deposit({ configured, rates, mode }: any) {
 
   const rate = Number(rates?.deposit_rate || 0);
   const fanRate = Number(rates?.fan_coin_deposit_rate || rates?.naira_per_fan || 0);
-  const naira = Number(amount || 0);
-  const gtxCoins =
-    rates?.deposit_direction === "coin_per_fiat" ? naira * rate : naira / (rate || 1);
-  const fanCoins = fanRate > 0 ? naira / fanRate : 0;
+  const gtxCoins = depositCoinPreview({
+    amountNgn: amount,
+    rate: rates?.deposit_rate,
+    direction: rates?.deposit_direction,
+  });
+  const naira = Number(amount);
+  const fanCoins = fanRate > 0 && Number.isFinite(naira) && naira > 0 ? naira / fanRate : null;
   const buyingFan = currency === "fan";
   const providerLabel = provider === "korapay" ? "KoraPay" : "Paystack";
 
@@ -233,10 +237,16 @@ function Deposit({ configured, rates, mode }: any) {
       />
       <p className="mt-2.5 text-xs leading-5 text-[#9BAAC2]" data-testid="deposit-preview">
         This payment buys{" "}
-        <b className="gx-mono tabular-nums text-[#22C58B]">{fmt(gtxCoins, 2)} GTX</b> at{" "}
-        <span className="gx-mono tabular-nums text-[#F2F5FA]">₦{fmt(rate)}</span> per GTEX Coin, or{" "}
+        <b className="gx-mono tabular-nums text-[#22C58B]">
+          {gtxCoins == null ? "Not filed" : `${fmt(gtxCoins, 2)} GTX`}
+        </b>{" "}
+        at{" "}
+        <span className="gx-mono tabular-nums text-[#F2F5FA]">
+          {rate > 0 ? `₦${fmt(rate)}` : "Not filed"}
+        </span>{" "}
+        per GTEX Coin, or{" "}
         <b className="gx-mono tabular-nums text-[#E8C766]">
-          {fanRate > 0 ? `${fmt(fanCoins, 2)} FAN` : "Fan Coin once a rate is set"}
+          {fanCoins == null ? "Fan Coin once a rate is set" : `${fmt(fanCoins, 2)} FAN`}
         </b>
         {fanRate > 0 ? (
           <>
@@ -270,7 +280,7 @@ function Deposit({ configured, rates, mode }: any) {
       </p>
       <Btn
         className="mt-3 w-full"
-        disabled={!configured?.[provider] && configured !== true}
+        disabled={(!configured?.[provider] && configured !== true) || (!buyingFan && gtxCoins == null) || (buyingFan && fanRate <= 0)}
         onClick={go}
         data-testid="deposit-button"
       >
