@@ -15,7 +15,12 @@ from app.match_engine.schemas import MatchKitIdentityInput, MatchSimulationReque
 from app.match_engine.simulation.ball_physics import BallPhysicsEngine
 from app.match_engine.simulation.crowd import CrowdAtmosphereEngine
 from app.match_engine.simulation.decision_ai import PlayerDecisionAI, PlayerDecisionOutcome, PlayerDecisionScore
-from app.match_engine.simulation.possession_chain import SIMULATION_VERSION, PossessionChain, PossessionChainEngine
+from app.match_engine.simulation.possession_chain import (
+    SIMULATION_VERSION,
+    PossessionChain,
+    PossessionChainEngine,
+    choose_penalty_taker,
+)
 from app.match_engine.simulation.squad_shape import place_squad
 from app.match_engine.simulation.offside_var import (
     evaluate_law11_offside,
@@ -1472,9 +1477,10 @@ class MatchEventGenerator:
         minute: int,
         player_stats: dict[str, PlayerMatchStats],
         rng: Random,
+        forced_player: InternalPlayer | None = None,
     ) -> MatchEvent | None:
-        player = self._choose_card_candidate(state, rng)
-        if player is None:
+        player = forced_player or self._choose_card_candidate(state, rng)
+        if player is None or player.player_id in state.red_carded_ids:
             return None
         if player.player_id in state.yellow_carded_ids and rng.random() < 0.42:
             state.stats.yellow_cards += 1
@@ -1531,6 +1537,7 @@ class MatchEventGenerator:
                 "score_commit": "never",
                 "card_type": "yellow",
                 "card_reason": yellow_reason,
+                "from_challenge": forced_player is not None,
                 "card_detail": {
                     "card_type": "yellow",
                     "is_second_yellow_dismissal": False,
@@ -1902,6 +1909,8 @@ class MatchEventGenerator:
         attacking: TeamRuntimeState,
         defending: TeamRuntimeState,
         minute: int,
+        player_stats: dict[str, PlayerMatchStats] | None = None,
+        rng: Random | None = None,
     ) -> list[MatchEvent]:
         home_state, away_state = self._ordered_states(attacking, defending)
         events: list[MatchEvent] = []
@@ -1968,7 +1977,34 @@ class MatchEventGenerator:
                     },
                 )
             )
+            if (
+                step.outcome == "fouled"
+                and rng is not None
+                and player_stats is not None
+                and step.defender_id
+                and step.defender_id in defending.players_by_id
+            ):
+                fouler = defending.players_by_id[step.defender_id]
+                if rng.random() < self._challenge_booking_probability(fouler, defending):
+                    card = self._process_yellow_card(
+                        match_id=match_id,
+                        event_counter=event_counter,
+                        state=defending,
+                        opponent=attacking,
+                        minute=minute,
+                        player_stats=player_stats,
+                        rng=rng,
+                        forced_player=fouler,
+                    )
+                    if card is not None:
+                        events.append(card)
         return events
+
+    @staticmethod
+    def _challenge_booking_probability(fouler: InternalPlayer, team: TeamRuntimeState) -> float:
+        aggression = 50.0 if team.tactics.aggression is None else float(team.tactics.aggression)
+        chance = 0.05 + max(0.0, aggression - 50.0) / 180.0 + max(0.0, 68.0 - fouler.discipline) / 160.0
+        return max(0.02, min(0.34, chance))
 
     @staticmethod
     def _chain_event_type(action: str, outcome: str) -> MatchEventType:
@@ -2033,6 +2069,8 @@ class MatchEventGenerator:
                 attacking=attacking,
                 defending=defending,
                 minute=minute,
+                player_stats=player_stats,
+                rng=rng,
             )
         )
         if chain.terminal not in {"shot", "penalty"} or chain.shooter is None:
@@ -2359,6 +2397,9 @@ class MatchEventGenerator:
 
         penalty_award_chance = 1.0 if chain.terminal == "penalty" else 0.0
         if penalty_award_chance > 0.0 and rng.random() < penalty_award_chance:
+            taker = choose_penalty_taker(attacking.active_outfielders())
+            if taker is not None:
+                shooter = taker
             if creator is not None and creator.player_id != shooter.player_id:
                 player_stats[creator.player_id].key_passes += 1
             var_pen = evaluate_var_review_2026_27(

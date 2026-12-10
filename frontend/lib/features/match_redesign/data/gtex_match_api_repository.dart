@@ -515,6 +515,12 @@ GtexMatchStats _parseStats(Map<String, Object?> json) {
     awayShotsOnTarget: _int(json, const <String>['away_shots_on_target', 'awayShotsOnTarget'], fallback: 0),
     homePassAccuracy: _int(json, const <String>['home_pass_accuracy', 'homePassAccuracy'], fallback: 0),
     awayPassAccuracy: _int(json, const <String>['away_pass_accuracy', 'awayPassAccuracy'], fallback: 0),
+    homePasses: json['home_passes'] == null && json['homePasses'] == null
+        ? null
+        : _int(json, const <String>['home_passes', 'homePasses'], fallback: 0),
+    awayPasses: json['away_passes'] == null && json['awayPasses'] == null
+        ? null
+        : _int(json, const <String>['away_passes', 'awayPasses'], fallback: 0),
     homeExpectedGoals: _double(json, const <String>['home_expected_goals', 'homeExpectedGoals'], fallback: 0),
     awayExpectedGoals: _double(json, const <String>['away_expected_goals', 'awayExpectedGoals'], fallback: 0),
     shotsAvailable: _boolOrDefault(shots, const <String>['available'], fallback: json['home_shots'] != null && json['away_shots'] != null),

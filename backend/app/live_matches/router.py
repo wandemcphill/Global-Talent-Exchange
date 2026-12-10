@@ -1724,6 +1724,22 @@ def _v2_stats_payload(
         "away_shots_on_target": away_on_target,
         "home_pass_accuracy": None,
         "away_pass_accuracy": None,
+        "home_passes": (
+            sum(1 for event in events if _v2_event_type(event.event_type) in {"pass", "dribble", "cross"} and event.team_id == home_team_id)
+            if shots_available
+            else None
+        ),
+        "away_passes": (
+            sum(
+                1
+                for event in events
+                if _v2_event_type(event.event_type) in {"pass", "dribble", "cross"}
+                and event.team_id
+                and event.team_id != home_team_id
+            )
+            if shots_available
+            else None
+        ),
         "home_expected_goals": home_xg,
         "away_expected_goals": away_xg,
         "home_yellow_cards": card_count("yellow_card", home_team_id),

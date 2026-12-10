@@ -266,6 +266,8 @@ def build_simulated_match_report(
         "away_tackles_won": away_tackles,
         "home_interceptions": home_interceptions,
         "away_interceptions": away_interceptions,
+        "home_passes": int(getattr(home_stats, "passes_completed", 0) or 0),
+        "away_passes": int(getattr(away_stats, "passes_completed", 0) or 0),
     }
 
     if result_label is None:
@@ -329,6 +331,8 @@ def build_simulated_match_report_from_payload(
     away_reds = 0
     home_assists = 0
     away_assists = 0
+    home_passes = 0
+    away_passes = 0
     home_goals_running = 0
     away_goals_running = 0
 
@@ -429,6 +433,11 @@ def build_simulated_match_report_from_payload(
                     "commentary": commentary,
                 }
             )
+        elif ev_type in {"pass", "dribble", "cross"}:
+            if side == "home":
+                home_passes += 1
+            elif side == "away":
+                away_passes += 1
         elif ev_type in {"save", "goalkeeper_save", "double_save"}:
             if side == "home":
                 home_saves += 1
@@ -482,6 +491,8 @@ def build_simulated_match_report_from_payload(
         "away_tackles_won": persisted_stats.get("away_tackles_won"),
         "home_interceptions": persisted_stats.get("home_interceptions"),
         "away_interceptions": persisted_stats.get("away_interceptions"),
+        "home_passes": persisted_stats.get("home_passes", home_passes),
+        "away_passes": persisted_stats.get("away_passes", away_passes),
     }
 
     if result_label is None:

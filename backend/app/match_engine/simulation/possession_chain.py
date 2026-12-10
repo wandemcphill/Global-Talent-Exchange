@@ -170,6 +170,56 @@ def action_weights(
     return [(name, weight) for name, weight in pairs if weight > 0.03]
 
 
+def choose_penalty_taker(players: list[InternalPlayer]) -> InternalPlayer | None:
+    """The kick is taken by the best penalty taker on the pitch."""
+    if not players:
+        return None
+    return max(players, key=lambda player: (player.penalty_value(), player.player_id))
+
+
+def set_piece_restart(
+    actor: InternalPlayer | None,
+    *,
+    width: float,
+    rng: Random,
+) -> tuple[float, float, str]:
+    """A wider side is more likely to restart from the corner than from the arc."""
+    on_flank = rng.random() < (0.22 + max(0.0, min(1.2, width)) * 0.5)
+    depth = 0.8
+    if actor is None:
+        delivery = "cross" if on_flank else "shoot"
+    else:
+        delivery = set_piece_delivery(actor, on_flank=on_flank, depth=depth)
+    if delivery == "cross":
+        return 0.93, (8.0 if rng.random() < 0.5 else 92.0), "cross"
+    return 0.78, max(42.0, min(58.0, 50.0 + rng.uniform(-6.0, 6.0))), "shoot"
+
+
+def set_piece_delivery(actor: InternalPlayer, *, on_flank: bool, depth: float) -> str:
+    """A wide restart is crossed. A central one is struck when the taker can finish."""
+    if on_flank or actor.technique >= actor.finishing + 6:
+        return "cross"
+    if depth >= 0.68 and actor.finishing >= 68:
+        return "shoot"
+    return "cross"
+
+
+def choose_set_piece_taker(players: list[InternalPlayer]) -> InternalPlayer | None:
+    """The delivery comes from the best crosser, not whoever is standing nearest the ball."""
+    if not players:
+        return None
+    return max(
+        players,
+        key=lambda player: (
+            (player.technique * 0.46)
+            + (player.creativity * 0.24)
+            + (resolve_role_profile(player).width * 18.0)
+            + (player.aerial_ability * 0.12),
+            player.player_id,
+        ),
+    )
+
+
 def _set_piece_emphasis(team: TeamRuntimeState) -> float:
     filed = team.tactics.set_piece_emphasis
     if filed is None:
@@ -226,6 +276,9 @@ class PossessionChainEngine:
         )
         width = attacking_context.width
         depth, lane_y = self._kickoff_spot(route, width, rng)
+        if route == "set_piece":
+            taker = choose_set_piece_taker(attacking.active_outfielders())
+            depth, lane_y, _delivery = set_piece_restart(taker, width=width, rng=rng)
         if spell == "attack" and route != "set_piece":
             depth = max(depth, 0.56 + rng.uniform(0.0, 0.08))
         players = {player.player_id: player for player in attacking.active_players()}
@@ -249,7 +302,12 @@ class PossessionChainEngine:
         span = min(span, 6)
 
         for _ in range(span):
-            actor = last_receiver or self._pick_carrier(attacking, depth, rng)
+            if route == "set_piece" and last_receiver is None:
+                actor = choose_set_piece_taker(attacking.active_outfielders()) or self._pick_carrier(
+                    attacking, depth, rng
+                )
+            else:
+                actor = last_receiver or self._pick_carrier(attacking, depth, rng)
             if actor is None:
                 terminal = "none"
                 break
@@ -303,6 +361,12 @@ class PossessionChainEngine:
                 terminal = "none"
                 break
             action = self._pick(weights, rng)
+            if route == "set_piece" and not steps:
+                action = set_piece_delivery(
+                    actor,
+                    on_flank=lane_y <= 22.0 or lane_y >= 78.0,
+                    depth=depth,
+                )
             if (
                 spell == "attack"
                 and len(steps) >= 1

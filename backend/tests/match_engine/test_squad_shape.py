@@ -1,6 +1,16 @@
+from app.match_engine.services.match_report import build_simulated_match_report
 from app.match_engine.services.match_simulation_service import MatchSimulationService
 from app.match_engine.simulation.models import MatchEventType
 from backend.tests.match_engine.helpers import build_request
+
+
+def test_the_match_report_uses_completed_passes_from_the_simulation() -> None:
+    payload = MatchSimulationService().build_replay_payload(build_request(seed=17))
+    report = build_simulated_match_report(payload)
+    stats = report["stats"]
+    assert stats["home_passes"] == payload.summary.home_stats.passes_completed
+    assert stats["away_passes"] == payload.summary.away_stats.passes_completed
+    assert stats["home_passes"] + stats["away_passes"] > 0
 
 
 def test_open_play_events_carry_the_whole_squad() -> None:

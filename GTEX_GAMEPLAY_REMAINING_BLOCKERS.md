@@ -2,17 +2,17 @@
 
 Ordered by what still makes a match feel thin.
 
-1. **Off-ball players.** Each spell now records all 22 coordinates in `positions`, and the spatial picture uses that list instead of sliding the block on its own. The coordinates are still a formation block around the ball: line height, width, and pressing change the block, and the carrier, receiver, and presser are pinned to the action. Players do not yet choose their own run on a separate tick.
+1. **Off-ball players.** Each spell records all 22 coordinates, and on a transition or in the final third the spare attacker with the best off-ball movement makes a run beyond the ball on the far side. The rest of the side is still a formation block for that action, not a fresh decision on every tick.
 
 2. **Quiet passes are summarised.** A spell stores a handful of actions, not every square pass in a real move. The timeline is much more varied than a shot list. It is not a 90-minute trace of twenty-two bodies.
 
-3. **Scheduled incidents.** Yellow cards, red cards, and some fouls are still counted at kickoff and dropped onto minutes. Fouls, offsides, and corners also emerge from the spell. The two sources can both appear in one match.
+3. **Scheduled incidents.** A foul in a spell can now book the player who committed it, and a second yellow in that challenge becomes a red. Kickoff still also pre-counts some cards and fouls, so a match can contain both sources.
 
-4. **Set-piece routines.** `set_piece_emphasis` now raises the shot and the cross, and lowers the recycle, when the spell is a set piece. A high aerial rating also makes that player the more likely target. There is still no separate corner or free-kick routine with assigned takers.
+4. **Set-piece routines.** A wide restart is crossed and a central one is struck when the taker can finish. The taker is the best crosser, and an in-match penalty is taken by the best penalty taker. There is still no short-corner routine.
 
 5. **Picture and assets.** The baked four-frame atlas and the generated ball are still the picture. The Kenney CC0 sports pack is a legal candidate and is not wired in. See `GTEX_GAME_ASSET_MANIFEST.md`.
 
-6. **Flutter event widgets.** Types the match centre does not know, including cross, interception, and corner, still use the pass widget. The sentence is correct. The icon is not.
+6. **Flutter event widgets.** The match centre now keeps dribble, cross, clearance, corner, and offside as their own types. An interception is shown as a tackle. Shots on target, misses, and woodwork stay shots, and goalkeeper saves stay saves.
 
 7. **Browser playthrough.** The headless engine and the match-engine tests have been run. A logged-in club session in the browser has not.
 

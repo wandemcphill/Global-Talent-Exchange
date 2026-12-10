@@ -32,12 +32,20 @@ class GtexMatchStatsPanel extends StatelessWidget {
           away: '${stats.awayShotsOnTarget}',
           homeShare: _share(stats.homeShotsOnTarget, stats.awayShotsOnTarget),
         ),
-        _StatRow(
-          label: 'PASS ACCURACY',
-          home: '${stats.homePassAccuracy}%',
-          away: '${stats.awayPassAccuracy}%',
-          homeShare: _share(stats.homePassAccuracy, stats.awayPassAccuracy),
-        ),
+        if (stats.homePasses != null && stats.awayPasses != null)
+          _StatRow(
+            label: 'PASSES',
+            home: '${stats.homePasses}',
+            away: '${stats.awayPasses}',
+            homeShare: _share(stats.homePasses!, stats.awayPasses!),
+          )
+        else if (stats.passingAvailable)
+          _StatRow(
+            label: 'PASS ACCURACY',
+            home: '${stats.homePassAccuracy}%',
+            away: '${stats.awayPassAccuracy}%',
+            homeShare: _share(stats.homePassAccuracy, stats.awayPassAccuracy),
+          ),
         _StatRow(
           label: 'EXPECTED GOALS',
           home: stats.homeExpectedGoals.toStringAsFixed(2),

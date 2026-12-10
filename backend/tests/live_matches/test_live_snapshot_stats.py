@@ -1,6 +1,7 @@
 from types import SimpleNamespace
 
 from app.live_matches.router import _possession_from_frames, _v2_stats_payload
+from app.live_matches.service import possession_from_actions
 
 
 def _event(event_type: str, team_id: str, minute: int, xg: float = 0.1):
@@ -25,6 +26,16 @@ def test_shots_and_cards_stay_cumulative_after_the_commentary_window() -> None:
     assert stats["home_pass_accuracy"] is None
     assert stats["home_expected_threat"] is None
     assert stats["home_ppda"] is None
+
+
+def test_a_shot_does_not_invent_possession() -> None:
+    events = [
+        SimpleNamespace(source_event_type="pass", team_side="home", event_type="pass"),
+        SimpleNamespace(source_event_type="pass", team_side="home", event_type="pass"),
+        SimpleNamespace(source_event_type="pass", team_side="away", event_type="pass"),
+        SimpleNamespace(source_event_type="shot", team_side="away", event_type="shot"),
+    ]
+    assert possession_from_actions(events, base_home=50) == (67, 33)
 
 
 def test_possession_matches_the_share_of_frame_sides() -> None:

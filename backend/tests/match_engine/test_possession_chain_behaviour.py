@@ -160,6 +160,66 @@ def test_pressing_changes_how_often_the_ball_is_won() -> None:
     assert high > low
 
 
+def test_a_reckless_challenge_is_more_likely_to_be_booked() -> None:
+    from types import SimpleNamespace
+
+    from app.match_engine.simulation.event_generator import MatchEventGenerator
+
+    generator = MatchEventGenerator()
+    reckless = _player("Reckless", PlayerRole.DEFENDER, discipline=28)
+    calm = _player("Calm", PlayerRole.DEFENDER, discipline=92)
+    hot = SimpleNamespace(tactics=SimpleNamespace(aggression=92))
+    cool = SimpleNamespace(tactics=SimpleNamespace(aggression=18))
+    assert generator._challenge_booking_probability(reckless, hot) > generator._challenge_booking_probability(
+        calm, cool
+    )
+
+
+def test_a_wider_side_restarts_more_often_from_the_corner() -> None:
+    from app.match_engine.simulation.possession_chain import set_piece_restart
+
+    taker = _player("Taker", PlayerRole.FORWARD, finishing=74, technique=70)
+
+    def corners(width: float) -> int:
+        rng = Random(9)
+        return sum(set_piece_restart(taker, width=width, rng=rng)[2] == "cross" for _ in range(40))
+
+    assert corners(1.1) > corners(0.15)
+
+
+def test_a_central_free_kick_is_struck_and_a_wide_one_is_crossed() -> None:
+    from app.match_engine.simulation.possession_chain import set_piece_delivery
+
+    striker = _player("Striker", PlayerRole.FORWARD, finishing=86, technique=70)
+    wide = _player("Wide", PlayerRole.DEFENDER, finishing=48, technique=84)
+    assert set_piece_delivery(striker, on_flank=False, depth=0.8) == "shoot"
+    assert set_piece_delivery(wide, on_flank=True, depth=0.8) == "cross"
+
+
+def test_the_penalty_is_taken_by_the_specialist() -> None:
+    from app.match_engine.simulation.possession_chain import choose_penalty_taker
+
+    finisher = _player("Finisher", PlayerRole.FORWARD, finishing=88, composure=42, clutch_factor=36)
+    specialist = _player("Specialist", PlayerRole.MIDFIELDER, finishing=74, composure=92, clutch_factor=90)
+    assert choose_penalty_taker([finisher, specialist]).player_id == specialist.player_id
+
+
+def test_the_set_piece_is_taken_by_the_crosser() -> None:
+    from app.match_engine.simulation.possession_chain import choose_set_piece_taker
+
+    poacher = _player("Poacher", PlayerRole.FORWARD, finishing=90, technique=48, creativity=40, aerial_ability=55)
+    crosser = _player(
+        "Crosser",
+        PlayerRole.DEFENDER,
+        finishing=40,
+        technique=88,
+        creativity=84,
+        aerial_ability=62,
+        position_archetype="full_back",
+    )
+    assert choose_set_piece_taker([poacher, crosser]) is crosser
+
+
 def test_set_piece_emphasis_asks_for_the_cross_and_the_header() -> None:
     target = _player("Target", PlayerRole.FORWARD, finishing=76, aerial_ability=90, technique=74, overall=80)
     shared = dict(
@@ -208,6 +268,29 @@ def test_a_filed_shoot_order_raises_the_shot_without_reading_other_flags() -> No
     parsed = _player_order(team, "nine")
     assert parsed["shoot"] == 1.0
     assert "premium_camera_boost" not in parsed
+
+
+def test_a_central_restart_builds_a_wall_and_a_corner_drops_markers() -> None:
+    from app.match_engine.simulation.squad_shape import restart_marks
+
+    wall = restart_marks(78.0, 50.0, True, 4)
+    marks = restart_marks(94.0, 8.0, True, 4)
+    assert {item[2] for item in wall} == {"wall"}
+    assert all(item[0] > 78.0 for item in wall)
+    assert {item[2] for item in marks} == {"mark"}
+    assert all(item[0] > 85.0 for item in marks)
+
+
+def test_the_spare_runner_goes_beyond_the_ball_on_the_other_side() -> None:
+    from app.match_engine.simulation.squad_shape import choose_runner, support_run
+
+    runner = _player("Runner", PlayerRole.FORWARD, off_ball_movement=91, pace=90)
+    holder = _player("Holder", PlayerRole.FORWARD, off_ball_movement=44, pace=60)
+    assert choose_runner([holder, runner], "carrier", "receiver") is runner
+    point = support_run(runner, ball_x=60.0, ball_y=30.0, attacks_right=True)
+    assert point is not None
+    assert point[0] > 70.0
+    assert point[1] > 70.0
 
 
 def test_a_runner_stands_further_forward_than_a_static_forward() -> None:

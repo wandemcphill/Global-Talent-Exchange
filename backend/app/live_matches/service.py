@@ -50,6 +50,30 @@ def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+_POSSESSION_ACTIONS = {"pass", "dribble", "cross", "clearance"}
+
+
+def possession_from_actions(events, *, base_home: int) -> tuple[int, int]:
+    """Share of completed spells. A shot does not add possession on its own."""
+    home = 0
+    away = 0
+    for event in events:
+        kind = str(getattr(event, "source_event_type", None) or getattr(event, "event_type", "") or "")
+        if kind not in _POSSESSION_ACTIONS:
+            continue
+        side = getattr(event, "team_side", None)
+        if side == "home":
+            home += 1
+        elif side == "away":
+            away += 1
+    if home + away <= 0:
+        share = max(28, min(72, int(base_home)))
+        return share, 100 - share
+    share = int(round(100 * home / (home + away)))
+    share = max(28, min(72, share))
+    return share, 100 - share
+
+
 class LiveMatchError(ValueError):
     pass
 
@@ -2162,6 +2186,16 @@ class LiveMatchHub:
             MatchEventType.YELLOW_CARD: "card",
             MatchEventType.RED_CARD: "card",
             MatchEventType.SUBSTITUTION: "substitution",
+            MatchEventType.PASS: "pass",
+            MatchEventType.DRIBBLE: "dribble",
+            MatchEventType.CROSS: "cross",
+            MatchEventType.TACKLE: "tackle",
+            MatchEventType.INTERCEPTION: "interception",
+            MatchEventType.CLEARANCE: "clearance",
+            MatchEventType.CORNER: "corner",
+            MatchEventType.OFFSIDE: "offside",
+            MatchEventType.DANGEROUS_ATTACK: "attack",
+            MatchEventType.COUNTER_ATTACK: "attack",
         }.get(raw_event.event_type)
         if mapped_type is None:
             return None
@@ -2333,21 +2367,10 @@ class LiveMatchHub:
             )
             current_minute = latest.minute
 
-        home_possession = runtime.base_home_possession
-        for event in recent_events:
-            side = event.metadata.get("team_side")
-            if side == "home" and event.event_type in {"goal", "shot"}:
-                home_possession += 3
-            elif side == "away" and event.event_type in {"goal", "shot"}:
-                home_possession -= 3
-            if event.event_type == "card" and event.metadata.get("card_type") == "red":
-                if side == "home":
-                    home_possession -= 4
-                elif side == "away":
-                    home_possession += 4
-
-        home_possession = max(20, min(80, home_possession))
-        away_possession = 100 - home_possession
+        home_possession, away_possession = possession_from_actions(
+            runtime.published_events,
+            base_home=runtime.base_home_possession,
+        )
         momentum = "balanced"
         dramatic_event = any(
             event.event_type == "goal" or (event.event_type == "card" and event.metadata.get("card_type") == "red")

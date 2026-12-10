@@ -460,6 +460,8 @@ class GtexMatchStats {
     required this.awayPassAccuracy,
     required this.homeExpectedGoals,
     required this.awayExpectedGoals,
+    this.homePasses,
+    this.awayPasses,
     this.shotsAvailable = true,
     this.possessionAvailable = true,
     this.passingAvailable = true,
@@ -474,6 +476,8 @@ class GtexMatchStats {
   final int awayShotsOnTarget;
   final int homePassAccuracy;
   final int awayPassAccuracy;
+  final int? homePasses;
+  final int? awayPasses;
   final double homeExpectedGoals;
   final double awayExpectedGoals;
   final bool shotsAvailable;

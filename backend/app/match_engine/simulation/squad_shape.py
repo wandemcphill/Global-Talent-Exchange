@@ -67,6 +67,27 @@ def place_squad(
     if carrier_id in by_id:
         by_id[carrier_id]["x"] = _clamp(ball_x)
         by_id[carrier_id]["y"] = _clamp(ball_y)
+    runner = choose_runner(attacking.active_outfielders(), carrier_id, receiver_id)
+    if runner is not None and runner.player_id in by_id and phase in {"transition", "final_third", "box"}:
+        run = support_run(
+            runner,
+            ball_x=ball_x,
+            ball_y=ball_y,
+            attacks_right=attacks_right,
+        )
+        if run is not None and runner.player_id != carrier_id:
+            by_id[runner.player_id]["x"] = run[0]
+            by_id[runner.player_id]["y"] = run[1]
+            by_id[runner.player_id]["line"] = "attack"
+            by_id[runner.player_id]["run"] = "forward"
+    if phase == "set_piece":
+        markers = [
+            row
+            for row in rows
+            if row["team_id"] == defending.team_id and row["line"] == "defense" and row["player_id"] != carrier_id
+        ][:4]
+        for row, mark in zip(markers, restart_marks(ball_x, ball_y, attacks_right, len(markers)), strict=False):
+            row["x"], row["y"], row["run"] = mark
     for row in rows:
         row["x"] = round(float(row["x"]), 1)
         row["y"] = round(float(row["y"]), 1)
@@ -131,6 +152,46 @@ def _side(
             )
             rows.append(_row(player, team, x, y, line_name))
     return rows
+
+
+def restart_marks(
+    ball_x: float,
+    ball_y: float,
+    attacks_right: bool,
+    count: int,
+) -> list[tuple[float, float, str]]:
+    """A central restart gets a wall. A corner gets markers on the six-yard line."""
+    if count <= 0:
+        return []
+    corner = ball_y <= 14.0 or ball_y >= 86.0
+    if corner:
+        goal_x = 90.0 if attacks_right else 10.0
+        return [(_clamp(goal_x), _clamp(34.0 + (index * 8.0)), "mark") for index in range(count)]
+    direction = 1.0 if attacks_right else -1.0
+    wall_x = _clamp(ball_x + (7.0 * direction))
+    start = ball_y - ((count - 1) * 1.6)
+    return [(_clamp(wall_x), _clamp(start + (index * 3.2)), "wall") for index in range(count)]
+
+
+def choose_runner(players, carrier_id: str | None, receiver_id: str | None):
+    """The spare attacker most likely to run beyond the ball."""
+    pool = [
+        player
+        for player in players
+        if player.player_id not in {carrier_id, receiver_id} and player.role is not PlayerRole.GOALKEEPER
+    ]
+    if not pool:
+        return None
+    return max(pool, key=lambda player: (player.off_ball_movement, player.pace, player.player_id))
+
+
+def support_run(player, *, ball_x: float, ball_y: float, attacks_right: bool) -> tuple[float, float] | None:
+    if player.off_ball_movement < 58 and player.role is not PlayerRole.FORWARD:
+        return None
+    lead = 10.0 + max(0.0, player.off_ball_movement - 55.0) / 7.0
+    direction = 1.0 if attacks_right else -1.0
+    channel = 82.0 if ball_y < 50.0 else 18.0
+    return _clamp(ball_x + (lead * direction)), _clamp(channel)
 
 
 def personal_position(
