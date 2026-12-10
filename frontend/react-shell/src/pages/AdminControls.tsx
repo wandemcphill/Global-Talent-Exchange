@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { namedCupPrizeSave } from "@/lib/adminCupPrizeSave";
 import { jackpotBalanceUpdate, jackpotRulesUpdate, playPriceSave } from "@/lib/adminJackpotSave";
 import { api, errMsg } from "@/lib/api";
 import { fmt, label } from "@/lib/owner";
@@ -137,17 +138,32 @@ export function NamedCupPrizePanel() {
             className="mt-3"
             variant="gold"
             data-testid="admin-save-cup-prize-btn"
-            onClick={() =>
-              act(
-                () =>
-                  api.put(`/admin/national-team-engine/cups/${cupId}/prize`, {
-                    first: Number(first || 0),
-                    second: Number(second || 0),
-                    third: Number(third || 0),
-                  }),
-                "Prize saved for this cup",
-              ).then(() => refetch())
+            disabled={
+              namedCupPrizeSave({
+                prizesLoaded: cups != null,
+                cupId,
+                first,
+                second,
+                third,
+              }) == null
             }
+            onClick={() => {
+              const prize = namedCupPrizeSave({
+                prizesLoaded: cups != null,
+                cupId,
+                first,
+                second,
+                third,
+              });
+              if (prize == null) {
+                toast.error("Cup prizes are not loaded. Nothing was saved.");
+                return null;
+              }
+              return act(
+                () => api.put(`/admin/national-team-engine/cups/${cupId}/prize`, prize),
+                "Prize saved for this cup",
+              ).then(() => refetch());
+            }}
           >
             Put this prize into this cup
           </Btn>

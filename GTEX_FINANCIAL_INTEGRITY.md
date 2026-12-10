@@ -41,6 +41,10 @@ A restless academy player is charged 1,250 Fan Coin. The breakthrough inbox used
 
 An instant squad sale uses the filed `value_coin`, with a floor of 50. A client asking price does not raise it. A transfer listing cannot exceed 150% of that filed value. A loan fee cannot exceed 15% of it. A player with no filed value cannot be sold or loaned for an invented price. Evidence: `backend/tests/test_squad_sale_price.py`, 3 passed.
 
+## Named cup prize
+
+The named-cup prize button sent `Number("" || 0)` for any blank place. That writes a zero prize and moves the difference out of the cup pot. A blank place is now refused, including before the loaded prizes have been copied into the form. A typed zero is still saved. Evidence: `frontend/react-shell/src/lib/adminCupPrizeSave.test.ts`, 3 passed.
+
 ## Jackpot pot and play prices
 
 The admin jackpot button sent `Number("")`, which is 0, and the balance endpoint accepts 0. That would move the whole pot back to the platform. A blank total is now refused. An explicit 0 is still sent. Rule saves send the loaded threshold, contribution rate, and the other required fields, with only the edited field replaced. Play prices are not rewritten to zero when the price list has not loaded. Evidence: `frontend/react-shell/src/lib/adminJackpotSave.test.ts`, 6 passed.

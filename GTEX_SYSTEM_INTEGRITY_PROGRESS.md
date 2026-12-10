@@ -107,6 +107,10 @@ A failed AI status load no longer leaves a form that can save a $25 daily budget
 
 A blank jackpot total is no longer sent as zero. Jackpot rule saves keep the loaded runtime values for fields the admin did not edit, and they do not post when that runtime is missing. A play-price save does not write zero while the price list is unloaded, and a blank side is refused. Evidence: 6 passed in `adminJackpotSave.test.ts`.
 
+## Named cup prize
+
+A blank 1st, 2nd, or 3rd place is no longer saved as zero coin. The save also waits until the cup list has loaded and a cup is selected. An explicit zero is still sent. Evidence: 3 passed in `adminCupPrizeSave.test.ts`.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.

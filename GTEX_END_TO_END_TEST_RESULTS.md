@@ -266,6 +266,18 @@ Result: 6 passed.
 
 A blank pot total is not a balance update. The typed totals 0 and 250 are. A rules save with no loaded runtime is refused. Editing the contribution rate to 0.2 keeps the loaded threshold of 500, the single-winner mode, and the 6-hour failsafe. An unloaded play-price list is not saved as zero. A typed coin price of 0 with a fan price of 4 is kept, and a blank coin side is refused.
 
+## Named cup prize
+
+Command:
+
+```text
+npx craco test --watchAll=false --testPathPattern=adminCupPrizeSave
+```
+
+Result: 3 passed.
+
+A blank first place is not saved. An unloaded cup list is not saved. A prize of 1,000,000, an explicit second place of 0, and a third place of 200,000 is the payload that would be sent.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.
