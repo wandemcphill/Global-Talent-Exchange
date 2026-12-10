@@ -1,4 +1,4 @@
-import { displayFiledNumber, filedSum, filedWithUnit, firstFiledNumber, youthContractOfferLabel } from "./filedMetric";
+import { displayFiledNumber, filedAmount, filedSum, filedWithUnit, firstFiledNumber, youthContractOfferLabel } from "./filedMetric";
 
 describe("filed campus metrics", () => {
   test("a missing stadium capacity is not replaced with 30000", () => {
@@ -15,6 +15,15 @@ describe("filed campus metrics", () => {
   test("a filed capacity keeps its own number, including zero", () => {
     expect(displayFiledNumber(18500)).toBe("18,500");
     expect(filedWithUnit(0, " seats")).toBe("0 seats");
+  });
+});
+
+describe("wallet amount", () => {
+  test("a missing wallet is not an empty wallet", () => {
+    expect(filedAmount(undefined)).toBeNull();
+    expect(filedAmount("")).toBeNull();
+    expect(filedAmount(0)).toBe(0);
+    expect(filedAmount("125.50")).toBe(125.5);
   });
 });
 

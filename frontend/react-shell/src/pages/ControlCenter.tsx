@@ -27,7 +27,7 @@ import {
   X,
 } from "lucide-react";
 import { api, errMsg } from "@/lib/api";
-import { displayFiledNumber, firstFiledNumber } from "@/lib/filedMetric";
+import { displayFiledNumber, filedAmount, firstFiledNumber } from "@/lib/filedMetric";
 import { LegendInventoryReel } from "@/components/gtex/InventoryAdvert";
 import {
   fmt,
@@ -89,17 +89,20 @@ function ClubTreasuryMove({ clubId, onMoved }: { clubId?: string; onMoved: () =>
   });
   const { data: club } = useClub(clubId);
   if (!clubId) return null;
-  const walletGtx = Number(finance?.wallet?.gtex_total || 0);
-  const walletFan = Number(finance?.wallet?.fan_total || 0);
+  const walletGtx = filedAmount(finance?.wallet?.gtex_total);
+  const walletFan = filedAmount(finance?.wallet?.fan_total);
   const available = currency === "FAN" ? walletFan : walletGtx;
-  const clubBalance =
-    currency === "FAN"
-      ? Number(club?.economy?.gifts_fan_coin || 0)
-      : Number(club?.economy?.cash_gtex || 0);
+  const clubBalance = filedAmount(
+    currency === "FAN" ? club?.economy?.gifts_fan_coin : club?.economy?.cash_gtex,
+  );
   const move = async () => {
     const value = Number(amount);
     if (!Number.isFinite(value) || value <= 0) {
       toast.error("Enter how much to move into the club.");
+      return;
+    }
+    if (available == null) {
+      toast.error("Your personal wallet balance is not loaded. Nothing was moved.");
       return;
     }
     if (value > available) {
@@ -140,7 +143,7 @@ function ClubTreasuryMove({ clubId, onMoved }: { clubId?: string; onMoved: () =>
         <div className="shrink-0 rounded-[8px] border border-[#1E3250] bg-[#050B14] px-2.5 py-1.5 text-right">
           <p className="text-[10px] font-semibold text-[#9BAAC2]">Club Balance</p>
           <p className="gx-mono text-sm font-bold tabular-nums text-[#F2F5FA]">
-            {fmt(clubBalance)}{" "}
+            {clubBalance == null ? "Not filed" : fmt(clubBalance)}{" "}
             <span className={currency === "FAN" ? "text-[11px] text-[#E8C766]" : "text-[11px] text-[#22C58B]"}>
               {currency === "FAN" ? "FAN" : "GTX"}
             </span>
@@ -170,7 +173,8 @@ function ClubTreasuryMove({ clubId, onMoved }: { clubId?: string; onMoved: () =>
 
         <label className="block text-xs text-[#9BAAC2]">
           <span className="gx-mono text-[11px] tabular-nums">
-            Personal wallet available: <b className="text-[#F2F5FA]">{fmt(available)}</b>
+            Personal wallet available:{" "}
+            <b className="text-[#F2F5FA]">{available == null ? "Not filed" : fmt(available)}</b>
           </span>
           <input
             className="gx-input mt-1 block w-full tabular-nums"
@@ -185,7 +189,7 @@ function ClubTreasuryMove({ clubId, onMoved }: { clubId?: string; onMoved: () =>
         </label>
 
         <Btn
-          disabled={busy}
+          disabled={busy || available == null}
           onClick={move}
           className="w-full justify-center"
           data-testid="club-treasury-submit"

@@ -127,6 +127,10 @@ A missing GTEX Coin deposit rate no longer quotes one coin per naira. The pay bu
 
 The club home and finance pages no longer show a missing TV receipt, grant, prize, gate figure, club cash total, or funding split as zero. A recorded zero still shows as zero. Evidence: 6 passed across `filedMetric.test.ts` and `ControlCenter.test.tsx`.
 
+## Capital injection wallet
+
+Moving coin into a club no longer treats a missing personal wallet as zero. The move stays disabled until the wallet figure is loaded, and a recorded zero still blocks an amount the wallet does not hold. Evidence: `filedMetric.test.ts`.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.

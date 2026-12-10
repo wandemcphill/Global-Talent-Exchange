@@ -12,6 +12,12 @@ export function filedWithUnit(value: unknown, unit: string): string {
   return text === "Not filed" ? text : `${text}${unit}`;
 }
 
+export function filedAmount(value: unknown): number | null {
+  if (value == null || value === "") return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 export function firstFiledNumber(...values: unknown[]): string {
   for (const value of values) {
     const text = displayFiledNumber(value);

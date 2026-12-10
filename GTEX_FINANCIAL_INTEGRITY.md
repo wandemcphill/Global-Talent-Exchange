@@ -41,6 +41,10 @@ A restless academy player is charged 1,250 Fan Coin. The breakthrough inbox used
 
 An instant squad sale uses the filed `value_coin`, with a floor of 50. A client asking price does not raise it. A transfer listing cannot exceed 150% of that filed value. A loan fee cannot exceed 15% of it. A player with no filed value cannot be sold or loaned for an invented price. Evidence: `backend/tests/test_squad_sale_price.py`, 3 passed.
 
+## Capital injection wallet
+
+The club capital form used `Number(wallet || 0)`. A wallet that had not loaded looked empty, and the form could tell the owner they did not have the funds. A missing balance now stays unfiled and the move is not submitted. A recorded zero still refuses an injection. Evidence: `frontend/react-shell/src/lib/filedMetric.test.ts`.
+
 ## Club receipt display
 
 Club home and finance treated a missing TV receipt, competition grant, prize, gate figure, cash total, or deposited/promotional/earned split as 0. Those figures are now unfiled until a number is present. A filed 0 still displays as 0. Evidence: `frontend/react-shell/src/lib/filedMetric.test.ts` and `ControlCenter.test.tsx`, 6 passed.

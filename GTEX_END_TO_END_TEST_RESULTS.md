@@ -326,6 +326,18 @@ Result: 6 passed.
 
 A missing receipt is "Not filed". A later filed 6,500 is shown. A sum of a missing value and null is not a number. A filed 0 plus 12 is 12. The control center page test still passes with a filed TV receipt of 6,500.
 
+## Capital injection wallet
+
+Command:
+
+```text
+npx craco test --watchAll=false --testPathPattern=filedMetric.test|ControlCenter.test
+```
+
+Result: 7 passed.
+
+A missing wallet amount is not a number. An empty string is not a number. Zero stays zero. 125.50 stays 125.5. The control center page test still passes.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.
