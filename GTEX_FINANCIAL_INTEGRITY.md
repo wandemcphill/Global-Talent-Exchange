@@ -101,7 +101,7 @@ Sponsored impression, click, watch, and conversion totals move only for an event
 
 ## Re-check on 2026-12-09
 
-`_credit_deposit` was read again while fixing lineup parity. A credited intent with a ledger event returns that event. A concurrent caller must update the intent from `pending` to `crediting`, so the second request does not insert another deposit. No code change was made.
+`_credit_deposit` was read again while fixing lineup parity. A credited intent with a ledger event returns that event. A concurrent caller must update the intent from `pending` to `crediting`, so the second request does not insert another deposit. No code change was made. Re-checked on the current tree: `test_one_reference_credits_the_initiating_user_once` (`backend/tests/owner_console/test_paystack_deposit_reference_lock.py`), `test_provider_webhook_does_not_auto_settle_duplicate_provider_reference` (`backend/tests/wallets/test_wallet_rail_service.py`), and `test_concurrent_settlement_creates_one_reward_pair` (`backend/tests/referrals/test_first_deposit_referral.py`) passed together, 3 passed. `test_owner_ledger_idempotency.py` passed, 1 passed. The concurrent-settlement test covers the referral reward, not the deposit's `pending` to `crediting` claim, so the deposit claim is still not tested by two real processes.
 
 ## What was not done
 
