@@ -3,6 +3,7 @@ import { Navigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Activity, Coins, Lock, RefreshCw, ShieldCheck, Sliders, Trophy } from "lucide-react";
+import { commissionSavePayload, filedAdminAmount } from "@/lib/adminCommissionSave";
 import { api, errMsg } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { fmt, label } from "@/lib/owner";
@@ -23,35 +24,41 @@ function GodModeControlDesk() {
     },
   });
 
-  const [buyBps, setBuyBps] = useState("250");
-  const [sellBps, setSellBps] = useState("250");
-  const [withdrawalBps, setWithdrawalBps] = useState("150");
-  const [topupPct, setTopupPct] = useState("15");
+  const [buyBps, setBuyBps] = useState("");
+  const [sellBps, setSellBps] = useState("");
+  const [withdrawalBps, setWithdrawalBps] = useState("");
+  const [topupPct, setTopupPct] = useState("");
   const [reason, setReason] = useState("Scheduled GTEX treasury & ecosystem calibration");
   const [saving, setSaving] = useState<string | null>(null);
 
   useEffect(() => {
     if (godMode?.commissions) {
-      setBuyBps(String(godMode.commissions.buy_commission_bps ?? 250));
-      setSellBps(String(godMode.commissions.sell_commission_bps ?? 250));
-      setWithdrawalBps(String(godMode.commissions.withdrawal_fee_bps ?? 150));
+      const filed = godMode.commissions;
+      setBuyBps(filed.buy_commission_bps == null ? "" : String(filed.buy_commission_bps));
+      setSellBps(filed.sell_commission_bps == null ? "" : String(filed.sell_commission_bps));
+      setWithdrawalBps(filed.withdrawal_fee_bps == null ? "" : String(filed.withdrawal_fee_bps));
     }
     if (godMode?.competition_controls) {
-      setTopupPct(String(godMode.competition_controls.prize_pool_topup_pct ?? 15));
+      const filedTopup = godMode.competition_controls.prize_pool_topup_pct;
+      setTopupPct(filedTopup == null ? "" : String(filedTopup));
     }
   }, [godMode]);
 
   const updateCommissions = async () => {
     setSaving("commissions");
     try {
-      await api.put("/admin/god-mode/commissions", {
-        buy_commission_bps: Number(buyBps),
-        sell_commission_bps: Number(sellBps),
-        instant_sell_fee_bps: Number(godMode?.commissions?.instant_sell_fee_bps ?? 500),
-        withdrawal_fee_bps: Number(withdrawalBps),
-        minimum_withdrawal_fee_credits: String(godMode?.commissions?.minimum_withdrawal_fee_credits ?? "10.0000"),
-        reason: reason.trim() || "Commission calibration",
+      const payload = commissionSavePayload({
+        commissions: godMode?.commissions,
+        buyBps,
+        sellBps,
+        withdrawalBps,
+        reason,
       });
+      if (payload == null) {
+        toast.error("Fees are not loaded. Nothing was saved.");
+        return;
+      }
+      await api.put("/admin/god-mode/commissions", payload);
       toast.success("Fees saved.");
       await qc.invalidateQueries({ queryKey: ["admin-god-mode-bootstrap"] });
     } catch (e) {
@@ -62,10 +69,14 @@ function GodModeControlDesk() {
   };
 
   const updateCompetitionTopup = async () => {
+    if (godMode?.competition_controls == null || topupPct.trim() === "") {
+      toast.error("Extra prize money is not loaded. Nothing was saved.");
+      return;
+    }
     setSaving("competition");
     try {
       await api.put("/admin/god-mode/competition-controls", {
-        prize_pool_topup_pct: String(Number(topupPct || 0)),
+        prize_pool_topup_pct: String(Number(topupPct)),
         reason: reason.trim() || "Prize pool top-up adjustment",
       });
       toast.success("Extra prize money saved.");
@@ -104,10 +115,16 @@ function GodModeControlDesk() {
         <div className="grid grid-cols-2 divide-y divide-[#1E3250] rounded-[10px] border border-[#1E3250] bg-[#050B14] md:grid-cols-4 md:divide-x md:divide-y-0">
           <div className="min-w-0 px-4 py-3.5">
             <span className="block truncate text-[11px] font-medium text-[#6B7E9B]">
-              {Number(td?.platform_coin_balance ?? 0) < 0 ? "Coin already given out" : "Coin the platform still holds"}
+              {(filedAdminAmount(td?.platform_coin_balance) ?? 0) < 0
+                ? "Coin already given out"
+                : "Coin the platform still holds"}
             </span>
             <div className="mt-1 text-lg font-bold text-[#22C58B]">
-              <Coin amount={Math.abs(Number(td?.platform_coin_balance ?? 0))} />
+              {filedAdminAmount(td?.platform_coin_balance) == null ? (
+                "Not filed"
+              ) : (
+                <Coin amount={Math.abs(filedAdminAmount(td?.platform_coin_balance) as number)} />
+              )}
             </div>
           </div>
           <div className="min-w-0 px-4 py-3.5">
@@ -115,7 +132,11 @@ function GodModeControlDesk() {
               Player sales, total
             </span>
             <div className="mt-1 text-lg font-bold text-[#F2F5FA]">
-              <Coin amount={Number(td?.manager_trade_volume_credits ?? 0)} />
+              {filedAdminAmount(td?.manager_trade_volume_credits) == null ? (
+                "Not filed"
+              ) : (
+                <Coin amount={filedAdminAmount(td?.manager_trade_volume_credits) as number} />
+              )}
             </div>
           </div>
           <div className="min-w-0 px-4 py-3.5">
@@ -123,7 +144,11 @@ function GodModeControlDesk() {
               Fees kept from those sales
             </span>
             <div className="mt-1 text-lg font-bold text-[#22C58B]">
-              <Coin amount={Number(td?.manager_trade_fee_revenue_credits ?? 0)} />
+              {filedAdminAmount(td?.manager_trade_fee_revenue_credits) == null ? (
+                "Not filed"
+              ) : (
+                <Coin amount={filedAdminAmount(td?.manager_trade_fee_revenue_credits) as number} />
+              )}
             </div>
           </div>
           <div className="min-w-0 px-4 py-3.5">
@@ -131,7 +156,13 @@ function GodModeControlDesk() {
               Sales still open / sales finished
             </span>
             <div className="gx-mono mt-1 text-lg font-bold tabular-nums text-[#F2F5FA]">
-              {fmt(td?.open_manager_listing_count ?? 0)} / {fmt(td?.settled_manager_trade_count ?? 0)}
+              {filedAdminAmount(td?.open_manager_listing_count) == null
+                ? "Not filed"
+                : fmt(filedAdminAmount(td?.open_manager_listing_count) as number)}{" "}
+              /{" "}
+              {filedAdminAmount(td?.settled_manager_trade_count) == null
+                ? "Not filed"
+                : fmt(filedAdminAmount(td?.settled_manager_trade_count) as number)}
             </div>
           </div>
         </div>
@@ -191,7 +222,20 @@ function GodModeControlDesk() {
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
               />
-              <Btn onClick={updateCommissions} disabled={saving === "commissions"} data-testid="admin-save-commissions-btn">
+              <Btn
+                onClick={updateCommissions}
+                disabled={
+                  saving === "commissions" ||
+                  commissionSavePayload({
+                    commissions: godMode?.commissions,
+                    buyBps,
+                    sellBps,
+                    withdrawalBps,
+                    reason,
+                  }) == null
+                }
+                data-testid="admin-save-commissions-btn"
+              >
                 {saving === "commissions" ? "Saving…" : "Save fees"}
               </Btn>
             </div>
@@ -221,7 +265,12 @@ function GodModeControlDesk() {
                   data-testid="admin-topup-pct-input"
                 />
               </div>
-              <Btn variant="gold" onClick={updateCompetitionTopup} disabled={saving === "competition"} data-testid="admin-save-topup-btn">
+              <Btn
+                variant="gold"
+                onClick={updateCompetitionTopup}
+                disabled={saving === "competition" || godMode?.competition_controls == null || topupPct.trim() === ""}
+                data-testid="admin-save-topup-btn"
+              >
                 {saving === "competition" ? "Saving…" : "Save extra prize money"}
               </Btn>
             </div>
@@ -253,7 +302,7 @@ function GodModeControlDesk() {
             <div className="rounded-xl border border-white/10 bg-black/40 p-3 text-xs space-y-2">
               <p className="font-bold uppercase tracking-wider text-slate-300">Pay-in and pay-out switches</p>
               {rails.length === 0 ? (
-                <p className="text-slate-500">Bank payments are on.</p>
+                <p className="text-slate-500">No payment rails are on file.</p>
               ) : (
                 rails.map((r: any) => (
                   <div key={r.provider} className="flex items-center justify-between border-b border-white/5 pb-1.5">

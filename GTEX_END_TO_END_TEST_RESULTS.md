@@ -230,6 +230,18 @@ Result: 15 passed in 30.01s.
 
 A manager sheet filed as formation 4-3-3 with `starting_xi_ids: []` replaces a stored 4-4-2 eleven. The lineup read and `club_match_plans` both have no starters. Kickoff returns no lineup and does not write the old eleven back into the owner preference. A one-player sheet is still not a full match XI.
 
+## Admin fee save
+
+Command:
+
+```text
+npx craco test --watchAll=false --testPathPattern=adminCommissionSave|pages/Admin.test
+```
+
+Result: 5 passed.
+
+A commission save with no loaded fee record is refused. A loaded instant-sell fee of 75 bps and a minimum of 5.0000 are the values that would be saved. A missing treasury amount stays unfiled, and a filed 0 stays 0. The existing admin page tests still pass.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.

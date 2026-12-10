@@ -41,6 +41,10 @@ A restless academy player is charged 1,250 Fan Coin. The breakthrough inbox used
 
 An instant squad sale uses the filed `value_coin`, with a floor of 50. A client asking price does not raise it. A transfer listing cannot exceed 150% of that filed value. A loan fee cannot exceed 15% of it. A player with no filed value cannot be sold or loaned for an invented price. Evidence: `backend/tests/test_squad_sale_price.py`, 3 passed.
 
+## Admin commission save
+
+The admin desk was prepared to save buy, sell, and withdrawal fees with an instant-sell fee of 500 bps and a minimum withdrawal fee of 10 when those fields had not been loaded. The stored policy default is 75 bps and 5 credits. The save now sends the loaded instant-sell fee and minimum, and it does not submit when either is missing. Evidence: `frontend/react-shell/src/lib/adminCommissionSave.test.ts`.
+
 ## Advertisement counts
 
 Sponsored impression, click, watch, and conversion totals move only for an event that has an idempotency key, an event id, or a tracking token. Repeating that id does not add another count. An event with none of those ids does not add a count. Evidence: `backend/tests/ads_engine/test_impression_idempotency.py` and three cases in `backend/tests/ads_engine/test_router.py`, 4 passed.

@@ -95,6 +95,10 @@ An impression, click, watch, or conversion is counted only when it carries an id
 
 An explicit empty `starting_xi_ids` list on the manager sheet replaces the previous `ClubMatchPlan`. Flutter's lineup GET then shows no starters. Kickoff does not copy the old eleven back onto that sheet. Evidence: 15 passed in `backend/tests/test_lineup_plan_parity.py` and `backend/tests/test_classic_match_shape.py`. A one-player sheet still does not count as a full match XI.
 
+## Admin fee save
+
+The admin fee form no longer submits invented commission numbers when the bootstrap payload is missing. A save keeps the filed instant-sell fee, including 75 bps, and does not substitute 500 bps or a 10-credit minimum. A missing treasury figure is shown as not filed. Evidence: 5 passed across `adminCommissionSave.test.ts` and `Admin.test.tsx`.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.
