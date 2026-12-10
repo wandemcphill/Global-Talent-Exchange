@@ -884,24 +884,6 @@ class MatchEventGenerator:
         items: list[ScheduledItem] = []
         index = 0
         for state, side in ((home, "home"), (away, "away")):
-            for _ in range(self._yellow_card_count(state, rng, narrative=narrative)):
-                index += 1
-                items.append(
-                    ScheduledItem(
-                        minute=self._incident_minute(rng, 12, 88),
-                        priority=10,
-                        kind="yellow",
-                        team_side=side,
-                        index=index,
-                    )
-                )
-            for _ in range(self._red_card_count(state, rng, narrative=narrative)):
-                index += 1
-                items.append(
-                    ScheduledItem(
-                        minute=self._incident_minute(rng, 24, 84), priority=11, kind="red", team_side=side, index=index
-                    )
-                )
             for _ in range(self._injury_count(state, rng)):
                 index += 1
                 items.append(
@@ -911,13 +893,6 @@ class MatchEventGenerator:
                         kind="injury",
                         team_side=side,
                         index=index,
-                    )
-                )
-            for _ in range(self._tactical_foul_count(state, rng, narrative=narrative)):
-                index += 1
-                items.append(
-                    ScheduledItem(
-                        minute=self._incident_minute(rng, 14, 88), priority=13, kind="foul", team_side=side, index=index
                     )
                 )
             for _ in range(self._fatigue_event_count(state, rng)):
@@ -1622,6 +1597,7 @@ class MatchEventGenerator:
             primary_player_name=player.player_name,
             metadata={
                 "source": source,
+                "from_challenge": forced_player is not None,
                 "fallback_formation": state.current_formation,
                 "importance": 5,
                 "build_up_profile": "foul",
@@ -1985,7 +1961,19 @@ class MatchEventGenerator:
                 and step.defender_id in defending.players_by_id
             ):
                 fouler = defending.players_by_id[step.defender_id]
-                if rng.random() < self._challenge_booking_probability(fouler, defending):
+                if rng.random() < self._direct_red_probability(fouler, defending):
+                    card = self._process_red_card(
+                        match_id=match_id,
+                        event_counter=event_counter,
+                        state=defending,
+                        opponent=attacking,
+                        minute=minute,
+                        player_stats=player_stats,
+                        rng=rng,
+                        source="straight_red",
+                        forced_player=fouler,
+                    )
+                elif rng.random() < self._challenge_booking_probability(fouler, defending):
                     card = self._process_yellow_card(
                         match_id=match_id,
                         event_counter=event_counter,
@@ -1996,8 +1984,10 @@ class MatchEventGenerator:
                         rng=rng,
                         forced_player=fouler,
                     )
-                    if card is not None:
-                        events.append(card)
+                else:
+                    card = None
+                if card is not None:
+                    events.append(card)
         return events
 
     @staticmethod
@@ -2005,6 +1995,12 @@ class MatchEventGenerator:
         aggression = 50.0 if team.tactics.aggression is None else float(team.tactics.aggression)
         chance = 0.05 + max(0.0, aggression - 50.0) / 180.0 + max(0.0, 68.0 - fouler.discipline) / 160.0
         return max(0.02, min(0.34, chance))
+
+    @staticmethod
+    def _direct_red_probability(fouler: InternalPlayer, team: TeamRuntimeState) -> float:
+        aggression = 50.0 if team.tactics.aggression is None else float(team.tactics.aggression)
+        chance = 0.01 + max(0.0, aggression - 78.0) / 160.0 + max(0.0, 42.0 - fouler.discipline) / 90.0
+        return max(0.0, min(0.18, chance))
 
     @staticmethod
     def _chain_event_type(action: str, outcome: str) -> MatchEventType:

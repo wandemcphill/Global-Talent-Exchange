@@ -453,7 +453,13 @@ def test_open_play_frames_walk_the_ball_between_chances() -> None:
     ]
     assert max(gaps) <= 4.6
     calls = [frame.overlay_text or "" for frame in circulation]
-    assert any("back" in text or "lines" in text or "runner" in text or "switch" in text for text in calls)
+    invented = (
+        "switch the play.",
+        "play it out from the back.",
+        "move it through the lines.",
+        "look for the runner in the final third.",
+    )
+    assert not any(any(phrase in text for phrase in invented) for text in calls)
 
 
 def _archive_event_type(event_type: MatchEventType) -> str | None:

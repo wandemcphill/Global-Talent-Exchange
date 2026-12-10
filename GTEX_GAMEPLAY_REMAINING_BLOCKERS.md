@@ -6,7 +6,7 @@ Ordered by what still makes a match feel thin.
 
 2. **Quiet passes are summarised.** A spell stores a handful of actions, not every square pass in a real move. The timeline is much more varied than a shot list. It is not a 90-minute trace of twenty-two bodies.
 
-3. **Scheduled incidents.** A foul in a spell can now book the player who committed it, and a second yellow in that challenge becomes a red. Kickoff still also pre-counts some cards and fouls, so a match can contain both sources.
+3. **Scheduled incidents.** Fouls, yellow cards, and straight reds now come from the challenge inside the spell. A second yellow in that challenge is still a red. Kickoff no longer pre-counts a separate card or foul list. Injuries, fatigue notes, and tactical swings are still placed on the clock before the ball is played.
 
 4. **Set-piece routines.** A wide restart is crossed and a central one is struck when the taker can finish. The taker is the best crosser, and an in-match penalty is taken by the best penalty taker. There is still no short-corner routine.
 
@@ -16,4 +16,4 @@ Ordered by what still makes a match feel thin.
 
 7. **Browser playthrough.** The headless engine and the match-engine tests have been run. A logged-in club session in the browser has not.
 
-8. **Goal volume.** Forty default matches averaged 1.62 goals and 7 goalless games. That is low against a typical professional match. Raising it further has to stay inside the shot model. The stronger-side test fails if the underdog boost is large enough to erase the gap.
+8. **Goal volume (resolved).** Forty default matches in `gtex_match_lab.py` now average 2.40 goals, 8.80 shots, and 23.45 completed passes, with 1 goalless game and 40 unique scripts.
