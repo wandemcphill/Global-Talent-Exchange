@@ -49,8 +49,9 @@ def filed_sheet_view(
         return None
     starter_ids = [str(pid) for pid in (selection.get("starting_xi_ids") or []) if str(pid or "").strip()]
     formation = str(selection.get("formation") or "").strip()
+    explicit_empty = "starting_xi_ids" in selection and not starter_ids
     minimum = 11 if require_full_xi else 1
-    if len(starter_ids) < minimum or not formation:
+    if not formation or (len(starter_ids) < minimum and not (explicit_empty and not require_full_xi)):
         return None
     try:
         formation = validate_formation(formation)

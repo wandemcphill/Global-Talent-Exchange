@@ -218,6 +218,18 @@ Result: 4 passed in 51.68s.
 
 One impression id, one repeated click id, and one repeated tracking token leave the clip at 2 impressions and 1 click. The unkeyed impression does not add a third. A repeated click id on the analytics path leaves clicks at 1, watch time at 18, and conversions at 1. The sponsored feed still records the first delivery, and a one-impression budget still stops the next serve.
 
+## Cleared lineup
+
+Command:
+
+```text
+python -m pytest backend/tests/test_lineup_plan_parity.py backend/tests/test_classic_match_shape.py -q
+```
+
+Result: 15 passed in 30.01s.
+
+A manager sheet filed as formation 4-3-3 with `starting_xi_ids: []` replaces a stored 4-4-2 eleven. The lineup read and `club_match_plans` both have no starters. Kickoff returns no lineup and does not write the old eleven back into the owner preference. A one-player sheet is still not a full match XI.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.

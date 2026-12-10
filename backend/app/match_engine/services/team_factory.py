@@ -563,7 +563,8 @@ class SyntheticSquadFactory:
             return None
         facilities = dict(state.facilities_json or {})
         selection = dict(facilities.get("_last_manager_matchday_selection") or {})
-        if not selection.get("starting_xi_ids"):
+        # An explicit empty sheet is a clear. Do not refill it from the previous plan.
+        if not selection.get("starting_xi_ids") and "starting_xi_ids" not in selection:
             preference = dict(facilities.get("_owner_lineup_preference") or {})
             plan_starters = self._starters_from_plan(plan, {str(player.id): player for player in eligible})
             plan_ids = [str(player.id) for player, _role in plan_starters[0]] if plan_starters is not None else []

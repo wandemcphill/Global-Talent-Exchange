@@ -91,6 +91,10 @@ The finance waterfall no longer opens TV, competition, and jackpot pools at 50,0
 
 An impression, click, watch, or conversion is counted only when it carries an idempotency key, an event id, or the server tracking token. A second delivery of that id does not move the totals. A delivery with no id does not move them either. Evidence: 4 passed across `backend/tests/ads_engine/test_impression_idempotency.py` and the sponsored-feed, budget-cap, and analytics cases in `backend/tests/ads_engine/test_router.py`.
 
+## Cleared lineup
+
+An explicit empty `starting_xi_ids` list on the manager sheet replaces the previous `ClubMatchPlan`. Flutter's lineup GET then shows no starters. Kickoff does not copy the old eleven back onto that sheet. Evidence: 15 passed in `backend/tests/test_lineup_plan_parity.py` and `backend/tests/test_classic_match_shape.py`. A one-player sheet still does not count as a full match XI.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.

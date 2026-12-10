@@ -119,3 +119,142 @@ def test_a_short_manager_sheet_hides_the_previous_eleven() -> None:
     assert stored.formation == "5-3-2"
     assert "old-0" not in visible.starter_player_ids
     session.close()
+
+
+def test_an_explicit_empty_sheet_clears_the_previous_eleven() -> None:
+    engine = create_engine("sqlite:///:memory:")
+    OwnerClubState.__table__.create(engine)
+    OwnerSquadPlayer.__table__.create(engine)
+    ClubMatchPlan.__table__.create(engine)
+    session = sessionmaker(bind=engine)()
+    club_id = "club-empty"
+    session.add(
+        OwnerClubState(
+            club_id=club_id,
+            owner_user_id="owner-1",
+            club_name="Cleared FC",
+            facilities_json={
+                "_last_manager_matchday_selection": {
+                    "formation": "4-3-3",
+                    "starting_xi_ids": [],
+                    "bench_ids": [],
+                    "verdict_reason": "The manager cleared the sheet.",
+                }
+            },
+        )
+    )
+    session.add(
+        ClubMatchPlan(
+            club_id=club_id,
+            formation="4-4-2",
+            starter_player_ids_json=[f"old-{index}" for index in range(11)],
+            bench_player_ids_json=["old-bench"],
+        )
+    )
+    session.commit()
+
+    service = ClubMatchPlanService(session)
+    synced = service.sync_from_manager_sheet(club_id=club_id, actor_user_id="owner-1")
+    visible = service.get_plan(club_id)
+    stored = session.scalar(select(ClubMatchPlan).where(ClubMatchPlan.club_id == club_id))
+
+    assert synced is not None
+    assert visible.formation == "4-3-3"
+    assert visible.starter_player_ids == []
+    assert list(stored.starter_player_ids_json) == []
+    assert stored.formation == "4-3-3"
+    session.close()
+
+
+def test_kickoff_does_not_refill_a_cleared_sheet_from_the_old_plan() -> None:
+    engine = create_engine("sqlite:///:memory:")
+    OwnerClubState.__table__.create(engine)
+    ClubMatchPlan.__table__.create(engine)
+    session = sessionmaker(bind=engine)()
+    club_id = "club-cleared-kickoff"
+    session.add(
+        OwnerClubState(
+            club_id=club_id,
+            owner_user_id="owner-1",
+            club_name="Cleared Kickoff FC",
+            facilities_json={
+                "_last_manager_matchday_selection": {
+                    "formation": "4-3-3",
+                    "starting_xi_ids": [],
+                }
+            },
+        )
+    )
+    session.add(
+        ClubMatchPlan(
+            club_id=club_id,
+            formation="4-4-2",
+            starter_player_ids_json=[f"old-{index}" for index in range(11)],
+            bench_player_ids_json=[],
+        )
+    )
+    session.commit()
+    plan = session.scalar(select(ClubMatchPlan).where(ClubMatchPlan.club_id == club_id))
+
+    from app.match_engine.services.team_factory import SyntheticSquadFactory
+
+    result = SyntheticSquadFactory()._lineup_from_manager_decision(
+        session,
+        club_id,
+        [],
+        None,
+        plan=plan,
+    )
+    state = session.scalar(select(OwnerClubState).where(OwnerClubState.club_id == club_id))
+
+    assert result is None
+    assert state.facilities_json["_last_manager_matchday_selection"]["starting_xi_ids"] == []
+    assert "_owner_lineup_preference" not in state.facilities_json
+    session.close()
+
+
+def test_kickoff_does_not_refill_a_cleared_sheet_from_the_old_plan() -> None:
+    engine = create_engine("sqlite:///:memory:")
+    OwnerClubState.__table__.create(engine)
+    ClubMatchPlan.__table__.create(engine)
+    session = sessionmaker(bind=engine)()
+    club_id = "club-cleared-kickoff"
+    session.add(
+        OwnerClubState(
+            club_id=club_id,
+            owner_user_id="owner-1",
+            club_name="Cleared Kickoff FC",
+            facilities_json={
+                "_last_manager_matchday_selection": {
+                    "formation": "4-3-3",
+                    "starting_xi_ids": [],
+                }
+            },
+        )
+    )
+    session.add(
+        ClubMatchPlan(
+            club_id=club_id,
+            formation="4-4-2",
+            starter_player_ids_json=[f"old-{index}" for index in range(11)],
+            bench_player_ids_json=[],
+        )
+    )
+    session.commit()
+    plan = session.scalar(select(ClubMatchPlan).where(ClubMatchPlan.club_id == club_id))
+
+    from app.match_engine.services.team_factory import SyntheticSquadFactory
+
+    result = SyntheticSquadFactory()._lineup_from_manager_decision(
+        session,
+        club_id,
+        [],
+        None,
+        plan=plan,
+    )
+    state = session.scalar(select(OwnerClubState).where(OwnerClubState.club_id == club_id))
+
+    assert result is None
+    assert state.facilities_json["_last_manager_matchday_selection"]["starting_xi_ids"] == []
+    assert "_owner_lineup_preference" not in state.facilities_json
+    session.close()
