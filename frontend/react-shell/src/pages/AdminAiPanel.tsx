@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { aiSettingsSavePayload } from "@/lib/adminAiSettingsSave";
 import { api, errMsg } from "@/lib/api";
 import { Btn, Chip, Loading, Panel, Stat } from "@/components/gtex/ui";
 
@@ -37,25 +38,11 @@ type AiStatus = {
   };
 };
 
-const EMPTY: AiStatus = {
-  integration_status: "disabled",
-  environment_enabled: false,
-  admin_enabled: true,
-  effective_enabled: false,
-  api_key_configured: false,
-  model: "",
-  daily_budget_usd: 25,
-  monthly_budget_usd: 400,
-  max_input_tokens: 2000,
-  max_output_tokens: 800,
-  user_requests_per_minute: 12,
-  global_requests_per_minute: 300,
-  legacy_clients_routed: false,
-  config_errors: [],
-  features: [],
-  limits: [],
-  usage: {},
-};
+function filedText(value: unknown): string {
+  if (value == null || value === "") return "Not filed";
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? String(parsed) : "Not filed";
+}
 
 export function AdminAiPanel() {
   const qc = useQueryClient();
@@ -63,36 +50,39 @@ export function AdminAiPanel() {
     queryKey: ["admin-ai-status"],
     queryFn: async () => (await api.get("/v2/admin/ai/status")).data as AiStatus,
   });
-  const status = data || EMPTY;
-  const [enabled, setEnabled] = useState(true);
-  const [dailyBudget, setDailyBudget] = useState("25");
-  const [monthlyBudget, setMonthlyBudget] = useState("400");
-  const [userRpm, setUserRpm] = useState("12");
+  const status = data ?? null;
+  const [enabled, setEnabled] = useState(false);
+  const [dailyBudget, setDailyBudget] = useState("");
+  const [monthlyBudget, setMonthlyBudget] = useState("");
+  const [userRpm, setUserRpm] = useState("");
   const [saving, setSaving] = useState(false);
   const [limitUser, setLimitUser] = useState("");
-  const [limitMax, setLimitMax] = useState("6");
+  const [limitMax, setLimitMax] = useState("");
 
   useEffect(() => {
     if (!data) return;
-    setEnabled(data.admin_enabled);
-    setDailyBudget(String(data.daily_budget_usd ?? 25));
-    setMonthlyBudget(String(data.monthly_budget_usd ?? 400));
-    setUserRpm(String(data.user_requests_per_minute ?? 12));
+    setEnabled(Boolean(data.admin_enabled));
+    setDailyBudget(data.daily_budget_usd == null ? "" : String(data.daily_budget_usd));
+    setMonthlyBudget(data.monthly_budget_usd == null ? "" : String(data.monthly_budget_usd));
+    setUserRpm(data.user_requests_per_minute == null ? "" : String(data.user_requests_per_minute));
   }, [data]);
 
+  const savePayload = aiSettingsSavePayload({
+    status,
+    enabled,
+    dailyBudget,
+    monthlyBudget,
+    userRpm,
+  });
+
   const saveSettings = async () => {
+    if (savePayload == null) {
+      toast.error("AI settings are not loaded. Nothing was saved.");
+      return;
+    }
     setSaving(true);
     try {
-      await api.put("/v2/admin/ai/settings", {
-        enabled,
-        model: status.model || null,
-        daily_budget_usd: Number(dailyBudget),
-        monthly_budget_usd: Number(monthlyBudget),
-        max_input_tokens: status.max_input_tokens,
-        max_output_tokens: status.max_output_tokens,
-        user_requests_per_minute: Number(userRpm),
-        global_requests_per_minute: status.global_requests_per_minute,
-      });
+      await api.put("/v2/admin/ai/settings", savePayload);
       toast.success("AI settings saved.");
       await qc.invalidateQueries({ queryKey: ["admin-ai-status"] });
     } catch (error) {
@@ -117,12 +107,16 @@ export function AdminAiPanel() {
   };
 
   const saveUserLimit = async () => {
-    if (!limitUser.trim()) return;
+    const maxRequests = Number(limitMax);
+    if (!limitUser.trim() || !Number.isFinite(maxRequests) || limitMax.trim() === "") {
+      toast.error("A user limit needs a user and a filed cap.");
+      return;
+    }
     try {
       await api.put("/v2/admin/ai/limits", {
         subject_type: "user",
         subject_key: limitUser.trim(),
-        max_requests: Number(limitMax),
+        max_requests: maxRequests,
         window_seconds: 60,
       });
       setLimitUser("");
@@ -135,10 +129,10 @@ export function AdminAiPanel() {
 
   if (isLoading) return <Loading />;
 
-  const today = status.usage?.today;
-  const month = status.usage?.month;
-  const errors = status.usage?.recent_errors || [];
-  const tone = status.integration_status === "ready" ? "emerald" : status.integration_status === "misconfigured" ? "red" : "slate";
+  const today = status?.usage?.today;
+  const month = status?.usage?.month;
+  const errors = status?.usage?.recent_errors || [];
+  const tone = status?.integration_status === "ready" ? "emerald" : status?.integration_status === "misconfigured" ? "red" : "slate";
 
   return (
     <div className="space-y-6" data-testid="admin-ai-panel">
@@ -151,16 +145,18 @@ export function AdminAiPanel() {
         <div className="mt-4 grid grid-cols-2 divide-y divide-[#1E3250] rounded-[10px] border border-[#1E3250] bg-[#050B14] md:grid-cols-4 md:divide-x">
           <div className="min-w-0 px-4 py-3">
             <span className="block truncate text-[11px] font-medium text-[#6B7E9B]">Integration</span>
-            <div className="mt-1"><Chip tone={tone}>{status.integration_status.replace(/_/g, " ")}</Chip></div>
+            <div className="mt-1">
+              <Chip tone={tone}>{status ? status.integration_status.replace(/_/g, " ") : "Not filed"}</Chip>
+            </div>
           </div>
           {[
-            { label: "Model", value: status.model || "Not set" },
-            { label: "Key on server", value: status.api_key_configured ? "Configured" : "Missing" },
-            { label: "Requests today", value: String(today?.request_count ?? 0) },
-            { label: "Input tokens today", value: String(today?.input_tokens ?? 0) },
-            { label: "Output tokens today", value: String(today?.output_tokens ?? 0) },
-            { label: "Estimated spend today", value: `$${Number(today?.estimated_cost_usd ?? 0).toFixed(4)}` },
-            { label: "Estimated spend this month", value: `$${Number(month?.estimated_cost_usd ?? 0).toFixed(4)}` },
+            { label: "Model", value: status?.model || "Not filed" },
+            { label: "Key on server", value: status == null ? "Not filed" : status.api_key_configured ? "Configured" : "Missing" },
+            { label: "Requests today", value: filedText(today?.request_count) },
+            { label: "Input tokens today", value: filedText(today?.input_tokens) },
+            { label: "Output tokens today", value: filedText(today?.output_tokens) },
+            { label: "Estimated spend today", value: today?.estimated_cost_usd == null ? "Not filed" : `$${Number(today.estimated_cost_usd).toFixed(4)}` },
+            { label: "Estimated spend this month", value: month?.estimated_cost_usd == null ? "Not filed" : `$${Number(month.estimated_cost_usd).toFixed(4)}` },
           ].map((m) => (
             <div key={m.label} className="min-w-0 px-4 py-3">
               <span className="block truncate text-[11px] font-medium text-[#6B7E9B]">{m.label}</span>
@@ -171,15 +167,17 @@ export function AdminAiPanel() {
           ))}
         </div>
         <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-400">
-          <Chip tone={status.environment_enabled ? "emerald" : "slate"}>Server flag {status.environment_enabled ? "on" : "off"}</Chip>
-          <Chip tone={status.legacy_clients_routed ? "blue" : "slate"}>
-            Legacy clients {status.legacy_clients_routed ? "use the gateway" : "keep their own HTTP client"}
+          <Chip tone={status?.environment_enabled ? "emerald" : "slate"}>
+            Server flag {status == null ? "not filed" : status.environment_enabled ? "on" : "off"}
           </Chip>
-          <Chip>Errors today {today?.error_count ?? 0}</Chip>
+          <Chip tone={status?.legacy_clients_routed ? "blue" : "slate"}>
+            Legacy clients {status == null ? "not filed" : status.legacy_clients_routed ? "use the gateway" : "keep their own HTTP client"}
+          </Chip>
+          <Chip>Errors today {filedText(today?.error_count)}</Chip>
         </div>
-        {status.config_errors?.length > 0 && (
+        {(status?.config_errors?.length ?? 0) > 0 && (
           <ul className="mt-3 list-disc pl-5 text-sm text-red-300" data-testid="admin-ai-config-errors">
-            {status.config_errors.map((item) => (
+            {status?.config_errors.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
@@ -209,7 +207,7 @@ export function AdminAiPanel() {
           </label>
         </div>
         <div className="mt-3">
-          <Btn onClick={saveSettings} disabled={saving} data-testid="admin-ai-save">
+          <Btn onClick={saveSettings} disabled={saving || savePayload == null} data-testid="admin-ai-save">
             {saving ? "Saving" : "Save AI settings"}
           </Btn>
         </div>
@@ -226,9 +224,9 @@ export function AdminAiPanel() {
             Save user limit
           </Btn>
         </div>
-        {status.limits?.length > 0 && (
+        {(status?.limits?.length ?? 0) > 0 && (
           <ul className="mt-3 text-sm text-slate-300">
-            {status.limits.map((limit) => (
+            {status?.limits.map((limit) => (
               <li key={`${limit.subject_type}:${limit.subject_key}`}>
                 {limit.subject_type} {limit.subject_key}: {limit.max_requests} / {limit.window_seconds}s
               </li>
@@ -239,7 +237,7 @@ export function AdminAiPanel() {
 
       <Panel eyebrow="Features" title="What AI is allowed to draft" testid="admin-ai-features">
         <div className="grid gap-2 md:grid-cols-2">
-          {status.features.map((feature) => (
+          {(status?.features ?? []).map((feature) => (
             <button
               key={feature.feature_key}
               type="button"

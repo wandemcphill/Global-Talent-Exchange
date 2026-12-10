@@ -242,6 +242,18 @@ Result: 5 passed.
 
 A commission save with no loaded fee record is refused. A loaded instant-sell fee of 75 bps and a minimum of 5.0000 are the values that would be saved. A missing treasury amount stays unfiled, and a filed 0 stays 0. The existing admin page tests still pass.
 
+## Admin AI settings save
+
+Command:
+
+```text
+npx craco test --watchAll=false --testPathPattern=adminAiSettingsSave|AdminAiPanel.test
+```
+
+Result: 4 passed.
+
+A missing AI status does not produce a save payload. A loaded status with a $5 daily budget, an $80 monthly budget, and token limits of 1500 and 600 is what would be saved. When the status request fails, the save button is disabled and no settings request is sent. A loaded status still saves the filed model and the $25 daily budget that the server returned.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.

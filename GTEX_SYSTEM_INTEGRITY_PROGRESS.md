@@ -99,6 +99,10 @@ An explicit empty `starting_xi_ids` list on the manager sheet replaces the previ
 
 The admin fee form no longer submits invented commission numbers when the bootstrap payload is missing. A save keeps the filed instant-sell fee, including 75 bps, and does not substitute 500 bps or a 10-credit minimum. A missing treasury figure is shown as not filed. Evidence: 5 passed across `adminCommissionSave.test.ts` and `Admin.test.tsx`.
 
+## Admin AI settings save
+
+A failed AI status load no longer leaves a form that can save a $25 daily budget, a $400 monthly budget, and 12 requests per minute. The save stays disabled until the loaded settings, including token limits, are present. Evidence: 4 passed across `adminAiSettingsSave.test.ts` and `AdminAiPanel.test.tsx`.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.

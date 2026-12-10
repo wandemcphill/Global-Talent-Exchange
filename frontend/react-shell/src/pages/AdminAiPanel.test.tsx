@@ -105,5 +105,27 @@ describe("AdminAiPanel", () => {
     const body = mockApiPut.mock.calls[0][1];
     expect(body.api_key).toBeUndefined();
     expect(body.model).toBe("gpt-4o-mini");
+    expect(body.daily_budget_usd).toBe(25);
+  });
+
+  it("does not save a stand-in budget when AI status fails to load", async () => {
+    mockApiGet.mockRejectedValue(new Error("offline"));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    await act(async () => {
+      root.render(
+        <QueryClientProvider client={client}>
+          <AdminAiPanel />
+        </QueryClientProvider>,
+      );
+    });
+    await flush();
+    const save = container.querySelector('[data-testid="admin-ai-save"]') as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    await act(async () => {
+      save.click();
+    });
+    await flush();
+    expect(mockApiPut).not.toHaveBeenCalled();
+    expect(container.textContent).toContain("Not filed");
   });
 });

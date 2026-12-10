@@ -41,6 +41,10 @@ A restless academy player is charged 1,250 Fan Coin. The breakthrough inbox used
 
 An instant squad sale uses the filed `value_coin`, with a floor of 50. A client asking price does not raise it. A transfer listing cannot exceed 150% of that filed value. A loan fee cannot exceed 15% of it. A player with no filed value cannot be sold or loaned for an invented price. Evidence: `backend/tests/test_squad_sale_price.py`, 3 passed.
 
+## Admin AI budget save
+
+The AI desk substituted a $25 daily budget, a $400 monthly budget, and 12 requests per minute when `/v2/admin/ai/status` had not loaded, and a save would write those figures. The save now requires the loaded status and does not submit the stand-in budget. Evidence: `frontend/react-shell/src/lib/adminAiSettingsSave.test.ts` and `AdminAiPanel.test.tsx`, 4 passed.
+
 ## Admin commission save
 
 The admin desk was prepared to save buy, sell, and withdrawal fees with an instant-sell fee of 500 bps and a minimum withdrawal fee of 10 when those fields had not been loaded. The stored policy default is 75 bps and 5 credits. The save now sends the loaded instant-sell fee and minimum, and it does not submit when either is missing. Evidence: `frontend/react-shell/src/lib/adminCommissionSave.test.ts`.
