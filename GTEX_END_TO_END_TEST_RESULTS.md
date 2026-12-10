@@ -350,6 +350,18 @@ Result: 11 passed.
 
 A missing withdrawal rate does not quote naira. Ten coins at ₦60 quote ₦600. A club list with no clubs totals 0. One missing club cash figure leaves the total unfiled. A filed 100 plus a filed 0 totals 100.
 
+## Sister-club fee
+
+Command:
+
+```text
+npx craco test --watchAll=false --testPathPattern=sisterTransferFee
+```
+
+Result: 2 passed.
+
+A blank fee, 0, and -10 are not sent. A fee of 240 is kept.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.

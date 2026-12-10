@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { api, errMsg } from "@/lib/api";
+import { sisterTransferFee } from "@/lib/sisterTransferFee";
 import { fmt, useActiveClub, useClub, useRefreshOwner } from "@/lib/owner";
 import { Btn, Chip, PageHeader, Panel } from "@/components/gtex/ui";
 import { MarketTable } from "@/components/gtex/MarketTable";
@@ -24,8 +25,13 @@ function SisterTransfer({ clubs, club }: any) {
   const [to, setTo] = useState("");
   const [fee, setFee] = useState("");
   const [check, setCheck] = useState<any>(null);
-  const body = () => ({ player_id: playerId, to_club_id: to, fee: Number(fee || 0) });
+  const feeAmount = sisterTransferFee(fee);
+  const body = () => ({ player_id: playerId, to_club_id: to, fee: feeAmount });
   const runCheck = async () => {
+    if (feeAmount == null) {
+      toast.error("Enter a fee above zero. A blank fee is not a free transfer.");
+      return;
+    }
     try {
       setCheck((await api.post("/owner/transfers/internal/check", body())).data);
     } catch (e) {
@@ -33,6 +39,10 @@ function SisterTransfer({ clubs, club }: any) {
     }
   };
   const execute = async () => {
+    if (feeAmount == null) {
+      toast.error("Enter a fee above zero. A blank fee is not a free transfer.");
+      return;
+    }
     try {
       const { data } = await api.post("/owner/transfers/internal", body());
       toast.success(`Transfer complete. ${data.notes.join(" ")}`);
@@ -95,7 +105,7 @@ function SisterTransfer({ clubs, club }: any) {
         }}
       />
       <div className="flex flex-wrap gap-2 md:col-span-4">
-        <Btn variant="secondary" disabled={!playerId || !to} onClick={runCheck} data-testid="sister-check-button">
+        <Btn variant="secondary" disabled={!playerId || !to || feeAmount == null} onClick={runCheck} data-testid="sister-check-button">
           Check fair-value rules
         </Btn>
         <Btn disabled={!check?.allowed} onClick={execute} data-testid="sister-execute-button">

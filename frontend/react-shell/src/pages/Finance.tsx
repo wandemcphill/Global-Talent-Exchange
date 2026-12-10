@@ -59,7 +59,7 @@ function Balances({ w, rates, clubCashTotal }: any) {
                 className="gx-mono tabular-nums mt-2 text-2xl font-black text-[#F2F5FA] sm:text-3xl"
                 data-testid="balance-gtex-total"
               >
-                <Coin amount={w.gtex_total} />
+                {filedAmount(w.gtex_total) == null ? "Not filed" : <Coin amount={w.gtex_total} />}
               </div>
             </div>
             <div className="rounded-[8px] border border-[#1E3250] bg-[#0F1C30] px-3 py-2 text-right">
@@ -82,11 +82,11 @@ function Balances({ w, rates, clubCashTotal }: any) {
               >
                 <dt className="truncate text-[11px] font-medium text-[#9BAAC2]">{rowLabel}</dt>
                 <dd className={`gx-mono tabular-nums mt-0.5 text-sm font-bold ${colorCls}`}>
-                  {fmt(w[k])}{" "}
+                  {displayFiledNumber(w[k])}{" "}
                   <span className="text-[10px] font-semibold text-[#22C58B]">GTX</span>
                 </dd>
                 <span className="gx-mono block text-[10px] text-[#6B7E9B]">
-                  {nairaText(w[k], "GTEX")}
+                  {filedAmount(w[k]) == null ? "Not filed" : nairaText(w[k], "GTEX")}
                 </span>
               </div>
             ))}
@@ -106,7 +106,7 @@ function Balances({ w, rates, clubCashTotal }: any) {
               className="gx-mono tabular-nums mt-2 text-2xl font-black text-[#E8C766] sm:text-3xl"
               data-testid="balance-fan-total"
             >
-              <Coin amount={w.fan_total} currency="FAN" />
+              {filedAmount(w.fan_total) == null ? "Not filed" : <Coin amount={w.fan_total} currency="FAN" />}
             </div>
             <div className="mt-3 flex items-start gap-2 rounded-[8px] border border-[#E8C766]/25 bg-[#0F1C30] p-3 text-xs leading-5 text-[#9BAAC2]">
               <Lock size={14} className="mt-0.5 shrink-0 text-[#E8C766]" />

@@ -41,6 +41,12 @@ A restless academy player is charged 1,250 Fan Coin. The breakthrough inbox used
 
 An instant squad sale uses the filed `value_coin`, with a floor of 50. A client asking price does not raise it. A transfer listing cannot exceed 150% of that filed value. A loan fee cannot exceed 15% of it. A player with no filed value cannot be sold or loaned for an invented price. Evidence: `backend/tests/test_squad_sale_price.py`, 3 passed.
 
+## Sister-club fee
+
+The sister-club form posted `Number("")`, which is 0, into the related-party check. A free transfer is not allowed. A blank, zero, or negative fee is now refused before the request. A positive fee is still sent. Evidence: `frontend/react-shell/src/lib/sisterTransferFee.test.ts`.
+
+The personal wallet statement also shows a missing class as not filed. `fmt` turns a missing number into 0, so those rows no longer go through `fmt` until a number is present.
+
 ## Withdrawal quote and club cash total
 
 The withdrawal panel divided by 1 when the cash-out rate was missing and the direction was coin per naira. An empty amount also checked eligibility as if the owner had asked to withdraw 1 coin. A missing rate now leaves the naira quote unfiled. The club cash total is unfiled when any club is missing its cash figure, and a list of no clubs stays 0. Evidence: `frontend/react-shell/src/lib/depositPreview.test.ts` and `filedMetric.test.ts`.
