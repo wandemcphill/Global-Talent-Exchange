@@ -119,6 +119,11 @@ class GtexMatchTimeline extends StatelessWidget {
         return Icons.play_arrow;
       case GtexPitchEventType.pass:
       case GtexPitchEventType.tackle:
+      case GtexPitchEventType.dribble:
+      case GtexPitchEventType.cross:
+      case GtexPitchEventType.clearance:
+      case GtexPitchEventType.corner:
+      case GtexPitchEventType.offside:
         return Icons.circle;
     }
   }
@@ -140,6 +145,11 @@ class GtexMatchTimeline extends StatelessWidget {
       case GtexPitchEventType.pass:
       case GtexPitchEventType.tackle:
       case GtexPitchEventType.save:
+      case GtexPitchEventType.dribble:
+      case GtexPitchEventType.cross:
+      case GtexPitchEventType.clearance:
+      case GtexPitchEventType.corner:
+      case GtexPitchEventType.offside:
         return GtexMatchVisualTokens.textSecondary;
     }
   }
@@ -161,6 +171,11 @@ class GtexMatchTimeline extends StatelessWidget {
       case GtexPitchEventType.pass:
       case GtexPitchEventType.tackle:
       case GtexPitchEventType.save:
+      case GtexPitchEventType.dribble:
+      case GtexPitchEventType.cross:
+      case GtexPitchEventType.clearance:
+      case GtexPitchEventType.corner:
+      case GtexPitchEventType.offside:
         return GtexMatchVisualTokens.surfaceOverlay;
     }
   }

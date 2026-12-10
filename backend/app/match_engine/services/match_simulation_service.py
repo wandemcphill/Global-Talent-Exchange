@@ -375,6 +375,8 @@ class MatchSimulationService:
                     key_passes=player.key_passes,
                     tackles_won=player.tackles_won,
                     interceptions=player.interceptions,
+                    passes_completed=player.passes_completed,
+                    crosses=player.crosses,
                     xg=round(player.xg, 2),
                     xg_faced=round(player.xg_faced, 2),
                     rating=rating_lookup[player.player_id].rating if player.player_id in rating_lookup else None,
@@ -428,6 +430,11 @@ class MatchSimulationService:
             big_chances=team_stats.big_chances,
             woodwork=team_stats.woodwork,
             tactical_swings=team_stats.tactical_swings,
+            passes_completed=team_stats.passes_completed,
+            tackles=team_stats.tackles,
+            interceptions=team_stats.interceptions,
+            crosses=team_stats.crosses,
+            fouls=team_stats.fouls,
         )
 
     def _build_shootout(self, result: SimulationResult) -> PenaltyShootoutView | None:

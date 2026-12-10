@@ -474,10 +474,14 @@ GtexPitchPlayer _parsePitchPlayer(Map<String, Object?> json) {
 GtexMatchTimelineEvent _parseTimelineEvent(Map<String, Object?> json) {
   final String rawType = _string(json, const <String>[
     'type',
+    'event_type',
   ], fallback: 'pass');
   final String? description = _nullableString(json, const <String>[
+    'commentary',
+    'text',
     'description',
     'summary',
+    'banner_text',
   ]);
   return GtexMatchTimelineEvent(
     minute: _int(json, const <String>['minute', 'clock'], fallback: 0),
@@ -599,12 +603,21 @@ GtexPitchEventType _eventType(String raw) {
     case 'kickoff':
       return GtexPitchEventType.kickoff;
     case 'shot':
+    case 'shot_on_target':
+    case 'missed_chance':
+    case 'missed_big_chance':
+    case 'woodwork':
       return GtexPitchEventType.shot;
     case 'goal':
+    case 'penalty_scored':
+    case 'penalty_goal':
       return GtexPitchEventType.goal;
     case 'tackle':
+    case 'interception':
       return GtexPitchEventType.tackle;
     case 'save':
+    case 'goalkeeper_save':
+    case 'double_save':
       return GtexPitchEventType.save;
     case 'foul':
       return GtexPitchEventType.foul;
@@ -619,6 +632,16 @@ GtexPitchEventType _eventType(String raw) {
     case 'tactical_change':
     case 'tacticalchange':
       return GtexPitchEventType.tacticalChange;
+    case 'dribble':
+      return GtexPitchEventType.dribble;
+    case 'cross':
+      return GtexPitchEventType.cross;
+    case 'clearance':
+      return GtexPitchEventType.clearance;
+    case 'corner':
+      return GtexPitchEventType.corner;
+    case 'offside':
+      return GtexPitchEventType.offside;
     default:
       return GtexPitchEventType.pass;
   }

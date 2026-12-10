@@ -2080,7 +2080,7 @@ export default function MatchCenter() {
       const key = String(
         ev.event_id ||
           ev.id ||
-          `${evMin}:${ev.type || ev.event_type || ""}:${ev.team || ev.side || ""}:${ev.text || ev.description || ""}`,
+          `${evMin}:${ev.type || ev.event_type || ""}:${ev.team || ev.side || ""}:${ev.text || ev.commentary || ev.banner_text || ev.description || ""}`,
       );
       if (seen.has(key)) continue;
       seen.add(key);
@@ -2112,7 +2112,7 @@ export default function MatchCenter() {
       }));
     const merged: Array<{ minute: number; text?: string; title?: string; description?: string; type?: string }> = [];
     for (const item of [...shown, ...calls].sort((left: { minute: number }, right: { minute: number }) => Number(left.minute) - Number(right.minute))) {
-      const text = String(item.text || item.title || item.description || "");
+      const text = String(item.text || item.commentary || item.banner_text || item.title || item.description || "");
       if (!text) continue;
       if (merged.length && String(merged[merged.length - 1].text || merged[merged.length - 1].title || "") === text) continue;
       merged.push(item);
@@ -2202,7 +2202,7 @@ export default function MatchCenter() {
     for (let index = shown.length - 1; index >= 0; index -= 1) {
       const event = shown[index];
       if (!isMatchHighlight(event?.type)) continue;
-      const text = String(event.text || event.description || event.title || "").trim();
+      const text = String(event.text || event.commentary || event.banner_text || event.description || event.title || "").trim();
       if (text) return text;
     }
     return "The move is on.";

@@ -135,7 +135,7 @@ void main() {
     await tester.pump();
     expect(find.byType(Gtex2dPitch), findsOneWidget);
     expect(tester.widget<Gtex2dPitch>(find.byType(Gtex2dPitch)).match.pitchPlayers.single.x, 0.2);
-    expect(find.textContaining('is about to act'), findsOneWidget);
+    expect(find.textContaining('lining up an effort'), findsOneWidget);
     expect(find.textContaining('shoots from the edge'), findsNothing);
 
     await tester.pump(kCommentaryActionHold);

@@ -72,6 +72,13 @@ class MatchEventType(StrEnum):
     FULLTIME = "fulltime"
     PENALTY_GOAL = "penalty_goal"
     PENALTY_MISS = "penalty_miss"
+    PASS = "pass"
+    TACKLE = "tackle"
+    INTERCEPTION = "interception"
+    DRIBBLE = "dribble"
+    CROSS = "cross"
+    CLEARANCE = "clearance"
+    CORNER = "corner"
 
 
 @dataclass(frozen=True, slots=True)
@@ -391,6 +398,8 @@ class PlayerMatchStats:
     key_passes: int = 0
     tackles_won: int = 0
     interceptions: int = 0
+    passes_completed: int = 0
+    crosses: int = 0
     xg: float = 0.0
     xg_faced: float = 0.0
 
@@ -436,6 +445,12 @@ class TeamMatchStats:
     big_chances: int = 0
     woodwork: int = 0
     tactical_swings: int = 0
+    territory_ticks: int = 0
+    passes_completed: int = 0
+    tackles: int = 0
+    interceptions: int = 0
+    crosses: int = 0
+    fouls: int = 0
 
 
 @dataclass(frozen=True, slots=True)

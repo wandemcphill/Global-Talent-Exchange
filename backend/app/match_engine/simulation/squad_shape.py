@@ -1,0 +1,299 @@
+"""Where the twenty-two players stand for one spell.
+
+The picture reads this list. It does not invent a second formation.
+"""
+
+from __future__ import annotations
+
+from app.match_engine.simulation.models import PlayerRole, TeamRuntimeState
+
+
+def place_squad(
+    *,
+    attacking: TeamRuntimeState,
+    defending: TeamRuntimeState,
+    ball_x: float,
+    ball_y: float,
+    attacks_right: bool,
+    carrier_id: str | None,
+    receiver_id: str | None,
+    presser_id: str | None,
+    phase: str,
+) -> list[dict[str, object]]:
+    attack_width = _width(attacking)
+    defend_press = _press(defending)
+    defend_line = _line(defending)
+    ball_depth = _depth(ball_x, attacks_right)
+    rows: list[dict[str, object]] = []
+    rows.extend(
+        _side(
+            attacking,
+            ball_depth=ball_depth,
+            ball_y=ball_y,
+            attacks_right=attacks_right,
+            in_possession=True,
+            width=attack_width,
+            press=defend_press,
+            line_height=_line(attacking),
+            phase=phase,
+        )
+    )
+    rows.extend(
+        _side(
+            defending,
+            ball_depth=ball_depth,
+            ball_y=ball_y,
+            attacks_right=attacks_right,
+            in_possession=False,
+            width=_width(defending),
+            press=defend_press,
+            line_height=defend_line,
+            phase=phase,
+        )
+    )
+    by_id = {str(row["player_id"]): row for row in rows}
+    if carrier_id in by_id:
+        by_id[carrier_id]["x"] = _clamp(ball_x)
+        by_id[carrier_id]["y"] = _clamp(ball_y)
+    if receiver_id in by_id and receiver_id != carrier_id:
+        step = 8.0 if attacks_right else -8.0
+        by_id[receiver_id]["x"] = _clamp(ball_x + step)
+        by_id[receiver_id]["y"] = _clamp(ball_y + (6.0 if ball_y < 50 else -6.0))
+    if presser_id in by_id and presser_id not in {carrier_id, receiver_id}:
+        step = -5.0 if attacks_right else 5.0
+        by_id[presser_id]["x"] = _clamp(ball_x + step)
+        by_id[presser_id]["y"] = _clamp(ball_y)
+    _separate(rows)
+    if carrier_id in by_id:
+        by_id[carrier_id]["x"] = _clamp(ball_x)
+        by_id[carrier_id]["y"] = _clamp(ball_y)
+    for row in rows:
+        row["x"] = round(float(row["x"]), 1)
+        row["y"] = round(float(row["y"]), 1)
+        row["position"] = {"x": row["x"], "y": row["y"]}
+    return rows
+
+
+def _side(
+    team: TeamRuntimeState,
+    *,
+    ball_depth: float,
+    ball_y: float,
+    attacks_right: bool,
+    in_possession: bool,
+    width: float,
+    press: float,
+    line_height: float,
+    phase: str,
+) -> list[dict[str, object]]:
+    players = team.active_players()
+    keeper = next((player for player in players if player.role is PlayerRole.GOALKEEPER), None)
+    outfield = [player for player in players if player.role is not PlayerRole.GOALKEEPER]
+    lines = _lines(team.current_formation, outfield)
+    own_goal_is_left = attacks_right if in_possession else not attacks_right
+    rows: list[dict[str, object]] = []
+    if keeper is not None:
+        goal_x = 6.0 if own_goal_is_left else 94.0
+        rows.append(_row(keeper, team, goal_x, 50.0 + (ball_y - 50.0) * 0.12, "goalkeeper"))
+    depths = _line_depths(
+        len(lines),
+        ball_depth=ball_depth,
+        in_possession=in_possession,
+        line_height=line_height,
+        press=press,
+        phase=phase,
+    )
+    for index, group in enumerate(lines):
+        depth = depths[index] if index < len(depths) else ball_depth
+        absolute = depth if (in_possession and attacks_right) or (not in_possession and not attacks_right) else 1.0 - depth
+        x = 8.0 + absolute * 84.0
+        line_name = "defense" if index == 0 else "attack" if index == len(lines) - 1 else "midfield"
+        span = 0.55 + (width * 0.55)
+        if not in_possession:
+            span *= 0.82 + ((1.0 - press) * 0.2)
+        for slot, player in enumerate(group):
+            fraction = (slot + 1) / (len(group) + 1)
+            y = 50.0 + ((fraction - 0.5) * 78.0 * span)
+            y = y * 0.82 + ball_y * 0.18
+            ball_x = ball_depth * 100.0 if attacks_right else (1.0 - ball_depth) * 100.0
+            x, y = personal_position(
+                player,
+                x=x,
+                y=y,
+                line=line_name,
+                in_possession=in_possession,
+                attacks_right=attacks_right,
+                ball_x=ball_x,
+                press=press,
+                width=width,
+                flank=abs(fraction - 0.5) > 0.18,
+                order=_order_for(team, player.player_id),
+            )
+            rows.append(_row(player, team, x, y, line_name))
+    return rows
+
+
+def personal_position(
+    player,
+    *,
+    x: float,
+    y: float,
+    line: str,
+    in_possession: bool,
+    attacks_right: bool,
+    ball_x: float,
+    press: float,
+    width: float,
+    flank: bool,
+    order: dict[str, float] | None = None,
+) -> tuple[float, float]:
+    """Move one player off the slot using the attributes and orders he already has."""
+    filed = order or {}
+    forward = 1.0 if attacks_right else -1.0
+    if in_possession and line == "attack":
+        x += ((player.off_ball_movement - 50.0) / 8.0) * forward
+    if not in_possession and line == "defense":
+        step = max(0.0, (player.pressing_value() - 48.0) / 90.0) * (0.35 + press)
+        x += (ball_x - x) * step
+    if flank and line != "goalkeeper":
+        sign = 1.0 if y >= 50.0 else -1.0
+        x_width = max(0.0, player.pace - 55.0) / 20.0
+        y += sign * x_width * (4.0 + (width * 6.0))
+    if filed.get("wide") and flank:
+        sign = 1.0 if y >= 50.0 else -1.0
+        y += sign * 4.0 * float(filed["wide"])
+    if filed.get("forward") and in_possession and line in {"attack", "midfield"}:
+        x += 5.0 * float(filed["forward"]) * forward
+    if filed.get("hold") and in_possession:
+        x -= 3.0 * float(filed["hold"]) * forward
+    return x, y
+
+
+def _order_for(team: TeamRuntimeState, player_id: str) -> dict[str, float]:
+    raw = team.tactics.player_instructions
+    if not isinstance(raw, dict):
+        return {}
+    entry = raw.get(player_id)
+    if not isinstance(entry, dict):
+        return {}
+
+    def flagged(name: str) -> float:
+        value = entry.get(name)
+        if value is True:
+            return 1.0
+        if isinstance(value, (int, float)):
+            number = float(value)
+            if abs(number) > 1.0:
+                number = number / 100.0
+            return max(-1.0, min(1.0, number))
+        return 0.0
+
+    return {
+        "wide": flagged("stay_wide"),
+        "forward": flagged("get_forward"),
+        "hold": flagged("hold_position"),
+    }
+
+
+def _lines(formation: str, outfield: list) -> list[list]:
+    try:
+        sizes = [int(part) for part in formation.split("-") if part]
+    except ValueError:
+        sizes = []
+    if sum(sizes) != len(outfield) or not sizes:
+        defenders = [player for player in outfield if player.role is PlayerRole.DEFENDER]
+        midfielders = [player for player in outfield if player.role is PlayerRole.MIDFIELDER]
+        forwards = [player for player in outfield if player.role is PlayerRole.FORWARD]
+        return [group for group in (defenders, midfielders, forwards) if group]
+    rows: list[list] = []
+    cursor = 0
+    for size in sizes:
+        rows.append(outfield[cursor : cursor + size])
+        cursor += size
+    return rows
+
+
+def _line_depths(
+    count: int,
+    *,
+    ball_depth: float,
+    in_possession: bool,
+    line_height: float,
+    press: float,
+    phase: str,
+) -> list[float]:
+    if count <= 0:
+        return []
+    if in_possession:
+        defense = min(ball_depth - 0.16, 0.22 + (line_height * 0.28))
+        attack = min(0.9, ball_depth + (0.18 if phase == "transition" else 0.12))
+    else:
+        defense = max(0.14, ball_depth - 0.08 - (press * 0.06))
+        defense = min(defense, 0.3 + (line_height * 0.4))
+        attack = min(0.84, ball_depth + 0.16)
+    if count == 1:
+        return [_clamp_unit((defense + attack) / 2.0)]
+    span = attack - defense
+    return [_clamp_unit(defense + (span * index / (count - 1))) for index in range(count)]
+
+
+def _row(player, team: TeamRuntimeState, x: float, y: float, line: str) -> dict[str, object]:
+    return {
+        "player_id": player.player_id,
+        "player_name": player.player_name,
+        "team_id": team.team_id,
+        "side": "home" if team.is_home else "away",
+        "role": player.role.value,
+        "line": line,
+        "x": _clamp(x),
+        "y": _clamp(y),
+    }
+
+
+def _separate(rows: list[dict[str, object]]) -> None:
+    for _ in range(2):
+        for left in range(len(rows)):
+            for right in range(left + 1, len(rows)):
+                dx = float(rows[right]["x"]) - float(rows[left]["x"])
+                dy = float(rows[right]["y"]) - float(rows[left]["y"])
+                gap = (dx * dx + dy * dy) ** 0.5
+                if gap >= 3.4:
+                    continue
+                push = (3.4 - gap) / 2.0
+                if gap < 0.01:
+                    dx, dy, gap = 1.0, 0.0, 1.0
+                rows[left]["x"] = _clamp(float(rows[left]["x"]) - (dx / gap) * push)
+                rows[left]["y"] = _clamp(float(rows[left]["y"]) - (dy / gap) * push)
+                rows[right]["x"] = _clamp(float(rows[right]["x"]) + (dx / gap) * push)
+                rows[right]["y"] = _clamp(float(rows[right]["y"]) + (dy / gap) * push)
+
+
+def _width(team: TeamRuntimeState) -> float:
+    if team.tactics.width is None:
+        return 0.5
+    return max(0.0, min(1.0, team.tactics.width / 100.0))
+
+
+def _press(team: TeamRuntimeState) -> float:
+    if team.tactics.pressing is None:
+        return 0.5
+    return max(0.0, min(1.0, team.tactics.pressing / 100.0))
+
+
+def _line(team: TeamRuntimeState) -> float:
+    if team.tactics.defensive_line is None:
+        return 0.5
+    return max(0.0, min(1.0, team.tactics.defensive_line / 100.0))
+
+
+def _depth(ball_x: float, attacks_right: bool) -> float:
+    unit = ball_x / 100.0 if attacks_right else 1.0 - (ball_x / 100.0)
+    return _clamp_unit(unit)
+
+
+def _clamp(value: float) -> float:
+    return max(4.0, min(96.0, value))
+
+
+def _clamp_unit(value: float) -> float:
+    return max(0.05, min(0.95, value))

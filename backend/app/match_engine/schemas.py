@@ -430,6 +430,11 @@ class MatchTeamStatsView(CommonSchema):
     big_chances: int = Field(ge=0)
     woodwork: int = Field(ge=0)
     tactical_swings: int = Field(ge=0)
+    passes_completed: int = Field(default=0, ge=0)
+    tackles: int = Field(default=0, ge=0)
+    interceptions: int = Field(default=0, ge=0)
+    crosses: int = Field(default=0, ge=0)
+    fouls: int = Field(default=0, ge=0)
     strength: MatchTeamStrengthView
 
 
@@ -455,6 +460,8 @@ class MatchPlayerStatsView(CommonSchema):
     key_passes: int = Field(default=0, ge=0)
     tackles_won: int = Field(default=0, ge=0)
     interceptions: int = Field(default=0, ge=0)
+    passes_completed: int = Field(default=0, ge=0)
+    crosses: int = Field(default=0, ge=0)
     xg: float = Field(default=0.0, ge=0.0)
     xg_faced: float = Field(default=0.0, ge=0.0)
     rating: float | None = Field(default=None, ge=0.0, le=10.0)

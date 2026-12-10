@@ -283,6 +283,34 @@ def _side_attacks_right(side: MatchViewerSide, home_attacks_right: bool) -> bool
     return home_attacks_right if side is MatchViewerSide.HOME else not home_attacks_right
 
 
+def _recorded_point(event: Any, player_id: str) -> dict[str, float] | None:
+    """A coordinate the simulation stored for this player. The picture uses it as-is."""
+    if event is None:
+        return None
+    view = getattr(event, "view", None)
+    positions = getattr(view, "positions", None) if view is not None else None
+    if not positions:
+        metadata = getattr(event, "metadata", None)
+        if isinstance(metadata, dict):
+            positions = metadata.get("positions")
+    if not isinstance(positions, list):
+        return None
+    for item in positions:
+        if isinstance(item, dict):
+            if str(item.get("player_id") or "") != player_id:
+                continue
+            point = item.get("position") if isinstance(item.get("position"), dict) else item
+        else:
+            if str(getattr(item, "player_id", "") or "") != player_id:
+                continue
+            point = getattr(item, "position", None)
+        x = getattr(point, "x", None) if not isinstance(point, dict) else point.get("x")
+        y = getattr(point, "y", None) if not isinstance(point, dict) else point.get("y")
+        if isinstance(x, (int, float)) and isinstance(y, (int, float)):
+            return {"x": float(x), "y": float(y)}
+    return None
+
+
 def _event_point(event: Any, key: str) -> dict[str, float] | None:
     contract = getattr(event, "render_contract", None) or {}
     value = contract.get(key) if isinstance(contract, dict) else None
@@ -514,7 +542,9 @@ def _player_position(
     attacks_right = _side_attacks_right(runtime.view.side, home_attacks_right)
     anchors = precomputed_anchors if precomputed_anchors is not None else _anchors(runtime, attacks_right)
     anchor = anchors[player.player_id]
-    position = dict(anchor)
+    recorded = _recorded_point(active_event, player.player_id)
+    shape_locked = recorded is not None
+    position = dict(recorded if shape_locked else anchor)
     line_map = precomputed_line_map if precomputed_line_map is not None else _line_map(runtime)
     line = line_map.get(player.player_id, "midfield")
     highlighted = bool(active_event is not None and player.player_id in active_event.view.highlighted_player_ids)
@@ -523,7 +553,9 @@ def _player_position(
     attacking_side = event_side or possession_side
     direction = 1.0 if _side_attacks_right(attacking_side, home_attacks_right) else -1.0
     in_possession = runtime.view.side is possession_side
-    if in_possession:
+    if shape_locked:
+        state = MatchViewerPlayerState.MOVING if in_possession else MatchViewerPlayerState.DEFENDING
+    elif in_possession:
         line_height = float(getattr(runtime, "defensive_line", 50.0) or 50.0)
         scale = 0.45 + (_clamp(line_height) / 100.0) * 0.7
         push = {"goalkeeper": 0.6, "defense": 2.4, "midfield": 3.6, "attack": 5.0}.get(line, 3.0) * scale
@@ -589,6 +621,8 @@ def _player_position(
                 if runtime.view.side is possession_side
                 else MatchViewerPlayerState.DEFENDING
             )
+        elif shape_locked:
+            state = MatchViewerPlayerState.MOVING if in_possession else MatchViewerPlayerState.DEFENDING
         elif runtime.view.side is attacking_side and line in {"attack", "midfield"}:
             lane, depth = _hash_phase(player.player_id)
             lane_offset = sin((clock_minute * 0.55) + lane) * (7.0 if line == "attack" else 5.0)
@@ -625,7 +659,7 @@ def _player_position(
             "y": origin["y"] + ((target["y"] - origin["y"]) * event_weight),
         }
         block_blend = 0.34 * event_weight
-    if ball_point is not None:
+    if ball_point is not None and not shape_locked:
         _shift_toward_block(
             position,
             anchor,
@@ -638,28 +672,30 @@ def _player_position(
             press=_instruction(runtime, "press_intensity"),
             width=_instruction(runtime, "width"),
         )
-    _drop_when_tired(position, line=line, attacks_right=attacks_right, clock_minute=clock_minute, player=player)
-    if len(getattr(runtime, "lineup", []) or []) < 11 and line in {"defense", "midfield"}:
+    if not shape_locked:
+        _drop_when_tired(position, line=line, attacks_right=attacks_right, clock_minute=clock_minute, player=player)
+    if not shape_locked and len(getattr(runtime, "lineup", []) or []) < 11 and line in {"defense", "midfield"}:
         position["y"] = _clamp(50.0 + (position["y"] - 50.0) * 0.88, 6.0, 94.0)
         position["x"] = _clamp(position["x"] - (1.6 if attacks_right else -1.6), 4.0, 96.0)
-    state = _engage_around_the_ball(
-        position,
-        runtime,
-        player,
-        line=line,
-        state=state,
-        ball_point=ball_point,
-        direction=direction,
-        in_possession=in_possession,
-        attacks_right=attacks_right,
-        phase_depth=phase_depth,
-        active_event=active_event,
-        precomputed_carrier_id=precomputed_carrier_id,
-        precomputed_support_id=precomputed_support_id,
-        precomputed_presser_id=precomputed_presser_id,
-        precomputed_anchors=anchors,
-        precomputed_line_map=line_map,
-    )
+    if not shape_locked:
+        state = _engage_around_the_ball(
+            position,
+            runtime,
+            player,
+            line=line,
+            state=state,
+            ball_point=ball_point,
+            direction=direction,
+            in_possession=in_possession,
+            attacks_right=attacks_right,
+            phase_depth=phase_depth,
+            active_event=active_event,
+            precomputed_carrier_id=precomputed_carrier_id,
+            precomputed_support_id=precomputed_support_id,
+            precomputed_presser_id=precomputed_presser_id,
+            precomputed_anchors=anchors,
+            precomputed_line_map=line_map,
+        )
     _apply_restart(
         position,
         anchor,

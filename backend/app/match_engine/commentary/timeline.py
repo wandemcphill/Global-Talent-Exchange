@@ -4,6 +4,7 @@ from app.config.competition_constants import (
     MATCH_PRESENTATION_MAX_MINUTES,
 )
 from app.match_engine.schemas import MatchEventTimelineView, MatchEventView, MatchPlayerReferenceView
+from app.match_engine.commentary.phrasebook import narrate_chain_fields
 from app.match_engine.simulation.models import MatchEventType, SimulationResult
 from app.match_engine.simulation.offside_var import (
     resolve_assigned_broadcast_duration,
@@ -146,6 +147,9 @@ class MatchCommentaryTimelineGenerator:
         return f"{minute}'"
 
     def _commentary_for_event(self, event, result: SimulationResult) -> str:
+        chain_line = self._chain_commentary(event, result)
+        if chain_line is not None:
+            return chain_line
         family_phrase = self._family_phrase(event.metadata.get("chance_family"))
         if event.event_type is MatchEventType.KICKOFF:
             return f"{result.home_team_name} and {result.away_team_name} are underway."
@@ -355,8 +359,18 @@ class MatchCommentaryTimelineGenerator:
             return f"{team} break before the defensive line can step out."
         if kind == "attack":
             if route:
-                return f"{team} step up and work the ball {route}, into the final third."
-            return f"{team} step the block up and work the ball into the final third."
+                options = (
+                    f"{team} step up and work the ball {route}, into the final third.",
+                    f"{team} move it {route} and the move reaches the final third.",
+                    f"The ball travels {route} as {team} arrive in the final third.",
+                )
+                return options[self._variant(event, len(options))]
+            options = (
+                f"{team} step the block up and work the ball into the final third.",
+                f"{team} work the ball into the final third.",
+                f"The move reaches the final third for {team}.",
+            )
+            return options[self._variant(event, len(options))]
         if kind == "set_piece":
             return f"{team} have a set piece, and the box fills."
         return f"The line is split, and {team} are in."
@@ -372,6 +386,9 @@ class MatchCommentaryTimelineGenerator:
                 f"{attacker} finishes{detail}",
                 f"{attacker} finds the net{detail}",
                 f"{attacker} puts it away{detail}",
+                f"{attacker} beats the goalkeeper{detail}",
+                f"{attacker} converts{detail}",
+                f"{attacker} strokes it in{detail}",
             )
             finish = finishes[self._variant(event, len(finishes))]
             lead = f"{build}, and {finish}" if build else finish[:1].upper() + finish[1:]
@@ -399,7 +416,76 @@ class MatchCommentaryTimelineGenerator:
             crowd = self._crowd_suffix(event, result, kind="chance")
             if crowd:
                 sentence = f"{sentence} {crowd}"
+        memory = self._memory_clause(event, result)
+        if memory:
+            sentence = f"{sentence.rstrip('.')} . {memory}".replace(" . ", ". ")
         return sentence.strip()
+
+    def _chain_commentary(self, event, result: SimulationResult) -> str | None:
+        chain_types = {
+            MatchEventType.PASS,
+            MatchEventType.DRIBBLE,
+            MatchEventType.CROSS,
+            MatchEventType.TACKLE,
+            MatchEventType.INTERCEPTION,
+            MatchEventType.CLEARANCE,
+            MatchEventType.CORNER,
+        }
+        chained_foul = event.event_type in {MatchEventType.FOUL, MatchEventType.OFFSIDE} and bool(
+            event.metadata.get("chain_action")
+        )
+        if event.event_type not in chain_types and not chained_foul:
+            return None
+        meta = dict(event.metadata)
+        meta.setdefault("minute", event.minute)
+        line = narrate_chain_fields(
+            event_type=event.event_type.value,
+            team_name=event.team_name,
+            primary=event.primary_player_name,
+            secondary=event.secondary_player_name,
+            metadata=meta,
+            variant_key=f"{event.event_id}:{event.sequence}",
+        )
+        if line is None:
+            return None
+        memory = self._memory_clause(event, result)
+        if memory and memory not in line:
+            return f"{line.rstrip('.')}. {memory}"
+        return line
+
+    def _memory_clause(self, event, result: SimulationResult) -> str:
+        state = str(event.metadata.get("manager_state") or "")
+        if state == "chasing" and event.minute >= 75 and self._variant(event, 4) == 0:
+            return f"{event.team_name} are chasing the game."
+        if state == "protecting" and event.minute >= 75 and self._variant(event, 4) == 0:
+            return f"{event.team_name} are looking after the lead."
+        prior = getattr(result, "events", None) or []
+        if event.event_type in {
+            MatchEventType.SAVE,
+            MatchEventType.GOALKEEPER_SAVE,
+            MatchEventType.DOUBLE_SAVE,
+        }:
+            earlier = sum(
+                1
+                for item in prior
+                if getattr(item, "sequence", 0) < event.sequence
+                and getattr(item, "event_type", None)
+                in {MatchEventType.SAVE, MatchEventType.GOALKEEPER_SAVE, MatchEventType.DOUBLE_SAVE}
+                and getattr(item, "primary_player_id", None) == event.primary_player_id
+            )
+            if earlier >= 2 and event.primary_player_name:
+                return f"{event.primary_player_name} has been busy in this match."
+        if event.event_type in {MatchEventType.MISSED_CHANCE, MatchEventType.MISSED_BIG_CHANCE}:
+            earlier = sum(
+                1
+                for item in prior
+                if getattr(item, "sequence", 0) < event.sequence
+                and getattr(item, "event_type", None) in {MatchEventType.MISSED_CHANCE, MatchEventType.MISSED_BIG_CHANCE}
+                and getattr(item, "primary_player_id", None) == event.primary_player_id
+            )
+            if earlier >= 2 and event.primary_player_name:
+                return f"{event.primary_player_name} has already missed chances in this match."
+        return ""
 
     def _family_phrase(self, value: object | None) -> str:
         if value is None:

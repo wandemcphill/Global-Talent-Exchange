@@ -168,6 +168,12 @@ def _serialize_team_stats(stats: TeamMatchStats) -> dict[str, Any]:
         "big_chances": int(stats.big_chances),
         "woodwork": int(stats.woodwork),
         "tactical_swings": int(stats.tactical_swings),
+        "territory_ticks": int(stats.territory_ticks),
+        "passes_completed": int(stats.passes_completed),
+        "tackles": int(stats.tackles),
+        "interceptions": int(stats.interceptions),
+        "crosses": int(stats.crosses),
+        "fouls": int(stats.fouls),
     }
 
 
@@ -190,6 +196,12 @@ def _deserialize_team_stats(payload: dict[str, Any]) -> TeamMatchStats:
         big_chances=int(payload.get("big_chances", 0)),
         woodwork=int(payload.get("woodwork", 0)),
         tactical_swings=int(payload.get("tactical_swings", 0)),
+        territory_ticks=int(payload.get("territory_ticks", 0)),
+        passes_completed=int(payload.get("passes_completed", 0)),
+        tackles=int(payload.get("tackles", 0)),
+        interceptions=int(payload.get("interceptions", 0)),
+        crosses=int(payload.get("crosses", 0)),
+        fouls=int(payload.get("fouls", 0)),
     )
 
 
@@ -281,6 +293,8 @@ def _serialize_player_stats(stats: dict[str, PlayerMatchStats]) -> dict[str, dic
             "key_passes": int(item.key_passes),
             "tackles_won": int(item.tackles_won),
             "interceptions": int(item.interceptions),
+            "passes_completed": int(item.passes_completed),
+            "crosses": int(item.crosses),
             "xg": float(item.xg),
             "xg_faced": float(item.xg_faced),
         }
@@ -312,6 +326,8 @@ def _deserialize_player_stats(payload: dict[str, dict[str, Any]]) -> dict[str, P
             key_passes=int(item.get("key_passes", 0)),
             tackles_won=int(item.get("tackles_won", 0)),
             interceptions=int(item.get("interceptions", 0)),
+            passes_completed=int(item.get("passes_completed", 0)),
+            crosses=int(item.get("crosses", 0)),
             xg=float(item.get("xg", 0.0)),
             xg_faced=float(item.get("xg_faced", 0.0)),
         )
@@ -674,6 +690,7 @@ def initialize_execution(
                     },
                 ).value,
                 "upset_probability": round(narrative.upset_probability, 3),
+                "simulation_version": "gtex-possession-1",
                 "home_tactics": generator._shape_instructions(home_state),
                 "away_tactics": generator._shape_instructions(away_state),
             },
@@ -1153,6 +1170,19 @@ def rebuild_remaining_schedule(
                 minute=chance_minute,
                 priority=20,
                 kind="chance",
+                team_side="home" if rng.random() < home_share else "away",
+                index=next_index,
+            )
+        )
+
+    circulation_budget = max(0, round(12 * remaining_fraction))
+    for _ in range(circulation_budget):
+        next_index += 1
+        preserved.append(
+            ScheduledItem(
+                minute=_draw_minute(3, 88),
+                priority=19,
+                kind="circulation",
                 team_side="home" if rng.random() < home_share else "away",
                 index=next_index,
             )

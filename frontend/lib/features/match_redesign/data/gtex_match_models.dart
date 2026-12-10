@@ -22,6 +22,11 @@ enum GtexPitchEventType {
   redCard,
   substitution,
   tacticalChange,
+  dribble,
+  cross,
+  clearance,
+  corner,
+  offside,
 }
 
 @immutable

@@ -14,7 +14,9 @@ from app.match_engine.reality_engine.xg_model import XGModel
 from app.match_engine.schemas import MatchKitIdentityInput, MatchSimulationRequest, MatchTeamIdentityInput
 from app.match_engine.simulation.ball_physics import BallPhysicsEngine
 from app.match_engine.simulation.crowd import CrowdAtmosphereEngine
-from app.match_engine.simulation.decision_ai import PlayerDecisionAI
+from app.match_engine.simulation.decision_ai import PlayerDecisionAI, PlayerDecisionOutcome, PlayerDecisionScore
+from app.match_engine.simulation.possession_chain import SIMULATION_VERSION, PossessionChain, PossessionChainEngine
+from app.match_engine.simulation.squad_shape import place_squad
 from app.match_engine.simulation.offside_var import (
     evaluate_law11_offside,
     evaluate_var_review_2026_27,
@@ -84,6 +86,7 @@ class MatchEventGenerator:
         self.event_engine = event_engine or RealityEventEngine()
         self.xg_model = xg_model or XGModel()
         self.decision_ai = decision_ai or PlayerDecisionAI()
+        self.possession_chain = PossessionChainEngine()
         self.ball_physics = ball_physics or BallPhysicsEngine()
         self.crowd_engine = crowd_engine or CrowdAtmosphereEngine()
 
@@ -208,6 +211,7 @@ class MatchEventGenerator:
                         },
                     ).value,
                     "upset_probability": round(narrative.upset_probability, 3),
+                    "simulation_version": SIMULATION_VERSION,
                     "home_tactics": self._shape_instructions(home_state),
                     "away_tactics": self._shape_instructions(away_state),
                 },
@@ -507,6 +511,20 @@ class MatchEventGenerator:
             )
             if event is not None:
                 record(event)
+        elif item.kind == "circulation":
+            record(
+                self._process_chance(
+                    match_id=request.match_id,
+                    event_counter=event_counter,
+                    attacking=state,
+                    defending=opponent,
+                    minute=item.minute,
+                    player_stats=player_stats,
+                    rng=rng,
+                    narrative=narrative,
+                    spell="circulation",
+                )
+            )
         elif item.kind == "chance":
             record(
                 self._process_chance(
@@ -518,6 +536,7 @@ class MatchEventGenerator:
                     player_stats=player_stats,
                     rng=rng,
                     narrative=narrative,
+                    spell="attack",
                 )
             )
         elif item.kind == "window":
@@ -920,6 +939,17 @@ class MatchEventGenerator:
                 )
         total_chances = self._chance_count(home, away, rng, is_final=is_final, narrative=narrative)
         home_share = self._chance_share(home, away)
+        for _ in range(self._circulation_count(home, away, rng)):
+            index += 1
+            items.append(
+                ScheduledItem(
+                    minute=self._incident_minute(rng, 3, 88),
+                    priority=19,
+                    kind="circulation",
+                    team_side="home" if rng.random() < home_share else "away",
+                    index=index,
+                )
+            )
         for _ in range(total_chances):
             index += 1
             items.append(
@@ -1106,7 +1136,7 @@ class MatchEventGenerator:
             + away.strength.tactical_quality
         ) / 6.0
         base = (
-            8
+            12
             + round(self._filed_pair_shift(home.tactics.tempo, away.tactics.tempo, 50.0, 14.0))
             + round((quality - 66.0) / 10.0)
             + round(narrative.stage_pressure * 4.0)
@@ -1114,7 +1144,12 @@ class MatchEventGenerator:
         )
         if is_final:
             base += 1
-        return int(self._clamp(base, 8, 21 if is_final else 18))
+        return int(self._clamp(base, 10, 22 if is_final else 20))
+
+    def _circulation_count(self, home: TeamRuntimeState, away: TeamRuntimeState, rng: Random) -> int:
+        tempo = self._filed_pair_shift(home.tactics.tempo, away.tactics.tempo, 50.0, 20.0)
+        base = 11 + round(tempo) + rng.randint(0, 3)
+        return int(self._clamp(base, 8, 16))
 
     def _chance_share(self, home: TeamRuntimeState, away: TeamRuntimeState) -> float:
         home_pressure = (
@@ -1787,6 +1822,174 @@ class MatchEventGenerator:
             )
         return events
 
+    def _decision_from_chain(self, chain: PossessionChain) -> PlayerDecisionOutcome:
+        shooter = chain.shooter
+        if shooter is None:
+            raise ValueError("A shot chain requires a shooter")
+        recorded = chain.weights or (("shoot", 1.0),)
+        options = tuple(
+            PlayerDecisionScore(
+                action_type=self._public_chain_action(name),
+                score=round(weight, 3),
+                success_probability=round(min(0.94, max(0.05, weight / 2.0)), 3),
+            )
+            for name, weight in recorded
+        )
+        chosen = next((item for item in options if item.action_type == chain.public_action), options[0])
+        return PlayerDecisionOutcome(
+            actor=chain.creator or shooter,
+            shooter=shooter,
+            creator=chain.creator,
+            target=shooter if chain.creator is not None else None,
+            action_type=chain.public_action if chain.public_action in {"shoot", "pass", "dribble", "hold", "run_into_space"} else "shoot",
+            chance_family=chain.family,
+            score=chosen.score,
+            pressure=chain.pressure,
+            quality_modifier=chain.quality_modifier,
+            on_target_modifier=chain.on_target_modifier,
+            goal_modifier=chain.goal_modifier,
+            offside_modifier=chain.offside_modifier,
+            personality=self.decision_ai._personality(shooter),
+            options=options,
+        )
+
+    @staticmethod
+    def _public_chain_action(name: str) -> str:
+        return {
+            "pass": "pass",
+            "switch": "pass",
+            "recycle": "pass",
+            "through": "run_into_space",
+            "cross": "pass",
+            "dribble": "dribble",
+            "shoot": "shoot",
+            "hold": "hold",
+            "clear": "hold",
+        }.get(name, "pass")
+
+    def _account_chain(
+        self,
+        chain: PossessionChain,
+        attacking: TeamRuntimeState,
+        defending: TeamRuntimeState,
+        player_stats: dict[str, PlayerMatchStats],
+    ) -> None:
+        attacking.stats.territory_ticks += max(1, len(chain.steps))
+        for step in chain.steps:
+            if step.outcome == "completed" and step.action in {"pass", "switch", "through", "recycle"}:
+                attacking.stats.passes_completed += 1
+                if step.actor_id in player_stats:
+                    player_stats[step.actor_id].passes_completed += 1
+            if step.outcome == "completed" and step.action == "cross":
+                attacking.stats.crosses += 1
+                if step.actor_id in player_stats:
+                    player_stats[step.actor_id].crosses += 1
+            if step.outcome == "tackled" and step.defender_id in player_stats:
+                defending.stats.tackles += 1
+                player_stats[step.defender_id].tackles_won += 1
+            if step.outcome in {"intercepted", "miscontrolled"} and step.defender_id in player_stats:
+                defending.stats.interceptions += 1
+                player_stats[step.defender_id].interceptions += 1
+            if step.outcome == "fouled":
+                defending.stats.fouls += 1
+
+    def _events_from_chain(
+        self,
+        chain: PossessionChain,
+        *,
+        match_id: str,
+        event_counter,
+        attacking: TeamRuntimeState,
+        defending: TeamRuntimeState,
+        minute: int,
+    ) -> list[MatchEvent]:
+        home_state, away_state = self._ordered_states(attacking, defending)
+        events: list[MatchEvent] = []
+        for step in chain.steps:
+            if step.outcome == "shot":
+                continue
+            event_type = self._chain_event_type(step.action, step.outcome)
+            defensive = step.outcome in {"tackled", "intercepted", "miscontrolled", "fouled"}
+            positions = place_squad(
+                attacking=attacking,
+                defending=defending,
+                ball_x=step.origin_x,
+                ball_y=step.origin_y,
+                attacks_right=chain.attacks_right,
+                carrier_id=step.defender_id if defensive and step.defender_id else step.actor_id,
+                receiver_id=step.target_id,
+                presser_id=step.defender_id,
+                phase=step.phase,
+            )
+            team = defending if defensive else attacking
+            if defensive and step.defender_id:
+                primary_id, primary_name = step.defender_id, step.defender_name
+                secondary_id, secondary_name = step.actor_id, step.actor_name
+            elif step.outcome == "offside" and step.target_id:
+                primary_id, primary_name = step.target_id, step.target_name
+                secondary_id, secondary_name = step.actor_id, step.actor_name
+            else:
+                primary_id, primary_name = step.actor_id, step.actor_name
+                secondary_id, secondary_name = step.target_id, step.target_name
+            events.append(
+                self._make_event(
+                    match_id=match_id,
+                    event_counter=event_counter,
+                    event_type=event_type,
+                    minute=minute,
+                    home_state=home_state,
+                    away_state=away_state,
+                    team_id=team.team_id,
+                    team_name=team.team_name,
+                    primary_player_id=primary_id,
+                    primary_player_name=primary_name,
+                    secondary_player_id=secondary_id,
+                    secondary_player_name=secondary_name,
+                    metadata={
+                        "chain_action": step.action,
+                        "chain_outcome": step.outcome,
+                        "chain_detail": step.detail,
+                        "chain_zone": step.zone,
+                        "chain_phase": step.phase,
+                        "chain_target_name": step.target_name,
+                        "possession_route": chain.route,
+                        "manager_state": chain.manager_state,
+                        "spell": chain.spell,
+                        "minute": minute,
+                        "origin_x": step.origin_x,
+                        "origin_y": step.origin_y,
+                        "target_x": step.target_x,
+                        "target_y": step.target_y,
+                        "decision_pressure": step.pressure,
+                        "build_up_profile": step.phase,
+                        "score_commit": "never",
+                        "simulation_version": SIMULATION_VERSION,
+                        "positions": positions,
+                    },
+                )
+            )
+        return events
+
+    @staticmethod
+    def _chain_event_type(action: str, outcome: str) -> MatchEventType:
+        if outcome == "tackled":
+            return MatchEventType.TACKLE
+        if outcome in {"intercepted", "miscontrolled"}:
+            return MatchEventType.INTERCEPTION
+        if outcome == "fouled":
+            return MatchEventType.FOUL
+        if outcome == "offside":
+            return MatchEventType.OFFSIDE
+        if outcome == "cleared" or action == "clear":
+            return MatchEventType.CLEARANCE
+        if outcome == "corner":
+            return MatchEventType.CORNER
+        if action == "dribble":
+            return MatchEventType.DRIBBLE
+        if action == "cross":
+            return MatchEventType.CROSS
+        return MatchEventType.PASS
+
     def _process_chance(
         self,
         *,
@@ -1798,6 +2001,7 @@ class MatchEventGenerator:
         player_stats: dict[str, PlayerMatchStats],
         rng: Random,
         narrative: MatchNarrativeContext,
+        spell: str = "attack",
     ) -> list[MatchEvent]:
         events: list[MatchEvent] = []
         state = MatchState(
@@ -1810,16 +2014,30 @@ class MatchEventGenerator:
         )
         tactical_context = self.tactical_engine.resolve(state)
         possession = self.event_engine.progress_possession(state, tactical_context, rng)
-        base_family = possession.chance_family
-        decision = self.decision_ai.decide_attacking_action(
+        chain = self.possession_chain.play(
             attacking=attacking,
             defending=defending,
             minute=minute,
-            base_family=base_family,
             rng=rng,
+            route=possession.route,
+            attacking_context=tactical_context.for_side("home" if attacking.is_home else "away"),
+            defending_context=tactical_context.for_side("away" if attacking.is_home else "home"),
+            spell=spell,
         )
-        if decision is None:
+        self._account_chain(chain, attacking, defending, player_stats)
+        events.extend(
+            self._events_from_chain(
+                chain,
+                match_id=match_id,
+                event_counter=event_counter,
+                attacking=attacking,
+                defending=defending,
+                minute=minute,
+            )
+        )
+        if chain.terminal not in {"shot", "penalty"} or chain.shooter is None:
             return events
+        decision = self._decision_from_chain(chain)
         family = decision.chance_family
         shooter = decision.shooter
         creator = decision.creator
@@ -1832,6 +2050,12 @@ class MatchEventGenerator:
             possession=possession,
             assisted=creator is not None,
             rng=rng,
+        )
+        shot = replace(
+            shot,
+            distance=chain.shot_distance,
+            angle=chain.shot_angle,
+            shot_type=chain.family,
         )
         ball_profile = self.ball_physics.build_shot_profile(
             shooter=shooter,
@@ -1853,15 +2077,26 @@ class MatchEventGenerator:
         attacking.stats.shots += 1
         if quality >= 0.48:
             attacking.stats.big_chances += 1
+        strength_gap = defending.strength.overall - attacking.strength.overall
+        if strength_gap > 12:
+            upset_term = min(0.34, 0.12 + ((strength_gap - 12.0) / 90.0))
+        elif strength_gap < -12:
+            upset_term = -0.05
+        else:
+            upset_term = 0.0
         on_target = self._clamp(
             self.event_engine.on_target_probability(shot, shooter)
             + decision.on_target_modifier
-            + ((float(ball_profile["control"]) - 0.5) * 0.05),
+            + ((float(ball_profile["control"]) - 0.5) * 0.05)
+            + (upset_term * 0.4),
             0.08,
             0.90,
         )
         goal = self._clamp(
-            quality + decision.goal_modifier + ((float(ball_profile["deception"]) - 0.5) * 0.05),
+            quality
+            + decision.goal_modifier
+            + ((float(ball_profile["deception"]) - 0.5) * 0.05)
+            + upset_term,
             0.04,
             0.78,
         )
@@ -1912,9 +2147,26 @@ class MatchEventGenerator:
             "defender_proximity": round(shot.defender_proximity, 2),
             "goalkeeper_positioning": round(shot.goalkeeper_positioning, 2),
             "transition_speed": round(shot.transition_speed, 2),
+            "origin_x": chain.shot_x,
+            "origin_y": chain.shot_y,
+            "chain_zone": chain.zone,
+            "manager_state": chain.manager_state,
+            "spell": chain.spell,
+            "simulation_version": SIMULATION_VERSION,
+            "positions": place_squad(
+                attacking=attacking,
+                defending=defending,
+                ball_x=chain.shot_x,
+                ball_y=chain.shot_y,
+                attacks_right=chain.attacks_right,
+                carrier_id=shooter.player_id,
+                receiver_id=creator.player_id if creator is not None else None,
+                presser_id=None,
+                phase=chain.zone,
+            ),
         }
 
-        if metadata["momentum_swing"] >= 2.4 or rng.random() < 0.08:
+        if not chain.steps and (metadata["momentum_swing"] >= 2.4 or rng.random() < 0.08):
             events.append(
                 self._make_event(
                     match_id=match_id,
@@ -1991,23 +2243,24 @@ class MatchEventGenerator:
                     metadata=metadata,
                 )
             )
-        events.append(
-            self._make_event(
-                match_id=match_id,
-                event_counter=event_counter,
-                event_type=MatchEventType.DANGEROUS_ATTACK,
-                minute=minute,
-                home_state=home_state,
-                away_state=away_state,
-                team_id=attacking.team_id,
-                team_name=attacking.team_name,
-                primary_player_id=shooter.player_id,
-                primary_player_name=shooter.player_name,
-                metadata=metadata,
+        if chain.zone in {"final_third", "box"} or family in {"set_piece_header", "back_post_header"}:
+            events.append(
+                self._make_event(
+                    match_id=match_id,
+                    event_counter=event_counter,
+                    event_type=MatchEventType.DANGEROUS_ATTACK,
+                    minute=minute,
+                    home_state=home_state,
+                    away_state=away_state,
+                    team_id=attacking.team_id,
+                    team_name=attacking.team_name,
+                    primary_player_id=shooter.player_id,
+                    primary_player_name=shooter.player_name,
+                    metadata=metadata,
+                )
             )
-        )
 
-        if rng.random() < self._clamp(
+        if chain.terminal != "penalty" and rng.random() < self._clamp(
             self._offside_probability(
                 attacking,
                 defending,
@@ -2104,8 +2357,8 @@ class MatchEventGenerator:
             )
             return events
 
-        penalty_award_chance = 0.06 if family in {"penalty_box_scramble", "defensive_error"} else 0.03
-        if rng.random() < penalty_award_chance:
+        penalty_award_chance = 1.0 if chain.terminal == "penalty" else 0.0
+        if penalty_award_chance > 0.0 and rng.random() < penalty_award_chance:
             if creator is not None and creator.player_id != shooter.player_id:
                 player_stats[creator.player_id].key_passes += 1
             var_pen = evaluate_var_review_2026_27(
@@ -2395,7 +2648,7 @@ class MatchEventGenerator:
             self._apply_momentum(defending, attacking, delta=(1.4 + importance * 0.20))
             save_type = (
                 MatchEventType.DOUBLE_SAVE
-                if quality >= 0.56 and importance >= 4 and rng.random() < 0.32
+                if quality >= 0.4 and importance >= 3 and rng.random() < 0.16
                 else MatchEventType.GOALKEEPER_SAVE
             )
             events.append(
@@ -2855,8 +3108,12 @@ class MatchEventGenerator:
             rivalry_intensity=narrative.rivalry_intensity,
         )
         tactical_context = self.tactical_engine.resolve(state)
-        home_share = self.tactical_engine.possession_share(state, tactical_context)
-        home.stats.possession = int(round(self._clamp(home_share * 100.0, 31.0, 69.0)))
+        ticks = home.stats.territory_ticks + away.stats.territory_ticks
+        if ticks > 0:
+            home_share = home.stats.territory_ticks / ticks
+        else:
+            home_share = self.tactical_engine.possession_share(state, tactical_context)
+        home.stats.possession = int(round(self._clamp(home_share * 100.0, 28.0, 72.0)))
         away.stats.possession = 100 - home.stats.possession
 
     def _atmosphere_summary(
@@ -3173,6 +3430,12 @@ class MatchEventGenerator:
             render_type=render_type,
             miss_variant=miss_variant,
         )
+        if metadata.get("origin_x") is not None and metadata.get("origin_y") is not None:
+            origin_x = float(metadata["origin_x"])
+            origin_y = float(metadata["origin_y"])
+        if metadata.get("target_x") is not None and metadata.get("target_y") is not None:
+            target_x = float(metadata["target_x"])
+            target_y = float(metadata["target_y"])
         motion_profile, motion_height, motion_speed = self._render_motion_profile(
             render_type=render_type,
             chance_family=chance_family,
@@ -3274,8 +3537,16 @@ class MatchEventGenerator:
             MatchEventType.COUNTER_ATTACK,
             MatchEventType.POSSESSION_SWING,
             MatchEventType.OFFSIDE,
+            MatchEventType.PASS,
+            MatchEventType.DRIBBLE,
+            MatchEventType.CROSS,
+            MatchEventType.CLEARANCE,
+            MatchEventType.TACKLE,
+            MatchEventType.INTERCEPTION,
         }:
             return "pass"
+        if event_type is MatchEventType.CORNER:
+            return "corner"
         return event_type.value
 
     def _render_action_side(

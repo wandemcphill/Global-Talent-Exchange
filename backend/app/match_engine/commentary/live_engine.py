@@ -10,6 +10,7 @@ import requests
 from app.core.cache import CacheBackend, JsonCacheNamespace, NullCacheBackend
 from app.core.config import Settings
 from app.match_engine.commentary.cost_guard import CommentaryBudget, CommentaryCostGuard
+from app.match_engine.commentary.phrasebook import narrate_chain_fields
 from app.match_engine.simulation.models import MatchEventType
 
 _GOAL_EVENTS = {
@@ -379,11 +380,15 @@ class LiveCommentaryEngine:
         metadata = _metadata(event)
         xg = _float_value(metadata.get("xg"), default=_float_value(metadata.get("chance_quality"), default=0.0))
         minute = int(getattr(event, "minute", 0) or 0)
-        player_name = getattr(getattr(event, "primary_player", None), "player_name", None) or metadata.get(
-            "player_name"
+        player_name = (
+            getattr(getattr(event, "primary_player", None), "player_name", None)
+            or getattr(event, "primary_player_name", None)
+            or metadata.get("player_name")
         )
-        secondary_player_name = getattr(getattr(event, "secondary_player", None), "player_name", None) or metadata.get(
-            "secondary_player_name"
+        secondary_player_name = (
+            getattr(getattr(event, "secondary_player", None), "player_name", None)
+            or getattr(event, "secondary_player_name", None)
+            or metadata.get("secondary_player_name")
         )
         assisted = bool(metadata.get("assisted") and secondary_player_name)
         event_family = _event_family(event_type)
@@ -424,6 +429,13 @@ class LiveCommentaryEngine:
             "build_up_pattern": _string_or_none(metadata.get("build_up_pattern")),
             "build_up_profile": _string_or_none(metadata.get("build_up_profile")),
             "possession_route": _string_or_none(metadata.get("possession_route")),
+            "chain_action": _string_or_none(metadata.get("chain_action")),
+            "chain_outcome": _string_or_none(metadata.get("chain_outcome")),
+            "chain_detail": _string_or_none(metadata.get("chain_detail")),
+            "chain_zone": _string_or_none(metadata.get("chain_zone")),
+            "chain_phase": _string_or_none(metadata.get("chain_phase")),
+            "chain_target_name": _string_or_none(metadata.get("chain_target_name")),
+            "manager_state": _string_or_none(metadata.get("manager_state")),
             "pressure_level": _string_or_none(metadata.get("pressure_level")),
             "importance": int(metadata.get("importance") or 1),
             "reviewable": bool(metadata.get("reviewable")),
@@ -575,6 +587,26 @@ class LiveCommentaryEngine:
             if distance > 0:
                 return f"{player} tries from {distance} yards for {team}."
             return f"{player} has a go for {team}."
+        if context.get("chain_action"):
+            line = narrate_chain_fields(
+                event_type=str(context.get("event_type") or ""),
+                team_name=team,
+                primary=player,
+                secondary=context.get("secondary_player_name"),
+                metadata={
+                    "chain_action": context.get("chain_action"),
+                    "chain_outcome": context.get("chain_outcome"),
+                    "chain_detail": context.get("chain_detail"),
+                    "chain_zone": context.get("chain_zone"),
+                    "chain_phase": context.get("chain_phase"),
+                    "chain_target_name": context.get("chain_target_name"),
+                    "manager_state": context.get("manager_state"),
+                    "minute": context.get("minute"),
+                },
+                variant_key=f"{context.get('match_id')}:{context.get('minute')}:{context.get('event_type')}:{player}",
+            )
+            if line:
+                return line
         return f"{team} keep the phase moving."
 
     def _render_template_line(self, context: dict[str, Any]) -> str:

@@ -223,16 +223,42 @@ bool commentaryHoldsForRead(GtexPitchEventType type) {
     case GtexPitchEventType.tackle:
     case GtexPitchEventType.substitution:
     case GtexPitchEventType.tacticalChange:
+    case GtexPitchEventType.dribble:
+    case GtexPitchEventType.cross:
+    case GtexPitchEventType.clearance:
+    case GtexPitchEventType.corner:
+    case GtexPitchEventType.offside:
       return false;
   }
 }
 
 String commentaryBuildup(GtexMatchTimelineEvent event) {
   final String actor = (event.playerName ?? '').trim();
-  if (actor.isNotEmpty) {
-    return '$actor is about to act. The move is on.';
+  final String name = actor.isEmpty ? 'The move' : actor;
+  switch (event.type) {
+    case GtexPitchEventType.shot:
+      return '$name is lining up an effort.';
+    case GtexPitchEventType.goal:
+      return '$name is in on goal.';
+    case GtexPitchEventType.save:
+      return 'The goalkeeper sets for the shot.';
+    case GtexPitchEventType.foul:
+      return 'The referee is checking the challenge.';
+    case GtexPitchEventType.yellowCard:
+    case GtexPitchEventType.redCard:
+      return '$name is being spoken to.';
+    case GtexPitchEventType.kickoff:
+    case GtexPitchEventType.pass:
+    case GtexPitchEventType.tackle:
+    case GtexPitchEventType.substitution:
+    case GtexPitchEventType.tacticalChange:
+    case GtexPitchEventType.dribble:
+    case GtexPitchEventType.cross:
+    case GtexPitchEventType.clearance:
+    case GtexPitchEventType.corner:
+    case GtexPitchEventType.offside:
+      return '$name stays on the ball.';
   }
-  return 'The move is on. Something is about to happen.';
 }
 
 class CommentaryLine {

@@ -93,7 +93,7 @@ class PlayerDecisionAI:
         if not options:
             return None
         ranked = sorted(options, key=lambda item: item.score, reverse=True)
-        best = ranked[0]
+        best = self._sample_scored(ranked, rng)
 
         creator: InternalPlayer | None = None
         shooter = actor
@@ -295,6 +295,17 @@ class PlayerDecisionAI:
             0.0,
             1.0,
         )
+
+    def _sample_scored(self, ranked: list[PlayerDecisionScore], rng: Random) -> PlayerDecisionScore:
+        weights = [max(0.05, item.score) ** 1.35 for item in ranked]
+        total = sum(weights)
+        threshold = rng.random() * total
+        cursor = 0.0
+        for item, weight in zip(ranked, weights, strict=True):
+            cursor += weight
+            if cursor >= threshold:
+                return item
+        return ranked[0]
 
     def _weighted_choice(
         self,
