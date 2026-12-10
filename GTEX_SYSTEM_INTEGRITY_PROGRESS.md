@@ -115,6 +115,10 @@ A blank 1st, 2nd, or 3rd place is no longer saved as zero coin. The save also wa
 
 The admin treasury and coin-circulation panels no longer show 0 when the control tower, treasury dashboard, wallet locks, or reconciliation record is missing. A filed 0 still displays as 0. Evidence: 4 passed in `filedMetric.test.ts`.
 
+## Treasury settings save
+
+A cleared treasury number is no longer saved as zero. A typed zero is still sent. A blank rate leaves the loaded value in place. Evidence: `adminSettingsSave.test.ts`.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.

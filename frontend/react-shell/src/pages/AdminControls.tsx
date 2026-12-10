@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { settingsEditorBody } from "@/lib/adminSettingsSave";
 import { displayFiledNumber } from "@/lib/filedMetric";
 import { namedCupPrizeSave } from "@/lib/adminCupPrizeSave";
 import { jackpotBalanceUpdate, jackpotRulesUpdate, playPriceSave } from "@/lib/adminJackpotSave";
@@ -184,11 +185,8 @@ function SettingsEditor({ title, path, method = "put", extra = {}, wrap }: { tit
   if (!data) return <p className="text-xs text-slate-500">{title}: unavailable for your role.</p>;
   const keys = Object.keys(data).filter((k) => !READONLY_KEYS.has(k) && ["string", "number", "boolean"].includes(typeof data[k]));
   const save = () => {
-    const body: Record<string, any> = {};
-    Object.entries(draft).forEach(([k, v]) => {
-      body[k] = typeof data[k] === "number" ? Number(v) : v;
-    });
-    if (!Object.keys(body).length) return toast.info("No changes");
+    const body = settingsEditorBody(data, draft);
+    if (body == null) return toast.info("No changes");
     return act(() => api[method](path, wrap ? wrap({ ...body, ...extra }) : { ...body, ...extra }), `${title} saved`);
   };
   return (

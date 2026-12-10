@@ -290,6 +290,18 @@ Result: 4 passed.
 
 A missing wallet liability is "Not filed". A filed 0 stays 0. The admin treasury and circulation panels use that same rule, so an unloaded control tower is not shown as an empty coin supply.
 
+## Treasury settings save
+
+Command:
+
+```text
+npx craco test --watchAll=false --testPathPattern=adminSettingsSave
+```
+
+Result: 2 passed.
+
+Clearing a deposit rate of 60 does not produce a save body. Typing 55 for the deposit rate and 0 for the minimum deposit sends those two numbers.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.

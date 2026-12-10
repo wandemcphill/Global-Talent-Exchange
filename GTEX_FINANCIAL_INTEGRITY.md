@@ -41,6 +41,10 @@ A restless academy player is charged 1,250 Fan Coin. The breakthrough inbox used
 
 An instant squad sale uses the filed `value_coin`, with a floor of 50. A client asking price does not raise it. A transfer listing cannot exceed 150% of that filed value. A loan fee cannot exceed 15% of it. A player with no filed value cannot be sold or loaned for an invented price. Evidence: `backend/tests/test_squad_sale_price.py`, 3 passed.
 
+## Treasury settings save
+
+The treasury settings editor turned a cleared number into 0 before the save. A blank deposit rate or minimum is now left out of the payload, so the loaded value stays. A typed 0 is still sent. Evidence: `frontend/react-shell/src/lib/adminSettingsSave.test.ts`.
+
 ## Treasury and coin circulation display
 
 The admin economy desk showed wallet liability, GTEX coin in circulation, Fan Coin in circulation, and reconciliation counts as 0 when those records had not loaded. A missing figure is now "Not filed". A filed 0 stays 0. Evidence: `frontend/react-shell/src/lib/filedMetric.test.ts`, 4 passed.
