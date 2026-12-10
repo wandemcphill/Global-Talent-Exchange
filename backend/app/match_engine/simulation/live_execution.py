@@ -1061,32 +1061,6 @@ def rebuild_remaining_schedule(
         return generator._incident_minute(rng, bounded_lo, bounded_hi)
 
     for state, side in ((home_eff, "home"), (away_eff, "away")):
-        yellow_budget = max(
-            0, round(generator._yellow_card_count(state, rng, narrative=checkpoint.narrative) * remaining_fraction)
-        )
-        for _ in range(yellow_budget):
-            next_index += 1
-            preserved.append(
-                ScheduledItem(
-                    minute=_draw_minute(12, 88),
-                    priority=10,
-                    kind="yellow",
-                    team_side=side,
-                    index=next_index,
-                )
-            )
-        if not state.red_carded_ids and rng.random() < remaining_fraction:
-            for _ in range(generator._red_card_count(state, rng, narrative=checkpoint.narrative)):
-                next_index += 1
-                preserved.append(
-                    ScheduledItem(
-                        minute=_draw_minute(24, 84),
-                        priority=11,
-                        kind="red",
-                        team_side=side,
-                        index=next_index,
-                    )
-                )
         if rng.random() < remaining_fraction:
             for _ in range(generator._injury_count(state, rng)):
                 next_index += 1
@@ -1099,20 +1073,6 @@ def rebuild_remaining_schedule(
                         index=next_index,
                     )
                 )
-        foul_budget = max(
-            0, round(generator._tactical_foul_count(state, rng, narrative=checkpoint.narrative) * remaining_fraction)
-        )
-        for _ in range(foul_budget):
-            next_index += 1
-            preserved.append(
-                ScheduledItem(
-                    minute=_draw_minute(14, 88),
-                    priority=13,
-                    kind="foul",
-                    team_side=side,
-                    index=next_index,
-                )
-            )
         if min_minute <= 86 and generator._fatigue_event_count(state, rng):
             next_index += 1
             preserved.append(

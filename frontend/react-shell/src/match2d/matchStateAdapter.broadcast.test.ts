@@ -181,6 +181,7 @@ describe("deriveBroadcastBanner", () => {
     expect(banner.headline).toContain("Lagos FC");
     expect(banner.minuteLabel).toBe("10'");
     expect(banner.scoreline).toBe("1 - 0");
+    expect(banner.subline).toBeNull();
   });
 
   test("cards map to their tones and half-time / full-time are phase driven", () => {

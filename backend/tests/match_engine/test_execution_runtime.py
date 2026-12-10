@@ -79,7 +79,7 @@ def test_local_execution_worker_runs_league_pipeline_end_to_end() -> None:
                 "club-home": "user-home",
                 "club-away": "user-away",
             },
-            simulation_seed=index,
+            simulation_seed=index + 10,
             reference_at=fixture.kickoff_at - timedelta(minutes=9),
         )
 

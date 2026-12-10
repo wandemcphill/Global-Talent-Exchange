@@ -607,7 +607,8 @@ class LiveCommentaryEngine:
             )
             if line:
                 return line
-        return f"{team} keep the phase moving."
+        label = str(context.get("event_type") or "moment").replace("_", " ")
+        return f"{player} — {label}."
 
     def _render_template_line(self, context: dict[str, Any]) -> str:
         player = context.get("player_name") or context.get("team_name") or "The player"

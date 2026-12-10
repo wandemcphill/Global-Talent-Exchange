@@ -173,6 +173,33 @@ def test_a_reckless_challenge_is_more_likely_to_be_booked() -> None:
     assert generator._challenge_booking_probability(reckless, hot) > generator._challenge_booking_probability(
         calm, cool
     )
+    assert generator._direct_red_probability(reckless, hot) > generator._direct_red_probability(calm, cool)
+
+
+def test_fouls_and_cards_come_from_the_challenge() -> None:
+    service = MatchSimulationService()
+    reckless = build_team("reckless", "Reckless", 76, aggression=96, discipline=24)
+    calm = build_team("calm", "Calm", 76, aggression=40, discipline=88)
+    booked = 0
+    for seed in range(1, 13):
+        payload = service.build_replay_payload(
+            build_request(seed=seed, match_id=f"cards-{seed}", home_team=reckless, away_team=calm)
+        )
+        fouls = {payload.summary.home_stats.team_id: 0, payload.summary.away_stats.team_id: 0}
+        for event in payload.timeline.events:
+            if event.event_type is MatchEventType.FOUL:
+                assert event.metadata.get("chain_outcome") == "fouled"
+                fouls[event.team_id] = fouls.get(event.team_id, 0) + 1
+            if event.event_type is MatchEventType.YELLOW_CARD:
+                assert event.metadata.get("from_challenge") is True
+                booked += 1
+            if event.event_type is MatchEventType.RED_CARD:
+                assert event.metadata.get("from_challenge") is True
+                assert event.metadata.get("source") in {"straight_red", "second_yellow"}
+                booked += 1
+        assert payload.summary.home_stats.fouls == fouls[payload.summary.home_stats.team_id]
+        assert payload.summary.away_stats.fouls == fouls[payload.summary.away_stats.team_id]
+    assert booked > 0
 
 
 def test_a_wider_side_restarts_more_often_from_the_corner() -> None:
@@ -194,6 +221,8 @@ def test_a_central_free_kick_is_struck_and_a_wide_one_is_crossed() -> None:
     wide = _player("Wide", PlayerRole.DEFENDER, finishing=48, technique=84)
     assert set_piece_delivery(striker, on_flank=False, depth=0.8) == "shoot"
     assert set_piece_delivery(wide, on_flank=True, depth=0.8) == "cross"
+    assert set_piece_delivery(wide, on_flank=True, depth=0.93, retention=0.8) == "pass"
+    assert set_piece_delivery(wide, on_flank=True, depth=0.93, retention=0.35) == "cross"
 
 
 def test_the_penalty_is_taken_by_the_specialist() -> None:

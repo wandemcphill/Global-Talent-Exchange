@@ -1378,12 +1378,20 @@ export function resolveBallPresentation(
 
 export type BroadcastBannerTone = "goal" | "chance" | "card_yellow" | "card_red" | "set_piece" | "phase" | "tactical";
 
+function filedCopy(...parts: Array<string | null | undefined>): string | null {
+  for (const part of parts) {
+    const text = typeof part === "string" ? part.trim() : "";
+    if (text) return text;
+  }
+  return null;
+}
+
 export type BroadcastBannerState = {
   kind: string;
   tone: BroadcastBannerTone;
   badge: string;
   headline: string;
-  subline: string;
+  subline: string | null;
   minuteLabel: string;
   teamSide: PitchSide | null;
   scoreline: string | null;
@@ -1435,7 +1443,7 @@ export function deriveBroadcastBanner(
       tone: "goal",
       badge: "GOAL!",
       headline: playerLabel ? `${playerLabel}${teamName ? ` · ${teamName}` : ""}` : frame.eventBanner || `${teamName || "Match"} Goal`,
-      subline: options?.activeEventSummary || frame.eventBanner || "Clinical finish into the back of the net",
+      subline: filedCopy(options?.activeEventSummary, frame.eventBanner),
       minuteLabel,
       teamSide,
       scoreline,
@@ -1448,7 +1456,7 @@ export function deriveBroadcastBanner(
       tone: "chance",
       badge: "PENALTY",
       headline: frame.eventBanner || (teamName ? `Penalty to ${teamName}` : "Spot Kick Awarded"),
-      subline: options?.activeEventSummary || (playerLabel ? `${playerLabel} steps up to the spot` : "High-pressure moment from 12 yards"),
+      subline: filedCopy(options?.activeEventSummary, frame.eventBanner),
       minuteLabel,
       teamSide,
       scoreline,
@@ -1473,7 +1481,7 @@ export function deriveBroadcastBanner(
       tone: "chance",
       badge: "GREAT SAVE",
       headline: keeperLabel || frame.eventBanner || "Goalkeeper Intervention",
-      subline: options?.activeEventSummary || "Strong hands to deny the effort on goal",
+      subline: filedCopy(options?.activeEventSummary, frame.eventBanner),
       minuteLabel,
       teamSide: keeper?.side || teamSide,
       scoreline,
@@ -1486,7 +1494,7 @@ export function deriveBroadcastBanner(
       tone: "chance",
       badge: event === "shot" ? "SHOT ON TARGET" : "CLOSE EFFORT",
       headline: playerLabel ? `${playerLabel}${teamName ? ` · ${teamName}` : ""}` : frame.eventBanner || "Goal Attempt",
-      subline: options?.activeEventSummary || (event === "shot" ? "Testing the goalkeeper from range" : "Effort flashes just past the woodwork"),
+      subline: filedCopy(options?.activeEventSummary, frame.eventBanner),
       minuteLabel,
       teamSide,
       scoreline,
@@ -1500,7 +1508,7 @@ export function deriveBroadcastBanner(
       tone: isRed ? "card_red" : "card_yellow",
       badge: isRed ? "RED CARD" : "YELLOW CARD",
       headline: playerLabel ? `${playerLabel}${teamName ? ` · ${teamName}` : ""}` : frame.eventBanner || "Disciplinary Action",
-      subline: options?.activeEventSummary || (isRed ? "Dismissed by the referee" : "Caution issued by the referee"),
+      subline: filedCopy(options?.activeEventSummary, frame.eventBanner),
       minuteLabel,
       teamSide,
       scoreline,
@@ -1513,7 +1521,7 @@ export function deriveBroadcastBanner(
       tone: "set_piece",
       badge: "FOUL",
       headline: frame.eventBanner || (teamName ? `Free Kick · ${teamName}` : "Play Stopped for a Foul"),
-      subline: options?.activeEventSummary || (playerLabel ? `Infringement involving ${playerLabel}` : "Referee blows for a free kick"),
+      subline: filedCopy(options?.activeEventSummary, frame.eventBanner),
       minuteLabel,
       teamSide,
       scoreline,
@@ -1526,7 +1534,7 @@ export function deriveBroadcastBanner(
       tone: "tactical",
       badge: "SUBSTITUTION",
       headline: frame.eventBanner || (teamName ? `Tactical Change · ${teamName}` : "Tactical Substitution"),
-      subline: options?.activeEventSummary || (playerLabel ? `${playerLabel} enters the pitch` : "Fresh legs introduced from the touchline"),
+      subline: filedCopy(options?.activeEventSummary, frame.eventBanner),
       minuteLabel,
       teamSide,
       scoreline,
@@ -1539,7 +1547,7 @@ export function deriveBroadcastBanner(
       tone: "set_piece",
       badge: event === "corner" ? "CORNER KICK" : "FREE KICK",
       headline: frame.eventBanner || (teamName ? `Set Piece · ${teamName}` : "Attacking Set Piece"),
-      subline: options?.activeEventSummary || "Players pack the penalty area for the delivery",
+      subline: filedCopy(options?.activeEventSummary, frame.eventBanner),
       minuteLabel,
       teamSide,
       scoreline,
@@ -1552,7 +1560,7 @@ export function deriveBroadcastBanner(
       tone: "phase",
       badge: "KICK-OFF",
       headline: `${homeName} vs ${awayName}`,
-      subline: frame.eventBanner || options?.activeEventSummary || "We are underway on the broadcast pitch",
+      subline: filedCopy(frame.eventBanner, options?.activeEventSummary),
       minuteLabel,
       teamSide,
       scoreline,
@@ -1565,7 +1573,7 @@ export function deriveBroadcastBanner(
       tone: "phase",
       badge: "HALF-TIME",
       headline: `${homeName} ${frame.homeScore ?? 0} - ${frame.awayScore ?? 0} ${awayName}`,
-      subline: frame.eventBanner || options?.activeEventSummary || "End of the first 45 minutes",
+      subline: filedCopy(frame.eventBanner, options?.activeEventSummary),
       minuteLabel: "HT",
       teamSide: null,
       scoreline,
@@ -1578,7 +1586,7 @@ export function deriveBroadcastBanner(
       tone: "phase",
       badge: "FULL-TIME",
       headline: `${homeName} ${frame.homeScore ?? 0} - ${frame.awayScore ?? 0} ${awayName}`,
-      subline: frame.eventBanner || options?.activeEventSummary || "Final whistle confirms the result",
+      subline: filedCopy(frame.eventBanner, options?.activeEventSummary),
       minuteLabel: "FT",
       teamSide: null,
       scoreline,
@@ -1591,7 +1599,7 @@ export function deriveBroadcastBanner(
       tone: frame.dangerZone === "box" ? "chance" : "tactical",
       badge: frame.dangerZone === "box" ? "BOX DANGER" : "MATCH EVENT",
       headline: frame.eventBanner,
-      subline: options?.activeEventSummary || (teamName ? `${teamName} in possession` : "Live broadcast update"),
+      subline: filedCopy(options?.activeEventSummary),
       minuteLabel,
       teamSide,
       scoreline,

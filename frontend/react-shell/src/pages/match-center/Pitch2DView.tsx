@@ -1315,61 +1315,13 @@ export function Pitch2DView({
         </div>
       )}
       {pitchLive && (banner || shown.length > 0) ? (() => {
-        const carrier = shown.find((p) => p.hasBall) || null;
-        const posSide: "home" | "away" =
-          carrier?.side ||
-          (currentRenderData?.possessionSide === "away" ? "away" : "home");
+        const posSide: "home" | "away" = currentRenderData?.possessionSide === "away" ? "away" : "home";
         const posTeamName = posSide === "away" ? awayName : homeName;
-        const ballX = shownBall?.x ?? 0.5;
-        const ballY = shownBall?.y ?? 0.5;
-        const ballHeight = Number(shownBall?.height ?? 0);
-        const ballInFlight = shownBall?.state === "in_flight" || ballHeight > 0.45;
-        const wideBall = Math.abs(ballY - 0.5) > 0.16;
-        const attacksRight = currentRenderData?.homeAttacksRight !== false;
-        const attackingProgress =
-          (posSide === "home" && attacksRight) || (posSide === "away" && !attacksRight)
-            ? ballX
-            : 1 - ballX;
-        const offThePitch = ballX < 0.06 || ballX > 0.94;
-        const inTheGoal = Math.abs(ballY - 0.5) < 0.08;
-        const zonePhrase =
-          offThePitch && !inTheGoal
-            ? carrier?.role === "GK"
-              ? "gathers it wide of the post"
-              : "drags it wide of the post"
-            : offThePitch
-              ? "sees it nestle in the net"
-            : ballInFlight && ballHeight > 0.8 && wideBall && attackingProgress > 0.8
-            ? "whips the cross into the box"
-            : ballInFlight && ballHeight > 0.8
-              ? "lofts the pass"
-            : ballInFlight && wideBall && attackingProgress > 0.62 && attackingProgress < 0.94
-              ? "slides the through ball"
-            : ballInFlight && !wideBall && attackingProgress > 0.62 && attackingProgress < 0.82
-              ? "lets fly from outside the box"
-            : ballInFlight && attackingProgress > 0.82
-                ? "strikes at goal"
-                : wideBall && attackingProgress > 0.72
-                  ? "drives down the wing"
-                  : attackingProgress > 0.84
-                    ? "is in on goal"
-                    : attackingProgress > 0.72
-                      ? "probes the final third"
-                      : attackingProgress < 0.32
-                        ? "builds out from the back"
-                        : "works possession through midfield";
-        const carrierLabel = carrier
-          ? carrier.name && !/^#?\d+$/.test(carrier.name)
-            ? carrier.name
-            : `#${carrier.shirtNumber || ""}`
-          : "";
         const filedCall = String(currentRenderData?.overlayText || "").trim();
         const neutralHeadline =
           String(activeEventRow?.banner_text || activeEventRow?.commentary || currentRenderData?.eventBanner || "").trim() ||
           filedCall ||
-          (carrierLabel
-            ? `${carrierLabel} ${zonePhrase} for ${posTeamName}...`
-            : `${posTeamName} ${zonePhrase}...`);
+          posTeamName;
         const effectiveBanner = banner || {
           kind: shownEvent || "neutral",
           tone: "neutral",
@@ -1420,20 +1372,7 @@ export function Pitch2DView({
             : effectiveBanner.badge;
         const evSide = String(activeEventRow?.side || activeEventRow?.team || posSide).toLowerCase();
         const activeClubColor = evSide === "away" ? headerPalette.awayColor : headerPalette.homeColor;
-        const rawXg = Number(
-          activeEventRow?.xg ??
-            activeEventRow?.expected_goals ??
-            activeEventRow?.shot_xg ??
-            (commentaryPhase === "chance" && shownBall
-              ? Math.max(
-                  0.06,
-                  Math.min(
-                    0.78,
-                    0.56 - Math.min(0.48, Math.hypot(Math.min(shownBall.x, 1 - shownBall.x), Math.abs(shownBall.y - 0.5)) * 1.45),
-                  ),
-                )
-              : NaN),
-        );
+        const rawXg = Number(activeEventRow?.xg ?? activeEventRow?.expected_goals ?? activeEventRow?.shot_xg);
         const scorerName =
           commentaryPhase === "goal"
             ? String(activeEventRow?.primary_player_name || activeEventRow?.player_name || "").trim() || null

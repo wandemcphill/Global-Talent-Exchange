@@ -1475,7 +1475,6 @@ class MatchTimelineService:
             return
         previous_clock = frames[-1].clock_minute if frames else 0.0
         next_clock = float(event.view.minute)
-        possession_runtime = home_runtime if possession_side is MatchViewerSide.HOME else away_runtime
         for beat in range(1, beats):
             time_seconds = self._controlled_circulation_time(last_time + (beat * step))
             if time_seconds >= gap_end - 0.45:
@@ -1485,24 +1484,7 @@ class MatchTimelineService:
                 clock = min(clock, 44.9)
             depth = self._circulation_depth(beat, beats)
             channel = self._circulation_channel(beat)
-            call = self._circulation_call(
-                home_name if possession_side is MatchViewerSide.HOME else away_name,
-                depth,
-                beat,
-            )
-            pair = self._pass_pair(possession_runtime, beat) if possession_runtime is not None else None
-            carrier_id = None
-            if pair is not None and possession_runtime is not None:
-                passer = self._player_short_name(possession_runtime, pair[0])
-                receiver = self._player_short_name(possession_runtime, pair[1])
-                if passer and receiver:
-                    call = f"{call} {passer} finds {receiver}."
-                attacks_right = clock < 45.0 if possession_side is MatchViewerSide.HOME else clock >= 45.0
-                receiver_anchor = _anchors(possession_runtime, attacks_right).get(pair[1])
-                if receiver_anchor is not None:
-                    channel = float(receiver_anchor["y"])
-                    carrier_id = pair[1]
-                    depth = {"defense": 0.22, "attack": 0.78}.get(_line(possession_runtime, pair[1]), 0.48)
+            carrier_id = self._held_carrier(frames, possession_side)
             append_frame(
                 time_seconds=time_seconds,
                 clock_minute=max(0.0, clock),
@@ -1516,20 +1498,29 @@ class MatchTimelineService:
                 phase_depth=depth,
                 phase_channel=channel,
                 forced_carrier_id=carrier_id,
-                overlay_text=call,
+                overlay_text="",
             )
 
     def _circulation_channel(self, beat: int) -> float:
         return (22.0, 50.0, 78.0, 36.0, 64.0)[(beat - 1) % 5]
 
-    def _circulation_call(self, team_name: str, depth: float, beat: int) -> str:
-        if beat > 1 and abs(self._circulation_channel(beat) - self._circulation_channel(beat - 1)) >= 28.0:
-            return f"{team_name} switch the play."
-        if depth < 0.34:
-            return f"{team_name} play it out from the back."
-        if depth < 0.62:
-            return f"{team_name} move it through the lines."
-        return f"{team_name} look for the runner in the final third."
+    @staticmethod
+    def _held_carrier(frames: list[MatchTimelineFrameView], possession_side: MatchViewerSide) -> str | None:
+        """Keep the ball with someone already on the side. Do not name a new pass."""
+        if not frames or frames[-1].ball is None:
+            return None
+        ball = frames[-1].ball
+        owner = next((player for player in frames[-1].players if player.player_id == ball.owner_player_id), None)
+        if owner is not None and owner.side is possession_side:
+            return owner.player_id
+        same_side = [player for player in frames[-1].players if player.side is possession_side]
+        if not same_side:
+            return None
+        point = ball.position
+        return min(
+            same_side,
+            key=lambda player: (player.position.x - point.x) ** 2 + (player.position.y - point.y) ** 2,
+        ).player_id
 
     def _apply_shape_instructions(
         self,
