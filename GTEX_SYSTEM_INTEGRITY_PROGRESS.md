@@ -111,6 +111,10 @@ A blank jackpot total is no longer sent as zero. Jackpot rule saves keep the loa
 
 A blank 1st, 2nd, or 3rd place is no longer saved as zero coin. The save also waits until the cup list has loaded and a cup is selected. An explicit zero is still sent. Evidence: 3 passed in `adminCupPrizeSave.test.ts`.
 
+## Treasury and coin circulation display
+
+The admin treasury and coin-circulation panels no longer show 0 when the control tower, treasury dashboard, wallet locks, or reconciliation record is missing. A filed 0 still displays as 0. Evidence: 4 passed in `filedMetric.test.ts`.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.

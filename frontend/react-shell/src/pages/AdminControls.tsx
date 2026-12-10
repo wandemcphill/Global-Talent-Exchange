@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { displayFiledNumber } from "@/lib/filedMetric";
 import { namedCupPrizeSave } from "@/lib/adminCupPrizeSave";
 import { jackpotBalanceUpdate, jackpotRulesUpdate, playPriceSave } from "@/lib/adminJackpotSave";
 import { api, errMsg } from "@/lib/api";
@@ -226,10 +227,10 @@ export function RailsAndTreasuryTab() {
       <Panel title="What the platform may have to pay">
         <div className="grid grid-cols-2 divide-y divide-[#1E3250] rounded-[10px] border border-[#1E3250] bg-[#050B14] md:grid-cols-4 md:divide-x md:divide-y-0">
           {[
-            { label: "People", value: fmt(td?.total_users ?? 0), tone: "text-[#F2F5FA]" },
-            { label: "Coin sitting in wallets", value: fmt(td?.wallet_liability ?? 0), tone: "text-[#22C58B]" },
-            { label: "Cash-outs still waiting", value: fmt(td?.pending_treasury_exposure ?? 0), tone: "text-[#EFA83B]" },
-            { label: "Money in / cash-outs / ID checks", value: `${td?.pending_deposits ?? 0} / ${td?.pending_withdrawals ?? 0} / ${td?.pending_kyc ?? 0}`, tone: "text-[#F2F5FA]" },
+            { label: "People", value: displayFiledNumber(td?.total_users), tone: "text-[#F2F5FA]" },
+            { label: "Coin sitting in wallets", value: displayFiledNumber(td?.wallet_liability), tone: "text-[#22C58B]" },
+            { label: "Cash-outs still waiting", value: displayFiledNumber(td?.pending_treasury_exposure), tone: "text-[#EFA83B]" },
+            { label: "Money in / cash-outs / ID checks", value: `${displayFiledNumber(td?.pending_deposits)} / ${displayFiledNumber(td?.pending_withdrawals)} / ${displayFiledNumber(td?.pending_kyc)}`, tone: "text-[#F2F5FA]" },
           ].map((m) => (
             <div key={m.label} className="min-w-0 px-4 py-3.5">
               <span className="block truncate text-[11px] font-medium text-[#6B7E9B]">{m.label}</span>
@@ -731,14 +732,14 @@ export function EconomyTab() {
         <p className="mb-3 text-sm leading-relaxed text-[#9BAAC2]">This page watches the coin already created. It does not print new coin. Coin appears when GTEX pays a prize, a reward, or the jackpot.</p>
         <div className="grid grid-cols-2 divide-y divide-[#1E3250] rounded-[10px] border border-[#1E3250] bg-[#050B14] md:grid-cols-4 md:divide-x">
           {[
-            { label: "GTEX coin in circulation", value: fmt(ct?.gtex_supply ?? 0), tone: "text-[#22C58B]" },
-            { label: "Fan coin in circulation", value: fmt(ct?.fan_supply ?? 0), tone: "text-[#E8C766]" },
-            { label: "Inflation risk", value: String(ct?.inflation_risk ?? "—"), tone: ct?.inflation_risk === "high" ? "text-[#E5534B]" : "text-[#22C58B]" },
-            { label: "Liquidity", value: String(ct?.liquidity_status ?? "—"), tone: "text-[#F2F5FA]" },
-            { label: "Frozen / banned", value: `${ct?.frozen_account_count ?? 0} / ${ct?.banned_account_count ?? 0}`, tone: "text-[#F2F5FA]" },
-            { label: "Price overrides", value: String(ct?.manual_price_override_count ?? 0), tone: "text-[#F2F5FA]" },
-            { label: "Matches stopped", value: String(ct?.match_kill_switch_count ?? 0), tone: "text-[#F2F5FA]" },
-            { label: "Wallet locks", value: String(wp?.active_wallet_transaction_lock_count ?? 0), tone: "text-[#F2F5FA]" },
+            { label: "GTEX coin in circulation", value: displayFiledNumber(ct?.gtex_supply), tone: "text-[#22C58B]" },
+            { label: "Fan coin in circulation", value: displayFiledNumber(ct?.fan_supply), tone: "text-[#E8C766]" },
+            { label: "Inflation risk", value: ct?.inflation_risk == null || ct.inflation_risk === "" ? "Not filed" : String(ct.inflation_risk), tone: ct?.inflation_risk === "high" ? "text-[#E5534B]" : "text-[#22C58B]" },
+            { label: "Liquidity", value: ct?.liquidity_status == null || ct.liquidity_status === "" ? "Not filed" : String(ct.liquidity_status), tone: "text-[#F2F5FA]" },
+            { label: "Frozen / banned", value: `${displayFiledNumber(ct?.frozen_account_count)} / ${displayFiledNumber(ct?.banned_account_count)}`, tone: "text-[#F2F5FA]" },
+            { label: "Price overrides", value: displayFiledNumber(ct?.manual_price_override_count), tone: "text-[#F2F5FA]" },
+            { label: "Matches stopped", value: displayFiledNumber(ct?.match_kill_switch_count), tone: "text-[#F2F5FA]" },
+            { label: "Wallet locks", value: displayFiledNumber(wp?.active_wallet_transaction_lock_count), tone: "text-[#F2F5FA]" },
           ].map((m) => (
             <div key={m.label} className="min-w-0 px-4 py-3">
               <span className="block truncate text-[11px] font-medium text-[#6B7E9B]">{m.label}</span>
@@ -747,7 +748,7 @@ export function EconomyTab() {
           ))}
         </div>
         {(ct?.alerts || []).map((a: any, i: number) => <p key={i} className="mt-2 text-xs text-amber-300">⚠ {a.title}: {a.message}</p>)}
-        <p className="mt-3 text-xs text-slate-400">Reconciliation: {rec?.issues?.length ?? 0} open issues · {rec?.duplicate_provider_references ?? 0} duplicate refs · {rec?.confirmed_deposits_missing_ledger ?? 0} deposits missing ledger</p>
+        <p className="mt-3 text-xs text-slate-400">Reconciliation: {rec == null ? "Not filed" : `${displayFiledNumber(Array.isArray(rec.issues) ? rec.issues.length : undefined)} open issues · ${displayFiledNumber(rec.duplicate_provider_references)} duplicate refs · ${displayFiledNumber(rec.confirmed_deposits_missing_ledger)} deposits missing ledger`}</p>
       </Panel>
       <Panel eyebrow="What-if" title="Guess the next 30 days of coin">
         <div className="grid grid-cols-2 gap-2 md:grid-cols-5">

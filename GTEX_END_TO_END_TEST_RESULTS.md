@@ -278,6 +278,18 @@ Result: 3 passed.
 
 A blank first place is not saved. An unloaded cup list is not saved. A prize of 1,000,000, an explicit second place of 0, and a third place of 200,000 is the payload that would be sent.
 
+## Treasury and coin circulation display
+
+Command:
+
+```text
+npx craco test --watchAll=false --testPathPattern=filedMetric.test
+```
+
+Result: 4 passed.
+
+A missing wallet liability is "Not filed". A filed 0 stays 0. The admin treasury and circulation panels use that same rule, so an unloaded control tower is not shown as an empty coin supply.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.

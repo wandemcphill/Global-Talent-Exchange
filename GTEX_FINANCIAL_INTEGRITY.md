@@ -41,6 +41,10 @@ A restless academy player is charged 1,250 Fan Coin. The breakthrough inbox used
 
 An instant squad sale uses the filed `value_coin`, with a floor of 50. A client asking price does not raise it. A transfer listing cannot exceed 150% of that filed value. A loan fee cannot exceed 15% of it. A player with no filed value cannot be sold or loaned for an invented price. Evidence: `backend/tests/test_squad_sale_price.py`, 3 passed.
 
+## Treasury and coin circulation display
+
+The admin economy desk showed wallet liability, GTEX coin in circulation, Fan Coin in circulation, and reconciliation counts as 0 when those records had not loaded. A missing figure is now "Not filed". A filed 0 stays 0. Evidence: `frontend/react-shell/src/lib/filedMetric.test.ts`, 4 passed.
+
 ## Named cup prize
 
 The named-cup prize button sent `Number("" || 0)` for any blank place. That writes a zero prize and moves the difference out of the cup pot. A blank place is now refused, including before the loaded prizes have been copied into the form. A typed zero is still saved. Evidence: `frontend/react-shell/src/lib/adminCupPrizeSave.test.ts`, 3 passed.
