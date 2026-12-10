@@ -27,6 +27,7 @@ import {
   X,
 } from "lucide-react";
 import { api, errMsg } from "@/lib/api";
+import { displayFiledNumber, firstFiledNumber } from "@/lib/filedMetric";
 import { LegendInventoryReel } from "@/components/gtex/InventoryAdvert";
 import {
   fmt,
@@ -884,7 +885,7 @@ export function ControlCenter() {
           <div className="p-4 sm:border-b sm:border-[#1E3250] lg:border-b-0">
             <p className="text-[11px] font-medium text-[#9BAAC2]">Club Cash & Fan Reserve</p>
             <p className="gx-mono mt-1 text-xl font-black tabular-nums text-[#22C58B] sm:text-2xl">
-              {fmt(clubDetail?.economy?.cash_gtex ?? data.economy?.club_cash_total ?? 0)}{" "}
+              {firstFiledNumber(clubDetail?.economy?.cash_gtex, data.economy?.club_cash_total)}{" "}
               <span className="text-xs font-bold">GTX</span>
             </p>
             <p className="mt-1 text-[11px] text-[#6B7E9B]">
@@ -1184,14 +1185,14 @@ export function ControlCenter() {
               <div className="border-r border-[#1E3250] p-4 lg:border-r-0">
                 <p className="text-[11px] font-medium text-[#9BAAC2]">TV Broadcast Rights</p>
                 <p className="gx-mono mt-1 text-lg font-black tabular-nums text-[#4E8DF5]">
-                  {fmt(waterfall.club_tv_revenue_gtex ?? 0)} <span className="text-xs">GTX</span>
+                  {displayFiledNumber(waterfall.club_tv_revenue_gtex)} <span className="text-xs">GTX</span>
                 </p>
                 <p className="mt-0.5 text-[10px] text-[#6B7E9B]">Continental pool share</p>
               </div>
               <div className="p-4">
                 <p className="text-[11px] font-medium text-[#9BAAC2]">Competition Grants</p>
                 <p className="gx-mono mt-1 text-lg font-black tabular-nums text-[#22C58B]">
-                  {fmt(waterfall.club_competition_grants_gtex ?? 0)}{" "}
+                  {displayFiledNumber(waterfall.club_competition_grants_gtex)}{" "}
                   <span className="text-xs">GTX</span>
                 </p>
                 <p className="mt-0.5 text-[10px] text-[#6B7E9B]">Participation stipend</p>
@@ -1199,7 +1200,7 @@ export function ControlCenter() {
               <div className="border-r border-[#1E3250] p-4 lg:border-r-0">
                 <p className="text-[11px] font-medium text-[#9BAAC2]">Prize Winnings</p>
                 <p className="gx-mono mt-1 text-lg font-black tabular-nums text-[#E8C766]">
-                  {fmt(waterfall.club_prize_winnings_gtex ?? 0)}{" "}
+                  {displayFiledNumber(waterfall.club_prize_winnings_gtex)}{" "}
                   <span className="text-xs">GTX</span>
                 </p>
                 <p className="mt-0.5 text-[10px] text-[#6B7E9B]">Matchday performance</p>
@@ -1207,7 +1208,7 @@ export function ControlCenter() {
               <div className="p-4">
                 <p className="text-[11px] font-medium text-[#9BAAC2]">Matchday Gate & Misc</p>
                 <p className="gx-mono mt-1 text-lg font-black tabular-nums text-[#F2F5FA]">
-                  {fmt(waterfall.club_matchday_revenue_gtex ?? 0)}{" "}
+                  {displayFiledNumber(waterfall.club_matchday_revenue_gtex)}{" "}
                   <span className="text-xs">GTX</span>
                 </p>
                 <p className="mt-0.5 text-[10px] text-[#6B7E9B]">Turnstile & concessions</p>

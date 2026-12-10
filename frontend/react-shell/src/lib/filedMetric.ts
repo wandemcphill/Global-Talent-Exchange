@@ -12,6 +12,27 @@ export function filedWithUnit(value: unknown, unit: string): string {
   return text === "Not filed" ? text : `${text}${unit}`;
 }
 
+export function firstFiledNumber(...values: unknown[]): string {
+  for (const value of values) {
+    const text = displayFiledNumber(value);
+    if (text !== "Not filed") return text;
+  }
+  return "Not filed";
+}
+
+export function filedSum(values: unknown[]): number | null {
+  let total = 0;
+  let sawNumber = false;
+  for (const value of values) {
+    if (value == null || value === "") continue;
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed)) continue;
+    total += parsed;
+    sawNumber = true;
+  }
+  return sawNumber ? total : null;
+}
+
 export function youthContractOfferLabel(cost: unknown): string {
   const text = displayFiledNumber(cost);
   return text === "Not filed" ? "Offer Youth Contract" : `Offer Youth Contract (${text} Fan Coin)`;

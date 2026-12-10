@@ -41,6 +41,10 @@ A restless academy player is charged 1,250 Fan Coin. The breakthrough inbox used
 
 An instant squad sale uses the filed `value_coin`, with a floor of 50. A client asking price does not raise it. A transfer listing cannot exceed 150% of that filed value. A loan fee cannot exceed 15% of it. A player with no filed value cannot be sold or loaned for an invented price. Evidence: `backend/tests/test_squad_sale_price.py`, 3 passed.
 
+## Club receipt display
+
+Club home and finance treated a missing TV receipt, competition grant, prize, gate figure, cash total, or deposited/promotional/earned split as 0. Those figures are now unfiled until a number is present. A filed 0 still displays as 0. Evidence: `frontend/react-shell/src/lib/filedMetric.test.ts` and `ControlCenter.test.tsx`, 6 passed.
+
 ## Deposit quote
 
 The deposit panel divided the naira amount by 1 when the treasury rate was missing, so ₦5,000 was shown as 5,000 GTX. A missing or zero rate now leaves the quote unfiled and the pay button disabled. The server still prices the credit from the loaded treasury rate. Evidence: `frontend/react-shell/src/lib/depositPreview.test.ts`.

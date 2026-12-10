@@ -314,6 +314,18 @@ Result: 2 passed.
 
 A missing rate and a zero rate do not quote coins. ₦6,000 at ₦60 per coin quotes 100 GTX.
 
+## Club receipt display
+
+Command:
+
+```text
+npx craco test --watchAll=false --testPathPattern=filedMetric.test|ControlCenter.test
+```
+
+Result: 6 passed.
+
+A missing receipt is "Not filed". A later filed 6,500 is shown. A sum of a missing value and null is not a number. A filed 0 plus 12 is 12. The control center page test still passes with a filed TV receipt of 6,500.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.

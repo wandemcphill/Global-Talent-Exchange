@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowRightLeft, Lock, Megaphone, ShieldAlert, Wallet } from "lucide-react";
 import { depositCoinPreview } from "@/lib/depositPreview";
+import { displayFiledNumber, filedSum } from "@/lib/filedMetric";
 import { api, errMsg } from "@/lib/api";
 import { publicUrl } from "@/lib/publicPath";
 import { fmt, label, useRefreshOwner } from "@/lib/owner";
@@ -1154,17 +1155,17 @@ export default function Finance() {
             <div className="mt-3 grid grid-cols-3 gap-3 border-t border-[#1E3250] pt-3">
               <Stat
                 label="Deposited"
-                value={fmt(c.deposited ?? c.funding_breakdown?.deposited ?? 0)}
+                value={displayFiledNumber(c.deposited ?? c.funding_breakdown?.deposited)}
                 tone="good"
               />
               <Stat
                 label="Promotional"
-                value={fmt(c.promotional ?? c.funding_breakdown?.promotional ?? 0)}
+                value={displayFiledNumber(c.promotional ?? c.funding_breakdown?.promotional)}
                 tone="warn"
               />
               <Stat
                 label="Earned"
-                value={fmt(c.earned ?? c.funding_breakdown?.earned ?? 0)}
+                value={displayFiledNumber(c.earned ?? c.funding_breakdown?.earned)}
               />
             </div>
             <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-1.5 border-t border-[#1E3250] pt-3 text-sm">
@@ -1189,25 +1190,40 @@ export default function Finance() {
             <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
               <Stat
                 label="TV Broadcast Pool"
-                value={<Coin amount={data.ecosystem_waterfall.tv_broadcast_pool_gtex ?? 0} />}
+                value={
+                  data.ecosystem_waterfall.tv_broadcast_pool_gtex == null
+                    ? "Not filed"
+                    : <Coin amount={data.ecosystem_waterfall.tv_broadcast_pool_gtex} />
+                }
               />
               <Stat
                 label="Competition Prize Pool"
-                value={<Coin amount={data.ecosystem_waterfall.competition_prize_pool_gtex ?? 0} />}
+                value={
+                  data.ecosystem_waterfall.competition_prize_pool_gtex == null
+                    ? "Not filed"
+                    : <Coin amount={data.ecosystem_waterfall.competition_prize_pool_gtex} />
+                }
               />
               <Stat
                 label="Global Jackpot Pool"
-                value={<Coin amount={data.ecosystem_waterfall.jackpot_ecosystem_pool_gtex ?? 0} />}
+                value={
+                  data.ecosystem_waterfall.jackpot_ecosystem_pool_gtex == null
+                    ? "Not filed"
+                    : <Coin amount={data.ecosystem_waterfall.jackpot_ecosystem_pool_gtex} />
+                }
               />
               <Stat
                 label="Your Club TV & Grant Earnings"
                 value={
-                  <Coin
-                    amount={
-                      Number(data.ecosystem_waterfall.club_tv_revenue_gtex || 0) +
-                      Number(data.ecosystem_waterfall.club_competition_grants_gtex || 0)
-                    }
-                  />
+                  filedSum([
+                    data.ecosystem_waterfall.club_tv_revenue_gtex,
+                    data.ecosystem_waterfall.club_competition_grants_gtex,
+                  ]) == null
+                    ? "Not filed"
+                    : <Coin amount={filedSum([
+                        data.ecosystem_waterfall.club_tv_revenue_gtex,
+                        data.ecosystem_waterfall.club_competition_grants_gtex,
+                      ]) as number} />
                 }
                 tone="good"
               />
