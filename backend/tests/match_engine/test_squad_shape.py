@@ -57,3 +57,17 @@ def test_a_wide_side_stands_wider_than_a_narrow_side() -> None:
         return sum(abs(float(row["y"]) - 50.0) for row in home_rows) / len(home_rows)
 
     assert spread(wide, "wide-shape") > spread(narrow, "narrow-shape")
+
+
+def test_buildup_adds_support_midfielder_and_cover_defender() -> None:
+    payload = MatchSimulationService().build_replay_payload(build_request(seed=17))
+    buildup_events = [
+        event
+        for event in payload.timeline.events
+        if event.metadata.get("chain_phase") in {"buildup", "progression"}
+        and isinstance(event.metadata.get("positions"), list)
+    ]
+    assert buildup_events
+    runs = {row.get("run") for event in buildup_events for row in event.metadata["positions"] if row.get("run")}
+    assert "support" in runs
+    assert "cover" in runs

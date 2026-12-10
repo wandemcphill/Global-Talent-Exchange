@@ -80,6 +80,21 @@ def place_squad(
             by_id[runner.player_id]["y"] = run[1]
             by_id[runner.player_id]["line"] = "attack"
             by_id[runner.player_id]["run"] = "forward"
+    elif phase in {"buildup", "progression"}:
+        support = choose_support_midfielder(attacking.active_outfielders(), carrier_id, receiver_id)
+        if support is not None and support.player_id in by_id and support.player_id != carrier_id:
+            step = 6.0 if attacks_right else -6.0
+            lane = ball_y + (11.0 if ball_y < 50.0 else -11.0)
+            by_id[support.player_id]["x"] = _clamp(ball_x + step)
+            by_id[support.player_id]["y"] = _clamp(lane)
+            by_id[support.player_id]["run"] = "support"
+    if phase != "set_piece" and presser_id in by_id:
+        cover = choose_cover_defender(defending.active_outfielders(), presser_id, carrier_id)
+        if cover is not None and cover.player_id in by_id:
+            goal_step = -9.0 if attacks_right else 9.0
+            by_id[cover.player_id]["x"] = _clamp(float(by_id[presser_id]["x"]) + goal_step)
+            by_id[cover.player_id]["y"] = _clamp(float(by_id[presser_id]["y"]) * 0.7 + 50.0 * 0.3)
+            by_id[cover.player_id]["run"] = "cover"
     if phase == "set_piece":
         markers = [
             row
@@ -183,6 +198,30 @@ def choose_runner(players, carrier_id: str | None, receiver_id: str | None):
     if not pool:
         return None
     return max(pool, key=lambda player: (player.off_ball_movement, player.pace, player.player_id))
+
+
+def choose_support_midfielder(players, carrier_id: str | None, receiver_id: str | None):
+    """The spare midfielder who offers a passing angle during buildup or progression."""
+    pool = [
+        player
+        for player in players
+        if player.player_id not in {carrier_id, receiver_id} and player.role is PlayerRole.MIDFIELDER
+    ]
+    if not pool:
+        return None
+    return max(pool, key=lambda player: (player.decision_making + player.off_ball_movement, player.player_id))
+
+
+def choose_cover_defender(players, presser_id: str | None, carrier_id: str | None):
+    """The spare defender who tucks in behind the presser on the goal side."""
+    pool = [
+        player
+        for player in players
+        if player.player_id not in {presser_id, carrier_id} and player.role is PlayerRole.DEFENDER
+    ]
+    if not pool:
+        return None
+    return max(pool, key=lambda player: (player.positioning + player.defending, player.player_id))
 
 
 def support_run(player, *, ball_x: float, ball_y: float, attacks_right: bool) -> tuple[float, float] | None:

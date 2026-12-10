@@ -195,8 +195,24 @@ def set_piece_restart(
     return 0.78, max(42.0, min(58.0, 50.0 + rng.uniform(-6.0, 6.0))), "shoot"
 
 
-def set_piece_delivery(actor: InternalPlayer, *, on_flank: bool, depth: float) -> str:
-    """A wide restart is crossed. A central one is struck when the taker can finish."""
+def set_piece_delivery(
+    actor: InternalPlayer,
+    *,
+    on_flank: bool,
+    depth: float,
+    retention: float = 0.5,
+    rng: Random | None = None,
+) -> str:
+    """A wide restart is crossed or played short from the corner. A central one is struck when the taker can finish."""
+    is_corner = on_flank and depth >= 0.88
+    if is_corner:
+        short_chance = max(0.05, min(0.55, ((retention - 0.35) * 0.65) + ((actor.creativity - 65.0) / 300.0)))
+        if rng is not None:
+            if rng.random() < short_chance:
+                return "pass"
+        elif retention >= 0.72:
+            return "pass"
+        return "cross"
     if on_flank or actor.technique >= actor.finishing + 6:
         return "cross"
     if depth >= 0.68 and actor.finishing >= 68:
@@ -366,6 +382,8 @@ class PossessionChainEngine:
                     actor,
                     on_flank=lane_y <= 22.0 or lane_y >= 78.0,
                     depth=depth,
+                    retention=retention,
+                    rng=rng,
                 )
             if (
                 spell == "attack"

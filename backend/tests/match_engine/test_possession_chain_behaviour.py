@@ -221,6 +221,8 @@ def test_a_central_free_kick_is_struck_and_a_wide_one_is_crossed() -> None:
     wide = _player("Wide", PlayerRole.DEFENDER, finishing=48, technique=84)
     assert set_piece_delivery(striker, on_flank=False, depth=0.8) == "shoot"
     assert set_piece_delivery(wide, on_flank=True, depth=0.8) == "cross"
+    assert set_piece_delivery(wide, on_flank=True, depth=0.93, retention=0.8) == "pass"
+    assert set_piece_delivery(wide, on_flank=True, depth=0.93, retention=0.35) == "cross"
 
 
 def test_the_penalty_is_taken_by_the_specialist() -> None:
