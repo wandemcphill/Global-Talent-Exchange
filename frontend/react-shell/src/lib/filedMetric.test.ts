@@ -1,4 +1,4 @@
-import { displayFiledNumber, filedAmount, filedSum, filedWithUnit, firstFiledNumber, youthContractOfferLabel } from "./filedMetric";
+import { displayFiledNumber, filedAmount, filedSum, filedTotal, filedWithUnit, firstFiledNumber, youthContractOfferLabel } from "./filedMetric";
 
 describe("filed campus metrics", () => {
   test("a missing stadium capacity is not replaced with 30000", () => {
@@ -24,6 +24,12 @@ describe("wallet amount", () => {
     expect(filedAmount("")).toBeNull();
     expect(filedAmount(0)).toBe(0);
     expect(filedAmount("125.50")).toBe(125.5);
+  });
+
+  test("a club cash total stays unfiled when one club cash figure is missing", () => {
+    expect(filedTotal([])).toBe(0);
+    expect(filedTotal([100, 0])).toBe(100);
+    expect(filedTotal([100, undefined])).toBeNull();
   });
 });
 

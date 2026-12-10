@@ -338,6 +338,18 @@ Result: 7 passed.
 
 A missing wallet amount is not a number. An empty string is not a number. Zero stays zero. 125.50 stays 125.5. The control center page test still passes.
 
+## Withdrawal quote and club cash total
+
+Command:
+
+```text
+npx craco test --watchAll=false --testPathPattern=depositPreview|filedMetric.test
+```
+
+Result: 11 passed.
+
+A missing withdrawal rate does not quote naira. Ten coins at ₦60 quote ₦600. A club list with no clubs totals 0. One missing club cash figure leaves the total unfiled. A filed 100 plus a filed 0 totals 100.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.

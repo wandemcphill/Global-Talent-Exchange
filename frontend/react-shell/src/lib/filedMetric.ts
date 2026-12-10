@@ -26,6 +26,16 @@ export function firstFiledNumber(...values: unknown[]): string {
   return "Not filed";
 }
 
+export function filedTotal(values: unknown[]): number | null {
+  let total = 0;
+  for (const value of values) {
+    const amount = filedAmount(value);
+    if (amount == null) return null;
+    total += amount;
+  }
+  return total;
+}
+
 export function filedSum(values: unknown[]): number | null {
   let total = 0;
   let sawNumber = false;

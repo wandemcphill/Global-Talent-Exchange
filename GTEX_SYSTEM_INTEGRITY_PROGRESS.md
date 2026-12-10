@@ -131,6 +131,10 @@ The club home and finance pages no longer show a missing TV receipt, grant, priz
 
 Moving coin into a club no longer treats a missing personal wallet as zero. The move stays disabled until the wallet figure is loaded, and a recorded zero still blocks an amount the wallet does not hold. Evidence: `filedMetric.test.ts`.
 
+## Withdrawal quote and club cash total
+
+A missing withdrawal rate no longer quotes one naira per coin, and an empty amount no longer asks eligibility for 1 coin. The pay button stays off until the rate and amount are both numbers. A club cash total stays unfiled when any club cash figure is missing. Evidence: `depositPreview.test.ts` and `filedMetric.test.ts`.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.

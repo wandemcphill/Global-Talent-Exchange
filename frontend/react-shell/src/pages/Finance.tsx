@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowRightLeft, Lock, Megaphone, ShieldAlert, Wallet } from "lucide-react";
-import { depositCoinPreview } from "@/lib/depositPreview";
-import { displayFiledNumber, filedSum } from "@/lib/filedMetric";
+import { depositCoinPreview, withdrawalNairaPreview } from "@/lib/depositPreview";
+import { displayFiledNumber, filedAmount, filedSum, filedTotal } from "@/lib/filedMetric";
 import { api, errMsg } from "@/lib/api";
 import { publicUrl } from "@/lib/publicPath";
 import { fmt, label, useRefreshOwner } from "@/lib/owner";
@@ -67,7 +67,7 @@ function Balances({ w, rates, clubCashTotal }: any) {
                 Club Cash (Separate)
               </p>
               <p className="gx-mono tabular-nums mt-0.5 text-sm font-bold text-[#22C58B]">
-                {fmt(clubCashTotal)} GTX
+                {clubCashTotal == null ? "Not filed" : `${fmt(clubCashTotal)} GTX`}
               </p>
             </div>
           </div>
@@ -302,9 +302,6 @@ function Deposit({ configured, rates, mode }: any) {
 }
 
 function Withdraw({ rates }: any) {
-  const wRate = Number(rates?.withdrawal_rate || 0);
-  const toNgn = (c: number) =>
-    rates?.withdrawal_direction === "coin_per_fiat" ? c / (wRate || 1) : c * wRate;
   const refresh = useRefreshOwner();
   const [f, setF] = useState<any>({
     amount_coin: "",
@@ -312,18 +309,29 @@ function Withdraw({ rates }: any) {
     account_number: "",
     account_name: "",
   });
+  const coinAmount = filedAmount(f.amount_coin);
+  const nairaQuote = withdrawalNairaPreview({
+    amountCoin: String(f.amount_coin ?? ""),
+    rate: rates?.withdrawal_rate,
+    direction: rates?.withdrawal_direction,
+  });
   const { data: elig } = useQuery({
     queryKey: ["finance", "elig", f.amount_coin],
+    enabled: coinAmount != null && coinAmount > 0,
     queryFn: async () =>
       (
         await api.get("/owner/withdrawals/eligibility", {
-          params: { amount: Number(f.amount_coin) || 1 },
+          params: { amount: coinAmount },
         })
       ).data,
   });
   const submit = async () => {
+    if (coinAmount == null || coinAmount <= 0 || nairaQuote == null) {
+      toast.error("Enter a coin amount after the withdrawal rate has loaded.");
+      return;
+    }
     try {
-      await api.post("/owner/withdrawals", { ...f, amount_coin: Number(f.amount_coin) });
+      await api.post("/owner/withdrawals", { ...f, amount_coin: coinAmount });
       toast.success("Withdrawal submitted for review");
       refresh();
     } catch (e: any) {
@@ -416,11 +424,11 @@ function Withdraw({ rates }: any) {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <Btn
           className="gx-mono tabular-nums"
-          disabled={!elig?.eligible || !f.amount_coin}
+          disabled={!elig?.eligible || coinAmount == null || coinAmount <= 0 || nairaQuote == null}
           onClick={submit}
           data-testid="withdraw-submit-button"
         >
-          Request withdrawal{f.amount_coin ? ` · ₦${fmt(toNgn(Number(f.amount_coin)))}` : ""}
+          Request withdrawal{nairaQuote == null ? "" : ` · ₦${fmt(nairaQuote)}`}
         </Btn>
         <span className="text-[11px] text-[#6B7E9B]">
           Only earned and deposited GTEX Coin is withdrawable.
@@ -1111,10 +1119,7 @@ export default function Finance() {
 
   if (isLoading || !data) return <Loading label="Reading the ledger" />;
 
-  const totalClubCash = (data.clubs || []).reduce(
-    (sum: number, c: any) => sum + Number(c.cash_gtex || 0),
-    0,
-  );
+  const totalClubCash = filedTotal((data.clubs || []).map((c: any) => c.cash_gtex));
 
   return (
     <div data-testid="finance-page" className="min-w-0 overflow-x-hidden">
