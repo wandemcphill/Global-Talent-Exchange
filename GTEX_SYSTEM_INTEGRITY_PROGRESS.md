@@ -27,7 +27,7 @@ Browser journeys, Flutter on a device, sandbox payments, club sale, player trans
 
 ## Lineup store
 
-React `POST /owner/clubs/{club_id}/lineup-preference` copies the manager sheet into `club_match_plans`. A shorter filed sheet also replaces the previous eleven on the lineup GET. Evidence: `backend/tests/test_lineup_plan_parity.py` (2 tests) and `test_the_lineup_screen_reads_the_saved_sheet` passed together, 3 passed.
+React `POST /owner/clubs/{club_id}/lineup-preference` copies the manager sheet into `club_match_plans`. Every re-file of the manager sheet now does the same, because `select_manager_matchday_lineup` ends by calling `sync_from_manager_sheet`. That covers Auto-fill's `GET /owner/clubs/{id}/matchday-selection`, kickoff, and the pre-match save, which previously left the stored plan on an older eleven while Flutter's lineup GET showed the new sheet. Evidence: `backend/tests/test_lineup_plan_parity.py` 4 passed. `test_a_refiled_sheet_moves_the_stored_plan_with_it` in `backend/tests/owner_console/test_stage1_staff_identity_and_manager_authority.py` failed before the fix (the stored plan kept an injured starter) and passes after it. A shorter filed sheet also replaces the previous eleven on the lineup GET.
 
 Deposit crediting was read again. `_credit_deposit` returns the existing ledger event for a credited intent, and a second caller has to win the `pending` to `crediting` update. No second credit path was found, so that code was not changed.
 

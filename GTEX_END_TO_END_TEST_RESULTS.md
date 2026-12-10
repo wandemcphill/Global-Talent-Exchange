@@ -32,7 +32,19 @@ Command:
 python -m pytest backend/tests/test_lineup_plan_parity.py -q
 ```
 
-Result: 3 passed in 8.90s, together with `test_the_lineup_screen_reads_the_saved_sheet`.
+Result: 4 passed in 20.87s. The file held two identical `test_kickoff_does_not_refill_a_cleared_sheet_from_the_old_plan` functions, so Python ran only the second. The duplicate is removed, and the kickoff refusal test now runs once.
+
+Command:
+
+```text
+python -m pytest backend/tests/owner_console/test_stage1_staff_identity_and_manager_authority.py -q
+```
+
+Result: 5 passed in 48.00s. That includes `test_a_refiled_sheet_moves_the_stored_plan_with_it`. Before the fix it failed: the stored `club_match_plans` row still held the eleven that included an injured starter, while the lineup GET showed the manager's re-filed sheet without him. After the fix, `select_manager_matchday_lineup` copies every re-filed sheet into the row, so the row and the GET name the same ids.
+
+Answer to the React-skips-the-plan question: React's own save always copies the sheet into the row, so a React save and Flutter's GET agreed. The gap was the re-files that did not come from a save (Auto-fill's matchday-selection read, kickoff, the pre-match save). Flutter's GET reads the filed sheet first, so it still matched React. The stored row did not match them. The match engine reads that row as a non-binding preference, and kickoff uses it as a fallback when the sheet has no `starting_xi_ids` key.
+
+`test_the_lineup_screen_reads_the_saved_sheet` in `backend/tests/test_classic_match_shape.py` also passes. Not part of this slice: `test_chance_frame_slows_before_the_outcome_and_keeps_the_hired_shape` in the same file fails on clean HEAD `8ff961c6f`, as do 3 tests in `test_living_club_release_gate.py`, 3 in `test_event_storytelling_and_club_management.py`, `test_academy_intake_uses_a_separate_sequence_not_world_day`, and `test_health_telemetry_reporting`. The failing set is identical with and without this slice, so none of them is evidence for this slice.
 
 A stored 4-4-2 plan with `old-starter` was replaced by the manager's filed 5-3-2. The lineup GET and the `club_match_plans` row returned the same ids, with the goalkeeper's squad id shown as `canonical-gk`. A later case with only two filed players replaced an old eleven of 11; the read returned `canonical-gk` and `squad-cb`, not `old-0`. A one-player selection still does not count as a full match XI for `filed_sheet_view`.
 
@@ -68,7 +80,7 @@ Command:
 python -m pytest backend/tests/test_transfer_leaves_seller_sheet.py -q
 ```
 
-Result: 1 passed in 6.74s.
+Result: 1 passed in 26.08s. The seed had been a one-player filed sheet against a two-player stored plan, which no real sale produces. It now files `sold-squad` and `stay` on the sheet, and the test checks that the sale leaves only `stay` on the sheet, the bench, the stored plan, and the owner preference. The test failed on the committed tree before this change. The cause was the explicit-empty visibility added in `8782ddfa6`: a filed sheet with `starting_xi_ids: []` is now shown by the lineup GET, while the stored plan still listed `stay`.
 
 After dropping `sold-squad` and `sold-ref`, the lineup read and the stored plan both kept only `stay`. The seller's matchday sheet, bench, and owner preference no longer named the sold player.
 

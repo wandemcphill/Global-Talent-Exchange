@@ -22,9 +22,12 @@ def test_a_sold_player_is_removed_from_the_sheet_and_the_plan() -> None:
         facilities_json={
             "_last_manager_matchday_selection": {
                 "formation": "4-3-3",
-                "starting_xi_ids": ["sold-squad"],
+                "starting_xi_ids": ["sold-squad", "stay"],
                 "bench_ids": ["sold-ref"],
-                "starting_xi": [{"id": "sold-squad", "name": "Sold"}],
+                "starting_xi": [
+                    {"id": "sold-squad", "name": "Sold"},
+                    {"id": "stay", "name": "Stay"},
+                ],
             },
             "_owner_lineup_preference": {
                 "preferred_player_ids": ["sold-squad", "stay"],
@@ -55,8 +58,8 @@ def test_a_sold_player_is_removed_from_the_sheet_and_the_plan() -> None:
     assert "sold-ref" not in visible.bench_player_ids
     assert list(stored.starter_player_ids_json) == ["stay"]
     assert list(stored.bench_player_ids_json) == []
-    assert selection["starting_xi_ids"] == []
+    assert selection["starting_xi_ids"] == ["stay"]
     assert selection["bench_ids"] == []
-    assert selection["starting_xi"] == []
+    assert [row["id"] for row in selection["starting_xi"]] == ["stay"]
     assert preference["preferred_player_ids"] == ["stay"]
     session.close()

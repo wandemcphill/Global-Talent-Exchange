@@ -550,3 +550,36 @@ def test_mentality_api_hub_selection_and_competition_parity_across_manager_repla
         assert comp_side2["manager_decision_status"] == "accepted"
     finally:
         session.close()
+
+
+def test_a_refiled_sheet_moves_the_stored_plan_with_it() -> None:
+    """Auto-fill and kickoff re-file the manager sheet without a React save.
+    The stored ClubMatchPlan must follow that sheet, or the match engine's
+    preference input and the lineup read disagree about the eleven."""
+    from app.lineups.service import ClubMatchPlanService
+    from app.models.club_match_plan import ClubMatchPlan
+
+    session, _client, state, user = _setup_test_env()
+    try:
+        first = autonomous_staff_engine.select_manager_matchday_lineup(session, state)
+        ClubMatchPlanService(session).sync_from_manager_sheet(club_id=state.club_id, actor_user_id=user.id)
+        session.commit()
+        first_xi = list(first["starting_xi_ids"])
+        assert len(first_xi) == 11
+
+        # A starter who is now injured must drop out of the next filed sheet.
+        injured = session.scalar(select(OwnerSquadPlayer).where(OwnerSquadPlayer.id == first_xi[-1]))
+        injured.injured_days = 30
+        session.commit()
+
+        refiled = autonomous_staff_engine.select_manager_matchday_lineup(session, state)
+        session.commit()
+        assert first_xi[-1] not in refiled["starting_xi_ids"]
+
+        visible = ClubMatchPlanService(session).get_plan(state.club_id)
+        stored = session.scalar(select(ClubMatchPlan).where(ClubMatchPlan.club_id == state.club_id))
+        assert visible.starter_player_ids
+        assert list(stored.starter_player_ids_json) == visible.starter_player_ids
+        assert stored.formation == visible.formation
+    finally:
+        session.close()

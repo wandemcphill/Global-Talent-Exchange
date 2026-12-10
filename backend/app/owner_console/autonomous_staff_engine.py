@@ -4944,4 +4944,15 @@ def select_manager_matchday_lineup(
     state.facilities_json = fac
     flag_modified(state, "facilities_json")
     db.flush()
+    # ClubMatchPlan is a copy of the filed sheet. Every re-file (Auto-fill, kickoff,
+    # pre-match save, the matchday-selection read) must move it too, or the lineup
+    # read and the match engine's stored-plan input disagree about the eleven.
+    from app.lineups.service import ClubMatchPlanService
+
+    plan_service = ClubMatchPlanService(db)
+    existing_plan = plan_service._plan_for(state.club_id)
+    plan_service.sync_from_manager_sheet(
+        club_id=state.club_id,
+        actor_user_id=existing_plan.updated_by_user_id if existing_plan is not None else None,
+    )
     return selection_payload
