@@ -254,6 +254,18 @@ Result: 4 passed.
 
 A missing AI status does not produce a save payload. A loaded status with a $5 daily budget, an $80 monthly budget, and token limits of 1500 and 600 is what would be saved. When the status request fails, the save button is disabled and no settings request is sent. A loaded status still saves the filed model and the $25 daily budget that the server returned.
 
+## Jackpot pot and play prices
+
+Command:
+
+```text
+npx craco test --watchAll=false --testPathPattern=adminJackpotSave
+```
+
+Result: 6 passed.
+
+A blank pot total is not a balance update. The typed totals 0 and 250 are. A rules save with no loaded runtime is refused. Editing the contribution rate to 0.2 keeps the loaded threshold of 500, the single-winner mode, and the 6-hour failsafe. An unloaded play-price list is not saved as zero. A typed coin price of 0 with a fan price of 4 is kept, and a blank coin side is refused.
+
 ## Not run
 
 - Browser journeys for a new club owner, a transfer, a coin purchase, a club sale, a jackpot, messaging, or an advertiser.

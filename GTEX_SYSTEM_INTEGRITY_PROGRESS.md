@@ -103,6 +103,10 @@ The admin fee form no longer submits invented commission numbers when the bootst
 
 A failed AI status load no longer leaves a form that can save a $25 daily budget, a $400 monthly budget, and 12 requests per minute. The save stays disabled until the loaded settings, including token limits, are present. Evidence: 4 passed across `adminAiSettingsSave.test.ts` and `AdminAiPanel.test.tsx`.
 
+## Jackpot pot and play prices
+
+A blank jackpot total is no longer sent as zero. Jackpot rule saves keep the loaded runtime values for fields the admin did not edit, and they do not post when that runtime is missing. A play-price save does not write zero while the price list is unloaded, and a blank side is refused. Evidence: 6 passed in `adminJackpotSave.test.ts`.
+
 ## Next
 
 Continue from `GTEX_REMAINING_BLOCKERS.md`. Do not reopen the tactical label bug unless a test shows the engine is ignoring a filed number again.

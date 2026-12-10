@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { jackpotBalanceUpdate, jackpotRulesUpdate, playPriceSave } from "@/lib/adminJackpotSave";
 import { api, errMsg } from "@/lib/api";
 import { fmt, label } from "@/lib/owner";
 import { Btn, Chip, Empty, Loading, Panel, Stat } from "@/components/gtex/ui";
@@ -551,14 +552,23 @@ export function LaunchMatchPanel() {
   const savePrice = (key: string) => {
     const meta = PLAY_PRICES.find((item) => item.key === key);
     const rule = ruleFor(key);
+    const filed = playPriceSave({
+      pricesLoaded: prices != null,
+      coin: shown(key, "coin"),
+      fan: shown(key, "fan"),
+    });
+    if (filed == null) {
+      toast.error("Play prices are not loaded. Nothing was saved.");
+      return Promise.resolve(null);
+    }
     return act(
       () =>
         api.post("/admin/economy/service-pricing", {
           service_key: key,
           title: rule?.title || meta?.title || key,
           description: meta?.hint || rule?.description || "",
-          price_coin: shown(key, "coin") === "" ? "0" : shown(key, "coin"),
-          price_fancoin_equivalent: shown(key, "fan") === "" ? "0" : shown(key, "fan"),
+          price_coin: filed.price_coin,
+          price_fancoin_equivalent: filed.price_fancoin_equivalent,
           active: true,
         }),
       "Play price saved"
@@ -628,7 +638,7 @@ export function CompetitionsTab({ children }: { children?: React.ReactNode }) {
           <div className="px-4 py-3">
             <span className="block text-[11px] font-medium text-[#6B7E9B]">Coin in the pot now</span>
             <span className="gx-mono mt-1 block text-lg font-bold tabular-nums text-[#22C58B]">
-              {fmt(src.current_balance ?? src.balance ?? 0)}
+              {src.current_balance == null && src.balance == null ? "Not filed" : fmt(src.current_balance ?? src.balance)}
             </span>
           </div>
           <div className="px-4 py-3">
@@ -640,7 +650,7 @@ export function CompetitionsTab({ children }: { children?: React.ReactNode }) {
           <div className="px-4 py-3">
             <span className="block text-[11px] font-medium text-[#6B7E9B]">Pays out at</span>
             <span className="gx-mono mt-1 block text-lg font-bold tabular-nums text-[#E8C766]">
-              {fmt(src.threshold_amount ?? 0)}
+              {src.threshold_amount == null ? "Not filed" : fmt(src.threshold_amount)}
             </span>
           </div>
         </div>
@@ -649,12 +659,22 @@ export function CompetitionsTab({ children }: { children?: React.ReactNode }) {
         </div>
         <div className="mt-3 flex flex-wrap items-end gap-2">
           <Btn onClick={() => {
-            const body: any = {};
-            Object.entries(jd).forEach(([k, v]) => (body[k] = k === "distribution_mode" ? v : Number(v)));
+            const body = jackpotRulesUpdate(rt == null ? null : src, jd);
+            if (body == null) {
+              toast.error("Jackpot rules are not loaded. Nothing was saved.");
+              return null;
+            }
             return act(() => api.post("/admin/jackpot/runtime", body), "Jackpot rules saved");
           }}>Save jackpot rules</Btn>
           <input className="gx-input w-48" type="number" placeholder="New pot total" value={bal} onChange={(e) => setBal(e.target.value)} />
-          <Btn variant="secondary" onClick={() => act(() => api.patch("/admin/jackpot/balance", { balance: Number(bal), reason: "Admin balance adjustment" }), "Jackpot amount set")}>Set the pot to this amount</Btn>
+          <Btn variant="secondary" onClick={() => {
+            const update = jackpotBalanceUpdate(bal);
+            if (update == null) {
+              toast.error("Type the new pot total before saving it.");
+              return null;
+            }
+            return act(() => api.patch("/admin/jackpot/balance", { balance: update.balance, reason: "Admin balance adjustment" }), "Jackpot amount set");
+          }}>Set the pot to this amount</Btn>
           <Btn variant="gold" onClick={() => window.confirm("Pay the current jackpot to the winners now?") && act(() => api.post("/admin/jackpot/trigger"), "Jackpot paid")}>Pay the jackpot now</Btn>
         </div>
       </Panel>

@@ -41,6 +41,10 @@ A restless academy player is charged 1,250 Fan Coin. The breakthrough inbox used
 
 An instant squad sale uses the filed `value_coin`, with a floor of 50. A client asking price does not raise it. A transfer listing cannot exceed 150% of that filed value. A loan fee cannot exceed 15% of it. A player with no filed value cannot be sold or loaned for an invented price. Evidence: `backend/tests/test_squad_sale_price.py`, 3 passed.
 
+## Jackpot pot and play prices
+
+The admin jackpot button sent `Number("")`, which is 0, and the balance endpoint accepts 0. That would move the whole pot back to the platform. A blank total is now refused. An explicit 0 is still sent. Rule saves send the loaded threshold, contribution rate, and the other required fields, with only the edited field replaced. Play prices are not rewritten to zero when the price list has not loaded. Evidence: `frontend/react-shell/src/lib/adminJackpotSave.test.ts`, 6 passed.
+
 ## Admin AI budget save
 
 The AI desk substituted a $25 daily budget, a $400 monthly budget, and 12 requests per minute when `/v2/admin/ai/status` had not loaded, and a save would write those figures. The save now requires the loaded status and does not submit the stand-in budget. Evidence: `frontend/react-shell/src/lib/adminAiSettingsSave.test.ts` and `AdminAiPanel.test.tsx`, 4 passed.
