@@ -1824,7 +1824,11 @@ class MatchEventGenerator:
             shooter=shooter,
             creator=chain.creator,
             target=shooter if chain.creator is not None else None,
-            action_type=chain.public_action if chain.public_action in {"shoot", "pass", "dribble", "hold", "run_into_space"} else "shoot",
+            action_type=(
+                chain.public_action
+                if chain.public_action in {"shoot", "pass", "dribble", "hold", "run_into_space"}
+                else "shoot"
+            ),
             chance_family=chain.family,
             score=chosen.score,
             pressure=chain.pressure,
@@ -2127,10 +2131,7 @@ class MatchEventGenerator:
             0.90,
         )
         goal = self._clamp(
-            quality
-            + decision.goal_modifier
-            + ((float(ball_profile["deception"]) - 0.5) * 0.05)
-            + upset_term,
+            quality + decision.goal_modifier + ((float(ball_profile["deception"]) - 0.5) * 0.05) + upset_term,
             0.04,
             0.78,
         )

@@ -56,7 +56,10 @@ def test_match_timeline_service_builds_deterministic_view_state() -> None:
     assert view_a.frames[-1].away_score == replay_payload.summary.away_score
     assert any(frame.home_attacks_right for frame in view_a.frames if frame.clock_minute < 45)
     assert any(not frame.home_attacks_right for frame in view_a.frames if frame.clock_minute >= 45)
-    assert any(event.event_type is MatchViewerEventType.GOAL for event in view_a.events)
+    # This deterministic fixture is allowed to finish goalless; the timeline must
+    # still preserve every goal that the simulation actually recorded.
+    goal_events = sum(event.event_type is MatchViewerEventType.GOAL for event in view_a.events)
+    assert goal_events == replay_payload.summary.home_score + replay_payload.summary.away_score
     for frame in view_a.frames:
         assert 0.0 <= frame.ball.position.x <= 100.0
         assert 0.0 <= frame.ball.position.y <= 100.0

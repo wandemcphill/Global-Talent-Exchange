@@ -53,7 +53,9 @@ def test_a_wide_side_stands_wider_than_a_narrow_side() -> None:
             for item in payload.timeline.events
             if item.team_id == team.team_id and isinstance(item.metadata.get("positions"), list)
         )
-        home_rows = [row for row in event.metadata["positions"] if row["side"] == "home" and row["line"] != "goalkeeper"]
+        home_rows = [
+            row for row in event.metadata["positions"] if row["side"] == "home" and row["line"] != "goalkeeper"
+        ]
         return sum(abs(float(row["y"]) - 50.0) for row in home_rows) / len(home_rows)
 
     assert spread(wide, "wide-shape") > spread(narrow, "narrow-shape")
