@@ -141,7 +141,9 @@ def _side(
     )
     for index, group in enumerate(lines):
         depth = depths[index] if index < len(depths) else ball_depth
-        absolute = depth if (in_possession and attacks_right) or (not in_possession and not attacks_right) else 1.0 - depth
+        absolute = (
+            depth if (in_possession and attacks_right) or (not in_possession and not attacks_right) else 1.0 - depth
+        )
         x = 8.0 + absolute * 84.0
         line_name = "defense" if index == 0 else "attack" if index == len(lines) - 1 else "midfield"
         span = 0.55 + (width * 0.55)

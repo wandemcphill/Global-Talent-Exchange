@@ -36,7 +36,17 @@ def _player(name: str, role: PlayerRole, **ratings: int) -> InternalPlayer:
 def test_box_finishers_shoot_more_than_poor_finishers() -> None:
     gifted = _player("Poacher", PlayerRole.FORWARD, finishing=94, technique=86, composure=84, overall=90)
     limited = _player("Labourer", PlayerRole.FORWARD, finishing=42, technique=48, composure=46, overall=58)
-    shared = dict(depth=0.9, pressure=0.35, directness=0.55, retention=0.4, width=0.7, opponent_line=0.55, on_flank=False, route="central_combine", spell="attack")
+    shared = dict(
+        depth=0.9,
+        pressure=0.35,
+        directness=0.55,
+        retention=0.4,
+        width=0.7,
+        opponent_line=0.55,
+        on_flank=False,
+        route="central_combine",
+        spell="attack",
+    )
     gifted_shoot = dict(action_weights(actor=gifted, **shared))["shoot"]
     limited_shoot = dict(action_weights(actor=limited, **shared))["shoot"]
     assert gifted_shoot > limited_shoot * 1.25
@@ -52,28 +62,119 @@ def test_high_line_invites_the_through_ball() -> None:
         overall=88,
         position_archetype="deep_lying_playmaker",
     )
-    high = dict(action_weights(actor=maker, depth=0.58, pressure=0.4, directness=0.5, retention=0.5, width=0.6, opponent_line=0.82, on_flank=False, route="central_combine", spell="attack"))["through"]
-    low = dict(action_weights(actor=maker, depth=0.58, pressure=0.4, directness=0.5, retention=0.5, width=0.6, opponent_line=0.28, on_flank=False, route="central_combine", spell="attack"))["through"]
+    high = dict(
+        action_weights(
+            actor=maker,
+            depth=0.58,
+            pressure=0.4,
+            directness=0.5,
+            retention=0.5,
+            width=0.6,
+            opponent_line=0.82,
+            on_flank=False,
+            route="central_combine",
+            spell="attack",
+        )
+    )["through"]
+    low = dict(
+        action_weights(
+            actor=maker,
+            depth=0.58,
+            pressure=0.4,
+            directness=0.5,
+            retention=0.5,
+            width=0.6,
+            opponent_line=0.28,
+            on_flank=False,
+            route="central_combine",
+            spell="attack",
+        )
+    )["through"]
     assert high > low * 1.5
 
 
 def test_width_and_flank_raise_the_cross() -> None:
-    winger = _player("Winger", PlayerRole.FORWARD, technique=80, pace=88, overall=78, position_archetype="inverted_winger")
-    wide = dict(action_weights(actor=winger, depth=0.74, pressure=0.4, directness=0.5, retention=0.4, width=1.15, opponent_line=0.5, on_flank=True, route="wide_overlap", spell="attack"))["cross"]
-    narrow = dict(action_weights(actor=winger, depth=0.74, pressure=0.4, directness=0.5, retention=0.4, width=0.35, opponent_line=0.5, on_flank=False, route="central_combine", spell="attack"))["cross"]
+    winger = _player(
+        "Winger", PlayerRole.FORWARD, technique=80, pace=88, overall=78, position_archetype="inverted_winger"
+    )
+    wide = dict(
+        action_weights(
+            actor=winger,
+            depth=0.74,
+            pressure=0.4,
+            directness=0.5,
+            retention=0.4,
+            width=1.15,
+            opponent_line=0.5,
+            on_flank=True,
+            route="wide_overlap",
+            spell="attack",
+        )
+    )["cross"]
+    narrow = dict(
+        action_weights(
+            actor=winger,
+            depth=0.74,
+            pressure=0.4,
+            directness=0.5,
+            retention=0.4,
+            width=0.35,
+            opponent_line=0.5,
+            on_flank=False,
+            route="central_combine",
+            spell="attack",
+        )
+    )["cross"]
     assert wide > narrow * 2
 
 
 def test_a_lead_late_reduces_the_shot_weight() -> None:
     forward = _player("Nine", PlayerRole.FORWARD, finishing=80, overall=80)
-    chasing = dict(action_weights(actor=forward, depth=0.78, pressure=0.4, directness=0.9, retention=0.25, width=0.7, opponent_line=0.6, on_flank=False, route="central_combine", spell="attack"))["shoot"]
-    protecting = dict(action_weights(actor=forward, depth=0.78, pressure=0.4, directness=0.18, retention=0.95, width=0.7, opponent_line=0.6, on_flank=False, route="central_combine", spell="attack"))["shoot"]
+    chasing = dict(
+        action_weights(
+            actor=forward,
+            depth=0.78,
+            pressure=0.4,
+            directness=0.9,
+            retention=0.25,
+            width=0.7,
+            opponent_line=0.6,
+            on_flank=False,
+            route="central_combine",
+            spell="attack",
+        )
+    )["shoot"]
+    protecting = dict(
+        action_weights(
+            actor=forward,
+            depth=0.78,
+            pressure=0.4,
+            directness=0.18,
+            retention=0.95,
+            width=0.7,
+            opponent_line=0.6,
+            on_flank=False,
+            route="central_combine",
+            spell="attack",
+        )
+    )["shoot"]
     assert chasing > protecting
 
 
 def test_pressure_in_the_own_third_prefers_a_clearance() -> None:
     defender = _player("Stopper", PlayerRole.DEFENDER, defending=84, positioning=80, overall=78)
-    pressed = action_weights(actor=defender, depth=0.22, pressure=0.82, directness=0.4, retention=0.6, width=0.5, opponent_line=0.7, on_flank=False, route="central_combine", spell="attack")
+    pressed = action_weights(
+        actor=defender,
+        depth=0.22,
+        pressure=0.82,
+        directness=0.4,
+        retention=0.6,
+        width=0.5,
+        opponent_line=0.7,
+        on_flank=False,
+        route="central_combine",
+        spell="attack",
+    )
     weights = dict(pressed)
     assert weights["clear"] > weights.get("shoot", 0.0)
 
@@ -85,7 +186,10 @@ def test_same_seed_is_stable_and_spells_are_not_only_shots() -> None:
     assert first.model_dump(mode="json") == second.model_dump(mode="json")
     types = [event.event_type for event in first.timeline.events]
     assert MatchEventType.PASS in types
-    assert any(event_type in {MatchEventType.TACKLE, MatchEventType.INTERCEPTION, MatchEventType.CLEARANCE} for event_type in types)
+    assert any(
+        event_type in {MatchEventType.TACKLE, MatchEventType.INTERCEPTION, MatchEventType.CLEARANCE}
+        for event_type in types
+    )
     assert first.timeline.events[0].metadata["simulation_version"] == SIMULATION_VERSION
     shots = sum(event.event_type is MatchEventType.SHOT for event in first.timeline.events)
     passes = first.summary.home_stats.passes_completed + first.summary.away_stats.passes_completed
@@ -119,12 +223,22 @@ def test_wide_attacks_use_the_flanks_more_than_narrow_attacks() -> None:
     narrow_count = 0
     for seed in range(1, 7):
         wide_home = build_team("wide", "Wide", 78, style=TacticalStyle.ATTACKING, tempo=70)
-        wide_home = wide_home.model_copy(update={"tactics": wide_home.tactics.model_copy(update={"width": 92, "mentality": TacticalStyle.ATTACKING})})
+        wide_home = wide_home.model_copy(
+            update={"tactics": wide_home.tactics.model_copy(update={"width": 92, "mentality": TacticalStyle.ATTACKING})}
+        )
         narrow_home = build_team("narrow", "Narrow", 78, style=TacticalStyle.DEFENSIVE, tempo=42)
-        narrow_home = narrow_home.model_copy(update={"tactics": narrow_home.tactics.model_copy(update={"width": 18, "mentality": TacticalStyle.DEFENSIVE})})
+        narrow_home = narrow_home.model_copy(
+            update={
+                "tactics": narrow_home.tactics.model_copy(update={"width": 18, "mentality": TacticalStyle.DEFENSIVE})
+            }
+        )
         away = build_team("opp", "Opp", 76)
-        wide = service.build_replay_payload(build_request(seed=seed, match_id=f"wide-{seed}", home_team=wide_home, away_team=away))
-        narrow = service.build_replay_payload(build_request(seed=seed, match_id=f"narrow-{seed}", home_team=narrow_home, away_team=away))
+        wide = service.build_replay_payload(
+            build_request(seed=seed, match_id=f"wide-{seed}", home_team=wide_home, away_team=away)
+        )
+        narrow = service.build_replay_payload(
+            build_request(seed=seed, match_id=f"narrow-{seed}", home_team=narrow_home, away_team=away)
+        )
         for payload, bucket in ((wide, "wide"), (narrow, "narrow")):
             for event in payload.timeline.events:
                 if event.team_id != payload.summary.home_stats.team_id:
@@ -153,8 +267,12 @@ def test_pressing_changes_how_often_the_ball_is_won() -> None:
         high_home = build_team("press", "Press", 78, pressing=92, tempo=68, style=TacticalStyle.ATTACKING)
         low_home = build_team("sit", "Sit", 78, pressing=18, tempo=40, style=TacticalStyle.DEFENSIVE)
         away = build_team("other", "Other", 76, pressing=50)
-        high_payload = service.build_replay_payload(build_request(seed=seed, match_id=f"press-{seed}", home_team=high_home, away_team=away))
-        low_payload = service.build_replay_payload(build_request(seed=seed, match_id=f"sit-{seed}", home_team=low_home, away_team=away))
+        high_payload = service.build_replay_payload(
+            build_request(seed=seed, match_id=f"press-{seed}", home_team=high_home, away_team=away)
+        )
+        low_payload = service.build_replay_payload(
+            build_request(seed=seed, match_id=f"sit-{seed}", home_team=low_home, away_team=away)
+        )
         high += high_payload.summary.home_stats.tackles + high_payload.summary.home_stats.interceptions
         low += low_payload.summary.home_stats.tackles + low_payload.summary.home_stats.interceptions
     assert high > low
@@ -345,7 +463,18 @@ def test_a_runner_stands_further_forward_than_a_static_forward() -> None:
 
 def test_action_sampling_is_not_a_single_winner() -> None:
     actor = _player("Mixer", PlayerRole.MIDFIELDER, creativity=75, finishing=70, technique=74, decision_making=76)
-    weights = action_weights(actor=actor, depth=0.7, pressure=0.45, directness=0.5, retention=0.5, width=0.7, opponent_line=0.55, on_flank=False, route="central_combine", spell="attack")
+    weights = action_weights(
+        actor=actor,
+        depth=0.7,
+        pressure=0.45,
+        directness=0.5,
+        retention=0.5,
+        width=0.7,
+        opponent_line=0.55,
+        on_flank=False,
+        route="central_combine",
+        spell="attack",
+    )
     rng = Random(4)
     seen = set()
     total = sum(max(weight, 0.01) for _, weight in weights)

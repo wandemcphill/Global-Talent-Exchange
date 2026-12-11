@@ -287,9 +287,7 @@ class PossessionChainEngine:
         spell: str,
     ) -> PossessionChain:
         attacks_right = (attacking.is_home and minute < 45) or ((not attacking.is_home) and minute >= 45)
-        directness, retention, manager_state = self._intent(
-            attacking, defending, minute, attacking_context
-        )
+        directness, retention, manager_state = self._intent(attacking, defending, minute, attacking_context)
         width = attacking_context.width
         depth, lane_y = self._kickoff_spot(route, width, rng)
         if route == "set_piece":
@@ -398,9 +396,7 @@ class PossessionChainEngine:
             delta, next_y, detail = self._shape(action, depth, lane_y, width, attacks_right, rng)
             next_depth = self._clamp(depth + delta, 0.05, 0.96)
             target = (
-                self._pick_receiver(attacking, actor, next_depth, rng, route=route)
-                if action in _PASS_ACTIONS
-                else None
+                self._pick_receiver(attacking, actor, next_depth, rng, route=route) if action in _PASS_ACTIONS else None
             )
             outcome = self._resolve(
                 action=action,
@@ -730,10 +726,7 @@ class PossessionChainEngine:
         players = team.active_outfielders() or team.active_players()
         if not players:
             return None
-        weights = [
-            max(0.05, player.defensive_value() * resolve_role_profile(player).recovery)
-            for player in players
-        ]
+        weights = [max(0.05, player.defensive_value() * resolve_role_profile(player).recovery) for player in players]
         return self._pick_player(players, weights, rng)
 
     def _family(self, route: str, arrival: str, zone: str, step_count: int, rng: Random) -> str:
