@@ -1,0 +1,2271 @@
+GTEX — MASTER 3D GAMEPLAY, CINEMATIC EXPERIENCE & LIVING FOOTBALL WORLD REBUILD
+
+1. YOUR ROLE
+
+You are the principal game architect, senior gameplay engineer, senior Three.js/WebGL engineer, technical artist, 3D environment designer, animation director, UI/UX architect and integration engineer for Global Talent Exchange (GTEX).
+
+You are working inside the EXISTING repository:
+
+"https://github.com/wandemcphill/Global-Talent-Exchange.git"
+
+You are building GTEX, not a new football game or a standalone demonstration application.
+
+You must first understand the existing product, its architecture, backend, game mechanics, databases, asset inventory, integration contracts and business rules.
+
+Your assignment is to transform GTEX into a coherent, fully playable, immersive football ownership and simulation experience.
+
+The platform already contains significant implementation work. Some systems work, some are partially implemented, some have incomplete interfaces, and others are disconnected.
+
+Your responsibility is to improve and complete the existing product rather than unnecessarily replacing what already works.
+
+2. NON-NEGOTIABLE PROJECT RULES
+
+2.1 Work inside the existing repository
+
+- Do not create a new repository.
+- Do not create a duplicate application.
+- Do not introduce another backend.
+- Do not replace the existing FastAPI backend with Node.js or another server.
+- Do not create another database or competing source of truth.
+- Work inside the existing application structure.
+- Retain existing React, Flutter, Python and Unity projects.
+- Create a dedicated feature branch from the current main branch.
+- Preserve existing user work, existing uncommitted files and unrelated changes.
+- Do not reset, overwrite or delete existing work without a clear technical justification and approval.
+
+The application must remain one integrated GTEX product.
+
+2.2 Preserve the existing AI provider
+
+GTEX uses OpenAI as its application AI provider.
+
+Do not replace OpenAI with Gemini, Gemini Flash, Claude, Grok or another provider.
+
+Google AI Studio is your development environment and building assistant. It does not become the AI provider for the finished GTEX platform.
+
+Preserve all existing OpenAI configuration, API integrations, model selection, credentials, environment variables and application AI functionality.
+
+You may improve the way existing AI features are presented and connected, but do not substitute the underlying AI provider.
+
+2.3 Absolute prohibition on SVG
+
+There must be NO SVG in the shipped GTEX application.
+
+This applies to:
+
+- Inline SVG.
+- SVG files.
+- SVG-based icons.
+- SVG data URIs.
+- Dynamically generated SVG.
+- SVG-based charts.
+- SVG-based logos.
+- SVG-based football crests.
+- SVG-based player-card illustrations.
+- SVG-based backgrounds.
+- SVG-based decorative graphics.
+- Flutter SVG widgets.
+- Any SVG-producing chart or icon library used by the application.
+
+Audit both React and Flutter, the backend-generated assets, CSS, application dependencies and production output.
+
+Do not simply delete SVG files and leave broken references.
+
+Replace existing SVG visuals with:
+
+1. Genuine interactive 3D geometry where the visual represents an object, crest, trophy, facility, character or spatial environment.
+2. PNG, WebP or other suitable raster assets for conventional imagery.
+3. Canvas, WebGL or native rendering for charts and visualisations.
+4. An appropriate non-SVG icon font or CSS implementation for small functional interface symbols.
+
+Use actual 3D wherever it creates meaningful depth and interaction. Do not turn ordinary buttons and text into unnecessary 3D objects.
+
+Remove obsolete SVG generation paths from application code. Backend APIs must stop returning SVG markup and SVG data URIs.
+
+Establish automated checks that prevent SVG from returning to the production application.
+
+2.4 No fake 3D
+
+Do not use:
+
+- CSS transforms pretending to be 3D environments.
+- Flat images presented as interactive 3D.
+- Static billboards where a real environment is required.
+- Generic placeholder human models.
+- Repetitive AI-generated illustrations.
+- Artificially inflated screenshots or misleading previews.
+- Static presentation cards pretending to be functioning game features.
+
+The objective is genuine, interactive 3D using real geometry, PBR materials, lighting, animation, spatial cameras and appropriate character rigs.
+
+A 3D environment must be believable at the camera distances at which users encounter it.
+
+2.5 Preserve GTEX business rules
+
+Before modifying anything, read "AGENTS.md", "PRODUCT.md", "DESIGN.md", "GTEX_PRODUCT.md", the relevant architecture documentation and backend domain rules.
+
+Preserve:
+
+- Club ownership authority versus hired-manager sporting authority.
+- Existing player market and financial ownership rules.
+- Legendary player 1-of-1 scarcity.
+- Active player market-share restrictions.
+- Existing GTEX and FanCoin settlement rules.
+- Existing KYC and payment-provider integrations.
+- Free competition-entry rules.
+- National-team squad rental as the national-team participation cost.
+- Promotion and relegation as the basis of club division progression.
+- Existing club ownership and facility-upgrade rules.
+- Existing OpenAI integrations.
+
+Do not create artificial market inventory to support computer opponents.
+
+Do not allow a visual experience to execute a transaction or sporting result that has not been confirmed by the authoritative backend.
+
+---
+
+3. ARCHITECTURE AND TECHNOLOGY DIRECTION
+
+3.1 Primary browser 3D architecture
+
+Use the existing React Three.js/WebGL architecture as the primary browser 3D presentation and interaction framework.
+
+Important existing locations:
+
+"frontend/react-shell/src/lib/3d/"
+
+"frontend/react-shell/src/lib/3d/scenes/"
+
+"frontend/react-shell/src/lib/3d/broadcast/"
+
+"frontend/react-shell/public/models/"
+
+Existing architectural components include:
+
+- GtexWebGLHost.
+- GtexSceneViewport.
+- GtexSceneRegistry.
+- productSceneLoaders.
+- MatchPitchLiveScene.
+- HumanoidFootballerRig.
+- MixamoKitFootballer.
+- CameraDirector.
+- StadiumArenaEnvironment.
+- BroadcastOverlayHUD.
+- SpatialInterpolator.
+- AssetStreamingCache.
+- CampusBuilder3D.
+- ClubOperationsCentre3D.
+
+These must be inspected and reused.
+
+Do not introduce a competing Three.js renderer or another animation loop unnecessarily.
+
+Maintain a shared scene lifecycle, asset cache, camera system, device-quality governor, disposal strategy and scene-loading architecture.
+
+Unity must remain intact as an existing project and separate runtime. Assess whether its purchased assets are legally reusable in the browser. Do not replace or destructively modify its existing implementation.
+
+The principal browser experience must be integrated with the real production application. Inspect how Flutter at "/" and React at "/console" are deployed before deciding which routes and navigation surfaces must be updated.
+
+Do not build a separate web experience that users cannot reach through the actual GTEX product.
+
+3.2 Backend authority
+
+The backend remains authoritative for:
+
+- Match results.
+- Player identities.
+- Player ownership.
+- Squad selection.
+- Manager appointments.
+- Tactical instructions.
+- Player fatigue and fitness.
+- Staff employment.
+- Contracts.
+- Facility ownership and upgrades.
+- Club finances.
+- Academy progression.
+- Competitions.
+- National-team rentals.
+- Messages and official news.
+- Rewards and player awards.
+
+The 3D frontend must faithfully represent backend state.
+
+Do not allow Three.js to independently decide whether a goal has been scored, a player has been signed, a contract has been accepted or a competition has been won.
+
+The visual engine executes the presentation of authoritative events.
+
+---
+
+4. PHASE 0 — COMPLETE REPOSITORY AND PRODUCT AUDIT
+
+THIS PHASE MUST BE COMPLETED FIRST.
+
+Do not begin replacing major components before understanding the entire application.
+
+Task 1: Repository mapping
+
+Inspect:
+
+- Root repository structure.
+- React application.
+- Flutter application.
+- FastAPI backend.
+- Database models and migrations.
+- Match simulation engine.
+- Unity project.
+- Existing 3D assets.
+- Existing 2D assets.
+- Audio and video assets.
+- Club creation.
+- Owner console.
+- Manager and staff markets.
+- Academy.
+- Player market.
+- Matchday.
+- Newsroom.
+- Inbox and private messaging.
+- Competitions.
+- National-team rental system.
+- Club facilities and construction.
+- Existing AI integrations.
+
+Map the principal routes, components, services, API endpoints, database models and dependencies.
+
+Task 2: Working-versus-broken audit
+
+For every important subsystem, classify it as:
+
+- Fully working and verified.
+- Working but visually inadequate.
+- Partially implemented.
+- Implemented but disconnected.
+- Placeholder.
+- Broken.
+- Missing entirely.
+
+Do not assume a feature works because a corresponding page exists.
+
+Where possible, trace a complete user journey from the interface through the backend and back.
+
+Task 3: SVG elimination inventory
+
+Find every current SVG usage across React, Flutter, backend-generated imagery, styling and production assets.
+
+Record:
+
+- File or component.
+- Where it is used.
+- What visual purpose it serves.
+- The proposed replacement.
+- Dependencies that must be removed or replaced.
+
+Pay special attention to:
+
+- "club_identity/crest_svg_builder.py"
+- "club_identity/ai_studio_service.py"
+- "clubIdentityDefaults.ts"
+- "PlayerCard.tsx"
+- "ApexWidgets.tsx"
+- Flutter "SvgPicture" usage.
+- "flutter_svg".
+- "lucide-react".
+- "recharts".
+
+Produce a complete remediation inventory before changing these systems.
+
+Task 4: Existing asset inventory
+
+There are already substantial GLB assets in the repository.
+
+The initial repository inspection identified 113 GLB files across the project, including approximately 61 under the React public directory.
+
+Inspect all available assets, including:
+
+- Campus buildings.
+- Stadiums.
+- Stadium stands.
+- Construction equipment.
+- Club headquarters.
+- Executive facilities.
+- VIP boxes.
+- Furniture.
+- Footballers.
+- Football stadiums.
+- Trophies.
+- Private jets.
+- Luxury vehicles.
+- Yachts.
+- Showroom items.
+- Crowd characters.
+- Unity character models.
+
+Do not assume all assets are production-ready.
+
+For every asset, inspect:
+
+- Geometry.
+- Polygon count.
+- Material quality.
+- Textures.
+- Rigging.
+- Animations.
+- Dimensions.
+- Scale.
+- Origins and pivots.
+- Texture dependencies.
+- File size.
+- Browser compatibility.
+- License and redistribution rights.
+
+Produce an asset compatibility report.
+
+Task 5: Architecture conflict resolution
+
+The repository contains both Unity-oriented architecture documentation and a more recent React Three.js browser architecture.
+
+Determine the current authoritative implementation for each platform and clearly document the division of responsibility.
+
+Do not maintain two competing browser football simulation systems.
+
+Phase 0 deliverables
+
+Create:
+
+"GTEX_IMMERSIVE_WORLD_MASTER_AUDIT.md"
+
+"GTEX_3D_ASSET_REGISTER.md"
+
+"GTEX_SVG_ELIMINATION_REGISTER.md"
+
+"GTEX_GAMEPLAY_GAP_ANALYSIS.md"
+
+"GTEX_PHASED_IMPLEMENTATION_PLAN.md"
+
+"GTEX_ARCHITECTURE_DECISIONS.md"
+
+The phased implementation plan must contain:
+
+- The work required in each phase.
+- Exact source files and modules affected.
+- Existing APIs to reuse.
+- New APIs required, if any.
+- Assets to reuse.
+- Assets to acquire.
+- Licensing questions.
+- Technical risks.
+- Dependencies.
+- Test requirements.
+- Definition of done.
+
+At the end of this phase, present your audit findings and implementation plan.
+
+Do not proceed automatically into the next phase until the Phase 0 deliverables have been reviewed.
+
+---
+
+5. PHASE 1 — 3D FOUNDATION AND ASSET INFRASTRUCTURE
+
+Build the common 3D infrastructure before introducing a large number of new scenes.
+
+5.1 Unified 3D asset pipeline
+
+Create an organised, reusable asset architecture.
+
+Every model must have:
+
+- Unique asset ID.
+- Source.
+- Creator.
+- License.
+- GLB/GLTF path.
+- Material dependencies.
+- Animation dependencies.
+- Appropriate scale.
+- Loading priority.
+- LOD profile.
+- Intended usage.
+- Performance budget.
+
+Use existing Three.js loading and caching systems.
+
+Improve asset streaming, model caching, instancing, texture reuse, disposal and quality adaptation.
+
+Where appropriate, use compressed textures and optimised GLB delivery.
+
+Add automated model validation.
+
+5.2 Environment quality standards
+
+Environments must use:
+
+- Proper scale.
+- Realistic PBR materials.
+- Physically believable lighting.
+- Shadowing.
+- Reflections.
+- Appropriate environmental audio.
+- Depth and spatial composition.
+- Cinematic camera movement.
+- Interactive objects where appropriate.
+
+5.3 Character infrastructure
+
+Create a shared human-character presentation system for non-playing characters.
+
+It should support:
+
+- Male and female characters.
+- Different ages.
+- Different appearances.
+- Facial expressions.
+- Body gestures.
+- Walking.
+- Sitting.
+- Standing.
+- Talking.
+- Handshakes.
+- Celebrations.
+- Disappointment.
+- Frustration.
+- Anger.
+- Professional meeting gestures.
+
+Use a consistent skeleton and animation workflow.
+
+5.4 Performance and fallback
+
+Support desktop, laptop, tablet and mobile.
+
+Adapt:
+
+- Model complexity.
+- Texture resolution.
+- Lighting.
+- Shadow resolution.
+- Animation update frequency.
+- Crowd density.
+- Post-processing.
+- Render resolution.
+
+A low-end device should still offer a functional experience.
+
+Do not let a failed WebGL load result in an endlessly spinning loading screen.
+
+Phase 1 acceptance
+
+The application must have one reusable and verified 3D infrastructure, a documented asset pipeline and a complete SVG remediation strategy.
+
+Do not proceed to new feature scenes until the foundation passes its tests.
+
+---
+
+6. PHASE 2 — FULLY PLAYABLE 2D AND 3D FOOTBALL GAMEPLAY
+
+THIS IS THE HIGHEST GAMEPLAY PRIORITY.
+
+GTEX must become a football game that users can genuinely watch and enjoy, not merely a result simulator with a decorative pitch.
+
+6.1 Build on the existing match simulation
+
+Inspect:
+
+- "backend/app/match_engine/"
+- "PossessionChainEngine"
+- "MatchEventGenerator"
+- "MatchSimulationService"
+- "MatchCommentaryTimelineGenerator"
+- "authoritative_spatial_simulation.py"
+- "frontend/react-shell/src/match2d/"
+- "MatchPitchLiveScene.tsx"
+- "SpatialInterpolator.ts"
+- "HumanoidFootballerRig.ts"
+- "MixamoKitFootballer.ts"
+- "FootballAnimationStateMachine.ts"
+
+The backend simulation is authoritative.
+
+Improve the quality and completeness of its football decisions.
+
+6.2 Genuine player behaviour
+
+All 22 players must have meaningful movement and football decisions.
+
+Improve:
+
+- Independent off-ball movement.
+- Support runs.
+- Defensive cover.
+- Pressing triggers.
+- Passing lanes.
+- Space creation.
+- Counter-attacking movement.
+- Defensive recovery.
+- Marking.
+- Interceptions.
+- Positioning.
+- Overlapping runs.
+- Underlapping runs.
+- Crossing positions.
+- Forward runs.
+- Defensive line movement.
+- Goalkeeper positioning.
+
+The existing formation-anchor system is not sufficient as the final gameplay solution.
+
+Develop continuous, believable player positioning from the authoritative simulation without making every browser client independently calculate competitive outcomes.
+
+6.3 Manager tactics must control football
+
+This is a critical requirement.
+
+GTEX is a club ownership game in which the hired manager holds sporting authority.
+
+The manager's actual philosophy, tactical instructions and chosen formation must influence how the team behaves.
+
+Respect:
+
+- Formation.
+- Playing mentality.
+- Playing width.
+- Tempo.
+- Pressing intensity.
+- Defensive line.
+- Defensive block.
+- Counter-attacking instructions.
+- Possession preferences.
+- Directness.
+- Passing approach.
+- Player roles.
+- Manager adaptability.
+- Tactical familiarity.
+
+Examples:
+
+A high-pressing manager should make the team press high, coordinate pressure, close passing lanes and attempt to recover possession quickly.
+
+A defensive manager should organise a compact defensive block, protect space and use suitable counter-attacking opportunities.
+
+A wide-playing team should utilise width, overlap and crossing opportunities.
+
+A possession-oriented manager should produce more deliberate circulation, movement, available passing options and positional support.
+
+A direct manager should produce faster progression and more forward passing.
+
+Tactics must visibly affect the match, not merely alter hidden numerical ratings.
+
+Preserve the existing manager-authority rules. Club owners may oversee the club, but they do not become touchline managers or obtain prohibited live tactical overrides.
+
+6.4 Individual stamina and fatigue
+
+Implement genuine individual fatigue behaviour.
+
+Every player should have an appropriate starting fitness and stamina profile.
+
+During a match, calculate fatigue according to:
+
+- Distance travelled.
+- Sprint frequency.
+- High-intensity running.
+- Pressing duties.
+- Defensive work.
+- Position.
+- Tactical instructions.
+- Match duration.
+- Existing fatigue.
+- Player stamina attributes.
+- Recovery opportunities.
+
+Fatigue must affect:
+
+- Acceleration.
+- Maximum effective running speed.
+- Recovery between sprints.
+- First touch.
+- Passing precision.
+- Decision-making.
+- Defensive positioning.
+- Shooting effectiveness.
+- Tackling.
+- Concentration.
+- Injury risk.
+
+A player with poor stamina should not perform identically to a high-stamina player after 80 minutes of intensive football.
+
+The game must communicate tiredness visually.
+
+Use:
+
+- Breathing and exertion animations.
+- Reduced movement intensity.
+- Slower recovery.
+- Appropriate running animations.
+- Substitution indicators.
+- Fitness reports.
+
+Make substitutions meaningful.
+
+A fresh substitute must be capable of changing the game.
+
+Where persistent fatigue already exists in the wider club simulation, connect the match results and player recovery to that system. Do not invent an isolated fatigue database.
+
+6.5 Footballer assets and animations
+
+Mixamo is the preferred source for players only.
+
+Reuse:
+
+- "gtex_gt_mixamo_kit.glb"
+- "gtex_home_kit_mixamo.glb"
+- "gtex_mixamo_clips.glb"
+- Existing footballer rigs.
+
+Inspect the existing animation library and identify missing animations.
+
+The footballers must convincingly perform:
+
+- Walking.
+- Jogging.
+- Sprinting.
+- Turning.
+- Acceleration.
+- Deceleration.
+- Receiving.
+- First touch.
+- Passing.
+- Through balls.
+- Crossing.
+- Dribbling.
+- Shooting.
+- Volleys.
+- Headers.
+- Standing tackles.
+- Sliding tackles.
+- Interceptions.
+- Blocking.
+- Goalkeeping.
+- Saves.
+- Goal celebrations.
+- Team celebrations.
+- Disappointment.
+- Injury reactions.
+- Substitutions.
+
+Ensure foot planting, ball contact, body orientation and movement are believable.
+
+A shot must look and feel like an actual football shot.
+
+A pass must have believable contact, direction, speed, trajectory and receiving behaviour.
+
+The ball must have appropriate motion, spin, bounces, collision response and trajectory.
+
+A goalkeeper must react to the actual shot instead of simply teleporting to the ball.
+
+6.6 Match authenticity
+
+Include:
+
+- Match time.
+- Scoreboard.
+- Match statistics.
+- Shots.
+- Shots on target.
+- Possession.
+- Passes.
+- Tackles.
+- Fouls.
+- Offside.
+- Corners.
+- Free kicks.
+- Penalties.
+- Bookings.
+- Red cards.
+- Injuries.
+- Substitutions.
+- Tactical changes.
+- Goalkeeper saves.
+- Match highlights.
+
+The same match must produce consistent results across 2D, 3D, spectators, statistics and replay.
+
+Phase 2 acceptance
+
+Run complete matches from kickoff to full time.
+
+Verify:
+
+1. All 22 players are represented.
+2. Tactics visibly influence movement.
+3. Players experience meaningful individual fatigue.
+4. The football looks believable in both 2D and 3D.
+5. Goals and other events match backend results.
+6. Commentary describes actual events.
+7. Replay reconstructs the same authoritative match.
+8. Substitutions affect the team.
+9. No player teleports unnaturally during ordinary gameplay.
+10. The match can be completed without errors.
+
+Do not mark gameplay complete merely because unit tests pass. Perform actual visual playthroughs.
+
+---
+
+7. PHASE 3 — COMPUTER OPPONENTS AND SPECTATOR EXPERIENCE
+
+7.1 GTEX Challenge Matches
+
+Introduce friendly matches against computer-controlled clubs.
+
+Users must be able to:
+
+- Select their club.
+- Select a computer opponent.
+- View the opposition's squad.
+- View its GSI.
+- View its manager and tactical approach.
+- View the difficulty.
+- Start a friendly match.
+- View the match in 2D or 3D.
+- Review results and statistics.
+
+7.2 Computer squad construction
+
+Use actual GTEX player identities and legendary-player data.
+
+Computer teams may use real players and legendary players for simulation purposes without purchasing them from the GTEX market.
+
+These computer assignments must never:
+
+- Mint player shares.
+- Create market supply.
+- Duplicate tradable player records.
+- Claim user ownership.
+- Change existing holdings.
+- Affect player market prices.
+- Introduce fake player identities into the real marketplace.
+
+Use a separate simulation-only roster or appropriately scoped references to canonical player records.
+
+7.3 Difficulty progression
+
+Create transparent opponent difficulty levels.
+
+Difficulty should reflect actual:
+
+- Squad GSI.
+- Individual player quality.
+- Squad depth.
+- Fitness.
+- Tactical quality.
+- Manager ability.
+- Formation compatibility.
+- Team chemistry.
+- Tactical execution.
+
+A stronger computer team should have players capable of justifying its difficulty.
+
+Do not secretly boost computer teams to create artificial victories.
+
+Do not allow a low-quality computer squad to defeat a significantly superior team through arbitrary difficulty multipliers.
+
+A computer team should be able to win because it has better players, superior tactics, better fitness or because the user's team genuinely performs poorly.
+
+As users win, introduce progressively better opponents.
+
+Expose the opponent's expected strength before kickoff.
+
+7.4 Computer manager intelligence
+
+Computer clubs must have believable managers with:
+
+- Preferred formations.
+- Playing styles.
+- Tactical instructions.
+- Squad-selection policies.
+- Substitution logic.
+- Fitness awareness.
+- Match-state awareness.
+
+They must adapt to situations without behaving randomly.
+
+7.5 TV-style spectators
+
+Spectators must be able to watch matches as a proper broadcast.
+
+Implement:
+
+- Live spectator sessions.
+- Automatic camera direction.
+- Main broadcast view.
+- Tactical camera.
+- Close-up action cameras.
+- Goal replay camera.
+- Dugout camera.
+- Commentary.
+- Match score and clock.
+- Statistics.
+- Half-time and full-time presentation.
+- Replay highlights.
+- Spectator-safe data contracts.
+
+Preserve spectator permissions and privacy protections.
+
+A spectator must never receive private owner or player information.
+
+Phase 3 acceptance
+
+Users must be able to play a full friendly against a computer and allow other users to watch a live, TV-style broadcast.
+
+---
+
+8. PHASE 4 — COMPLETE CINEMATIC MATCHDAY EXPERIENCE
+
+Create a complete football matchday presentation system.
+
+The match must feel like a real football event.
+
+8.1 Pre-match
+
+Build a cinematic sequence including:
+
+1. Stadium exterior.
+2. Stadium aerial flyover.
+3. Stadium interior.
+4. Dressing rooms.
+5. Players preparing.
+6. Jerseys and equipment.
+7. Manager preparation.
+8. Team arrival.
+9. Tunnel walkout.
+10. Crowd reactions.
+11. Official team-sheet presentation.
+12. Tactical formation presentation.
+13. Opposing-team introduction.
+14. Referee and kickoff ceremony.
+
+8.2 Lineup presentation
+
+The official lineup must use actual registered players and their portraits/models.
+
+Show:
+
+- Starting XI.
+- Substitutes.
+- Formation.
+- Player positions.
+- Squad numbers.
+- Manager.
+- Captain.
+- Opposing formation.
+- Key player statistics.
+
+Make the lineup presentation cinematic without compromising readability.
+
+8.3 Live match presentation
+
+Create genuine broadcast sequences with:
+
+- Match clock.
+- Scoreboard.
+- Commentary.
+- Event-specific camera cuts.
+- Goal celebrations.
+- Crowd reactions.
+- Tactical overlays.
+- Statistics.
+- Substitutions.
+- Injuries.
+- Cards.
+- VAR-style review only where supported by an actual review decision in the engine.
+
+8.4 Half-time
+
+Create a dedicated half-time studio experience.
+
+Show:
+
+- Half-time score.
+- First-half statistics.
+- Possession.
+- Shot statistics.
+- Key incidents.
+- Player performance.
+- Tactical analysis.
+- Player fatigue.
+- Injury information.
+- Manager tactical report.
+
+The half-time screen must present the actual stored match information.
+
+Any tactical change must be processed through the permitted match authority and have a real effect on the second half.
+
+8.5 Full-time
+
+Create:
+
+- Final whistle.
+- Referee reaction.
+- Player celebrations.
+- Disappointment.
+- Manager reaction.
+- Crowd reactions.
+- Scoreboard transition.
+- Match statistics.
+- Player ratings.
+- Man of the Match.
+- Post-match analysis.
+- Official results.
+- Match archive.
+
+8.6 Post-match studio
+
+Present a professional post-match report.
+
+Include relevant interviews and editorial content grounded in actual events.
+
+Do not fabricate goals, player quotes, injuries, tactical changes or match outcomes.
+
+Phase 4 acceptance
+
+A complete match should have a coherent cinematic beginning, middle and end.
+
+---
+
+9. PHASE 5 — THE LIVING CLUB WORLD AND OWNER'S HUB
+
+The club itself must become a place the owner can explore.
+
+The GTEX hub should feel like a living football institution rather than a collection of disconnected web pages.
+
+9.1 Executive owner office
+
+Build an impressive, realistic executive office.
+
+Include:
+
+- Owner's desk.
+- Executive chair.
+- Large windows.
+- Stadium views.
+- Realistic lighting.
+- Computer workstation.
+- Club insignia.
+- Club photographs.
+- Trophy displays.
+- Conference area.
+- Staff and visitors.
+- Interactive objects.
+
+The office must reflect the owner's club prestige and development.
+
+9.2 Executive box and hospitality
+
+Build actual 3D VIP executive boxes.
+
+Include:
+
+- Interior.
+- Seating.
+- Viewing windows.
+- Catering space.
+- Luxury finishes.
+- Lighting.
+- Screens.
+- Club branding.
+- Accessible interactive camera controls.
+
+A VIP box should feel like an actual hospitality suite.
+
+9.3 Boardroom
+
+Create a proper 3D boardroom with animated participants.
+
+The boardroom should support:
+
+- Board meetings.
+- Manager recruitment.
+- Manager reviews.
+- Manager dismissals.
+- Financial decisions.
+- Major club decisions.
+- Dispute presentations.
+- Executive appointments.
+
+Use real club events and backend decisions to determine what happens.
+
+9.4 Trophy cabinets
+
+Create interactive trophy rooms.
+
+Include:
+
+- League trophies.
+- Domestic cups.
+- Continental trophies.
+- Regional awards.
+- Individual player awards.
+- Historical honours.
+- Special achievements.
+
+Trophies must be proper 3D objects.
+
+A trophy should have a suitable pedestal, metallic materials, reflections, inscriptions where available and an appropriate presentation animation.
+
+Trophy rooms must be populated from actual club achievements.
+
+Do not invent silverware.
+
+9.5 Stadium development
+
+A new club begins with its appropriate starter stadium capacity, including the existing 5,000-capacity starter scenario where applicable.
+
+The owner must be able to develop stadium capacity through the existing facility-upgrade economy.
+
+Show actual visual development.
+
+When a user orders a stadium expansion, users should see:
+
+- Existing stadium.
+- Construction area.
+- Site preparation.
+- Groundworks.
+- Foundations.
+- Structural development.
+- Stand construction.
+- Seating installation.
+- Lighting.
+- Finishing.
+- Completed stadium.
+
+Reuse existing construction models where appropriate:
+
+- "construction_crane_site.glb"
+- "stage_1_site_prep.glb"
+- "stage_2_groundworks.glb"
+- "stage_3_foundations.glb"
+- "stage_4_structural.glb"
+- "stage_5_finishing.glb"
+
+9.6 Campus and surrounding facilities
+
+Owners should be able to explore their club campus.
+
+Include:
+
+- Stadium.
+- Training pitches.
+- Academy buildings.
+- Indoor training arena.
+- Recovery centre.
+- Medical facilities.
+- High-performance centre.
+- Hospitality buildings.
+- Administrative headquarters.
+- Car parks.
+- Roads and landscaping.
+- Executive parking and transport.
+
+Additional commercial facilities may include hotels, entertainment spaces, restaurants and other developments where supported by the existing infrastructure model.
+
+Show construction progress and completed upgrades.
+
+Every facility must be linked to its actual backend state, cost, requirements, capacity and benefits.
+
+Do not allow a beautiful but fictional stadium upgrade to appear in the club record.
+
+9.7 Ownership and navigation
+
+Connect the 3D environment to the existing owner console.
+
+Provide a logical navigation structure for:
+
+- Club HQ.
+- My clubs.
+- Stadium.
+- Campus.
+- Trophy room.
+- Boardroom.
+- Owner's office.
+- Squad.
+- Academy.
+- Finance.
+- Recruitment.
+- Staff.
+- Newsroom.
+- Messaging.
+- Competitions.
+- Showroom.
+
+Users should be able to navigate naturally between 3D environments and functional data screens.
+
+Phase 5 acceptance
+
+A user must be able to explore a coherent club world and see the consequences of real club ownership decisions.
+
+---
+
+10. PHASE 6 — ARA STAFF CHARACTERS AND STAFF EMPLOYMENT SYSTEM
+
+This phase is extremely important.
+
+GTEX needs recognisable, convincing human staff rather than anonymous flat portraits.
+
+10.1 Ara character generation
+
+Use the Ara character-generation system and its available compatible assets for non-playing characters.
+
+First verify the exact Ara product, repository, tools, version and licensing.
+
+Do not assume an unrelated project with a similar name is the intended tool.
+
+Use Ara for:
+
+- Male staff.
+- Female staff.
+- Managers.
+- General managers.
+- Medical directors.
+- Heads of youth development.
+- Scouts.
+- Coaches.
+- Board members.
+- Executives.
+- Other non-playing staff.
+
+Do not use Ara to replace the Mixamo footballer animation pipeline.
+
+10.2 Character variety
+
+Support:
+
+- Different ages.
+- Different faces.
+- Different skin tones.
+- Different hairstyles.
+- Different facial hair.
+- Different clothing.
+- Professional attire.
+- Sportswear where appropriate.
+- Different body builds.
+- Facial expressions.
+
+Respect existing real staff and manager portrait mappings.
+
+Do not replace authentic real-person identities with invented faces.
+
+10.3 Character behaviour
+
+Staff must move naturally in the environments.
+
+They should be able to:
+
+- Walk into rooms.
+- Sit at desks.
+- Stand during meetings.
+- Talk.
+- Gesture.
+- Shake hands.
+- Express disappointment.
+- Show excitement.
+- React to decisions.
+- Walk away after dismissal.
+- Interact with desks and other objects.
+
+Implement reusable animation states and character interaction controllers.
+
+Do not generate tens of thousands of unnecessarily duplicated GLB files.
+
+The existing 17,000-person regen staff catalogue must remain manageable.
+
+Use deterministic character generation, reusable templates, cached GLBs and individual character profiles.
+
+10.4 Rebuild the staff market
+
+Inspect the complete existing backend employment architecture.
+
+Start with:
+
+- "living_staff_market.py"
+- "regen_staff_catalog.py"
+- "staff_supply.py"
+- "autonomous_staff_engine.py"
+- "StaffEmploymentModal.tsx"
+- "StaffMarket.tsx"
+- "StaffEmploymentModal.test.tsx"
+
+The existing employment system must remain authoritative.
+
+Rebuild the presentation and interaction experience.
+
+The staff market should support:
+
+- Search.
+- Filtering.
+- Role selection.
+- Candidate comparison.
+- Staff profiles.
+- Career history.
+- Current employment status.
+- Reputation.
+- Specialisation.
+- Attributes.
+- Tactical knowledge.
+- Salary expectations.
+- Contract duration.
+- Availability.
+- Employment history.
+
+10.5 Hiring and contracts
+
+Make hiring feel like a proper professional recruitment process.
+
+A user should be able to:
+
+1. Identify a vacancy.
+2. Browse appropriate candidates.
+3. Open a candidate's 3D profile.
+4. Review their background.
+5. Review their skills and specialisations.
+6. Make an employment offer.
+7. Negotiate salary and contract terms where supported.
+8. Receive acceptance, rejection or counteroffer.
+9. Ratify the contract.
+10. Watch the hiring presentation.
+11. See the staff member arrive.
+12. See the staff member officially appointed.
+
+Contract terms must match existing backend rules.
+
+Include contract duration, salary, role, responsibilities, terms, status, renewals and termination where supported.
+
+Do not introduce a separate payroll system.
+
+10.6 Manager presentation
+
+A newly appointed manager should receive a proper introduction.
+
+The presentation should include:
+
+- Arrival.
+- Club entrance.
+- Photography.
+- Executive meeting.
+- Contract signing.
+- Handshake.
+- Club shirt or presentation backdrop.
+- Official announcement.
+- Training-ground introduction.
+- Manager biography and philosophy.
+
+Show the actual manager's character and the club's real identity.
+
+10.7 Manager dismissal
+
+Manager dismissal should be a meaningful cinematic event.
+
+Depending on the actual circumstances, it may include:
+
+- Boardroom meeting.
+- Serious discussion.
+- Visible disagreement.
+- Frustration.
+- Anger.
+- Disappointment.
+- Contract termination.
+- Severance settlement.
+- Manager leaving the office.
+- Official club announcement.
+
+Do not always play the same dismissal animation.
+
+The character's expressions, body language and dialogue should reflect the genuine event and its context.
+
+A dismissal must only happen after the authoritative backend confirms it.
+
+The club must then show the correct vacancy and staff-market state.
+
+10.8 Staff career continuity
+
+Preserve staff identities and career history.
+
+When someone moves from one club to another, their identity should remain the same.
+
+When dismissed, they should enter the appropriate free-agent state.
+
+When hired elsewhere, their employment record should reflect the new club.
+
+Do not generate duplicate identities for the same staff member.
+
+Phase 6 acceptance
+
+Demonstrate complete, working hiring, contract, appointment, dismissal, severance and re-employment journeys using real GTEX backend state.
+
+---
+
+11. PHASE 7 — COMPLETE CLUB CREATION AND IDENTITY STUDIO
+
+Rebuild the existing club onboarding experience.
+
+The present onboarding has several stages, including:
+
+- Club identity.
+- Starting squad.
+- Manager appointment.
+- Youth academy.
+- Opening the club.
+
+Retain the underlying registration and financial contracts.
+
+Improve the design and functionality.
+
+11.1 New club presentation
+
+When a user creates a club, make the experience feel like establishing a real football institution.
+
+Introduce:
+
+- Club name.
+- Short code.
+- Country.
+- City.
+- Club vision.
+- Identity and philosophy.
+- Colours.
+- Crest.
+- Home kit.
+- Away kit.
+- Third kit.
+- Goalkeeper kit.
+- Stadium introduction.
+
+11.2 3D crest studio
+
+Replace the generated SVG crest system completely.
+
+Build a proper interactive 3D club-crest designer.
+
+Users should be able to customise:
+
+- Crest outline.
+- Shield shape.
+- Roundel.
+- Pennant.
+- Diamond.
+- Colours.
+- Metallic finishes.
+- Gold and silver accents.
+- Symbols.
+- Animals.
+- Stars.
+- Text.
+- Club initials.
+- Borders.
+- Relief.
+- Surface materials.
+
+Show the crest as an actual 3D object.
+
+Allow the user to rotate, zoom and inspect it.
+
+The crest should be usable as a 3D club object on:
+
+- Jerseys.
+- Stadium signage.
+- Club headquarters.
+- Stadium displays.
+- Trophy presentation.
+- Newsroom.
+- Match broadcast.
+- Club profile.
+
+Persist the approved crest definition or equivalent reusable 3D asset in a format that the existing application can consume.
+
+Do not return SVG markup.
+
+11.3 3D jersey studio
+
+Rebuild jersey creation using proper 3D clothing.
+
+Support:
+
+- Home kit.
+- Away kit.
+- Third kit.
+- Goalkeeper kit.
+
+Customisation must include:
+
+- Primary colour.
+- Secondary colour.
+- Accent colour.
+- Stripes.
+- Hoops.
+- Sash.
+- Chevron.
+- Solid patterns.
+- Gradient materials.
+- Collar types.
+- Sleeve styles.
+- Shorts.
+- Socks.
+- Shirt numbers.
+- Club crest.
+- Sponsor placement.
+
+Display the jersey on a realistic human player model.
+
+Allow rotation and camera inspection.
+
+Display home, away and goalkeeper combinations.
+
+11.4 Starting squad and manager
+
+Improve the existing squad-selection and appointment experience.
+
+Connect the identity studio to actual club registration and squad selection.
+
+Ensure the selected squad is genuinely available and correctly connected to the club.
+
+11.5 Stadium inauguration
+
+When the club is opened, present a cinematic opening experience.
+
+Show:
+
+- Club crest.
+- Club name.
+- Club colours.
+- Stadium exterior.
+- Stadium interior.
+- Initial capacity.
+- Club headquarters.
+- Owner introduction.
+- Official opening announcement.
+
+The result must be stored in the existing backend.
+
+Phase 7 acceptance
+
+A user must be able to create a club, personalise its identity, inspect actual 3D kits and crests, select a squad, appoint a manager and open the club without broken or disconnected steps.
+
+---
+
+12. PHASE 8 — ACADEMY, YOUTH DEVELOPMENT AND PLAYER PRESENTATIONS
+
+The academy is a major pillar of GTEX.
+
+Do not treat it as another ordinary administration screen.
+
+12.1 Academy environment
+
+Create a believable academy environment.
+
+Include:
+
+- Academy headquarters.
+- Youth training pitches.
+- Indoor training spaces.
+- Coaching facilities.
+- Medical and recovery spaces.
+- Youth changing rooms.
+- Scouting facilities.
+
+Show young players participating in training.
+
+12.2 Youth development
+
+Connect existing academy profiles, prospects, training plans, development runs and promotion records.
+
+Show:
+
+- Youth intake.
+- Scouting discoveries.
+- Player assessments.
+- Training sessions.
+- Skill development.
+- Position development.
+- Fitness.
+- Potential.
+- Academy performance.
+- Development reports.
+- First-team promotion.
+
+Every player's progress must reflect actual backend data.
+
+12.3 Training sessions
+
+Introduce meaningful training sessions.
+
+Examples:
+
+- Passing.
+- Shooting.
+- Finishing.
+- Ball control.
+- Defending.
+- Tactical positioning.
+- Fitness.
+- Speed.
+- Strength.
+- Goalkeeping.
+- Set pieces.
+
+Where possible, present these as 3D training activities with players and coaches.
+
+Training outcomes must connect to the actual player-development systems.
+
+Do not award arbitrary improvements because an animation was shown.
+
+12.4 Player emergence
+
+Create cinematic presentations for:
+
+- Youth intake.
+- New prospects.
+- Exceptional wonderkids.
+- Academy graduates.
+- First-team debuts.
+- Promotions.
+- Awards.
+- Player milestones.
+
+Characters must use genuine player profile data and appropriate player models.
+
+12.5 Player awards
+
+Create cinematic awards presentations for regional and other recognised awards.
+
+Examples include:
+
+- Regional Player of the Year.
+- Regional Young Player of the Year.
+- Top Scorer.
+- Best Goalkeeper.
+- Best Defender.
+- Best Midfielder.
+- Best Manager.
+
+Only implement awards supported by existing or deliberately approved competition and award rules.
+
+Show nominees, winner announcement, trophy presentation and historical honours.
+
+Phase 8 acceptance
+
+Academy activity and youth progression must be connected to the real player-development systems. Awards must be supported by actual performance and eligibility records.
+
+---
+
+13. PHASE 9 — CONNECT THE ENTIRE GTEX HUB
+
+This phase connects the departments so that GTEX feels like one living environment.
+
+13.1 Owner's console
+
+Redesign and integrate the existing owner console.
+
+The owner should immediately understand:
+
+- Club status.
+- Financial condition.
+- Squad condition.
+- Manager performance.
+- Staff vacancies.
+- Upcoming fixtures.
+- Academy activity.
+- Facility developments.
+- News.
+- Important decisions.
+
+Avoid generic dashboard layouts.
+
+Make it a football-club ownership command environment.
+
+13.2 Direct messages and club communications
+
+Rebuild the existing messaging experience.
+
+Inspect:
+
+- "Inbox.tsx"
+- "comms_persistence.py"
+- Existing owner messaging models.
+- Community private messages.
+- Staff and squad rooms.
+- Notifications and communication APIs.
+
+Support:
+
+- Private direct messages.
+- Club conversations.
+- Staff communications.
+- Squad rooms.
+- Manager communications.
+- Board communications.
+- Unread indicators.
+- Attachments where supported.
+- Message status.
+- Search.
+- Filters.
+- Notifications.
+- Appropriate privacy and permissions.
+
+Messaging must work, not simply look attractive.
+
+Use a well-designed actual messaging interface.
+
+Where appropriate, create immersive communication spaces such as an executive communications suite with interactive screens, but do not make basic messaging unnecessarily slow or difficult.
+
+Preserve message ownership, confidentiality and access controls.
+
+13.3 Newsroom
+
+Rebuild and integrate the existing newsroom.
+
+Inspect "Newsroom.tsx", the backend newsroom and story-feed systems.
+
+Support:
+
+- Official club announcements.
+- Match reports.
+- Player transfers.
+- Manager appointments.
+- Manager departures.
+- Facility milestones.
+- Academy achievements.
+- Competition results.
+- Player awards.
+- Significant club events.
+
+Use existing OpenAI application integrations for approved AI-assisted editorial work.
+
+Keep public news separate from confidential owner communications.
+
+An ordinary purchase must not automatically become breaking news.
+
+News stories must be grounded in actual platform events.
+
+Build an improved newsroom with editorial imagery, appropriate 3D presentation environments and actual story data.
+
+13.4 Showroom and luxury ownership
+
+Expand the existing showroom.
+
+Include:
+
+- Private jets.
+- Luxury vehicles.
+- Executive cars.
+- Yachts.
+- Watches.
+- Other approved prestige assets.
+
+The private jet experience is especially important.
+
+Where a suitable asset is available, show:
+
+Exterior
+
+- Aircraft on runway.
+- Landing gear.
+- Wings.
+- Engines.
+- Doors.
+- Airport environment.
+- Animated boarding stairs.
+
+Interior
+
+- Executive cabin.
+- Seating.
+- Conference table.
+- Lounge.
+- Windows.
+- Lighting.
+- Flooring.
+- Cabin details.
+
+Cockpit
+
+- Pilot seats.
+- Flight controls.
+- Instrument panels.
+- Displays.
+- Cockpit windows.
+
+Users should be able to explore different views.
+
+If the existing GLB is exterior-only, do not pretend it contains a cockpit.
+
+Source the missing geometry or report the asset requirement.
+
+Where licensed photographs or video footage are useful for a cinematic preview, use them only with verified rights. Such footage does not substitute for a promised interactive 3D interior.
+
+13.5 Competitions and tournaments
+
+Inspect the entire existing competition and tournament architecture.
+
+Rebuild the interface around the actual competition journeys.
+
+Support:
+
+- Club competitions.
+- National-team competitions.
+- Tournament creation where supported.
+- Fixtures.
+- Match scheduling.
+- Entrants.
+- Eligibility.
+- Squad registration.
+- Standings.
+- Knockout stages.
+- Results.
+- Trophy presentation.
+
+Preserve the rule that competitions are free to enter.
+
+National-team participants pay only the applicable squad rental charge.
+
+Do not create competition buy-ins or entry fees.
+
+13.6 National-team player pool
+
+Rebuild the national-team rental experience.
+
+Users should understand:
+
+1. Available national-team competitions.
+2. Eligible countries.
+3. Player pool.
+4. Player availability.
+5. Player attributes.
+6. Rental cost.
+7. Squad requirements.
+8. Rental confirmation.
+9. Squad completion.
+10. Competition entry.
+
+The squad rental must use the existing national-team rental backend.
+
+Player matching must be based on actual nationality, eligibility, availability and competition rules.
+
+Do not duplicate or mint player identities.
+
+13.7 Club matchmaking
+
+Complete the actual friendly-match request and matchmaking journeys.
+
+Allow clubs to:
+
+- Find opponents.
+- View opponent profiles.
+- Compare squad strength.
+- Send challenges.
+- Accept challenges.
+- Confirm fixtures.
+- Play friendly matches.
+- View the resulting match reports.
+
+Connect this with the computer-opponent experience introduced in Phase 3.
+
+13.8 News, events and world simulation
+
+Ensure meaningful club events appear in the correct places.
+
+A stadium upgrade should appear in the campus construction scene, owner console, relevant club activity and approved newsroom coverage.
+
+A manager dismissal should update the employment market, club staffing, board decisions, owner notifications and club history.
+
+An academy promotion should update academy records, squad records, player history and appropriate news.
+
+The departments must share real events and consistent data rather than displaying independent fictional information.
+
+Phase 9 acceptance
+
+Demonstrate complete cross-department journeys and prove that changes in one subsystem appear correctly in all dependent systems.
+
+---
+
+14. PHASE 10 — CINEMATIC STORYTELLING AND HUMAN EMOTION
+
+This phase improves the realism and personality of the overall game.
+
+The goal is to make GTEX emotionally convincing.
+
+14.1 Conversational 3D experiences
+
+Some experiences should be conversational.
+
+Examples:
+
+- Owner and manager meeting.
+- Manager contract discussion.
+- Manager dismissal.
+- Staff hiring.
+- Executive meeting.
+- Player signing.
+- Boardroom disagreement.
+- Academy review.
+- Player award presentation.
+
+Characters must have appropriate:
+
+- Facial expressions.
+- Eye contact.
+- Body language.
+- Gestures.
+- Posture.
+- Dialogue timing.
+- Movement.
+- Spatial positioning.
+
+14.2 Cinematic experiences
+
+Some experiences should be cinematic rather than conversational.
+
+Examples:
+
+- Player arrival.
+- Manager arrival.
+- Stadium opening.
+- Stadium expansion.
+- Trophy celebration.
+- Regional awards.
+- Private jet arrival.
+- Club gala.
+- Academy emergence.
+- Competition final.
+
+Create reusable scene choreography.
+
+14.3 Honesty of presentation
+
+This is a critical design principle.
+
+A cinematic sequence must never claim something that did not happen.
+
+Examples:
+
+- Do not show an appointment before the contract is ratified.
+- Do not show a player unveiling before the transfer completes.
+- Do not show a completed stadium when it is still under construction.
+- Do not award an unearned trophy.
+- Do not announce a match result before it is final.
+- Do not invent dialogue and present it as a factual real-person quote.
+- Do not fabricate staff employment.
+- Do not report fictional club events as official history.
+
+All sequences must reflect actual GTEX state.
+
+14.4 Reusable event-driven presentation engine
+
+Create a reusable cinematic presentation framework.
+
+It should receive:
+
+- Event identifier.
+- Event category.
+- Relevant entity IDs.
+- Scene ID.
+- Character IDs.
+- Animation profile.
+- Dialogue or narration payload.
+- Environment.
+- Camera choreography.
+- Audio profile.
+- Trigger conditions.
+
+Reuse this system rather than building unrelated one-off cinematic experiences.
+
+---
+
+15. ASSET PROCUREMENT, LICENSES AND EXTERNAL SOURCES
+
+You are authorised to identify and download suitable assets, subject to this section.
+
+The preference is FREE assets with commercial-use permission.
+
+15.1 Existing assets first
+
+Inspect and reuse GTEX assets before downloading duplicates.
+
+Pay particular attention to:
+
+- "frontend/react-shell/public/models/"
+- "frontend/react-shell/public/assets/showroom/"
+- "frontend/assets/campus_masters/"
+- "frontend/assets/showroom/"
+- "Gtex_Test_Migration/Assets/External/FreeAssets/"
+- Unity assets.
+- Existing player and staff portrait folders.
+
+15.2 External asset sources
+
+Investigate suitable sources, including:
+
+- Poly Haven.
+- ambientCG.
+- Kenney.
+- OpenGameArt.
+- Sketchfab.
+- Other reputable CC0 and commercially licensed model libraries.
+- Suitable open-source character-generation repositories.
+
+Prioritise realistic, high-quality assets.
+
+For architecture and environments, seek full buildings and interiors rather than individual low-detail decorative objects.
+
+For football stadiums, prioritise complete, realistic stadium environments.
+
+For executive offices and VIP boxes, source complete architectural interiors.
+
+For luxury items, source full models with appropriate interior and exterior detail.
+
+15.3 License policy
+
+Every imported asset must have a documented licence.
+
+Classify each asset:
+
+1. CC0.
+2. MIT or another applicable open-source licence.
+3. Attribution-required.
+4. Commercial licence.
+5. Permission-required.
+6. Existing purchased asset.
+7. Unverified.
+
+For attribution-required assets, record the necessary attribution.
+
+For permission-required assets, do not proceed until approval has been obtained.
+
+For existing purchased Unity assets, establish whether the purchase permits the intended use in the web application and whether the converted asset can be distributed as part of GTEX.
+
+Never assume that purchasing a Unity asset automatically grants unlimited standalone redistribution rights.
+
+15.4 Owner approval process
+
+When you identify an asset that:
+
+- Requires payment.
+- Requires permission.
+- Has restrictive licensing.
+- Has uncertain ownership.
+- Requires a commercial licence.
+- Cannot legally be redistributed in the intended format.
+
+Add it to a dedicated approval report.
+
+Record:
+
+- Asset name.
+- Creator.
+- Website.
+- Source URL.
+- Price where known.
+- Licence.
+- Required permissions.
+- Intended GTEX use.
+- Why it is necessary.
+- Alternative free assets.
+- Whether it blocks the phase.
+
+Do not silently purchase anything or imply permission has been granted.
+
+Do not use an unverified asset in production.
+
+15.5 Asset conversions
+
+Where necessary, convert suitable models into browser-compatible GLB/GLTF.
+
+Preserve:
+
+- Geometry.
+- Materials.
+- Textures.
+- UV maps.
+- Armatures.
+- Animation clips.
+- Scale.
+- Material assignments.
+
+Do not blindly convert an entire Unity project into the React public folder.
+
+Only migrate the necessary, licensed assets.
+
+Document conversion settings and the source asset.
+
+---
+
+16. PHASED EXECUTION AND INTEGRATION GOVERNANCE
+
+You must work one phase at a time.
+
+Do not attempt to implement all phases simultaneously.
+
+Each phase must follow this sequence:
+
+1. Read the relevant implementation plan.
+2. Inspect the affected source files.
+3. Identify the existing backend contracts.
+4. Identify reusable components.
+5. Identify missing assets.
+6. Implement the phase.
+7. Integrate the feature into the existing GTEX hub.
+8. Run relevant tests.
+9. Run the production build where applicable.
+10. Test actual browser behaviour.
+11. Test relevant mobile layouts.
+12. Check asset loading.
+13. Check browser console and network errors.
+14. Verify backend and database consistency.
+15. Document completion and remaining limitations.
+16. Commit the work to the same GTEX repository.
+
+Do not claim completion based only on generated components, mock data or a successful TypeScript compile.
+
+Required phase reports
+
+For every phase create:
+
+"GTEX_PHASE_X_IMPLEMENTATION_REPORT.md"
+
+Each report must contain:
+
+- What existed before.
+- What was changed.
+- What was added.
+- What was reused.
+- What assets were downloaded.
+- Asset source and licences.
+- Files modified.
+- Backend contracts affected.
+- Tests executed.
+- Test results.
+- Browser verification.
+- Screenshots or video evidence where practical.
+- Performance results.
+- Known limitations.
+- Remaining blockers.
+
+Phase gates
+
+A phase is only COMPLETE when its acceptance criteria have been demonstrated.
+
+Do not start multiple major feature phases concurrently.
+
+You may divide a phase into smaller tasks or workstreams, but integration must have one clear owner.
+
+Do not leave isolated feature branches that never reach the actual application.
+
+---
+
+17. PERFORMANCE AND QUALITY REQUIREMENTS
+
+GTEX must be visually impressive without becoming unusable.
+
+Set and measure realistic performance budgets.
+
+Test:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+- Low-memory devices.
+- Slower network connections.
+
+Use:
+
+- Lazy loading.
+- Asset streaming.
+- Shared model instances.
+- LOD.
+- Instancing.
+- Texture optimisation.
+- Appropriate shadow budgets.
+- Adaptive rendering.
+- Efficient animation systems.
+- Proper resource disposal.
+
+Avoid repeatedly downloading the same stadium, footballer or furniture assets.
+
+Do not leak WebGL contexts.
+
+Do not allow an unused scene to continue rendering after navigation.
+
+Use consistent lighting and materials.
+
+Ensure that a realistic stadium does not become a low-quality collection of floating objects when viewed from a different camera.
+
+Visual quality standard
+
+The product should feel like a polished football simulation and ownership game.
+
+Aim for:
+
+- Football Manager-class depth of football management.
+- Professional televised football presentation.
+- High-quality architectural visualisation.
+- Realistic human character presentation.
+- Convincing interactive environments.
+- Consistent visual identity.
+- Distinctive GTEX navy and gold brand treatment.
+
+Do not copy another game's proprietary graphics, branding, licensed player assets or interface artwork.
+
+Use the standard as a quality benchmark, not as an instruction to reproduce copyrighted material.
+
+---
+
+18. FINAL QUALITY ASSURANCE AND RELEASE GATE
+
+Before the final release, conduct a comprehensive end-to-end test.
+
+Gameplay
+
+- Create a club.
+- Complete club identity.
+- Select a squad.
+- Appoint a manager.
+- Configure a formation.
+- Configure tactics.
+- Start a friendly against a computer.
+- Complete the match.
+- Test fatigue.
+- Test substitutions.
+- Test goals and saves.
+- Test 2D playback.
+- Test 3D playback.
+- Test replay.
+- Test spectators.
+
+Club environment
+
+- Enter the owner's office.
+- Visit the boardroom.
+- Inspect VIP boxes.
+- Explore the stadium.
+- Visit the academy.
+- Start a facility upgrade.
+- Observe construction progression.
+- Inspect the completed facility.
+- Visit the trophy room.
+
+Employment
+
+- Search the staff market.
+- View a staff member.
+- Hire a staff member.
+- Complete contract negotiations.
+- Confirm staff appointment.
+- Dismiss a manager.
+- Verify severance.
+- Verify the vacancy.
+- Verify free agency.
+
+Academy
+
+- Inspect youth intake.
+- Create or process development records.
+- Conduct training.
+- Inspect player progression.
+- Verify promotion.
+- Inspect award eligibility and presentation.
+
+Club ecosystem
+
+- Open the newsroom.
+- Open direct messages.
+- Send a message.
+- Receive a reply where supported.
+- Inspect the owner console.
+- Create or inspect competition entries.
+- Test national-team rental.
+- Verify all event updates across dependent surfaces.
+
+SVG audit
+
+Run the comprehensive SVG checks again.
+
+Verify there is no SVG output in the shipped React or Flutter application, no SVG-generated backend imagery in the relevant live flows, and no remaining broken references.
+
+Financial and backend integrity
+
+Verify that:
+
+- No duplicate players have been introduced.
+- No additional legendary shares have been minted.
+- No incorrect market transactions have occurred.
+- No competition entry fees have been introduced.
+- No invalid staff payments have occurred.
+- No duplicate staff appointments have been created.
+- No unauthorized owner or manager actions are possible.
+- No cinematic presentation bypasses backend confirmation.
+
+Final release documents
+
+Produce:
+
+- "GTEX_FINAL_ACCEPTANCE_REPORT.md"
+- "GTEX_FINAL_ASSET_AND_LICENSE_REGISTER.md"
+- "GTEX_FINAL_SVG_ZERO_VERIFICATION.md"
+- "GTEX_GAMEPLAY_ACCEPTANCE_REPORT.md"
+- "GTEX_CINEMATIC_SCENE_INVENTORY.md"
+- "GTEX_END_TO_END_TEST_REPORT.md"
+- "GTEX_REMAINING_BLOCKERS.md"
+
+---
+
+19. IMMEDIATE INSTRUCTIONS — WHAT YOU MUST DO NOW
+
+Do not attempt to build all ten phases in one execution.
+
+Start with PHASE 0.
+
+Your first assignment is to fully understand GTEX and produce a detailed technical and creative blueprint.
+
+In particular:
+
+1. Inspect the entire existing GTEX application and its architecture.
+2. Map all working and unfinished systems.
+3. Inspect the existing 3D scenes and assets.
+4. Audit every SVG usage.
+5. Investigate the Ara character-generation tooling.
+6. Identify all staff-generation and employment systems.
+7. Examine the actual match engine and its tactical and fatigue limitations.
+8. Inspect club creation and the identity studio.
+9. Inspect owner console, campus, showroom, newsroom and messaging.
+10. Trace the competition and national-team rental journeys.
+11. Identify every integration risk.
+12. Produce the Phase 0 deliverables.
+13. Provide a proposed implementation order and exact phase acceptance criteria.
+
+Do not simply give me a list of ideas. Read the repository and make your conclusions specific to actual GTEX source files, models, APIs and services.
+
+Do not start creating a new application.
+
+Do not generate another standalone game demo.
+
+Do not replace the existing backend.
+
+Do not change the application AI provider.
+
+Do not delete existing assets before their roles and licences have been established.
+
+Do not proceed into Phase 1 until the Phase 0 audit and proposed execution plan have been presented for review.
+
+THE ULTIMATE OBJECTIVE
+
+GTEX must become a living, playable football ownership universe.
+
+When a user owns a club, they must feel that they genuinely own an evolving football institution.
+
+They should see their stadium, staff, managers, academy, players, trophies, offices, executive box, facilities and surrounding environment.
+
+They should be able to watch meaningful football matches where tactics, player ability, fitness, stamina, opposition quality and managerial decisions genuinely matter.
+
+They should experience manager appointments, dismissals, player introductions, contract negotiations, awards, club announcements and major milestones through believable human characters and cinematic presentations.
+
+Every department must connect to the same underlying club, the same player identities and the same authoritative backend.
+
+Build GTEX as one coherent product, not a collection of beautiful but disconnected screens.
