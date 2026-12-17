@@ -8,13 +8,22 @@ import {
   pickAraClipName,
 } from '../assets/gtexGlbLoader';
 
-export type StaffExpressionPose = 'confident' | 'handshake' | 'presenting' | 'tense' | 'dismissed' | 'seated';
+export type StaffExpressionPose =
+  | 'confident'
+  | 'handshake'
+  | 'presenting'
+  | 'tense'
+  | 'dismissed'
+  | 'seated';
 
 export interface AraStaffCharacterHandle {
   root: THREE.Group;
   setPose: (pose: StaffExpressionPose) => void;
   update: (dt: number, elapsed: number) => void;
   isGlbLoaded: () => boolean;
+  getArchetype: () => AraStaffArchetype;
+  getActiveClipName: () => string;
+  hasFailed: () => boolean;
 }
 
 const FEMALE_FIRST_NAMES = new Set([
@@ -39,12 +48,14 @@ const FEMALE_FIRST_NAMES = new Set([
 ]);
 
 export function resolveAraStaffArchetype(staff: AraStaffMember): AraStaffArchetype {
-  if (staff.araProfile.attire === 'medical_coat') {
+  if (staff.araProfile.attire === 'medical_coat' || staff.role === 'Medical Director') {
     return 'medical_director';
   }
   if (
     staff.araProfile.attire === 'coaching_tracksuit' ||
-    staff.araProfile.attire === 'scout_jacket'
+    staff.araProfile.attire === 'scout_jacket' ||
+    staff.role === 'Head of Youth Dev' ||
+    staff.role === 'Chief Scout'
   ) {
     return 'coach_scout';
   }
@@ -56,51 +67,11 @@ export function resolveAraStaffArchetype(staff: AraStaffMember): AraStaffArchety
 }
 
 /**
- * Builds a sleek sculpted standby silhouette (shown only for ~150ms while the real Ara 3D Gen
- * MakeHuman CC0 GLB streams in, then removed automatically).
- */
-function buildStandbySilhouette(staff: AraStaffMember): THREE.Group {
-  const g = new THREE.Group();
-  const profile = staff.araProfile;
-  const suitMat = new THREE.MeshStandardMaterial({
-    color: profile.suitColor,
-    roughness: 0.65,
-    metalness: 0.08,
-  });
-  const skinMat = new THREE.MeshStandardMaterial({
-    color: profile.skinTone,
-    roughness: 0.62,
-    metalness: 0.02,
-  });
-
-  // Sculpted tapered torso via LatheGeometry (never a flat box)
-  const torsoPts = [
-    new THREE.Vector2(0.01, 0.78),
-    new THREE.Vector2(0.17, 0.8),
-    new THREE.Vector2(0.16, 1.05),
-    new THREE.Vector2(0.21, 1.32),
-    new THREE.Vector2(0.18, 1.44),
-    new THREE.Vector2(0.06, 1.48),
-  ];
-  const torso = new THREE.Mesh(new THREE.LatheGeometry(torsoPts, 16), suitMat);
-  torso.scale.set(1.08, 1, 0.68);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 14), skinMat);
-  head.scale.set(0.92, 1.12, 0.98);
-  head.position.y = 1.62;
-  const legGeo = new THREE.CapsuleGeometry(0.068, 0.62, 6, 10);
-  const lLeg = new THREE.Mesh(legGeo, suitMat);
-  lLeg.position.set(-0.1, 0.41, 0);
-  const rLeg = new THREE.Mesh(legGeo, suitMat);
-  rLeg.position.set(0.1, 0.41, 0);
-  g.add(torso, head, lLeg, rLeg);
-  return g;
-}
-
-/**
- * Real Ara 3D Gen non-playing staff character rig (Phase 6).
- * Loads the genuine rigged & animated Ara 3D Gen GLB (MakeHuman CC0 base mesh + MIT Ara Core
- * + CMU Mocap clips: Idle, Handshake, Talk with gestures, Sit idle (chair), Look around, Cry)
- * and tailors suit/attire tints to each GTEX staff member's profile.
+ * Real Ara 3D Gen non-playing staff character rig (Phase 6 — Stage A Bundled Runtime GLBs).
+ * Strictly loads the genuine rigged & animated Ara 3D Gen GLB generated via `ara3d@0.30.0`
+ * (MakeHuman CC0 base mesh + MIT Ara Core + 12 CMU Mocap clips).
+ * Zero procedural silhouette stand-ins: renders only a minimal subtle loading ring while the GLB
+ * downloads over HTTP, then mounts the actual Ara 3D Gen character automatically.
  */
 export function createAraStaffRig(
   staff: AraStaffMember,
@@ -108,7 +79,7 @@ export function createAraStaffRig(
 ): AraStaffCharacterHandle {
   const root = new THREE.Group();
   const profile = staff.araProfile;
-  const scaleH = THREE.MathUtils.clamp(profile.heightMeters / 1.78, 0.93, 1.08);
+  const scaleH = THREE.MathUtils.clamp(profile.heightMeters / 1.78, 0.94, 1.08);
 
   // Soft grounded contact shadow
   const shadow = new THREE.Mesh(
@@ -127,15 +98,26 @@ export function createAraStaffRig(
   const actorContainer = new THREE.Group();
   root.add(actorContainer);
 
-  const standby = buildStandbySilhouette(staff);
-  standby.scale.setScalar(scaleH);
-  actorContainer.add(standby);
+  // Minimal non-humanoid loading indicator ring (removed immediately when Ara 3D Gen GLB mounts)
+  const loadingRingMat = new THREE.MeshBasicMaterial({
+    color: '#D4AF37',
+    transparent: true,
+    opacity: 0.72,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const loadingRing = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.38, 28), loadingRingMat);
+  loadingRing.rotation.x = -Math.PI / 2;
+  loadingRing.position.y = 0.03;
+  actorContainer.add(loadingRing);
 
   let currentPose: StaffExpressionPose = initialPose;
   let glbLoaded = false;
+  let loadFailed = false;
   let mixer: THREE.AnimationMixer | null = null;
   let activeAction: THREE.AnimationAction | null = null;
-  const actionsByPose = new Map<StaffExpressionPose, THREE.AnimationAction>();
+  let activeClipName = '';
+  const actionsByPose = new Map<StaffExpressionPose, { action: THREE.AnimationAction; clipName: string }>();
   let glbPivot: THREE.Group | null = null;
   let disposed = false;
 
@@ -143,10 +125,11 @@ export function createAraStaffRig(
 
   function applyPoseAction(pose: StaffExpressionPose, immediate = false) {
     if (!mixer) return;
-    const nextAction = actionsByPose.get(pose) || actionsByPose.get('confident');
-    if (!nextAction) return;
-    if (nextAction === activeAction) return;
+    const entry = actionsByPose.get(pose) || actionsByPose.get('confident');
+    if (!entry) return;
+    if (entry.action === activeAction) return;
 
+    const { action: nextAction, clipName } = entry;
     nextAction.reset();
     nextAction.enabled = true;
     nextAction.setEffectiveWeight(1);
@@ -159,6 +142,7 @@ export function createAraStaffRig(
       activeAction.stop();
     }
     activeAction = nextAction;
+    activeClipName = clipName;
   }
 
   loadAraStaffAsset(archetype)
@@ -169,7 +153,8 @@ export function createAraStaffRig(
       const suitTint = new THREE.Color(profile.suitColor);
       const accentTint = new THREE.Color(profile.tieOrAccentColor);
 
-      // Apply subtle bespoke tailoring tints while preserving realistic MakeHuman PBR textures
+      // Preserve authentic Ara 3D Gen / MakeHuman PBR skin, hair, face, and attire textures
+      // while applying subtle tailoring accents only to suit fabric slots
       model.traverse((obj) => {
         if (!(obj as THREE.Mesh).isMesh) return;
         const mesh = obj as THREE.Mesh;
@@ -177,13 +162,19 @@ export function createAraStaffRig(
         for (const m of mats) {
           if (!(m instanceof THREE.MeshStandardMaterial)) continue;
           const name = (m.name || '').toLowerCase();
-          if (name.includes('suit jacket') || name.includes('blazer') || name.includes('jacket')) {
-            m.color.lerp(suitTint, 0.42);
+          if (
+            archetype !== 'medical_director' &&
+            (name.includes('suit jacket') || name.includes('blazer') || name.includes('jacket'))
+          ) {
+            m.color.lerp(suitTint, 0.25);
             m.roughness = Math.max(m.roughness, 0.68);
-          } else if (name.includes('suit trousers') || name.includes('trousers') || name.includes('pants')) {
-            m.color.lerp(suitTint, 0.35);
+          } else if (
+            archetype !== 'medical_director' &&
+            (name.includes('suit trousers') || name.includes('trousers') || name.includes('pants'))
+          ) {
+            m.color.lerp(suitTint, 0.22);
           } else if (name.includes('tie') && !name.includes('shirt')) {
-            m.color.lerp(accentTint, 0.45);
+            m.color.lerp(accentTint, 0.35);
           }
           m.needsUpdate = true;
         }
@@ -194,8 +185,10 @@ export function createAraStaffRig(
       model.position.y = asset.groundOffsetY * scaleH;
       pivot.add(model);
 
-      // Remove standby silhouette and mount real Ara 3D Gen GLB
-      actorContainer.remove(standby);
+      // Remove loading indicator and mount genuine Ara 3D Gen character GLB
+      actorContainer.remove(loadingRing);
+      loadingRing.geometry.dispose();
+      loadingRingMat.dispose();
       actorContainer.add(pivot);
       glbPivot = pivot;
       glbLoaded = true;
@@ -210,22 +203,24 @@ export function createAraStaffRig(
         'seated',
       ];
       for (const pose of allPoses) {
-        const clipName = pickAraClipName(pose);
+        const clipName = pickAraClipName(pose, archetype);
         const clip = asset.clipsByName.get(clipName) || asset.clipsByName.get('Idle');
         if (clip) {
           const action = mixer.clipAction(clip);
           action.loop = THREE.LoopRepeat;
-          actionsByPose.set(pose, action);
+          actionsByPose.set(pose, { action, clipName: clip.name });
         }
       }
 
       applyPoseAction(currentPose, true);
+      mixer.update(0.016);
     })
     .catch((err) => {
-      console.warn(`Ara 3D Gen staff GLB fallback active for ${staff.name}:`, err);
+      loadFailed = true;
+      loadingRingMat.color.set('#F0523A');
+      console.error(`CRITICAL: Required Ara 3D Gen GLB (${archetype}) failed to load for ${staff.name}:`, err);
     });
 
-  // Mark disposed if parent removes root from scene
   root.addEventListener('removed', () => {
     disposed = true;
   });
@@ -239,14 +234,13 @@ export function createAraStaffRig(
     const safeDt = Math.min(dt, 0.08);
     if (mixer) {
       mixer.update(safeDt);
-      // Slight gentle seated adjustment so Ara's seated hips rest cleanly on standard 0.46m chair cushions
       if (glbPivot) {
         const targetY = currentPose === 'seated' ? 0.04 : 0;
         glbPivot.position.y += (targetY - glbPivot.position.y) * (1 - Math.exp(-8 * safeDt));
       }
-    } else {
-      // Gentle breathing while standby silhouette is briefly visible
-      standby.position.y = Math.sin(elapsed * 2.2) * 0.01;
+    } else if (!loadFailed && loadingRing.parent === actorContainer) {
+      const pulse = 0.88 + Math.sin(elapsed * 4.5) * 0.12;
+      loadingRing.scale.set(pulse, pulse, 1);
     }
   }
 
@@ -255,5 +249,8 @@ export function createAraStaffRig(
     setPose,
     update,
     isGlbLoaded: () => glbLoaded,
+    getArchetype: () => archetype,
+    getActiveClipName: () => activeClipName,
+    hasFailed: () => loadFailed,
   };
 }

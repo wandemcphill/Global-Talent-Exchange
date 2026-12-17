@@ -1,5 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
 import {
   buildChallengeOpponentSetup,
   createAdditionalClub,
@@ -42,6 +45,41 @@ describe('GTEX Governance, Asset Manifest & Cinematic Director Invariants', () =
 
     const trophy = GTEX_ASSET_MANIFEST.find((a) => a.id === 'trophy-championship-cup');
     assert.ok(trophy?.pivotCorrectionMeters, 'Trophy must carry pivot centering correction');
+  });
+
+  it('Physically verifies every bundled GLB/HDRI on disk, SHA-256 integrity, 65 Mixamo clips & 4 Ara 3D Gen GLBs', () => {
+    const bundledEntries = GTEX_ASSET_MANIFEST.filter(
+      (a) => a.runtimeStrategy === 'bundled-glb' || a.runtimeStrategy === 'bundled-hdr',
+    );
+    assert.ok(bundledEntries.length >= 20, 'Must have at least 20 registered bundled 3D assets');
+
+    for (const entry of bundledEntries) {
+      const fullPath = path.resolve(process.cwd(), entry.repoPath);
+      assert.equal(fs.existsSync(fullPath), true, `Bundled asset missing on disk: ${entry.repoPath}`);
+      const buf = fs.readFileSync(fullPath);
+      assert.equal(
+        buf.length,
+        entry.fileSizeBytes,
+        `File size mismatch for ${entry.repoPath}: disk=${buf.length} manifest=${entry.fileSizeBytes}`,
+      );
+      const actualSha = crypto.createHash('sha256').update(buf).digest('hex');
+      assert.equal(actualSha, entry.sha256, `SHA-256 mismatch for ${entry.repoPath}`);
+      if (entry.runtimeStrategy === 'bundled-glb') {
+        assert.equal(buf.subarray(0, 4).toString('utf8'), 'glTF', `${entry.repoPath} is not valid binary glTF`);
+      }
+    }
+
+    // Verify gtex_mixamo_clips.glb physically contains strictly 65 Mixamo clips and 0 excluded Unity clips
+    const clipsBuf = fs.readFileSync(path.resolve(process.cwd(), 'public/models/footballer/gtex_mixamo_clips.glb'));
+    const jsonLen = clipsBuf.readUInt32LE(12);
+    const gltf = JSON.parse(clipsBuf.subarray(20, 20 + jsonLen).toString('utf8')) as {
+      animations?: Array<{ name?: string }>;
+    };
+    const clipNames = (gltf.animations ?? []).map((a) => a.name ?? '');
+    assert.equal(clipNames.length, 65, `Expected strictly 65 Mixamo clips, found ${clipNames.length}`);
+    for (const banned of ['Gtex_Dribble_Run', 'Gtex_Strike', 'Gtex_Standing_Tackle', 'Gtex_Slump']) {
+      assert.equal(clipNames.includes(banned), false, `Excluded Unity clip ${banned} must not exist in bundled GLB`);
+    }
   });
 
   it('GtexCinematicDirector supports all 10 event categories and rejects missing backendReceiptId', () => {

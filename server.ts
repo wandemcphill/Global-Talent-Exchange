@@ -269,13 +269,57 @@ async function startServer(): Promise<void> {
     });
   });
 
-  const knownGlbPaths = [
+  const requiredMixamoGlbs = [
     '/models/footballer/gtex_home_kit_mixamo.glb',
     '/models/footballer/gtex_mixamo_clips.glb',
+  ];
+  const requiredAraStaffGlbs = [
     '/models/staff/The_Corporate_High-Flier.glb',
     '/models/staff/The_Female_Executive.glb',
     '/models/staff/The_Doctor.glb',
     '/models/staff/The_Gym_Instructor.glb',
+  ];
+  const requiredMatchEnvironmentGlbs = [
+    '/models/match/football-stadium.glb',
+    '/models/match/football_pbr.glb',
+    '/models/match/goal_frame.glb',
+    '/models/match/dugout_shelter.glb',
+    '/models/presentation/cc0_scoreboard.glb',
+  ];
+  const requiredClubEnvironmentGlbs = [
+    '/models/presentation/cc0_championship_trophy.glb',
+    '/models/presentation/cc0_ceremony_stage.glb',
+    '/models/presentation/cc0_trophy_plinth.glb',
+    '/models/presentation/cc0_training_corner.glb',
+    '/models/presentation/sovereign_900x_jet.glb',
+    '/models/presentation/executive_suv.glb',
+    '/models/presentation/veloce_gt9_hypercar.glb',
+    '/models/campus/stadium_main.glb',
+    '/models/campus/club_hq.glb',
+    '/models/campus/academy_complex.glb',
+    '/models/campus/elite_academy_complex.glb',
+    '/models/campus/high_performance_centre.glb',
+    '/models/campus/recovery_hydro_hub.glb',
+    '/models/campus/vip_hospitality.glb',
+    '/models/campus/executive_fleet_terminal.glb',
+    '/models/campus/training_pitch.glb',
+    '/models/campus/floodlight_tower.glb',
+    '/models/campus/campus_tree_cluster.glb',
+    '/models/campus/construction_crane_site.glb',
+    '/models/furniture/modern_arm_chair_01.glb',
+    '/models/furniture/mid_century_lounge_chair.glb',
+    '/models/furniture/Sofa_01.glb',
+    '/models/furniture/modern_coffee_table_01.glb',
+    '/models/furniture/modern_wooden_cabinet.glb',
+    '/models/furniture/potted_plant_04.glb',
+    '/models/furniture/modern_ceiling_lamp_01.glb',
+  ];
+
+  const knownGlbPaths = [
+    ...requiredMixamoGlbs,
+    ...requiredAraStaffGlbs,
+    ...requiredMatchEnvironmentGlbs,
+    ...requiredClubEnvironmentGlbs,
   ];
 
   app.get('/api/assets/glb-availability', (_req, res) => {
@@ -284,11 +328,30 @@ async function startServer(): Promise<void> {
         ? path.resolve(__dirname, 'dist')
         : path.resolve(__dirname, 'public');
     const available: Record<string, boolean> = {};
+    const missingAssets: string[] = [];
     for (const relUrl of knownGlbPaths) {
       const diskPath = path.join(assetRoot, relUrl.replace(/^\/+/, ''));
-      available[relUrl] = fs.existsSync(diskPath);
+      const exists = fs.existsSync(diskPath) && fs.statSync(diskPath).size > 0;
+      available[relUrl] = exists;
+      if (!exists) missingAssets.push(relUrl);
     }
-    res.json({ available });
+    const mixamoReady = requiredMixamoGlbs.every((p) => available[p]);
+    const araStaffReady = requiredAraStaffGlbs.every((p) => available[p]);
+    const stadiumReady = requiredMatchEnvironmentGlbs.every((p) => available[p]);
+    const environmentsReady = requiredClubEnvironmentGlbs.every((p) => available[p]);
+    res.json({
+      available,
+      readiness: {
+        mixamoReady,
+        araStaffReady,
+        stadiumReady,
+        environmentsReady,
+        allRequiredReady: missingAssets.length === 0,
+        bundledCount: knownGlbPaths.length - missingAssets.length,
+        totalRequiredCount: knownGlbPaths.length,
+        missingAssets,
+      },
+    });
   });
 
   app.post('/api/v2/commentary/stream', async (req, res) => {

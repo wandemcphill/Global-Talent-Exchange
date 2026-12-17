@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   GtexCinematicEventPayload,
   gtexCinematicDirector,
 } from '../../lib/3d/cinematics/GtexCinematicDirector';
 import { GtexIcon } from '../ui/GtexIcon';
 import { matchAudioEngine } from '../../engine/audio/matchAudioEngine';
+import { mountCinematicStage3D } from '../../lib/3d/scenes/CinematicStage3D';
 
 const CATEGORY_LABELS: Record<GtexCinematicEventPayload['eventCategory'], string> = {
   manager_hiring_arrival: 'Manager Appointment & Arrival',
@@ -21,13 +22,15 @@ const CATEGORY_LABELS: Record<GtexCinematicEventPayload['eventCategory'], string
 
 /**
  * Phase 4 & Phase 10 — Reusable Event-Driven GtexCinematicDirector Presentation Stage.
- * Renders both Cinematic and Conversational sequences backed strictly by verified backendReceiptId payloads.
+ * Renders real 3D Mixamo footballers, Ara 3D Gen staff, and Championship Trophy ceremony stages
+ * alongside grounded dialogue beats backed strictly by verified backendReceiptId payloads.
  */
 export const CinematicDirectorOverlay: React.FC = () => {
   const [active, setActive] = useState<GtexCinematicEventPayload | null>(() =>
     gtexCinematicDirector.getActiveEvent(),
   );
   const [beatIndex, setBeatIndex] = useState(0);
+  const stageContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     return gtexCinematicDirector.subscribe((evt) => {
@@ -38,6 +41,14 @@ export const CinematicDirectorOverlay: React.FC = () => {
       }
     });
   }, []);
+
+  useEffect(() => {
+    if (!active || !stageContainerRef.current) return;
+    const controller = mountCinematicStage3D(stageContainerRef.current, active);
+    return () => {
+      controller.dispose();
+    };
+  }, [active]);
 
   if (!active) return null;
 
@@ -79,6 +90,13 @@ export const CinematicDirectorOverlay: React.FC = () => {
             Skip Sequence
           </button>
         </div>
+
+        {/* Real 3D Ceremony Stage Viewport */}
+        <div
+          ref={stageContainerRef}
+          data-testid="gtex-cinematic-3d-stage"
+          className="relative w-full h-[230px] bg-[#071120] border-b border-[#1E3250]"
+        />
 
         {/* Visual Stage Summary + Grounded Dialogue Beat */}
         <div className="p-6 space-y-5 bg-[#0A1526]">

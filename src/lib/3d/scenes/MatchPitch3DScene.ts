@@ -5,7 +5,6 @@ import {
   createContactShadowTexture,
   createGtexLedPerimeterTexture,
   createPitchTurfTexture,
-  createStadiumFasciaTexture,
 } from '../proceduralTextures';
 import { ArticulatedFootballerRig, createFootballerRig } from '../characters/FootballerRig';
 import {
@@ -13,6 +12,7 @@ import {
   OverheadNameplateRole,
   selectActiveOverheadNameplates,
 } from '../playerNameplateSelector';
+import { getAssetReadinessTelemetry, loadStaticGlbInstance } from '../assets/gtexGlbLoader';
 
 export type BroadcastCameraMode =
   | 'auto_tv'
@@ -24,11 +24,25 @@ export type BroadcastCameraMode =
 
 export type StadiumLightingMode = 'night_floodlit' | 'golden_hour' | 'daylight';
 
+export interface MatchPitch3DReadiness {
+  totalPlayers: number;
+  mixamoLoadedCount: number;
+  all22MixamoLoaded: boolean;
+  refereeMixamoLoaded: boolean;
+  stadiumLoaded: boolean;
+  ballLoaded: boolean;
+  dugoutsLoaded: boolean;
+  scoreboardLoaded: boolean;
+  activeClipsSample: string[];
+  failedAssets: Array<{ url: string; error: string }>;
+}
+
 export interface MatchPitch3DController {
   setCameraMode: (mode: BroadcastCameraMode) => void;
   setLightingMode: (mode: StadiumLightingMode) => void;
   setNameplatesVisible: (visible: boolean) => void;
   updateSnapshot: (snapshot: MatchSnapshot) => void;
+  getReadiness: () => MatchPitch3DReadiness;
   dispose: () => void;
 }
 
@@ -48,13 +62,13 @@ const ROLE_STYLES: Record<OverheadNameplateRole, { border: string; accent: strin
 };
 
 /**
- * Full FM23 & GTEX Premier League 3D Championship Stadium Scene:
- * - Lush mowed FIFA turf + 4 animated corner flags + sloped 3D goal stanchions & taut nets
- * - 360° wrap-around scrolling GTEX LED perimeter boards (with dynamic GOAL! flash)
- * - Concrete stadium apron, stepped concrete aisles, upper fascia ribbon, 1,150+ instanced fans
- * - Pitchside broadcast camera jib crane tracking live play
- * - 22 articulated footballers + referee + 3D match ball + overhead active player nameplates
- * - 6 exponentially damped TV broadcast cameras framed to GTEX Premier League reference angles
+ * Full GTEX Premier League 3D Championship Stadium Scene (Stage A Bundled GLBs):
+ * - Real Innerscene CC0 1.0 architectural stadium (`public/models/match/football-stadium.glb`)
+ * - Real PBR match football (`public/models/match/football_pbr.glb`), touchline dugouts (`dugout_shelter.glb`),
+ *   and dual jumbotron scoreboards (`cc0_scoreboard.glb`)
+ * - Lush mowed FIFA turf markings, 4 animated corner flags, 360° scrolling GTEX LED boards, 1,120 instanced fans
+ * - 22 real 65-bone Mixamo footballers + Mixamo referee playing 65 genuine Adobe Mixamo clips
+ * - 6 exponentially damped TV broadcast cameras + projected overhead active player nameplates
  */
 export function mountMatchPitch3DScene(
   container: HTMLElement,
@@ -72,19 +86,20 @@ export function mountMatchPitch3DScene(
     39,
     Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1),
     0.5,
-    460,
+    520,
   );
   camera.position.set(0, 19.5, 37.5);
   camera.lookAt(0, 0.5, -2.5);
 
   let cameraMode: BroadcastCameraMode = 'auto_tv';
   let latestSnapshot: MatchSnapshot = initialSnapshot;
+  let disposed = false;
 
-  // Lighting rig (warm sunlit key + cool sky/turf hemisphere fill + subtle rim — <= 1 shadow caster)
-  const hemiLight = new THREE.HemisphereLight('#d6ebff', '#254229', 1.12);
+  // Lighting rig (warm sunlit key + cool sky/turf hemisphere fill + rim — <= 1 shadow caster)
+  const hemiLight = new THREE.HemisphereLight('#d6ebff', '#254229', 1.18);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight('#fff8e8', 2.25);
+  const keyLight = new THREE.DirectionalLight('#fff8e8', 2.3);
   keyLight.position.set(44, 68, 46);
   keyLight.castShadow = budget.shadowsEnabled;
   if (budget.shadowsEnabled) {
@@ -99,33 +114,23 @@ export function mountMatchPitch3DScene(
   }
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight('#7db6ff', 0.55);
+  const rimLight = new THREE.DirectionalLight('#7db6ff', 0.62);
   rimLight.position.set(-55, 42, -52);
   scene.add(rimLight);
 
   scene.background = new THREE.Color('#27405c');
-  scene.fog = new THREE.FogExp2('#27405c', 0.0022);
+  scene.fog = new THREE.FogExp2('#27405c', 0.0018);
 
-  // Extended stadium apron concrete concourse (grounded architectural surround like FM23)
+  // Extended horizon ground beneath stadium bowl
   const outerGround = new THREE.Mesh(
-    new THREE.PlaneGeometry(360, 300),
-    new THREE.MeshStandardMaterial({ color: '#39434f', roughness: 0.92, metalness: 0.05 }),
+    new THREE.PlaneGeometry(460, 420),
+    new THREE.MeshStandardMaterial({ color: '#27323f', roughness: 0.92, metalness: 0.05 }),
   );
   outerGround.rotation.x = -Math.PI / 2;
-  outerGround.position.y = -0.09;
+  outerGround.position.y = -0.18;
   scene.add(outerGround);
 
-  // Inner concrete track / perimeter walkway around pitch
-  const trackApron = new THREE.Mesh(
-    new THREE.PlaneGeometry(132, 92),
-    new THREE.MeshStandardMaterial({ color: '#5b6572', roughness: 0.88, metalness: 0.06 }),
-  );
-  trackApron.rotation.x = -Math.PI / 2;
-  trackApron.position.y = -0.03;
-  trackApron.receiveShadow = true;
-  scene.add(trackApron);
-
-  // FIFA Championship Pitch Turf (115m x 76m grass apron with 105x68 markings)
+  // Crisp FIFA Mowed Championship Pitch Turf Overlay (aligned cleanly above stadium's pitch slab via polygonOffset)
   const turfTex = createPitchTurfTexture(budget.maxAnisotropy);
   const pitchMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(115, 76),
@@ -134,12 +139,108 @@ export function mountMatchPitch3DScene(
       color: 0xffffff,
       roughness: 0.86,
       metalness: 0.02,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
     }),
   );
   pitchMesh.rotation.x = -Math.PI / 2;
-  pitchMesh.position.y = 0;
+  pitchMesh.position.y = 0.015;
   pitchMesh.receiveShadow = true;
   scene.add(pitchMesh);
+
+  // Real Bundled 3D Architectural Stadium (Innerscene CC0 1.0 — 32,644 tris, 19 architectural nodes)
+  let stadiumLoaded = false;
+  let ballLoaded = false;
+  let dugoutsLoaded = false;
+  let scoreboardLoaded = false;
+  const floodlightMeshes: THREE.MeshStandardMaterial[] = [];
+
+  loadStaticGlbInstance('/models/match/football-stadium.glb', {
+    hideNodeNames: ['Perimeter boards'],
+    isSoftwareGl: budget.isSoftwareGl,
+    castShadow: false,
+    receiveShadow: true,
+  })
+    .then((stadium) => {
+      if (disposed) return;
+      // Align stadium's Pitch top (Y=0.12) cleanly to Y=0 beneath our FIFA turf markings
+      stadium.position.set(0, -0.12, 0);
+      stadium.traverse((obj) => {
+        if ((obj as THREE.Mesh).isMesh) {
+          const mesh = obj as THREE.Mesh;
+          const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          if (obj.name.toLowerCase().includes('floodlight')) {
+            mats.forEach((m) => {
+              if (m instanceof THREE.MeshStandardMaterial) {
+                m.emissive.set('#ffe9b8');
+                m.emissiveIntensity = 1.6;
+                floodlightMeshes.push(m);
+              }
+            });
+          }
+        }
+      });
+      scene.add(stadium);
+      stadiumLoaded = true;
+    })
+    .catch((err) => {
+      console.error('CRITICAL: Required football-stadium.glb failed to load:', err);
+    });
+
+  // Real Bundled Touchline Dugout Shelters (Home & Away)
+  Promise.all([
+    loadStaticGlbInstance('/models/match/dugout_shelter.glb', {
+      targetHeight: 2.25,
+      centerXZ: true,
+      groundY: true,
+      isSoftwareGl: budget.isSoftwareGl,
+    }),
+    loadStaticGlbInstance('/models/match/dugout_shelter.glb', {
+      targetHeight: 2.25,
+      centerXZ: true,
+      groundY: true,
+      isSoftwareGl: budget.isSoftwareGl,
+    }),
+  ])
+    .then(([homeDugout, awayDugout]) => {
+      if (disposed) return;
+      homeDugout.position.set(-16, 0, -40.2);
+      awayDugout.position.set(16, 0, -40.2);
+      scene.add(homeDugout, awayDugout);
+      dugoutsLoaded = true;
+    })
+    .catch((err) => {
+      console.error('CRITICAL: dugout_shelter.glb failed to load:', err);
+    });
+
+  // Real Bundled Jumbotron Scoreboards suspended inside East & West roof fascia
+  Promise.all([
+    loadStaticGlbInstance('/models/presentation/cc0_scoreboard.glb', {
+      targetMaxDim: 16,
+      centerXZ: true,
+      groundY: true,
+      isSoftwareGl: budget.isSoftwareGl,
+    }),
+    loadStaticGlbInstance('/models/presentation/cc0_scoreboard.glb', {
+      targetMaxDim: 16,
+      centerXZ: true,
+      groundY: true,
+      isSoftwareGl: budget.isSoftwareGl,
+    }),
+  ])
+    .then(([westBoard, eastBoard]) => {
+      if (disposed) return;
+      westBoard.position.set(-68, 22.8, 0);
+      westBoard.rotation.y = Math.PI / 2;
+      eastBoard.position.set(68, 22.8, 0);
+      eastBoard.rotation.y = -Math.PI / 2;
+      scene.add(westBoard, eastBoard);
+      scoreboardLoaded = true;
+    })
+    .catch((err) => {
+      console.error('CRITICAL: cc0_scoreboard.glb failed to load:', err);
+    });
 
   // 360° Wrap-Around Animated GTEX LED Perimeter Boards (North, South, West, East)
   const ledMainTex = createGtexLedPerimeterTexture(false);
@@ -170,7 +271,11 @@ export function mountMatchPitch3DScene(
     roughness: 0.3,
     metalness: 0.1,
   });
-  const ledBackMat = new THREE.MeshStandardMaterial({ color: '#111824', roughness: 0.72, metalness: 0.35 });
+  const ledBackMat = new THREE.MeshStandardMaterial({
+    color: '#111824',
+    roughness: 0.72,
+    metalness: 0.35,
+  });
 
   function buildLedWall(
     width: number,
@@ -218,103 +323,58 @@ export function mountMatchPitch3DScene(
     scene.add(pole, pennant);
   }
 
-  // Authentic Sloped FIFA 3D Goal Frames (7.32m wide x 2.44m high) with back stanchions & taut nets
-  const postMat = new THREE.MeshStandardMaterial({ color: '#F8FAFC', roughness: 0.24, metalness: 0.45 });
-  const stanchionMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.35, metalness: 0.55 });
+  // Taut FIFA Goal Nets aligned precisely with football-stadium.glb Goals at ±52.5m
   const netMat = new THREE.MeshStandardMaterial({
     color: '#eef4fa',
     roughness: 0.85,
     transparent: true,
-    opacity: 0.34,
+    opacity: 0.3,
     wireframe: true,
   });
-
-  function buildGoal(side: -1 | 1): THREE.Group {
-    const g = new THREE.Group();
+  for (const side of [-1, 1] as const) {
     const x = side * 52.5;
-    const depth = 2.35;
-    const postGeo = new THREE.CylinderGeometry(0.072, 0.072, 2.48, 10);
-    const leftPost = new THREE.Mesh(postGeo, postMat);
-    leftPost.position.set(x, 1.24, -3.66);
-    const rightPost = new THREE.Mesh(postGeo, postMat);
-    rightPost.position.set(x, 1.24, 3.66);
-    const crossbar = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 7.46, 10), postMat);
-    crossbar.rotation.x = Math.PI / 2;
-    crossbar.position.set(x, 2.46, 0);
-
-    // Back ground frame & diagonal stanchions
-    const backBar = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 7.42, 8), stanchionMat);
-    backBar.rotation.x = Math.PI / 2;
-    backBar.position.set(x + side * depth, 0.05, 0);
-
-    for (const zSide of [-3.66, 3.66]) {
-      const topSupport = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.45, 8), stanchionMat);
-      topSupport.rotation.z = Math.PI / 2;
-      topSupport.position.set(x + side * 0.72, 2.44, zSide);
-      const backSlope = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.65, 8), stanchionMat);
-      backSlope.rotation.z = side * 0.34;
-      backSlope.position.set(x + side * 1.9, 1.25, zSide);
-      g.add(topSupport, backSlope);
-    }
-
-    // Net panels (back, top, left side, right side)
-    const backNet = new THREE.Mesh(new THREE.PlaneGeometry(7.32, 2.55, 18, 7), netMat);
+    const netGroup = new THREE.Group();
+    const backNet = new THREE.Mesh(new THREE.PlaneGeometry(7.32, 2.52, 18, 7), netMat);
     backNet.position.set(x + side * 1.92, 1.24, 0);
     backNet.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
     backNet.rotation.order = 'YXZ';
-    backNet.rotation.x = -0.32;
+    backNet.rotation.x = -0.28;
 
-    const topNet = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 7.32, 5, 18), netMat);
+    const topNet = new THREE.Mesh(new THREE.PlaneGeometry(1.65, 7.32, 5, 18), netMat);
     topNet.rotation.x = Math.PI / 2;
-    topNet.position.set(x + side * 0.78, 2.45, 0);
+    topNet.position.set(x + side * 0.82, 2.45, 0);
 
-    const sideNetL = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 2.44, 6, 7), netMat);
-    sideNetL.position.set(x + side * 1.05, 1.22, -3.66);
-    const sideNetR = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 2.44, 6, 7), netMat);
-    sideNetR.position.set(x + side * 1.05, 1.22, 3.66);
+    const sideNetL = new THREE.Mesh(new THREE.PlaneGeometry(2.05, 2.44, 6, 7), netMat);
+    sideNetL.position.set(x + side * 1.02, 1.22, -3.66);
+    const sideNetR = new THREE.Mesh(new THREE.PlaneGeometry(2.05, 2.44, 6, 7), netMat);
+    sideNetR.position.set(x + side * 1.02, 1.22, 3.66);
 
-    g.add(leftPost, rightPost, crossbar, backBar, backNet, topNet, sideNetL, sideNetR);
-    return g;
+    netGroup.add(backNet, topNet, sideNetL, sideNetR);
+    scene.add(netGroup);
   }
-  scene.add(buildGoal(-1), buildGoal(1));
 
-  // Technical Area Dugouts (Home & Away on North touchline)
-  const dugoutFrameMat = new THREE.MeshStandardMaterial({ color: '#142338', roughness: 0.35, metalness: 0.65 });
-  const dugoutGlassMat = new THREE.MeshStandardMaterial({
-    color: '#94b8e6',
-    transparent: true,
-    opacity: 0.32,
-    roughness: 0.12,
-    metalness: 0.3,
+  // Pitchside Broadcast Camera Jib Crane tracking live play
+  const craneMat = new THREE.MeshStandardMaterial({
+    color: '#142338',
+    roughness: 0.35,
+    metalness: 0.65,
   });
-  const seatBenchMat = new THREE.MeshStandardMaterial({ color: '#D4AF37', roughness: 0.45, metalness: 0.28 });
-  for (const offsetX of [-16, 16]) {
-    const dugout = new THREE.Group();
-    dugout.position.set(offsetX, 0, -40.2);
-    const base = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.18, 2.2), dugoutFrameMat);
-    base.position.y = 0.09;
-    const back = new THREE.Mesh(new THREE.BoxGeometry(7.8, 2.05, 0.12), dugoutGlassMat);
-    back.position.set(0, 1.1, -0.95);
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.14, 2.35), dugoutFrameMat);
-    roof.position.set(0, 2.18, 0.05);
-    const seats = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.42, 0.55), seatBenchMat);
-    seats.position.set(0, 0.45, -0.35);
-    dugout.add(base, back, roof, seats);
-    scene.add(dugout);
-  }
-
-  // Pitchside Broadcast Camera Jib Crane (visible behind NW apron like FM23 broadcast!)
+  const camBodyMat = new THREE.MeshStandardMaterial({
+    color: '#F8FAFC',
+    roughness: 0.25,
+    metalness: 0.45,
+  });
   const craneGroup = new THREE.Group();
   craneGroup.position.set(-46, 0, -40.8);
-  const craneBase = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.35, 2.2), dugoutFrameMat);
+  const craneBase = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.35, 2.2), craneMat);
   craneBase.position.y = 0.18;
-  const cranePost = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 3.2, 8), dugoutFrameMat);
+  const cranePost = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 3.2, 8), craneMat);
   cranePost.position.y = 1.8;
   const craneArmPivot = new THREE.Group();
   craneArmPivot.position.set(0, 3.35, 0);
-  const craneArm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 6.4), dugoutFrameMat);
+  const craneArm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 6.4), craneMat);
   craneArm.position.z = 1.8;
-  const cameraHead = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 0.72), postMat);
+  const cameraHead = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 0.72), camBodyMat);
   cameraHead.position.set(0, -0.15, 5.0);
   const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.32, 10), ledBackMat);
   lens.rotation.x = Math.PI / 2;
@@ -323,111 +383,9 @@ export function mountMatchPitch3DScene(
   craneGroup.add(craneBase, cranePost, craneArmPivot);
   scene.add(craneGroup);
 
-  // Multi-Tier Architectural Championship Grandstands with Concrete Retaining Wall, Fascia Ribbon & Stepped Aisles
-  const concreteMat = new THREE.MeshStandardMaterial({ color: '#273446', roughness: 0.85, metalness: 0.1 });
-  const aisleMat = new THREE.MeshStandardMaterial({ color: '#9ca7b5', roughness: 0.82, metalness: 0.08 });
-  const roofSteelMat = new THREE.MeshStandardMaterial({ color: '#111c2d', roughness: 0.42, metalness: 0.65 });
-  const goldTrimMat = new THREE.MeshStandardMaterial({ color: '#D4AF37', roughness: 0.25, metalness: 0.85 });
-  const fasciaTex = createStadiumFasciaTexture();
-  fasciaTex.repeat.set(5, 1);
-  const fasciaMat = new THREE.MeshStandardMaterial({ map: fasciaTex, color: 0xffffff, roughness: 0.45 });
-
-  function buildGrandstand(
-    length: number,
-    posX: number,
-    posZ: number,
-    rotY: number,
-    includeRoof: boolean = true,
-  ): THREE.Group {
-    const stand = new THREE.Group();
-    stand.position.set(posX, 0, posZ);
-    stand.rotation.y = rotY;
-
-    // Front concrete retaining wall + secondary sponsor fascia ribbon
-    const frontWall = new THREE.Mesh(new THREE.BoxGeometry(length, 1.75, 0.6), concreteMat);
-    frontWall.position.set(0, 0.88, 1.8);
-    const fasciaStrip = new THREE.Mesh(new THREE.PlaneGeometry(length - 1, 0.9), fasciaMat);
-    fasciaStrip.position.set(0, 1.15, 2.12);
-    stand.add(frontWall, fasciaStrip);
-
-    // 6 Lower tier stepped rows
-    for (let t = 0; t < 6; t++) {
-      const deck = new THREE.Mesh(new THREE.BoxGeometry(length, 1.55, 2.7), concreteMat);
-      deck.position.set(0, 1.3 + t * 1.48, -t * 2.35);
-      stand.add(deck);
-    }
-
-    // Concrete stepped staircase aisles dividing seating blocks (signature FM23 & GTEX stadium detail!)
-    const aisleCount = Math.max(3, Math.floor(length / 24));
-    for (let a = 0; a < aisleCount; a++) {
-      const ax = -length * 0.42 + (a / Math.max(1, aisleCount - 1)) * length * 0.84;
-      const stairRamp = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.4, 15.8), aisleMat);
-      stairRamp.position.set(ax, 5.25, -6.1);
-      stairRamp.rotation.x = 0.56;
-      stand.add(stairRamp);
-    }
-
-    if (includeRoof) {
-      // VIP Executive Skybox fascia between tiers
-      const vipFascia = new THREE.Mesh(
-        new THREE.BoxGeometry(length * 0.96, 2.5, 1.3),
-        new THREE.MeshStandardMaterial({
-          color: '#1b3152',
-          emissive: '#3a2b0d',
-          emissiveIntensity: 0.35,
-          roughness: 0.25,
-          metalness: 0.72,
-        }),
-      );
-      vipFascia.position.set(0, 11.4, -14.8);
-      stand.add(vipFascia);
-
-      // Upper tier + Cantilever Roof + Gold Fascia Trim
-      const upperTier = new THREE.Mesh(new THREE.BoxGeometry(length, 6.2, 9.2), concreteMat);
-      upperTier.position.set(0, 15.6, -19.8);
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(length + 4, 0.7, 22), roofSteelMat);
-      roof.position.set(0, 22.0, -12.8);
-      const roofTrim = new THREE.Mesh(new THREE.BoxGeometry(length + 4, 0.35, 0.45), goldTrimMat);
-      roofTrim.position.set(0, 21.85, -1.8);
-      stand.add(upperTier, roof, roofTrim);
-    }
-    return stand;
-  }
-
-  scene.add(
-    buildGrandstand(122, 0, -45.5, 0, true),
-    buildGrandstand(122, 0, 49.0, Math.PI, false),
-    buildGrandstand(84, -64.5, 0, Math.PI / 2, true),
-    buildGrandstand(84, 64.5, 0, -Math.PI / 2, true),
-  );
-
-  // 4 Floodlight Pylons in Stadium Corners
-  const floodBulbMat = new THREE.MeshStandardMaterial({
-    color: '#fff9e6',
-    emissive: '#ffe9b8',
-    emissiveIntensity: 1.8,
-    roughness: 0.2,
-  });
-  for (const [fx, fz] of [
-    [-65, -47],
-    [65, -47],
-    [-65, 47],
-    [65, 47],
-  ]) {
-    const pylon = new THREE.Group();
-    pylon.position.set(fx, 0, fz);
-    const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 1.12, 34, 8), roofSteelMat);
-    tower.position.y = 17;
-    const head = new THREE.Mesh(new THREE.BoxGeometry(6.5, 3.6, 1.2), floodBulbMat);
-    head.position.y = 34.5;
-    head.lookAt(0, 0, 0);
-    pylon.add(tower, head);
-    scene.add(pylon);
-  }
-
-  // Dense Instanced Stadium Crowd (1,120 spectators in home/away club colors with clear aisle gaps)
-  const crowdCount = 1120;
-  const crowdGeo = new THREE.BoxGeometry(0.54, 1.12, 0.44);
+  // Dense Instanced Stadium Crowd (1,200 spectators seated along football-stadium.glb Lower Tier)
+  const crowdCount = 1200;
+  const crowdGeo = new THREE.BoxGeometry(0.52, 1.08, 0.42);
   const crowdMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82 });
   const crowdMesh = new THREE.InstancedMesh(crowdGeo, crowdMat, crowdCount);
   const dummy = new THREE.Object3D();
@@ -447,31 +405,30 @@ export function mountMatchPitch3DScene(
 
   const crowdBasePositions: Array<{ x: number; y: number; z: number; scaleY: number }> = [];
   for (let i = 0; i < crowdCount; i++) {
-    const tier = i % 6;
-    const isNorth = i < 720;
+    const tier = i % 7;
     let px = 0;
     let py = 0;
     let pz = 0;
-    if (isNorth) {
-      const idx = i;
-      const colRatio = (idx % 120) / 119;
+    if (i < 760) {
+      // North Lower Tier (directly visible in Broadcast Main camera)
+      const colRatio = (i % 109) / 108;
       let colX = (colRatio - 0.5) * 114;
-      // Nudge slightly away from aisle bands so stairs stay cleanly visible
-      for (const aisleX of [-51.2, -25.6, 0, 25.6, 51.2]) {
-        if (Math.abs(colX - aisleX) < 1.35) {
-          colX += colX >= aisleX ? 1.45 : -1.45;
+      for (const aisleX of [-48, -24, 0, 24, 48]) {
+        if (Math.abs(colX - aisleX) < 1.3) {
+          colX += colX >= aisleX ? 1.4 : -1.4;
         }
       }
       px = colX;
-      py = 2.45 + tier * 1.48;
-      pz = -45.5 - tier * 2.35 + ((i * 7) % 3) * 0.22;
+      py = 2.0 + tier * 1.25;
+      pz = -44.2 - tier * 1.95 + ((i * 7) % 3) * 0.18;
     } else {
+      // West & East End Lower Tiers
       const endSide = i % 2 === 0 ? -1 : 1;
-      const localIdx = i - 720;
-      const colRatio = (localIdx % 67) / 66;
-      const colZ = (colRatio - 0.5) * 74;
-      px = endSide * (64.5 + tier * 2.35);
-      py = 2.45 + tier * 1.48;
+      const localIdx = i - 760;
+      const colRatio = (localIdx % 63) / 62;
+      const colZ = (colRatio - 0.5) * 72;
+      px = endSide * (63.5 + tier * 1.95);
+      py = 2.0 + tier * 1.25;
       pz = colZ;
     }
     const scaleY = 0.88 + (i % 5) * 0.05;
@@ -488,23 +445,31 @@ export function mountMatchPitch3DScene(
   crowdMesh.frustumCulled = false;
   scene.add(crowdMesh);
 
-  // 3D Match Ball + Ground Shadow
+  // Real Bundled 3D PBR Match Ball (`football_pbr.glb`, node `football_inflated`) + Ground Shadow
   const ballGroup = new THREE.Group();
-  const ballMesh = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.24, 2),
-    new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.28, metalness: 0.06 }),
-  );
-  ballMesh.castShadow = true;
-  const ballBand = new THREE.Mesh(
-    new THREE.TorusGeometry(0.242, 0.022, 6, 18),
-    new THREE.MeshStandardMaterial({ color: '#0F1C30', roughness: 0.45 }),
-  );
-  ballMesh.add(ballBand);
-  ballGroup.add(ballMesh);
+  const ballSpinPivot = new THREE.Group();
+  ballGroup.add(ballSpinPivot);
   scene.add(ballGroup);
 
+  loadStaticGlbInstance('/models/match/football_pbr.glb', {
+    onlyNodeName: 'football_inflated',
+    targetHeight: 0.46,
+    centerXZ: true,
+    groundY: true,
+    isSoftwareGl: budget.isSoftwareGl,
+  })
+    .then((ballModel) => {
+      if (disposed) return;
+      ballModel.position.y = -0.23; // Center spin pivot around ball center
+      ballSpinPivot.add(ballModel);
+      ballLoaded = true;
+    })
+    .catch((err) => {
+      console.error('CRITICAL: Required football_pbr.glb failed to load:', err);
+    });
+
   const ballShadow = new THREE.Mesh(
-    new THREE.CircleGeometry(0.32, 16),
+    new THREE.CircleGeometry(0.34, 16),
     new THREE.MeshBasicMaterial({
       map: createContactShadowTexture(),
       transparent: true,
@@ -513,10 +478,10 @@ export function mountMatchPitch3DScene(
     }),
   );
   ballShadow.rotation.x = -Math.PI / 2;
-  ballShadow.position.y = 0.022;
+  ballShadow.position.y = 0.025;
   scene.add(ballShadow);
 
-  // Referee rig (distinct black & gold kit)
+  // Real Mixamo Referee Rig (distinct black & gold kit)
   const refereeRig = createFootballerRig({
     kit: {
       primary: '#11161f',
@@ -537,7 +502,7 @@ export function mountMatchPitch3DScene(
   refereeRig.staminaRing.visible = false;
   scene.add(refereeRig.root);
 
-  // 22 Articulated Footballer Rigs keyed by team slot index (0..21)
+  // 22 Real 65-Bone Mixamo Footballer Rigs keyed by team slot index (0..21)
   const playerRigs: ArticulatedFootballerRig[] = initialSnapshot.players.map((p) => {
     const setup = p.team === 'home' ? initialSnapshot.home : initialSnapshot.away;
     const rig = createFootballerRig({
@@ -552,34 +517,65 @@ export function mountMatchPitch3DScene(
     return rig;
   });
 
+  function getReadiness(): MatchPitch3DReadiness {
+    const mixamoLoadedCount = playerRigs.filter((r) => r.isMixamoLoaded()).length;
+    const activeClipsSample = Array.from(
+      new Set(playerRigs.map((r) => r.getActiveClipName()).filter(Boolean)),
+    ).slice(0, 8);
+    return {
+      totalPlayers: playerRigs.length,
+      mixamoLoadedCount,
+      all22MixamoLoaded: playerRigs.length === 22 && mixamoLoadedCount === 22,
+      refereeMixamoLoaded: refereeRig.isMixamoLoaded(),
+      stadiumLoaded,
+      ballLoaded,
+      dugoutsLoaded,
+      scoreboardLoaded,
+      activeClipsSample,
+      failedAssets: [...getAssetReadinessTelemetry().failedAssets],
+    };
+  }
+
+  function syncMatchTelemetry(): void {
+    if (typeof window !== 'undefined') {
+      (window as unknown as Record<string, unknown>).__GTEX_MATCH_3D__ = getReadiness();
+    }
+  }
+
   function setLightingMode(mode: StadiumLightingMode) {
     if (mode === 'daylight') {
       scene.background = new THREE.Color('#27405c');
-      scene.fog = new THREE.FogExp2('#27405c', 0.0022);
+      scene.fog = new THREE.FogExp2('#27405c', 0.0018);
       keyLight.color.set('#fff8e8');
-      keyLight.intensity = 2.25;
+      keyLight.intensity = 2.3;
       hemiLight.color.set('#d6ebff');
       hemiLight.groundColor.set('#254229');
-      hemiLight.intensity = 1.12;
-      floodBulbMat.emissiveIntensity = 1.1;
+      hemiLight.intensity = 1.18;
+      floodlightMeshes.forEach((m) => {
+        m.emissiveIntensity = 1.1;
+      });
     } else if (mode === 'golden_hour') {
       scene.background = new THREE.Color('#22243b');
-      scene.fog = new THREE.FogExp2('#2d2538', 0.0028);
+      scene.fog = new THREE.FogExp2('#2d2538', 0.0024);
       keyLight.color.set('#ffb86c');
-      keyLight.intensity = 2.2;
+      keyLight.intensity = 2.25;
       hemiLight.color.set('#9ab4e6');
       hemiLight.groundColor.set('#223225');
-      hemiLight.intensity = 0.92;
-      floodBulbMat.emissiveIntensity = 1.9;
+      hemiLight.intensity = 0.96;
+      floodlightMeshes.forEach((m) => {
+        m.emissiveIntensity = 1.9;
+      });
     } else {
       scene.background = new THREE.Color('#091529');
-      scene.fog = new THREE.FogExp2('#091529', 0.003);
+      scene.fog = new THREE.FogExp2('#091529', 0.0026);
       keyLight.color.set('#fff3d9');
-      keyLight.intensity = 2.05;
+      keyLight.intensity = 2.1;
       hemiLight.color.set('#8cb8e8');
       hemiLight.groundColor.set('#162c20');
-      hemiLight.intensity = 0.88;
-      floodBulbMat.emissiveIntensity = 2.4;
+      hemiLight.intensity = 0.92;
+      floodlightMeshes.forEach((m) => {
+        m.emissiveIntensity = 2.5;
+      });
     }
   }
 
@@ -710,7 +706,6 @@ export function mountMatchPitch3DScene(
 
     camera.updateMatrixWorld();
 
-    // Reserve right rail width on wide desktop so nameplates stay cleanly inside the pitch view
     const rightMargin = viewportWidth >= 1024 ? 265 : 28;
 
     for (let i = 0; i < MAX_NAMEPLATES; i++) {
@@ -775,6 +770,7 @@ export function mountMatchPitch3DScene(
   }
 
   let wasGoalLed = false;
+  let telemetryFrameCounter = 0;
 
   host.startLoop((dt, elapsed) => {
     const snap = latestSnapshot;
@@ -805,7 +801,10 @@ export function mountMatchPitch3DScene(
     for (let f = 0; f < cornerPennants.length; f++) {
       cornerPennants[f].rotation.y = Math.sin(elapsed * 4.2 + f * 1.4) * 0.28;
     }
-    craneArmPivot.rotation.y = Math.atan2(ballX - craneGroup.position.x, ballZ - craneGroup.position.z);
+    craneArmPivot.rotation.y = Math.atan2(
+      ballX - craneGroup.position.x,
+      ballZ - craneGroup.position.z,
+    );
 
     // Crowd celebration bounce during goals (zero allocation)
     if (isGoalLed) {
@@ -820,21 +819,21 @@ export function mountMatchPitch3DScene(
       crowdMesh.instanceMatrix.needsUpdate = true;
     }
 
-    // Update 3D ball & shadow
+    // Update 3D PBR match ball & ground shadow
     ballGroup.position.set(ballX, ballY, ballZ);
     const ballSpeed = Math.hypot(snap.ball.vx, snap.ball.vz);
-    ballMesh.rotation.x += dt * ballSpeed * 1.4;
-    ballMesh.rotation.z -= dt * snap.ball.spin * 1.2;
-    ballShadow.position.set(ballX, 0.022, ballZ);
+    ballSpinPivot.rotation.x += dt * ballSpeed * 1.4;
+    ballSpinPivot.rotation.z -= dt * snap.ball.spin * 1.2;
+    ballShadow.position.set(ballX, 0.025, ballZ);
     const shadowScale = THREE.MathUtils.clamp(1 - ballY * 0.06, 0.45, 1.0);
     ballShadow.scale.set(shadowScale, shadowScale, 1);
 
-    // Update all 22 articulated footballers
+    // Update all 22 real Mixamo footballers
     for (let i = 0; i < Math.min(playerRigs.length, snap.players.length); i++) {
       playerRigs[i].updateFromState(snap.players[i], dt, elapsed);
     }
 
-    // Update referee
+    // Update real Mixamo referee
     const refState: PitchPlayerState = {
       id: 'referee',
       name: 'Referee',
@@ -885,15 +884,13 @@ export function mountMatchPitch3DScene(
       _desiredCamPos.set(ballX * 0.72, 9.2, 37.5);
       _desiredLookAt.set(ballX, 1.4, ballZ);
     } else if (effectiveMode === 'goal_cam') {
-      // Dramatic 3/4 angled penalty-box TV angle showing full goal, net, corner flag & crowd
       const endSign = ballX >= 0 ? 1 : -1;
       _desiredCamPos.set(endSign * 31, 15.5, 31.5 + ballZ * 0.14);
       _desiredLookAt.set(endSign * 44.5, 1.2, ballZ * 0.35 - 2);
     } else if (effectiveMode === 'closeup_ball') {
-      _desiredCamPos.set(ballX - 10.5, 6.8, ballZ + 13.5);
-      _desiredLookAt.set(ballX, 1.2, ballZ);
+      _desiredCamPos.set(ballX - 7.5, 4.4, ballZ + 9.2);
+      _desiredLookAt.set(ballX, 1.15, ballZ);
     } else {
-      // GTEX Premier League Main Broadcast Cam — crisp stadium bowl, large readable athletes, LED boards framed cleanly
       _desiredCamPos.set(ballX * 0.62, 19.2, 36.8 + ballZ * 0.16);
       _desiredLookAt.set(ballX * 0.78, 0.7, ballZ * 0.42 - 3.2);
     }
@@ -905,8 +902,14 @@ export function mountMatchPitch3DScene(
 
     renderer.render(scene, camera);
     updateOverheadNameplates(snap);
+
+    telemetryFrameCounter += 1;
+    if (telemetryFrameCounter % 10 === 1) {
+      syncMatchTelemetry();
+    }
   });
 
+  syncMatchTelemetry();
   onContextStatus?.('ready');
 
   return {
@@ -921,7 +924,9 @@ export function mountMatchPitch3DScene(
     updateSnapshot(snap) {
       latestSnapshot = snap;
     },
+    getReadiness,
     dispose() {
+      disposed = true;
       resizeObserver.disconnect();
       nameplateLayer.remove();
       host.dispose();

@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { Crest3DDefinition, Kit3DDefinition } from '../../../domain/gtexWorldState';
 import { createGtexWebGLHost, disposeObject3D } from '../GtexWebGLHost';
-import { createFootballerRig } from '../characters/FootballerRig';
+import { ArticulatedFootballerRig, createFootballerRig } from '../characters/FootballerRig';
+import { loadStaticGlbInstance } from '../assets/gtexGlbLoader';
+import { PitchPlayerState } from '../../../engine/match/matchTypes';
 
 export type IdentityStudioMode = 'crest_3d' | 'jersey_home' | 'jersey_away' | 'jersey_third';
 
@@ -11,9 +13,10 @@ export interface IdentityStudio3DController {
 }
 
 /**
- * Phase 7 — Interactive 3D Club Crest & 3D Humanoid Jersey Studio (Zero SVG).
- * Builds real beveled ExtrudeGeometry 3D metallic crests and rotatable humanoid footballers
- * wearing customizable Home, Away, and Third kits.
+ * Phase 7 — Interactive 3D Club Crest & 3D Mixamo Jersey Studio (Zero SVG).
+ * Builds beveled ExtrudeGeometry 3D metallic crests and animates the real 65-bone Mixamo footballer
+ * (`gtex_home_kit_mixamo.glb` + `Breathing_Idle`) wearing customizable Home, Away, and Third kits
+ * alongside the real bundled PBR match football (`football_pbr.glb`).
  */
 export function mountIdentityStudio3DScene(
   container: HTMLElement,
@@ -22,23 +25,25 @@ export function mountIdentityStudio3DScene(
   initialKits: Kit3DDefinition,
 ): IdentityStudio3DController {
   const host = createGtexWebGLHost(container);
-  const { scene, renderer } = host;
+  const { scene, renderer, budget } = host;
 
   scene.background = new THREE.Color('#081222');
   const camera = new THREE.PerspectiveCamera(
-    38,
+    36,
     Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1),
     0.1,
     100,
   );
   camera.position.set(0, 1.5, 4.6);
 
-  const hemi = new THREE.HemisphereLight('#a8ceff', '#131d2d', 1.0);
-  const key = new THREE.DirectionalLight('#fff2d4', 2.2);
+  const hemi = new THREE.HemisphereLight('#b2d4ff', '#131d2d', 1.12);
+  const key = new THREE.DirectionalLight('#fff3d9', 2.3);
   key.position.set(4, 6, 6);
-  const rim = new THREE.DirectionalLight('#4E8DF5', 0.9);
+  const rim = new THREE.DirectionalLight('#4E8DF5', 0.95);
   rim.position.set(-5, 3, -5);
-  scene.add(hemi, key, rim);
+  const goldAccent = new THREE.DirectionalLight('#E8C766', 0.6);
+  goldAccent.position.set(3, 2, -4);
+  scene.add(hemi, key, rim, goldAccent);
 
   // Studio turntable pedestal
   const pedestal = new THREE.Mesh(
@@ -60,6 +65,19 @@ export function mountIdentityStudio3DScene(
   let mode = initialMode;
   let crest = initialCrest;
   let kits = initialKits;
+  let activeRig: ArticulatedFootballerRig | null = null;
+  let buildToken = 0;
+  let disposed = false;
+
+  function syncTelemetry() {
+    if (typeof window !== 'undefined') {
+      (window as unknown as Record<string, unknown>).__GTEX_IDENTITY_3D__ = {
+        mode,
+        isMixamoLoaded: activeRig?.isMixamoLoaded() ?? false,
+        activeClip: activeRig?.getActiveClipName() ?? '',
+      };
+    }
+  }
 
   function buildCrestShape(shapeType: Crest3DDefinition['shape']): THREE.Shape {
     const s = new THREE.Shape();
@@ -79,7 +97,6 @@ export function mountIdentityStudio3DScene(
       s.lineTo(-0.85, -0.35);
       s.closePath();
     } else {
-      // Classic Championship Shield
       s.moveTo(-0.92, 1.1);
       s.quadraticCurveTo(0, 1.28, 0.92, 1.1);
       s.lineTo(0.92, 0.05);
@@ -91,8 +108,11 @@ export function mountIdentityStudio3DScene(
   }
 
   function rebuildSubject() {
+    buildToken += 1;
+    const token = buildToken;
     disposeObject3D(subjectGroup);
     subjectGroup.clear();
+    activeRig = null;
 
     if (mode === 'crest_3d') {
       camera.position.set(0, 1.65, 5.45);
@@ -143,7 +163,6 @@ export function mountIdentityStudio3DScene(
       const innerMesh = new THREE.Mesh(innerGeo, enamelMat);
       innerMesh.scale.set(0.84, 0.84, 1);
 
-      // Embossed center emblem
       const emblemGroup = new THREE.Group();
       emblemGroup.position.z = crest.reliefDepth * 0.68;
       if (crest.emblem === 'crown') {
@@ -167,7 +186,6 @@ export function mountIdentityStudio3DScene(
         emblemGroup.add(star);
       }
 
-      // Championship Stars above crest
       for (let i = 0; i < crest.starsCount; i++) {
         const sx = (i - (crest.starsCount - 1) / 2) * 0.34;
         const starMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), metalMat);
@@ -178,25 +196,73 @@ export function mountIdentityStudio3DScene(
       crestHolder.add(outerMesh, innerMesh, emblemGroup);
       subjectGroup.add(crestHolder);
     } else {
-      camera.position.set(0, 1.32, 3.6);
+      camera.position.set(0, 1.32, 3.35);
       const activeKit =
         mode === 'jersey_away' ? kits.away : mode === 'jersey_third' ? kits.third : kits.home;
       const rig = createFootballerRig({
         kit: activeKit,
         shirtNumber: 10,
         isGoalkeeper: false,
-        skinTone: '#d9aa85',
+        skinTone: '#c9936d',
         hairColor: '#211915',
         heightMeters: 1.84,
       });
       rig.staminaRing.visible = false;
+      activeRig = rig;
       subjectGroup.add(rig.root);
+
+      // Mount real PBR Match Football beside the player's right boot
+      loadStaticGlbInstance('/models/match/football_pbr.glb', {
+        onlyNodeName: 'football_inflated',
+        targetHeight: 0.26,
+        centerXZ: true,
+        groundY: true,
+        isSoftwareGl: budget.isSoftwareGl,
+      })
+        .then((ball) => {
+          if (disposed || token !== buildToken) {
+            disposeObject3D(ball);
+            return;
+          }
+          ball.position.set(0.46, 0, 0.24);
+          subjectGroup.add(ball);
+        })
+        .catch(() => {});
     }
+
     camera.lookAt(0, mode === 'crest_3d' ? 1.15 : 1.05, 0);
     renderer.render(scene, camera);
+    syncTelemetry();
   }
 
   rebuildSubject();
+
+  const studioPlayerState: PitchPlayerState = {
+    id: 'studio-kit-model',
+    name: 'Kit Showcase',
+    team: 'home',
+    shirtNumber: 10,
+    role: 'AM',
+    gsi: 90,
+    x: 52.5,
+    z: 34,
+    vx: 0,
+    vz: 0,
+    facingRad: Math.PI / 2,
+    staminaPct: 100,
+    distanceCoveredM: 0,
+    sprintsCount: 0,
+    hasBall: false,
+    yellowCards: 0,
+    injured: false,
+    isSubstitute: false,
+    animState: 'idle',
+    animTimer: 0,
+    skinTone: '#c9936d',
+    hairColor: '#211915',
+    heightMeters: 1.84,
+    tacticalIntent: 'hold_line',
+  };
 
   const resizeObserver = new ResizeObserver((entries) => {
     for (const entry of entries) {
@@ -205,10 +271,21 @@ export function mountIdentityStudio3DScene(
   });
   resizeObserver.observe(container);
 
-  host.startLoop((dt) => {
-    subjectGroup.rotation.y += dt * 0.55;
-    camera.lookAt(0, mode === 'crest_3d' ? 1.45 : 1.05, 0);
+  let tickCount = 0;
+
+  host.startLoop((dt, elapsed) => {
+    if (activeRig) {
+      activeRig.updateFromState(studioPlayerState, dt, elapsed);
+    }
+    subjectGroup.rotation.y =
+      mode === 'crest_3d' ? elapsed * 0.55 : Math.sin(elapsed * 0.45) * 0.52;
+    camera.lookAt(0, mode === 'crest_3d' ? 1.45 : 1.02, 0);
     renderer.render(scene, camera);
+
+    tickCount += 1;
+    if (tickCount % 8 === 1) {
+      syncTelemetry();
+    }
   });
 
   return {
@@ -219,6 +296,8 @@ export function mountIdentityStudio3DScene(
       rebuildSubject();
     },
     dispose() {
+      disposed = true;
+      buildToken += 1;
       resizeObserver.disconnect();
       host.dispose();
     },

@@ -9,10 +9,11 @@ THREE.Cache.enabled = true;
 const gltfLoader = new GLTFLoader();
 
 /**
- * 4 Unity-retargeted clips inside gtex_mixamo_clips.glb excluded from browser WebGL
+ * 4 Unity-retargeted clips strictly excluded from browser WebGL
  * per GTEX Phase 1 Readiness Gate Rev 1.2 governance.
+ * Also physically stripped from public/models/footballer/gtex_mixamo_clips.glb.
  */
-const EXCLUDED_UNITY_RETARGETED_CLIPS = new Set([
+export const EXCLUDED_UNITY_RETARGETED_CLIPS = new Set([
   'Gtex_Dribble_Run',
   'Gtex_Strike',
   'Gtex_Standing_Tackle',
@@ -25,55 +26,123 @@ export type AraStaffArchetype =
   | 'medical_director'
   | 'coach_scout';
 
-const ARA_STAFF_MODEL_URLS: Record<AraStaffArchetype, string> = {
+export const ARA_STAFF_MODEL_URLS: Record<AraStaffArchetype, string> = {
   executive_male: '/models/staff/The_Corporate_High-Flier.glb',
   executive_female: '/models/staff/The_Female_Executive.glb',
   medical_director: '/models/staff/The_Doctor.glb',
   coach_scout: '/models/staff/The_Gym_Instructor.glb',
 };
 
+export const MIXAMO_RIG_URL = '/models/footballer/gtex_home_kit_mixamo.glb';
+export const MIXAMO_CLIPS_URL = '/models/footballer/gtex_mixamo_clips.glb';
+
 export interface LoadedMixamoFootballerAssets {
   templateScene: THREE.Group;
-  /** Clips remapped to match mixamorig:Bone names with XZ root drift stripped */
+  /** 65 genuine Mixamo clips remapped to mixamorig:Bone names with XZ root drift stripped */
   clipsByName: Map<string, THREE.AnimationClip>;
-  /** Exact scale & Y offset that normalizes the Mixamo mesh to 1.80m standing on Y=0 */
+  /** Exact scale & Y offset normalizing the Mixamo mesh to 1.80m standing on Y=0 */
   normalizedScale: number;
   groundOffsetY: number;
+  boneCount: number;
 }
 
 export interface LoadedAraStaffAsset {
+  archetype: AraStaffArchetype;
+  url: string;
   templateScene: THREE.Group;
   clipsByName: Map<string, THREE.AnimationClip>;
   normalizedScale: number;
   groundOffsetY: number;
+  boneCount: number;
+}
+
+export interface AssetReadinessTelemetry {
+  mixamoRigLoaded: boolean;
+  mixamoClipsCount: number;
+  unityClipsDetected: number;
+  araStaffLoaded: Record<AraStaffArchetype, boolean>;
+  araStaffClipCounts: Record<AraStaffArchetype, number>;
+  staticGlbsLoaded: Record<string, boolean>;
+  failedAssets: Array<{ url: string; error: string }>;
+  isMixamoReady: boolean;
+  isAraStaffReady: boolean;
+}
+
+const readinessState: AssetReadinessTelemetry = {
+  mixamoRigLoaded: false,
+  mixamoClipsCount: 0,
+  unityClipsDetected: 0,
+  araStaffLoaded: {
+    executive_male: false,
+    executive_female: false,
+    medical_director: false,
+    coach_scout: false,
+  },
+  araStaffClipCounts: {
+    executive_male: 0,
+    executive_female: 0,
+    medical_director: 0,
+    coach_scout: 0,
+  },
+  staticGlbsLoaded: {},
+  failedAssets: [],
+  isMixamoReady: false,
+  isAraStaffReady: false,
+};
+
+function syncWindowTelemetry(): void {
+  readinessState.isMixamoReady =
+    readinessState.mixamoRigLoaded &&
+    readinessState.mixamoClipsCount === 65 &&
+    readinessState.unityClipsDetected === 0;
+  readinessState.isAraStaffReady = Object.values(readinessState.araStaffLoaded).some(Boolean);
+  if (typeof window !== 'undefined') {
+    (window as unknown as Record<string, unknown>).__GTEX_ASSET_READINESS__ = {
+      ...readinessState,
+      araStaffLoaded: { ...readinessState.araStaffLoaded },
+      araStaffClipCounts: { ...readinessState.araStaffClipCounts },
+      staticGlbsLoaded: { ...readinessState.staticGlbsLoaded },
+      failedAssets: [...readinessState.failedAssets],
+    };
+  }
+}
+
+export function getAssetReadinessTelemetry(): AssetReadinessTelemetry {
+  syncWindowTelemetry();
+  return readinessState;
+}
+
+function recordAssetFailure(url: string, err: unknown): void {
+  const message = err instanceof Error ? err.message : String(err);
+  if (!readinessState.failedAssets.some((f) => f.url === url)) {
+    readinessState.failedAssets.push({ url, error: message });
+  }
+  syncWindowTelemetry();
 }
 
 const rawGlbCache = new Map<string, Promise<GLTF>>();
-let mixamoAssetsPromise: Promise<LoadedMixamoFootballerAssets | null> | null = null;
-const araStaffPromises = new Map<AraStaffArchetype, Promise<LoadedAraStaffAsset | null>>();
-let glbAvailabilityPromise: Promise<Record<string, boolean>> | null = null;
+let mixamoAssetsPromise: Promise<LoadedMixamoFootballerAssets> | null = null;
+const araStaffPromises = new Map<AraStaffArchetype, Promise<LoadedAraStaffAsset>>();
 
-function getGlbAvailability(): Promise<Record<string, boolean>> {
-  if (glbAvailabilityPromise) return glbAvailabilityPromise;
-  glbAvailabilityPromise = fetch('/api/assets/glb-availability', {
-    headers: { Accept: 'application/json' },
-  })
-    .then(async (res) => {
-      if (!res.ok) return {};
-      const ct = res.headers.get('content-type') || '';
-      if (!ct.includes('application/json')) return {};
-      const data = (await res.json()) as { available?: Record<string, boolean> };
-      return data.available ?? {};
-    })
-    .catch(() => ({}));
-  return glbAvailabilityPromise;
-}
-
+/**
+ * Loads a GLB directly via HTTP so every required Stage A asset produces a real
+ * browser network request (HTTP 200) and fails loudly if missing.
+ */
 function loadRawGlb(url: string): Promise<GLTF> {
   const existing = rawGlbCache.get(url);
   if (existing) return existing;
   const promise = new Promise<GLTF>((resolve, reject) => {
-    gltfLoader.load(url, resolve, undefined, reject);
+    gltfLoader.load(
+      url,
+      (gltf) => {
+        resolve(gltf);
+      },
+      undefined,
+      (err) => {
+        recordAssetFailure(url, err);
+        reject(err instanceof Error ? err : new Error(`Failed to load GLB: ${url}`));
+      },
+    );
   });
   rawGlbCache.set(url, promise);
   return promise;
@@ -114,14 +183,12 @@ function remapMixamoClipForRig(
 
     if (!rigBoneNames.has(targetBone)) continue;
 
-    // Strip horizontal XZ root-motion drift on Hips.position (preserve natural vertical Y bounce)
+    // Strip horizontal XZ root-motion drift on Hips.position (preserve natural vertical bounce)
     if (prop === 'position' && targetBone.toLowerCase().includes('hips')) {
       const vals = track.values;
       if (vals.length >= 3) {
         const baseX = vals[0];
         const baseZ = vals[2];
-        // Note: Mixamo Armature is rotated 90deg on X, so local Z on Hips is vertical in world!
-        // Keep vertical component intact; pin horizontal root drift to frame 0.
         for (let i = 0; i < vals.length; i += 3) {
           vals[i] = baseX;
           vals[i + 2] = baseZ;
@@ -138,25 +205,23 @@ function remapMixamoClipForRig(
 }
 
 /**
- * Loads the owner-approved 65-bone Mixamo footballer rig (`gtex_home_kit_mixamo.glb`)
- * and all 65 genuine Adobe Mixamo animation clips (`gtex_mixamo_clips.glb`), excluding
- * the 4 Unity-retargeted clips per Rev 1.2 governance.
+ * Loads the physically bundled 65-bone Mixamo footballer rig (`gtex_home_kit_mixamo.glb`)
+ * and all 65 genuine Adobe Mixamo animation clips (`gtex_mixamo_clips.glb`).
+ * Fails readiness explicitly if either GLB is missing or contains Unity-retargeted clips.
  */
-export function loadMixamoFootballerAssets(): Promise<LoadedMixamoFootballerAssets | null> {
+export function loadMixamoFootballerAssets(): Promise<LoadedMixamoFootballerAssets> {
   if (mixamoAssetsPromise) return mixamoAssetsPromise;
 
-  const rigUrl = '/models/footballer/gtex_home_kit_mixamo.glb';
-  const clipsUrl = '/models/footballer/gtex_mixamo_clips.glb';
-
-  mixamoAssetsPromise = getGlbAvailability().then((available) => {
-    if (!available[rigUrl] || !available[clipsUrl]) {
-      return null;
-    }
-    return Promise.all([loadRawGlb(rigUrl), loadRawGlb(clipsUrl)]).then(([rigGltf, clipsGltf]) => {
+  mixamoAssetsPromise = Promise.all([
+    loadRawGlb(MIXAMO_RIG_URL),
+    loadRawGlb(MIXAMO_CLIPS_URL),
+  ]).then(([rigGltf, clipsGltf]) => {
     const templateScene = rigGltf.scene;
     const rigBoneNames = new Set<string>();
+    let boneCount = 0;
     templateScene.traverse((obj) => {
       if (obj.name) rigBoneNames.add(obj.name);
+      if ((obj as THREE.Bone).isBone) boneCount += 1;
       if ((obj as THREE.Mesh).isMesh) {
         const mesh = obj as THREE.Mesh;
         mesh.castShadow = true;
@@ -165,7 +230,6 @@ export function loadMixamoFootballerAssets(): Promise<LoadedMixamoFootballerAsse
       }
     });
 
-    // Compute exact natural height & bottom-center grounding in bind pose
     templateScene.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(templateScene);
     const size = new THREE.Vector3();
@@ -175,21 +239,30 @@ export function loadMixamoFootballerAssets(): Promise<LoadedMixamoFootballerAsse
     const groundOffsetY = -box.min.y * normalizedScale;
 
     const clipsByName = new Map<string, THREE.AnimationClip>();
+    let unityDetected = 0;
     for (const clip of clipsGltf.animations) {
-      if (EXCLUDED_UNITY_RETARGETED_CLIPS.has(clip.name)) continue;
+      if (EXCLUDED_UNITY_RETARGETED_CLIPS.has(clip.name)) {
+        unityDetected += 1;
+        continue;
+      }
       const remapped = remapMixamoClipForRig(clip, rigBoneNames);
       if (remapped.tracks.length > 0) {
         clipsByName.set(clip.name, remapped);
       }
     }
 
-      return {
-        templateScene,
-        clipsByName,
-        normalizedScale,
-        groundOffsetY,
-      };
-    });
+    readinessState.mixamoRigLoaded = true;
+    readinessState.mixamoClipsCount = clipsByName.size;
+    readinessState.unityClipsDetected = unityDetected;
+    syncWindowTelemetry();
+
+    return {
+      templateScene,
+      clipsByName,
+      normalizedScale,
+      groundOffsetY,
+      boneCount,
+    };
   });
 
   return mixamoAssetsPromise;
@@ -245,20 +318,19 @@ export function pickMixamoClipName(anim: PlayerAnimState, isGoalkeeper: boolean)
 }
 
 /**
- * Loads an Ara 3D Gen non-playing staff GLB (MakeHuman CC0 base mesh + MIT Ara Core + CMU Mocap clips).
+ * Loads a physically bundled Ara 3D Gen non-playing staff GLB
+ * (MakeHuman CC0 base mesh + MIT Ara Core + CMU Mocap clips).
  */
-export function loadAraStaffAsset(archetype: AraStaffArchetype): Promise<LoadedAraStaffAsset | null> {
+export function loadAraStaffAsset(archetype: AraStaffArchetype): Promise<LoadedAraStaffAsset> {
   const existing = araStaffPromises.get(archetype);
   if (existing) return existing;
 
   const url = ARA_STAFF_MODEL_URLS[archetype];
-  const promise = getGlbAvailability().then((available) => {
-    if (!available[url]) {
-      return null;
-    }
-    return loadRawGlb(url).then((gltf) => {
+  const promise = loadRawGlb(url).then((gltf) => {
     const templateScene = gltf.scene;
+    let boneCount = 0;
     templateScene.traverse((obj) => {
+      if ((obj as THREE.Bone).isBone) boneCount += 1;
       if ((obj as THREE.Mesh).isMesh) {
         const mesh = obj as THREE.Mesh;
         mesh.castShadow = true;
@@ -280,13 +352,19 @@ export function loadAraStaffAsset(archetype: AraStaffArchetype): Promise<LoadedA
       clipsByName.set(clip.name, clip);
     }
 
-      return {
-        templateScene,
-        clipsByName,
-        normalizedScale,
-        groundOffsetY,
-      };
-    });
+    readinessState.araStaffLoaded[archetype] = true;
+    readinessState.araStaffClipCounts[archetype] = clipsByName.size;
+    syncWindowTelemetry();
+
+    return {
+      archetype,
+      url,
+      templateScene,
+      clipsByName,
+      normalizedScale,
+      groundOffsetY,
+      boneCount,
+    };
   });
 
   araStaffPromises.set(archetype, promise);
@@ -296,12 +374,15 @@ export function loadAraStaffAsset(archetype: AraStaffArchetype): Promise<LoadedA
 /**
  * Maps GTEX StaffExpressionPose to built-in Ara 3D Gen CMU Mocap clip names.
  */
-export function pickAraClipName(pose: StaffExpressionPose): string {
+export function pickAraClipName(
+  pose: StaffExpressionPose,
+  archetype?: AraStaffArchetype,
+): string {
   switch (pose) {
     case 'handshake':
       return 'Handshake';
     case 'presenting':
-      return 'Talk with gestures';
+      return archetype === 'coach_scout' ? 'Coach: clap and point' : 'Talk with gestures';
     case 'seated':
       return 'Sit idle (chair)';
     case 'tense':
@@ -335,8 +416,9 @@ export function cloneSkinnedGlb(templateScene: THREE.Group): THREE.Group {
 }
 
 /**
- * Loads and clones a static architectural or prop GLB (stadium, HQ, trophy, ball, goal, jet),
- * optionally normalizing its largest dimension or height and grounding bottom-center at Y=0.
+ * Loads and clones a static architectural or prop GLB (stadium, HQ, trophy, ball, goal, jet, Poly Haven furniture),
+ * optionally normalizing its largest dimension or height, grounding bottom-center at Y=0,
+ * and sanitizing expensive transmissive glass passes on software WebGL.
  */
 export async function loadStaticGlbInstance(
   url: string,
@@ -346,9 +428,16 @@ export async function loadStaticGlbInstance(
     centerXZ?: boolean;
     groundY?: boolean;
     onlyNodeName?: string;
+    hideNodeNames?: string[];
+    isSoftwareGl?: boolean;
+    castShadow?: boolean;
+    receiveShadow?: boolean;
   },
 ): Promise<THREE.Group> {
   const gltf = await loadRawGlb(url);
+  readinessState.staticGlbsLoaded[url] = true;
+  syncWindowTelemetry();
+
   const wrapper = new THREE.Group();
   const cloned = gltf.scene.clone(true);
 
@@ -360,44 +449,96 @@ export async function loadStaticGlbInstance(
     });
   }
 
+  const hiddenSet = options?.hideNodeNames ? new Set(options.hideNodeNames) : null;
+
   cloned.traverse((obj) => {
+    if (hiddenSet && obj.name && hiddenSet.has(obj.name)) {
+      obj.visible = false;
+    }
     if ((obj as THREE.Mesh).isMesh) {
       const mesh = obj as THREE.Mesh;
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
+      mesh.castShadow = options?.castShadow ?? true;
+      mesh.receiveShadow = options?.receiveShadow ?? true;
+
+      // Avoid expensive multi-pass transmission shader stalls on software WebGL while keeping glass appearance crisp
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      const nextMats = mats.map((m) => {
+        if (options?.isSoftwareGl && m instanceof THREE.MeshPhysicalMaterial && m.transmission > 0) {
+          const clonedMat = m.clone();
+          clonedMat.transmission = 0;
+          clonedMat.transparent = true;
+          clonedMat.opacity = Math.min(clonedMat.opacity, 0.36);
+          clonedMat.roughness = Math.max(clonedMat.roughness, 0.14);
+          clonedMat.depthWrite = false;
+          return clonedMat;
+        }
+        return m;
+      });
+      mesh.material = Array.isArray(mesh.material) ? nextMats : nextMats[0];
     }
   });
 
   wrapper.add(cloned);
   wrapper.updateMatrixWorld(true);
 
-  const box = new THREE.Box3().setFromObject(cloned);
-  const size = new THREE.Vector3();
-  const center = new THREE.Vector3();
-  box.getSize(size);
-  box.getCenter(center);
+  // Compute bounds only over visible nodes so hidden nodes (like football_deflated) never skew sizing/centering
+  const box = new THREE.Box3();
+  const tempBox = new THREE.Box3();
+  cloned.traverse((obj) => {
+    if (!obj.visible) return;
+    let p: THREE.Object3D | null = obj.parent;
+    while (p) {
+      if (!p.visible) return;
+      p = p.parent;
+    }
+    if ((obj as THREE.Mesh).isMesh) {
+      tempBox.setFromObject(obj);
+      if (!tempBox.isEmpty()) box.union(tempBox);
+    }
+  });
 
-  let scale = 1;
-  if (options?.targetHeight && size.y > 0.0001) {
-    scale = options.targetHeight / size.y;
-  } else if (options?.targetMaxDim) {
-    const maxDim = Math.max(size.x, size.y, size.z, 0.0001);
-    scale = options.targetMaxDim / maxDim;
-  }
+  if (!box.isEmpty()) {
+    const size = new THREE.Vector3();
+    box.getSize(size);
 
-  cloned.scale.multiplyScalar(scale);
-  wrapper.updateMatrixWorld(true);
+    let scale = 1;
+    if (options?.targetHeight && size.y > 0.0001) {
+      scale = options.targetHeight / size.y;
+    } else if (options?.targetMaxDim) {
+      const maxDim = Math.max(size.x, size.y, size.z, 0.0001);
+      scale = options.targetMaxDim / maxDim;
+    }
 
-  const scaledBox = new THREE.Box3().setFromObject(cloned);
-  const scaledCenter = new THREE.Vector3();
-  scaledBox.getCenter(scaledCenter);
+    if (scale !== 1) {
+      cloned.scale.multiplyScalar(scale);
+      wrapper.updateMatrixWorld(true);
+    }
 
-  if (options?.centerXZ) {
-    cloned.position.x -= scaledCenter.x;
-    cloned.position.z -= scaledCenter.z;
-  }
-  if (options?.groundY) {
-    cloned.position.y -= scaledBox.min.y;
+    const scaledBox = new THREE.Box3();
+    cloned.traverse((obj) => {
+      if (!obj.visible) return;
+      let p: THREE.Object3D | null = obj.parent;
+      while (p) {
+        if (!p.visible) return;
+        p = p.parent;
+      }
+      if ((obj as THREE.Mesh).isMesh) {
+        tempBox.setFromObject(obj);
+        if (!tempBox.isEmpty()) scaledBox.union(tempBox);
+      }
+    });
+
+    if (!scaledBox.isEmpty()) {
+      const scaledCenter = new THREE.Vector3();
+      scaledBox.getCenter(scaledCenter);
+      if (options?.centerXZ) {
+        cloned.position.x -= scaledCenter.x;
+        cloned.position.z -= scaledCenter.z;
+      }
+      if (options?.groundY) {
+        cloned.position.y -= scaledBox.min.y;
+      }
+    }
   }
 
   return wrapper;
