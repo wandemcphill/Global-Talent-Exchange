@@ -1,6 +1,10 @@
 # GTEX Task Gates
 
-This file is the execution order for GTEX implementation work.
+This file records the completed Unity Windows 64 (`Gtex_Test_Migration`) build/bridge gates (`P0`–`P6V`, `P7-FE`, `P7-FEV`, `P9-SHELL`) and establishes the canonical execution pointer for the active **GTEX Immersive 3D World & Living Hub Overhaul**.
+
+## Architecture Scope Clarification (Updated 2026-12-17)
+- **Active Primary Browser 3D Overhaul (Phases 0–10):** Governed by `GTEX_PHASED_IMPLEMENTATION_PLAN.md`, `GTEX_ARCHITECTURE_DECISIONS.md`, and `GTEX_PHASE_1_READINESS_GATE.md`. Primary browser runtime is **React + Three.js** (`frontend/react-shell/src/lib/3d/`), backed by **FastAPI** (`backend/app/`), with **Flutter** (`frontend/lib/`) as the mobile companion.
+- **Preserved Unity Windows 64 Runtime (`Gtex_Test_Migration`):** Historical phases `P0` through `P6V` below apply exclusively to the standalone Windows 64 Unity runtime (`GTEX_OriginalVisualRuntime` + `VisualBridge`). Unity is preserved intact and must never have its batchmode builds broken, but it is **not** a competing source of truth for the primary browser 3D experience.
 
 Rules:
 - Only implement phases marked `READY`
@@ -10,18 +14,12 @@ Rules:
 
 ## Current Target
 
-- Visual product bar is locked to Football Manager 23 class — see `Docs/GTEX_VISUAL_QUALITY_BAR.md`
-- Flutter 2.5D / canvas broadcast is **not** the product match visual and must not be reintroduced
-- `P5` is complete
-- `P6` is `COMPLETE` for current-engine production hardening (`P6-01` through `P6-11` verified)
-- `P6V` is `COMPLETE` and is the active path to the FM23-class bar via `GTEX_OriginalVisualRuntime`
-- `P6V` supersedes the old P6/P7/P8 current-engine-only restriction for this isolated visual-runtime pivot only
-- The pivot is not a rewrite: GTEX remains the match authority and the original simulator owns football visuals in a separate scene
-- Batchmode build stability and the current `Gtex_MainScene` path remain required acceptance gates
-- `P7-FE` is `COMPLETE`
-- `P7-FEV` is `COMPLETE`
-- `P9-SHELL` is `COMPLETE`
-- P7-FE/P7-FEV/P9-SHELL do not change the Unity P6/P6V sequence, scope, or completion status
+- Visual product bar is locked to Football Manager 23 class — see `Docs/GTEX_VISUAL_QUALITY_BAR.md` and `GTEX_ARCHITECTURE_DECISIONS.md`
+- Primary browser 3D visual path is **React + Three.js** (`frontend/react-shell/src/lib/3d/`)
+- Standalone Windows 64 Unity visual path remains `GTEX_OriginalVisualRuntime` + `VisualBridge` (`P6V` `COMPLETE`)
+- Flat / fake 2.5D placeholders must not be shipped as the product 3D match visual
+- `P5`, `P6`, `P6V`, `P7-FE`, `P7-FEV`, and `P9-SHELL` are `COMPLETE`
+- Browser 3D Overhaul **Phase 0 Remediation** is complete; **Phase 1** remains `BLOCKED` pending `GTEX_PHASE_1_READINESS_GATE.md` authorisation.
 
 ## Phases
 

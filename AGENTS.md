@@ -1,27 +1,36 @@
-# Project: GTEX 3D Football Engine
+# Project: Global Talent Exchange (GTEX) — Unified Multi-Client Architecture
+
+## Canonical Runtime Architecture (Authoritative — Updated 2026-12-17)
+- **FastAPI Backend (`backend/app/`)**: Sole authoritative source of truth for gameplay simulation, economy, player ownership, staff employment, club management, competitions, national-team rentals, comms, newsroom, and persistence. Canonical production API: `https://gtex-api-2gtu.onrender.com` (never `https://gtex-api.onrender.com`).
+- **React + Three.js Web (`frontend/react-shell/`)**: **Primary browser-based 3D football & club ownership experience** (`GtexWebGLHost` + `GtexSceneViewport` + `GtexSceneRegistry` + `MatchPitchLiveScene`). Deployed at `/` and `/console`.
+- **Flutter (`frontend/lib/`)**: **Mobile & cross-platform companion** consuming the exact same FastAPI contracts and domain invariants.
+- **Unity (`Gtex_Test_Migration/`)**: **Preserved as a separate native Windows 64 experience** (`GTEX_OriginalVisualRuntime.unity` + `VisualBridge`). Not abandoned, never broken, and not a competing source of truth against FastAPI or browser Three.js.
+- **Application AI Provider**: OpenAI (`backend/app/ai_gateway/*`) remains the sole in-product AI provider.
+- **Zero-SVG Policy**: No SVG files, inline SVG, SVG data URIs, SVG icons, or SVG charts in the shipped application (see `GTEX_SVG_ELIMINATION_REGISTER.md`).
 
 ## Goals
-- Stable Unity builds (Windows first)
-- 15-minute match simulation
-- Event-driven match system
-- Lightweight performance
-- Matchday 3D visual bar: Football Manager 23 class (not Flutter 2.5D)
+- Coherent, Football Manager-class 3D club ownership & matchday experience on Web (React + Three.js)
+- Authoritative 15-minute event-driven match simulation in FastAPI
+- Mobile companion parity in Flutter
+- Stable standalone Unity builds (Windows 64)
+- Lightweight, budgeted performance across desktop and mobile
 
 ## Rules
 - Canonical production API is `https://gtex-api-2gtu.onrender.com`. Do not use `https://gtex-api.onrender.com`.
-- Never break batchmode builds
-- Avoid heavy assets unless necessary
-- Prioritize performance over realism
-- Keep systems modular
-- Canonical FM23-class 3D path is `GTEX_OriginalVisualRuntime` + `VisualBridge` only
-- Do not ship canvas/2.5D as the product match visual
-- See `Docs/GTEX_VISUAL_QUALITY_BAR.md`
+- Never break Unity Windows batchmode builds
+- Avoid heavy uncompressed assets unless necessary
+- Prioritize performance and backend authority over client-side guesswork
+- Keep systems modular and avoid competing renderers or duplicate backends
+- For **Browser 3D**: Canonical WebGL path is `frontend/react-shell/src/lib/3d/` (`GtexWebGLHost` + `GtexSceneRegistry` + `MatchPitchLiveScene`)
+- For **Unity Windows 64**: Canonical native path remains `GTEX_OriginalVisualRuntime` + `VisualBridge` only
+- Do not ship flat/fake 2.5D placeholders as the product 3D match visual
+- See `GTEX_ARCHITECTURE_DECISIONS.md` and `Docs/GTEX_VISUAL_QUALITY_BAR.md`
 
 ## Key Files
-- `Assets/Scenes/GTEX_OriginalVisualRuntime.unity`
-- `Assets/Code/GTEX/VisualBridge/`
-- `Assets/Code/GTEX/GtexMatchRuntime.cs`
-- `Assets/Code/Editor/GtexBuildTools.cs`
+- Browser 3D & Web Shell: `frontend/react-shell/src/lib/3d/`, `frontend/react-shell/src/lib/3d/broadcast/MatchPitchLiveScene.tsx`
+- Authoritative Backend: `backend/app/match_engine/`, `backend/app/owner_console/`, `backend/app/services/authoritative_spatial_simulation.py`
+- Flutter Companion: `frontend/lib/`
+- Unity Windows 64 Runtime: `Gtex_Test_Migration/Assets/Scenes/GTEX_OriginalVisualRuntime.unity`, `Gtex_Test_Migration/Assets/Code/GTEX/VisualBridge/`, `Gtex_Test_Migration/Assets/Code/GTEX/GtexMatchRuntime.cs`, `Gtex_Test_Migration/Assets/Code/Editor/GtexBuildTools.cs`
 
 ## Build Command
 ```powershell

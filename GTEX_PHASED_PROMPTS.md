@@ -1,20 +1,20 @@
-# GTEX Phased Prompts
+# GTEX Phased Prompts (Unity Windows 64 Runtime — Preserved Reference)
 
-These prompts are rewritten to fit the current GTEX codebase.
+> **Architecture Scope Notice (Updated 2026-12-17):** The prompts in this file govern the preserved standalone **Unity Windows 64** runtime (`Gtex_Test_Migration/Assets/Scenes/GTEX_OriginalVisualRuntime.unity` + `VisualBridge`) only.  
+> For the active **GTEX Immersive 3D World & Living Hub Overhaul** (Primary Browser 3D on **React + Three.js**, Authoritative **FastAPI** backend, **Flutter** mobile companion), follow `GTEX_ARCHITECTURE_DECISIONS.md`, `GTEX_PHASED_IMPLEMENTATION_PLAN.md`, and `GTEX_PHASE_1_READINESS_GATE.md`. Unity remains preserved intact and is not a competing source of truth.
 
-Context that must be respected:
-- GTEX currently sits on top of an existing 3D match engine.
-- The current engine remains the default ship path until evidence proves replacement is worth the cost.
-- Exception: Prompt C2 is a READY controlled visual-runtime pivot that supersedes the old current-engine-only restriction for an isolated original-visual scene only.
-- Existing core ownership already lives in:
+These Unity-specific prompts were written for the `Gtex_Test_Migration` Unity codebase:
+
+Context that must be respected (Unity Windows 64 only):
+- GTEX Windows 64 currently sits on top of an existing Unity 3D match engine.
+- The current engine remains the default Unity Windows ship path until evidence proves replacement is worth the cost.
+- Exception: Prompt C2 is a completed controlled visual-runtime pivot for the isolated `GTEX_OriginalVisualRuntime.unity` scene only.
+- Existing Unity core ownership lives in:
   - `Assets/Code/GTEX/GtexMatchRuntime.cs`
   - `Assets/Code/MatchEngine/MatchEngineLoader.cs`
   - `Assets/Code/MatchEngine/MatchManager.cs`
   - `Assets/Code/Events/EventManager.cs`
-- New work must be additive and must not replace those systems unless a later phase explicitly says so and the evidence gate is satisfied.
-- Prompt C2 may add a separate visual bridge and scene, but must not delete or rewrite the current GTEX scene path.
-- Prompt C and Prompt D are integration and evidence phases, not replacement phases.
-- Prompt E is the earliest phase allowed to replace ownership away from legacy engine classes.
+- Any future Unity work must be additive and preserve Windows batchmode build stability.
 
 ## Prompt C2: Implement Now
 
