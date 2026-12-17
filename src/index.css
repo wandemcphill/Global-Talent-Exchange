@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Phosphor";
+  src: url("/fonts/Phosphor.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Phosphor-Fill";
+  src: url("/fonts/Phosphor-Fill.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+.ph {
+  font-family: "Phosphor" !important;
+  speak: never;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.ph-fill {
+  font-family: "Phosphor-Fill" !important;
+  speak: never;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.ph-soccer-ball:before { content: "\e716"; }
+.ph-stadium:before { content: "\e102"; }
+.ph-trophy:before { content: "\e67e"; }
+.ph-buildings:before { content: "\e102"; }
+.ph-users-three:before { content: "\e68e"; }
+.ph-user-circle:before { content: "\e4c4"; }
+.ph-briefcase:before { content: "\e0ee"; }
+.ph-chart-line-up:before { content: "\e156"; }
+.ph-shield-star:before { content: "\ec34"; }
+.ph-graduation-cap:before { content: "\e62c"; }
+.ph-chats-circle:before { content: "\e17e"; }
+.ph-newspaper:before { content: "\e344"; }
+.ph-airplane-tilt:before { content: "\e5d6"; }
+.ph-video-camera:before { content: "\e4da"; }
+.ph-play:before { content: "\e3d0"; }
+.ph-pause:before { content: "\e39e"; }
+.ph-fast-forward:before { content: "\e6a6"; }
+.ph-arrow-counter-clockwise:before { content: "\e038"; }
+.ph-speaker-high:before { content: "\e44a"; }
+.ph-speaker-slash:before { content: "\e45a"; }
+.ph-eye:before { content: "\e220"; }
+.ph-cube:before { content: "\e1da"; }
+.ph-map-trifold:before { content: "\e31a"; }
+.ph-crown:before { content: "\e614"; }
+.ph-coins:before { content: "\e78e"; }
+.ph-check-circle:before { content: "\e184"; }
+.ph-warning-circle:before { content: "\e4e2"; }
+.ph-x:before { content: "\e4f6"; }
+.ph-caret-down:before { content: "\e136"; }
+.ph-caret-up:before { content: "\e13c"; }
+.ph-sun:before { content: "\e472"; }
+.ph-moon:before { content: "\e330"; }
+.ph-lightning:before { content: "\e2de"; }
+.ph-handshake:before { content: "\e582"; }
+.ph-flag:before { content: "\e244"; }
+.ph-globe-hemisphere-west:before { content: "\e28c"; }
+.ph-t-shirt:before { content: "\e670"; }
+.ph-medal:before { content: "\e320"; }
+.ph-lock-simple:before { content: "\e308"; }
+.ph-sliders-horizontal:before { content: "\e434"; }
+.ph-broadcast:before { content: "\e0f2"; }
+.ph-paper-plane-tilt:before { content: "\e398"; }
+
+:root {
+  --gx-bg: #08111E;
+  --gx-bg-inset: #050B14;
+  --gx-surface: #0F1C30;
+  --gx-surface-elevated: #162742;
+  --gx-line: #1E3250;
+  --gx-line-strong: #2E4A73;
+  --gx-text-primary: #F2F5FA;
+  --gx-text-secondary: #9BAAC2;
+  --gx-text-muted: #6B7E9B;
+  --gx-gold: #D4AF37;
+  --gx-gold-light: #E8C766;
+  --gx-gold-dark: #A8862A;
+  --gx-emerald: #22C58B;
+  --gx-info: #4E8DF5;
+  --gx-live: #F0523A;
+  --gx-warning: #EFA83B;
+  --gx-danger: #E5534B;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--gx-bg);
+    color: var(--gx-text-primary);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: 'Barlow Condensed', system-ui, sans-serif;
+    line-height: 1.06;
+    letter-spacing: 0.02em;
+    text-wrap: balance;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.gx-panel {
+  background-color: var(--gx-surface);
+  border: 1px solid var(--gx-line);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(2, 6, 13, 0.45);
+}
+
+.gx-well {
+  background-color: var(--gx-bg-inset);
+  border: 1px solid var(--gx-line);
+  border-radius: 8px;
+}
+
+.gx-elevated {
+  background-color: var(--gx-surface-elevated);
+  border: 1px solid var(--gx-line-strong);
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(2, 6, 13, 0.65);
+}
+
+/* Solid translucent HUD surface over WebGL — intentionally avoids backdrop-filter */
+.gx-hud-surface {
+  background-color: rgba(8, 17, 30, 0.88);
+  border: 1px solid rgba(46, 74, 115, 0.72);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(2, 6, 13, 0.62);
+}
+
+.gx-gold-rule {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.65), rgba(212, 175, 55, 0.12) 60%, transparent);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--gx-bg-inset);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gx-line-strong);
+  border-radius: 3px;
+}

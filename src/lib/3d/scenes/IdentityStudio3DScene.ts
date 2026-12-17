@@ -1,0 +1,226 @@
+import * as THREE from 'three';
+import { Crest3DDefinition, Kit3DDefinition } from '../../../domain/gtexWorldState';
+import { createGtexWebGLHost, disposeObject3D } from '../GtexWebGLHost';
+import { createFootballerRig } from '../characters/FootballerRig';
+
+export type IdentityStudioMode = 'crest_3d' | 'jersey_home' | 'jersey_away' | 'jersey_third';
+
+export interface IdentityStudio3DController {
+  updateDesign: (mode: IdentityStudioMode, crest: Crest3DDefinition, kits: Kit3DDefinition) => void;
+  dispose: () => void;
+}
+
+/**
+ * Phase 7 — Interactive 3D Club Crest & 3D Humanoid Jersey Studio (Zero SVG).
+ * Builds real beveled ExtrudeGeometry 3D metallic crests and rotatable humanoid footballers
+ * wearing customizable Home, Away, and Third kits.
+ */
+export function mountIdentityStudio3DScene(
+  container: HTMLElement,
+  initialMode: IdentityStudioMode,
+  initialCrest: Crest3DDefinition,
+  initialKits: Kit3DDefinition,
+): IdentityStudio3DController {
+  const host = createGtexWebGLHost(container);
+  const { scene, renderer } = host;
+
+  scene.background = new THREE.Color('#081222');
+  const camera = new THREE.PerspectiveCamera(
+    38,
+    Math.max(container.clientWidth, 1) / Math.max(container.clientHeight, 1),
+    0.1,
+    100,
+  );
+  camera.position.set(0, 1.5, 4.6);
+
+  const hemi = new THREE.HemisphereLight('#a8ceff', '#131d2d', 1.0);
+  const key = new THREE.DirectionalLight('#fff2d4', 2.2);
+  key.position.set(4, 6, 6);
+  const rim = new THREE.DirectionalLight('#4E8DF5', 0.9);
+  rim.position.set(-5, 3, -5);
+  scene.add(hemi, key, rim);
+
+  // Studio turntable pedestal
+  const pedestal = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.35, 1.5, 0.22, 36),
+    new THREE.MeshStandardMaterial({ color: '#0f1d33', roughness: 0.35, metalness: 0.5 }),
+  );
+  pedestal.position.y = -0.11;
+  const pedestalRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.36, 0.03, 8, 40),
+    new THREE.MeshStandardMaterial({ color: '#D4AF37', roughness: 0.22, metalness: 0.9 }),
+  );
+  pedestalRing.rotation.x = Math.PI / 2;
+  pedestalRing.position.y = 0.01;
+  scene.add(pedestal, pedestalRing);
+
+  const subjectGroup = new THREE.Group();
+  scene.add(subjectGroup);
+
+  let mode = initialMode;
+  let crest = initialCrest;
+  let kits = initialKits;
+
+  function buildCrestShape(shapeType: Crest3DDefinition['shape']): THREE.Shape {
+    const s = new THREE.Shape();
+    if (shapeType === 'roundel') {
+      s.absarc(0, 0, 1.05, 0, Math.PI * 2, false);
+    } else if (shapeType === 'diamond') {
+      s.moveTo(0, 1.25);
+      s.lineTo(0.95, 0);
+      s.lineTo(0, -1.25);
+      s.lineTo(-0.95, 0);
+      s.closePath();
+    } else if (shapeType === 'pennant') {
+      s.moveTo(-0.95, 1.15);
+      s.lineTo(0.95, 1.15);
+      s.lineTo(0.85, -0.35);
+      s.lineTo(0, -1.28);
+      s.lineTo(-0.85, -0.35);
+      s.closePath();
+    } else {
+      // Classic Championship Shield
+      s.moveTo(-0.92, 1.1);
+      s.quadraticCurveTo(0, 1.28, 0.92, 1.1);
+      s.lineTo(0.92, 0.05);
+      s.quadraticCurveTo(0.88, -0.82, 0, -1.25);
+      s.quadraticCurveTo(-0.88, -0.82, -0.92, 0.05);
+      s.closePath();
+    }
+    return s;
+  }
+
+  function rebuildSubject() {
+    disposeObject3D(subjectGroup);
+    subjectGroup.clear();
+
+    if (mode === 'crest_3d') {
+      camera.position.set(0, 1.65, 5.45);
+      const metalHex =
+        crest.metallicFinish === 'silver'
+          ? '#d6dee8'
+          : crest.metallicFinish === 'obsidian'
+            ? '#334155'
+            : '#E8C766';
+      const metalMat = new THREE.MeshStandardMaterial({
+        color: metalHex,
+        emissive: crest.metallicFinish === 'gold' ? '#3d2c07' : '#101826',
+        emissiveIntensity: 0.35,
+        metalness: 0.78,
+        roughness: 0.24,
+        side: THREE.DoubleSide,
+      });
+      const enamelMat = new THREE.MeshStandardMaterial({
+        color: crest.primaryColor,
+        emissive: crest.primaryColor,
+        emissiveIntensity: 0.25,
+        metalness: 0.25,
+        roughness: 0.36,
+        side: THREE.DoubleSide,
+      });
+
+      const crestHolder = new THREE.Group();
+      crestHolder.position.y = 1.38;
+
+      const outerGeo = new THREE.ExtrudeGeometry(buildCrestShape(crest.shape), {
+        depth: crest.reliefDepth,
+        bevelEnabled: true,
+        bevelThickness: 0.06,
+        bevelSize: 0.05,
+        bevelSegments: 3,
+      });
+      outerGeo.center();
+      const outerMesh = new THREE.Mesh(outerGeo, metalMat);
+
+      const innerGeo = new THREE.ExtrudeGeometry(buildCrestShape(crest.shape), {
+        depth: crest.reliefDepth + 0.07,
+        bevelEnabled: true,
+        bevelThickness: 0.03,
+        bevelSize: 0.03,
+        bevelSegments: 2,
+      });
+      innerGeo.center();
+      const innerMesh = new THREE.Mesh(innerGeo, enamelMat);
+      innerMesh.scale.set(0.84, 0.84, 1);
+
+      // Embossed center emblem
+      const emblemGroup = new THREE.Group();
+      emblemGroup.position.z = crest.reliefDepth * 0.68;
+      if (crest.emblem === 'crown') {
+        const band = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.16, 0.1), metalMat);
+        band.position.y = -0.05;
+        emblemGroup.add(band);
+        for (const px of [-0.26, 0, 0.26]) {
+          const spike = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.34, 6), metalMat);
+          spike.position.set(px, 0.18, 0);
+          emblemGroup.add(spike);
+        }
+      } else if (crest.emblem === 'pillars') {
+        for (const px of [-0.24, 0, 0.24]) {
+          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.72, 12), metalMat);
+          col.position.set(px, 0, 0);
+          emblemGroup.add(col);
+        }
+      } else {
+        const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), metalMat);
+        star.scale.set(1, 1, 0.35);
+        emblemGroup.add(star);
+      }
+
+      // Championship Stars above crest
+      for (let i = 0; i < crest.starsCount; i++) {
+        const sx = (i - (crest.starsCount - 1) / 2) * 0.34;
+        const starMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), metalMat);
+        starMesh.position.set(sx, 1.48, 0);
+        crestHolder.add(starMesh);
+      }
+
+      crestHolder.add(outerMesh, innerMesh, emblemGroup);
+      subjectGroup.add(crestHolder);
+    } else {
+      camera.position.set(0, 1.32, 3.6);
+      const activeKit =
+        mode === 'jersey_away' ? kits.away : mode === 'jersey_third' ? kits.third : kits.home;
+      const rig = createFootballerRig({
+        kit: activeKit,
+        shirtNumber: 10,
+        isGoalkeeper: false,
+        skinTone: '#d9aa85',
+        hairColor: '#211915',
+        heightMeters: 1.84,
+      });
+      rig.staminaRing.visible = false;
+      subjectGroup.add(rig.root);
+    }
+    camera.lookAt(0, mode === 'crest_3d' ? 1.15 : 1.05, 0);
+    renderer.render(scene, camera);
+  }
+
+  rebuildSubject();
+
+  const resizeObserver = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      host.resize(entry.contentRect.width, entry.contentRect.height, camera);
+    }
+  });
+  resizeObserver.observe(container);
+
+  host.startLoop((dt) => {
+    subjectGroup.rotation.y += dt * 0.55;
+    camera.lookAt(0, mode === 'crest_3d' ? 1.45 : 1.05, 0);
+    renderer.render(scene, camera);
+  });
+
+  return {
+    updateDesign(nextMode, nextCrest, nextKits) {
+      mode = nextMode;
+      crest = nextCrest;
+      kits = nextKits;
+      rebuildSubject();
+    },
+    dispose() {
+      resizeObserver.disconnect();
+      host.dispose();
+    },
+  };
+}
