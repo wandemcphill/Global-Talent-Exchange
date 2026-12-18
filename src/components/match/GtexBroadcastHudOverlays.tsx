@@ -289,19 +289,29 @@ export const BroadcastRightFeedRail: React.FC<BroadcastRightFeedRailProps> = ({
           {entries.slice(0, 5).map((entry) => {
             const isTactical = entry.category === 'tactical_analysis';
             const iconName =
-              entry.eventType === 'goal'
+              entry.eventType === 'goal' || entry.eventType === 'penalty'
                 ? 'soccer-ball'
-                : isTactical
-                  ? 'chart-line-up'
-                  : entry.eventType === 'save'
-                    ? 'shield-star'
-                    : 'broadcast';
+                : entry.eventType === 'red_card' ||
+                    entry.eventType === 'yellow_card' ||
+                    entry.eventType === 'missed_chance'
+                  ? 'warning-circle'
+                  : entry.eventType === 'offside_goal'
+                    ? 'flag'
+                    : isTactical
+                      ? 'chart-line-up'
+                      : entry.eventType === 'save'
+                        ? 'shield-star'
+                        : 'broadcast';
             const iconColor =
-              entry.eventType === 'goal'
+              entry.eventType === 'goal' || entry.eventType === 'penalty'
                 ? 'text-[#E8C766]'
-                : isTactical
-                  ? 'text-[#22C58B]'
-                  : 'text-[#94B8F8]';
+                : entry.eventType === 'red_card' || entry.eventType === 'offside_goal'
+                  ? 'text-[#F87171]'
+                  : entry.eventType === 'yellow_card' || entry.eventType === 'missed_chance'
+                    ? 'text-[#EFA83B]'
+                    : isTactical
+                      ? 'text-[#22C58B]'
+                      : 'text-[#94B8F8]';
 
             return (
               <div

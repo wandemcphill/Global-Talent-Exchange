@@ -209,4 +209,96 @@ describe('GTEX FootballMatchEngine (gtex-possession-2) — Authoritative Simulat
       `Expected Tiki-Taka passes (${tikiSnap.stats.home.passesAttempted}) to exceed Low-Block Counter passes (${counterSnap.stats.home.passesAttempted})`,
     );
   });
+
+  it('Through-On-Goal AI Proof: clean breakaway attacker drives straight forward and shoots without back-passing', () => {
+    const state = createInitialGtexState();
+    const home = buildHomeMatchSetup(state);
+    const away = buildChallengeOpponentSetup(state.challengeClubs[1]);
+    const eng = new FootballMatchEngine(home, away, { seed: 8888, startPhase: 'first_half' });
+
+    // Arrange a clean 1v0 breakaway inside the attacking half with defenders left far behind
+    const snap = (eng as unknown as { snapshot: ReturnType<typeof eng.getSnapshot> }).snapshot;
+    const striker = snap.players.find((p) => p.team === 'home' && p.role === 'ST')!;
+    for (const p of snap.players) {
+      p.hasBall = false;
+      if (p.team === 'away' && p.role !== 'GK') {
+        p.x = 42; // well behind striker
+      }
+      if (p.team === 'home' && p.id !== striker.id) {
+        p.x = 55; // trailing behind so any pass would be a back-pass
+      }
+    }
+    const awayGk = snap.players.find((p) => p.team === 'away' && p.role === 'GK')!;
+    awayGk.x = 102;
+    awayGk.z = 34;
+
+    striker.x = 76;
+    striker.z = 34;
+    striker.vx = 6;
+    striker.vz = 0;
+    striker.hasBall = true;
+    snap.ball.x = striker.x + 0.6;
+    snap.ball.z = striker.z;
+    snap.ball.ownerId = striker.id;
+    snap.ball.lastTouchTeam = 'home';
+    snap.ball.lastTouchPlayerId = striker.id;
+    (eng as unknown as { decisionCooldown: number }).decisionCooldown = 0;
+
+    assert.equal(eng.isThroughOnGoal(striker), true, 'Expected striker to be detected as through on goal');
+
+    const startX = striker.x;
+    let shotTaken = false;
+    let backPassed = false;
+    for (let i = 0; i < 80; i++) {
+      const next = eng.step(0.05, 1);
+      if (next.stats.home.shots > 0) {
+        shotTaken = true;
+        break;
+      }
+      if (next.stats.home.passesAttempted > 0) {
+        backPassed = true;
+        break;
+      }
+      const sNow = next.players.find((p) => p.id === striker.id)!;
+      assert.ok(
+        sNow.x >= startX - 0.5,
+        `Breakaway striker must NOT turn backward (${sNow.x.toFixed(2)} < ${startX})`,
+      );
+    }
+
+    assert.equal(backPassed, false, 'Through-on-goal striker must NEVER pass back');
+    assert.equal(shotTaken, true, 'Through-on-goal striker must shoot decisively');
+  });
+
+  it('Sideline Restart Anti-Teleport Guard: ball crossing touchline never teleports defenders across the pitch', () => {
+    const state = createInitialGtexState();
+    const home = buildHomeMatchSetup(state);
+    const away = buildChallengeOpponentSetup(state.challengeClubs[0]);
+    const eng = new FootballMatchEngine(home, away, { seed: 2468, startPhase: 'first_half' });
+
+    const snap = (eng as unknown as { snapshot: ReturnType<typeof eng.getSnapshot> }).snapshot;
+    // Place all players at least 12m away from the bottom sideline where the ball exits
+    for (const p of snap.players) {
+      p.hasBall = false;
+      p.z = Math.max(15, p.z);
+    }
+    snap.ball.ownerId = null;
+    snap.ball.x = 52;
+    snap.ball.z = 0.6;
+    snap.ball.vz = -12;
+    snap.ball.vx = 0;
+    snap.ball.lastTouchTeam = 'home';
+
+    const prevPos = new Map(snap.players.map((p) => [p.id, { x: p.x, z: p.z }]));
+    const after = eng.step(0.05, 1);
+
+    for (const p of after.players) {
+      const old = prevPos.get(p.id)!;
+      const moved = Math.hypot(p.x - old.x, p.z - old.z);
+      assert.ok(
+        moved < 2.0,
+        `Player ${p.name} teleported ${moved.toFixed(2)}m on sideline ball exit`,
+      );
+    }
+  });
 });

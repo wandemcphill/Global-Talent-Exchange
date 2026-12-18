@@ -20,16 +20,24 @@ export type PlayerAnimState =
   | 'idle'
   | 'walk'
   | 'jog'
+  | 'jog_back'
   | 'run'
   | 'sprint'
   | 'dribble'
+  | 'receive'
   | 'pass'
   | 'shoot'
+  | 'chip_shot'
   | 'tackle'
+  | 'fall'
+  | 'hurt'
+  | 'throw_in'
   | 'header'
   | 'gk_ready'
   | 'gk_dive_left'
   | 'gk_dive_right'
+  | 'gk_miss'
+  | 'gk_catch'
   | 'celebrate'
   | 'disappointed'
   | 'exhausted'
@@ -101,6 +109,8 @@ export interface PitchPlayerState {
   sprintsCount: number;
   hasBall: boolean;
   yellowCards: number;
+  redCarded?: boolean;
+  sentOff?: boolean;
   injured: boolean;
   isSubstitute: boolean;
   animState: PlayerAnimState;
@@ -110,6 +120,7 @@ export interface PitchPlayerState {
   heightMeters: number;
   tacticalIntent:
     | 'carry'
+    | 'breakaway_drive'
     | 'support_triangle'
     | 'overlap_run'
     | 'decoy_run'
@@ -137,9 +148,17 @@ export interface RefereeState {
   x: number;
   z: number;
   facingRad: number;
-  gesture: 'none' | 'whistle' | 'goal' | 'card' | 'var_review';
+  gesture: 'none' | 'whistle' | 'goal' | 'card' | 'red_card' | 'offside' | 'var_review';
   gestureTimer: number;
 }
+
+export type HighlightEventType =
+  | 'goal'
+  | 'missed_chance'
+  | 'big_save'
+  | 'offside_goal'
+  | 'red_card'
+  | 'penalty';
 
 export interface MatchEventRecord {
   id: string;
@@ -152,10 +171,14 @@ export interface MatchEventRecord {
     | 'tackle'
     | 'interception'
     | 'shot'
+    | 'missed_chance'
     | 'save'
     | 'goal'
+    | 'offside_goal'
     | 'var_check'
     | 'yellow_card'
+    | 'red_card'
+    | 'penalty'
     | 'injury'
     | 'substitution'
     | 'halftime'
@@ -181,24 +204,63 @@ export interface TeamMatchStats {
   saves: number;
   corners: number;
   yellowCards: number;
+  redCards: number;
+  offsideGoals: number;
+  missedChances: number;
   substitutionsUsed: number;
   avgDefensiveLineX: number;
   finalThirdRegains: number;
   avgStaminaPct: number;
 }
 
+export interface MatchReplayPlayerFrame {
+  id: string;
+  name: string;
+  shirtNumber: number;
+  team: 'home' | 'away';
+  role: PitchPlayerConfig['role'];
+  x: number;
+  z: number;
+  vx: number;
+  vz: number;
+  facingRad: number;
+  hasBall: boolean;
+  animState: PlayerAnimState;
+  staminaPct: number;
+  sentOff?: boolean;
+  yellowCards: number;
+  redCarded?: boolean;
+  tacticalIntent: PitchPlayerState['tacticalIntent'];
+}
+
 export interface MatchReplayFrame {
   clockSeconds: number;
-  ball: Pick<BallState, 'x' | 'y' | 'z'>;
-  players: Array<{
-    id: string;
-    team: 'home' | 'away';
-    x: number;
-    z: number;
-    facingRad: number;
-    animState: PlayerAnimState;
-    staminaPct: number;
-  }>;
+  minute: number;
+  ball: Pick<BallState, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz' | 'spin' | 'ownerId' | 'lastTouchTeam' | 'lastTouchPlayerId' | 'isShot'>;
+  referee: RefereeState;
+  offsideLineX: number | null;
+  banner: MatchSnapshot['latestBanner'];
+  players: MatchReplayPlayerFrame[];
+}
+
+export interface MatchHighlightClip {
+  id: string;
+  type: HighlightEventType;
+  minute: number;
+  second: number;
+  team: 'home' | 'away';
+  primaryPlayerName: string;
+  headline: string;
+  commentary: string;
+  xg?: number;
+  eventOffsetSeconds: number; // relative timestamp in clip where the key climax hits
+  durationSeconds: number;
+  offsideLineX: number | null;
+  scoreBefore: { home: number; away: number };
+  scoreAfter: { home: number; away: number };
+  statsAtEnd: { home: TeamMatchStats; away: TeamMatchStats };
+  eventsUpToClip: MatchEventRecord[];
+  frames: MatchReplayFrame[];
 }
 
 export interface MatchSnapshot {
@@ -221,9 +283,10 @@ export interface MatchSnapshot {
   latestBanner: {
     title: string;
     subtitle: string;
-    accent: 'gold' | 'emerald' | 'live' | 'info';
+    accent: 'gold' | 'emerald' | 'live' | 'info' | 'danger';
     expiresAtSimSec: number;
   } | null;
+  offsideLineX?: number | null;
   replayBuffer: MatchReplayFrame[];
   slowMoTimer: number;
   spectatorCount: number;

@@ -5,116 +5,270 @@ import * as THREE from 'three';
  * penalty boxes, D-arcs, center circle, penalty spots, and corner arcs.
  * Zero external files / zero 404 risk.
  */
-export function createPitchTurfTexture(maxAnisotropy = 4): THREE.CanvasTexture {
+export function createPitchTurfTexture(maxAnisotropy = 8): THREE.CanvasTexture {
   const width = 2048;
-  const height = 1326; // Matches 105:68 aspect ratio
+  const height = Math.round((width * 76) / 115); // Exact 115m x 76m apron aspect ratio
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d')!;
 
-  // Base lush championship stadium turf (FM23 / GTEX Premier League grass register)
-  ctx.fillStyle = '#387d2e';
-  ctx.fillRect(0, 0, width, height);
-
-  // Alternating crisp mowed stripes (20 stripes across pitch length)
-  const stripeCount = 20;
-  const stripeW = width / stripeCount;
-  for (let i = 0; i < stripeCount; i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#408b34' : '#337529';
-    ctx.fillRect(i * stripeW, 0, stripeW, height);
-  }
-
-  // Subtle cross-cut mow sheen bands
-  for (let r = 0; r < 10; r++) {
-    if (r % 2 === 0) {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.018)';
-      ctx.fillRect(0, r * (height / 10), width, height / 10);
-    }
-  }
-
-  // Organic turf micro-grain
-  for (let i = 0; i < 18000; i++) {
-    const x = (i * 7919) % width;
-    const y = (i * 6271) % height;
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.04)';
-    ctx.fillRect(x, y, 2, 2);
-  }
-
-  // Crisp chalk pitch markings (FIFA 105m x 68m mapped onto padded canvas)
-  const padX = width * 0.045;
-  const padY = height * 0.055;
+  // Exact FIFA 105m x 68m field mapped inside the 115m x 76m pitch plane (5m end apron, 4m sideline apron)
+  const padX = width * (5 / 115);
+  const padY = height * (4 / 76);
   const fieldW = width - padX * 2;
   const fieldH = height - padY * 2;
   const pxPerMeterX = fieldW / 105;
   const pxPerMeterY = fieldH / 68;
 
-  ctx.strokeStyle = 'rgba(244, 248, 252, 0.92)';
-  ctx.lineWidth = 4.5;
+  // Deep manicured stadium perimeter apron turf
+  ctx.fillStyle = '#153b13';
+  ctx.fillRect(0, 0, width, height);
 
-  // Outer touchlines & goal lines
-  ctx.strokeRect(padX, padY, fieldW, fieldH);
+  // Subtle perimeter apron frame gradient
+  const apronGrad = ctx.createRadialGradient(
+    width / 2,
+    height / 2,
+    fieldH * 0.38,
+    width / 2,
+    height / 2,
+    width * 0.62,
+  );
+  apronGrad.addColorStop(0, 'rgba(28, 76, 24, 0.22)');
+  apronGrad.addColorStop(1, 'rgba(8, 22, 9, 0.42)');
+  ctx.fillStyle = apronGrad;
+  ctx.fillRect(0, 0, width, height);
 
-  // Halfway line
-  ctx.beginPath();
-  ctx.moveTo(width / 2, padY);
-  ctx.lineTo(width / 2, padY + fieldH);
-  ctx.stroke();
+  // Rich saturated Premier League ryegrass field base
+  ctx.fillStyle = '#1f541a';
+  ctx.fillRect(padX, padY, fieldW, fieldH);
 
-  // Center circle (9.15m radius)
-  ctx.beginPath();
-  ctx.arc(width / 2, height / 2, 9.15 * pxPerMeterX, 0, Math.PI * 2);
-  ctx.stroke();
+  // Crisp alternating mowed stripes (18 bands across 105m playable pitch — classic Premier League cut)
+  const stripeCount = 18;
+  const stripeW = fieldW / stripeCount;
+  for (let i = 0; i < stripeCount; i++) {
+    const sx = padX + i * stripeW;
+    ctx.fillStyle = i % 2 === 0 ? '#286a22' : '#1e5019';
+    ctx.fillRect(sx, padY, stripeW + 0.5, fieldH);
 
-  // Center spot
-  ctx.fillStyle = '#F4F8FC';
-  ctx.beginPath();
-  ctx.arc(width / 2, height / 2, 5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Penalty areas (16.5m deep x 40.32m wide) & 6-yard boxes (5.5m x 18.32m)
-  const penW = 16.5 * pxPerMeterX;
-  const penH = 40.32 * pxPerMeterY;
-  const sixW = 5.5 * pxPerMeterX;
-  const sixH = 18.32 * pxPerMeterY;
-  const penSpotOffset = 11 * pxPerMeterX;
-
-  // Left box
-  ctx.strokeRect(padX, height / 2 - penH / 2, penW, penH);
-  ctx.strokeRect(padX, height / 2 - sixH / 2, sixW, sixH);
-  ctx.beginPath();
-  ctx.arc(padX + penSpotOffset, height / 2, 4.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(padX + penSpotOffset, height / 2, 9.15 * pxPerMeterX, -0.64, 0.64);
-  ctx.stroke();
-
-  // Right box
-  ctx.strokeRect(padX + fieldW - penW, height / 2 - penH / 2, penW, penH);
-  ctx.strokeRect(padX + fieldW - sixW, height / 2 - sixH / 2, sixW, sixH);
-  ctx.beginPath();
-  ctx.arc(padX + fieldW - penSpotOffset, height / 2, 4.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(padX + fieldW - penSpotOffset, height / 2, 9.15 * pxPerMeterX, Math.PI - 0.64, Math.PI + 0.64);
-  ctx.stroke();
-
-  // Corner arcs
-  const cornerR = 1.4 * pxPerMeterX;
-  const corners: Array<[number, number, number, number]> = [
-    [padX, padY, 0, Math.PI / 2],
-    [padX + fieldW, padY, Math.PI / 2, Math.PI],
-    [padX + fieldW, padY + fieldH, Math.PI, Math.PI * 1.5],
-    [padX, padY + fieldH, Math.PI * 1.5, Math.PI * 2],
-  ];
-  for (const [cx, cy, a0, a1] of corners) {
-    ctx.beginPath();
-    ctx.arc(cx, cy, cornerR, a0, a1);
-    ctx.stroke();
+    // Subtle roller edge micro-transition
+    const edgeGrad = ctx.createLinearGradient(sx, 0, sx + stripeW, 0);
+    edgeGrad.addColorStop(0, 'rgba(0, 0, 0, 0.06)');
+    edgeGrad.addColorStop(0.06, 'rgba(0, 0, 0, 0)');
+    edgeGrad.addColorStop(0.94, 'rgba(0, 0, 0, 0)');
+    edgeGrad.addColorStop(1, 'rgba(220, 255, 195, 0.025)');
+    ctx.fillStyle = edgeGrad;
+    ctx.fillRect(sx, padY, stripeW, fieldH);
   }
+
+  // Subtle cross-cut mow sheen (gives authentic stadium checkerboard depth without washing out color)
+  const crossRows = 12;
+  const crossH = fieldH / crossRows;
+  for (let r = 0; r < crossRows; r++) {
+    if (r % 2 === 0) {
+      ctx.fillStyle = 'rgba(200, 240, 175, 0.018)';
+      ctx.fillRect(padX, padY + r * crossH, fieldW, crossH);
+    } else {
+      ctx.fillStyle = 'rgba(0, 18, 4, 0.035)';
+      ctx.fillRect(padX, padY + r * crossH, fieldW, crossH);
+    }
+  }
+
+  // High-frequency organic grass blade micro-grain (no chunky 2px dots)
+  let seed = 1337;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  for (let i = 0; i < 42000; i++) {
+    const x = rand() * width;
+    const y = rand() * height;
+    const light = rand() > 0.48;
+    ctx.fillStyle = light ? 'rgba(182, 224, 130, 0.048)' : 'rgba(10, 32, 10, 0.065)';
+    ctx.fillRect(x, y, 1.5, rand() > 0.5 ? 2 : 1);
+  }
+
+  // Realistic subtle wear zones in both 6-yard boxes, penalty spots, and center circle
+  const drawWear = (cx: number, cy: number, rx: number, ry: number, alpha: number) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1, ry / rx);
+    const g = ctx.createRadialGradient(0, 0, rx * 0.1, 0, 0, rx);
+    g.addColorStop(0, `rgba(116, 106, 62, ${alpha})`);
+    g.addColorStop(0.55, `rgba(92, 100, 52, ${alpha * 0.45})`);
+    g.addColorStop(1, 'rgba(60, 96, 42, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
+  drawWear(padX + 2.5 * pxPerMeterX, height / 2, 4.2 * pxPerMeterX, 4.8 * pxPerMeterY, 0.22);
+  drawWear(padX + fieldW - 2.5 * pxPerMeterX, height / 2, 4.2 * pxPerMeterX, 4.8 * pxPerMeterY, 0.22);
+  drawWear(padX + 11 * pxPerMeterX, height / 2, 2.2 * pxPerMeterX, 2.2 * pxPerMeterY, 0.14);
+  drawWear(padX + fieldW - 11 * pxPerMeterX, height / 2, 2.2 * pxPerMeterX, 2.2 * pxPerMeterY, 0.14);
+  drawWear(width / 2, height / 2, 5.5 * pxPerMeterX, 5.5 * pxPerMeterY, 0.08);
+
+  // Subtle dark track border right along the pitch apron edge (around 1m outside touchlines)
+  ctx.strokeStyle = 'rgba(20, 48, 20, 0.45)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(padX - 6, padY - 6, fieldW + 12, fieldH + 12);
+
+  // Crisp chalk pitch markings (FIFA 105m x 68m exact, subtle anti-aliased grass bleed)
+  const drawMarkings = (strokeStyle: string, lineWidth: number) => {
+    ctx.strokeStyle = strokeStyle;
+    ctx.lineWidth = lineWidth;
+
+    // Outer touchlines & goal lines
+    ctx.strokeRect(padX, padY, fieldW, fieldH);
+
+    // Halfway line
+    ctx.beginPath();
+    ctx.moveTo(width / 2, padY);
+    ctx.lineTo(width / 2, padY + fieldH);
+    ctx.stroke();
+
+    // Center circle (9.15m radius)
+    ctx.beginPath();
+    ctx.arc(width / 2, height / 2, 9.15 * pxPerMeterX, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Penalty areas (16.5m x 40.32m) & 6-yard boxes (5.5m x 18.32m)
+    const penW = 16.5 * pxPerMeterX;
+    const penH = 40.32 * pxPerMeterY;
+    const sixW = 5.5 * pxPerMeterX;
+    const sixH = 18.32 * pxPerMeterY;
+    const penSpotOffset = 11 * pxPerMeterX;
+    const dArcHalfAngle = Math.acos((16.5 - 11) / 9.15);
+
+    // Left box + D-arc
+    ctx.strokeRect(padX, height / 2 - penH / 2, penW, penH);
+    ctx.strokeRect(padX, height / 2 - sixH / 2, sixW, sixH);
+    ctx.beginPath();
+    ctx.arc(padX + penSpotOffset, height / 2, 9.15 * pxPerMeterX, -dArcHalfAngle, dArcHalfAngle);
+    ctx.stroke();
+
+    // Right box + D-arc
+    ctx.strokeRect(padX + fieldW - penW, height / 2 - penH / 2, penW, penH);
+    ctx.strokeRect(padX + fieldW - sixW, height / 2 - sixH / 2, sixW, sixH);
+    ctx.beginPath();
+    ctx.arc(
+      padX + fieldW - penSpotOffset,
+      height / 2,
+      9.15 * pxPerMeterX,
+      Math.PI - dArcHalfAngle,
+      Math.PI + dArcHalfAngle,
+    );
+    ctx.stroke();
+
+    // Corner arcs (1.0m FIFA radius)
+    const cornerR = 1.0 * pxPerMeterX;
+    const corners: Array<[number, number, number, number]> = [
+      [padX, padY, 0, Math.PI / 2],
+      [padX + fieldW, padY, Math.PI / 2, Math.PI],
+      [padX + fieldW, padY + fieldH, Math.PI, Math.PI * 1.5],
+      [padX, padY + fieldH, Math.PI * 1.5, Math.PI * 2],
+    ];
+    for (const [cx, cy, a0, a1] of corners) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, cornerR, a0, a1);
+      ctx.stroke();
+    }
+
+    // Subtle 9.15m corner-kick guide hash marks outside touchlines/goal lines
+    const hashLen = 0.8 * pxPerMeterX;
+    const cornerDist = 9.15 * pxPerMeterX;
+    for (const endX of [padX, padX + fieldW]) {
+      ctx.beginPath();
+      ctx.moveTo(endX + (endX === padX ? -hashLen : 0), padY + cornerDist);
+      ctx.lineTo(endX + (endX === padX ? 0 : hashLen), padY + cornerDist);
+      ctx.moveTo(endX + (endX === padX ? -hashLen : 0), padY + fieldH - cornerDist);
+      ctx.lineTo(endX + (endX === padX ? 0 : hashLen), padY + fieldH - cornerDist);
+      ctx.stroke();
+    }
+    for (const sideY of [padY, padY + fieldH]) {
+      ctx.beginPath();
+      ctx.moveTo(padX + cornerDist, sideY + (sideY === padY ? -hashLen : 0));
+      ctx.lineTo(padX + cornerDist, sideY + (sideY === padY ? 0 : hashLen));
+      ctx.moveTo(padX + fieldW - cornerDist, sideY + (sideY === padY ? -hashLen : 0));
+      ctx.lineTo(padX + fieldW - cornerDist, sideY + (sideY === padY ? 0 : hashLen));
+      ctx.stroke();
+    }
+  };
+
+  // Soft grass edge shadow under paint + crisp FIFA chalk top coat
+  drawMarkings('rgba(16, 42, 16, 0.25)', 6.2);
+  drawMarkings('rgba(242, 246, 248, 0.94)', 3.6);
+
+  // Subtle North-side Manager Technical Areas (aligned with Home & Away dugouts at X = ±16m)
+  ctx.save();
+  ctx.setLineDash([7, 7]);
+  ctx.strokeStyle = 'rgba(232, 238, 244, 0.55)';
+  ctx.lineWidth = 2.2;
+  const techW = 9.2 * pxPerMeterX;
+  const techH = 2.4 * pxPerMeterY;
+  ctx.strokeRect(width / 2 - 16 * pxPerMeterX - techW / 2, padY - 2.9 * pxPerMeterY, techW, techH);
+  ctx.strokeRect(width / 2 + 16 * pxPerMeterX - techW / 2, padY - 2.9 * pxPerMeterY, techW, techH);
+  ctx.restore();
+
+  // Center spot & penalty spots
+  ctx.fillStyle = '#F2F6F8';
+  ctx.beginPath();
+  ctx.arc(width / 2, height / 2, 4.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(padX + 11 * pxPerMeterX, height / 2, 4.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(padX + fieldW - 11 * pxPerMeterX, height / 2, 4.2, 0, Math.PI * 2);
+  ctx.fill();
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAnisotropy;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Matching mowing-sheen roughness map for the 115m x 76m FIFA pitch.
+ * Alternating blade directions reflect floodlights/sunlight softly differently,
+ * giving true stadium broadcast turf depth instead of flat green plastic.
+ */
+export function createPitchTurfRoughnessTexture(maxAnisotropy = 4): THREE.CanvasTexture {
+  const width = 1024;
+  const height = Math.round((width * 76) / 115);
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d')!;
+
+  const padX = width * (5 / 115);
+  const padY = height * (4 / 76);
+  const fieldW = width - padX * 2;
+  const fieldH = height - padY * 2;
+
+  // High matte roughness on outer apron (0.94 -> gray ~240)
+  ctx.fillStyle = 'rgb(240,240,240)';
+  ctx.fillRect(0, 0, width, height);
+
+  const stripeCount = 18;
+  const stripeW = fieldW / stripeCount;
+  for (let i = 0; i < stripeCount; i++) {
+    // Alternate between ~0.72 (184) and ~0.94 (240) roughness across mowed stripes
+    ctx.fillStyle = i % 2 === 0 ? 'rgb(184,184,184)' : 'rgb(240,240,240)';
+    ctx.fillRect(padX + i * stripeW, padY, stripeW + 0.5, fieldH);
+  }
+
+  // Faint fine-grain variation so light breaks naturally over grass
+  for (let i = 0; i < 6000; i++) {
+    const x = (i * 4999) % width;
+    const y = (i * 3571) % height;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(120,120,120,0.08)';
+    ctx.fillRect(x, y, 2, 2);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
   tex.anisotropy = maxAnisotropy;
   tex.needsUpdate = true;
   return tex;

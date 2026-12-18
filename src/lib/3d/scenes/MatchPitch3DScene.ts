@@ -4,6 +4,7 @@ import { createGtexWebGLHost, GtexWebGLHostHandle } from '../GtexWebGLHost';
 import {
   createContactShadowTexture,
   createGtexLedPerimeterTexture,
+  createPitchTurfRoughnessTexture,
   createPitchTurfTexture,
 } from '../proceduralTextures';
 import { ArticulatedFootballerRig, createFootballerRig } from '../characters/FootballerRig';
@@ -95,11 +96,11 @@ export function mountMatchPitch3DScene(
   let latestSnapshot: MatchSnapshot = initialSnapshot;
   let disposed = false;
 
-  // Lighting rig (warm sunlit key + cool sky/turf hemisphere fill + rim — <= 1 shadow caster)
-  const hemiLight = new THREE.HemisphereLight('#d6ebff', '#254229', 1.18);
+  // Lighting rig (balanced warm key + cool sky/turf fill + rim — <= 1 shadow caster)
+  const hemiLight = new THREE.HemisphereLight('#c8e0ff', '#18321b', 0.72);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight('#fff8e8', 2.3);
+  const keyLight = new THREE.DirectionalLight('#fff2d6', 1.62);
   keyLight.position.set(44, 68, 46);
   keyLight.castShadow = budget.shadowsEnabled;
   if (budget.shadowsEnabled) {
@@ -114,12 +115,12 @@ export function mountMatchPitch3DScene(
   }
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight('#7db6ff', 0.62);
+  const rimLight = new THREE.DirectionalLight('#7db6ff', 0.54);
   rimLight.position.set(-55, 42, -52);
   scene.add(rimLight);
 
-  scene.background = new THREE.Color('#27405c');
-  scene.fog = new THREE.FogExp2('#27405c', 0.0018);
+  scene.background = new THREE.Color('#213852');
+  scene.fog = new THREE.FogExp2('#213852', 0.0017);
 
   // Extended horizon ground beneath stadium bowl
   const outerGround = new THREE.Mesh(
@@ -130,24 +131,52 @@ export function mountMatchPitch3DScene(
   outerGround.position.y = -0.18;
   scene.add(outerGround);
 
-  // Crisp FIFA Mowed Championship Pitch Turf Overlay (aligned cleanly above stadium's pitch slab via polygonOffset)
+  // Crisp FIFA Mowed Championship Pitch Turf Overlay (exact 115:76 apron + directional mow sheen)
   const turfTex = createPitchTurfTexture(budget.maxAnisotropy);
+  const turfRoughTex = createPitchTurfRoughnessTexture(budget.maxAnisotropy);
   const pitchMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(115, 76),
     new THREE.MeshStandardMaterial({
       map: turfTex,
+      roughnessMap: turfRoughTex,
       color: 0xffffff,
-      roughness: 0.86,
-      metalness: 0.02,
+      roughness: 1.0,
+      metalness: 0.03,
       polygonOffset: true,
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -1,
     }),
   );
   pitchMesh.rotation.x = -Math.PI / 2;
-  pitchMesh.position.y = 0.015;
+  pitchMesh.position.y = 0.02;
   pitchMesh.receiveShadow = true;
   scene.add(pitchMesh);
+
+  // Subtle VAR Offside Review Line spanning the pitch width when active
+  const offsideLineMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.28, 68.4),
+    new THREE.MeshBasicMaterial({
+      color: '#F0523A',
+      transparent: true,
+      opacity: 0.88,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }),
+  );
+  offsideLineMesh.rotation.x = -Math.PI / 2;
+  offsideLineMesh.position.y = 0.048;
+  offsideLineMesh.visible = false;
+  scene.add(offsideLineMesh);
+
+  // Subtle outer pitchside dark track border framing the turf apron cleanly
+  const trackBorder = new THREE.Mesh(
+    new THREE.PlaneGeometry(117.6, 78.6),
+    new THREE.MeshStandardMaterial({ color: '#1b2836', roughness: 0.88, metalness: 0.06 }),
+  );
+  trackBorder.rotation.x = -Math.PI / 2;
+  trackBorder.position.y = 0.008;
+  trackBorder.receiveShadow = true;
+  scene.add(trackBorder);
 
   // Real Bundled 3D Architectural Stadium (Innerscene CC0 1.0 — 32,644 tris, 19 architectural nodes)
   let stadiumLoaded = false;
@@ -164,8 +193,8 @@ export function mountMatchPitch3DScene(
   })
     .then((stadium) => {
       if (disposed) return;
-      // Align stadium's Pitch top (Y=0.12) cleanly to Y=0 beneath our FIFA turf markings
-      stadium.position.set(0, -0.12, 0);
+      // Align stadium's Pitch top (Y=0.12) cleanly below our exact FIFA turf markings
+      stadium.position.set(0, -0.14, 0);
       stadium.traverse((obj) => {
         if ((obj as THREE.Mesh).isMesh) {
           const mesh = obj as THREE.Mesh;
@@ -445,7 +474,7 @@ export function mountMatchPitch3DScene(
   crowdMesh.frustumCulled = false;
   scene.add(crowdMesh);
 
-  // Real Bundled 3D PBR Match Ball (`football_pbr.glb`, node `football_inflated`) + Ground Shadow
+  // Real Bundled 3D PBR Match Ball (`football_pbr.glb`, node `football_inflated`) — true FIFA Size 5 (~0.24m diameter)
   const ballGroup = new THREE.Group();
   const ballSpinPivot = new THREE.Group();
   ballGroup.add(ballSpinPivot);
@@ -453,14 +482,14 @@ export function mountMatchPitch3DScene(
 
   loadStaticGlbInstance('/models/match/football_pbr.glb', {
     onlyNodeName: 'football_inflated',
-    targetHeight: 0.46,
+    targetHeight: 0.24,
     centerXZ: true,
     groundY: true,
     isSoftwareGl: budget.isSoftwareGl,
   })
     .then((ballModel) => {
       if (disposed) return;
-      ballModel.position.y = -0.23; // Center spin pivot around ball center
+      ballModel.position.y = -0.12; // Center spin pivot around real 0.12m ball radius
       ballSpinPivot.add(ballModel);
       ballLoaded = true;
     })
@@ -469,16 +498,16 @@ export function mountMatchPitch3DScene(
     });
 
   const ballShadow = new THREE.Mesh(
-    new THREE.CircleGeometry(0.34, 16),
+    new THREE.CircleGeometry(0.19, 16),
     new THREE.MeshBasicMaterial({
       map: createContactShadowTexture(),
       transparent: true,
       depthWrite: false,
-      opacity: 0.72,
+      opacity: 0.78,
     }),
   );
   ballShadow.rotation.x = -Math.PI / 2;
-  ballShadow.position.y = 0.025;
+  ballShadow.position.y = 0.028;
   scene.add(ballShadow);
 
   // Real Mixamo Referee Rig (distinct black & gold kit)
@@ -500,6 +529,12 @@ export function mountMatchPitch3DScene(
     heightMeters: 1.81,
   });
   refereeRig.staminaRing.visible = false;
+  // Raised card / offside flag indicator attached above referee for red_card, card, and offside gestures
+  const refCardMat = new THREE.MeshBasicMaterial({ color: '#EF4444', side: THREE.DoubleSide });
+  const refCardMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.34), refCardMat);
+  refCardMesh.position.set(0.32, 2.28, 0.14);
+  refCardMesh.visible = false;
+  refereeRig.root.add(refCardMesh);
   scene.add(refereeRig.root);
 
   // 22 Real 65-Bone Mixamo Footballer Rigs keyed by team slot index (0..21)
@@ -544,15 +579,15 @@ export function mountMatchPitch3DScene(
 
   function setLightingMode(mode: StadiumLightingMode) {
     if (mode === 'daylight') {
-      scene.background = new THREE.Color('#27405c');
-      scene.fog = new THREE.FogExp2('#27405c', 0.0018);
-      keyLight.color.set('#fff8e8');
-      keyLight.intensity = 2.3;
-      hemiLight.color.set('#d6ebff');
-      hemiLight.groundColor.set('#254229');
-      hemiLight.intensity = 1.18;
+      scene.background = new THREE.Color('#1d334d');
+      scene.fog = new THREE.FogExp2('#1d334d', 0.0017);
+      keyLight.color.set('#fff2d6');
+      keyLight.intensity = 1.62;
+      hemiLight.color.set('#c8e0ff');
+      hemiLight.groundColor.set('#18321b');
+      hemiLight.intensity = 0.72;
       floodlightMeshes.forEach((m) => {
-        m.emissiveIntensity = 1.1;
+        m.emissiveIntensity = 1.0;
       });
     } else if (mode === 'golden_hour') {
       scene.background = new THREE.Color('#22243b');
@@ -595,9 +630,11 @@ export function mountMatchPitch3DScene(
     card: HTMLDivElement;
     swatch: HTMLSpanElement;
     nameText: HTMLSpanElement;
-    roleText: HTMLSpanElement;
+    staminaTrack: HTMLDivElement;
+    staminaFill: HTMLDivElement;
     pointer: HTMLSpanElement;
     lastKey: string;
+    lastStaminaKey: string;
   }
 
   const MAX_NAMEPLATES = 5;
@@ -612,43 +649,58 @@ export function mountMatchPitch3DScene(
 
     const card = document.createElement('div');
     card.style.display = 'flex';
-    card.style.alignItems = 'center';
-    card.style.gap = '5px';
-    card.style.padding = '2px 7px 2px 5px';
+    card.style.flexDirection = 'column';
+    card.style.alignItems = 'stretch';
+    card.style.gap = '2px';
+    card.style.padding = '2px 7px 3px 6px';
     card.style.borderRadius = '5px';
-    card.style.backgroundColor = 'rgba(8, 17, 30, 0.90)';
-    card.style.border = '1px solid rgba(46, 74, 115, 0.82)';
+    card.style.backgroundColor = 'rgba(8, 17, 30, 0.88)';
+    card.style.border = '1px solid rgba(46, 74, 115, 0.78)';
     card.style.boxShadow = '0 4px 12px rgba(2, 6, 13, 0.55)';
     card.style.whiteSpace = 'nowrap';
     card.style.fontFamily = "'Plus Jakarta Sans', system-ui, sans-serif";
-    card.style.fontSize = '11px';
-    card.style.lineHeight = '1.25';
+    card.style.fontSize = '10.5px';
+    card.style.lineHeight = '1.2';
+
+    const nameRow = document.createElement('div');
+    nameRow.style.display = 'flex';
+    nameRow.style.alignItems = 'center';
+    nameRow.style.gap = '5px';
 
     const swatch = document.createElement('span');
     swatch.style.display = 'inline-block';
     swatch.style.width = '3px';
-    swatch.style.height = '12px';
+    swatch.style.height = '10px';
     swatch.style.borderRadius = '2px';
     swatch.style.flexShrink = '0';
 
     const nameText = document.createElement('span');
     nameText.style.color = '#F2F5FA';
     nameText.style.fontWeight = '600';
+    nameText.style.letterSpacing = '0.01em';
 
-    const sep = document.createElement('span');
-    sep.textContent = '·';
-    sep.style.color = '#6B7E9B';
-    sep.setAttribute('aria-hidden', 'true');
+    nameRow.appendChild(swatch);
+    nameRow.appendChild(nameText);
 
-    const roleText = document.createElement('span');
-    roleText.style.fontSize = '9.5px';
-    roleText.style.fontWeight = '700';
-    roleText.style.letterSpacing = '0.04em';
+    // Compact live stamina gauge bar directly beneath player name
+    const staminaTrack = document.createElement('div');
+    staminaTrack.setAttribute('data-stamina-gauge', 'true');
+    staminaTrack.style.width = '100%';
+    staminaTrack.style.minWidth = '54px';
+    staminaTrack.style.height = '3px';
+    staminaTrack.style.borderRadius = '2px';
+    staminaTrack.style.backgroundColor = 'rgba(30, 50, 80, 0.85)';
+    staminaTrack.style.overflow = 'hidden';
 
-    card.appendChild(swatch);
-    card.appendChild(nameText);
-    card.appendChild(sep);
-    card.appendChild(roleText);
+    const staminaFill = document.createElement('div');
+    staminaFill.style.height = '100%';
+    staminaFill.style.width = '100%';
+    staminaFill.style.backgroundColor = '#22C58B';
+    staminaFill.style.borderRadius = '2px';
+    staminaTrack.appendChild(staminaFill);
+
+    card.appendChild(nameRow);
+    card.appendChild(staminaTrack);
 
     const pointer = document.createElement('span');
     pointer.style.display = 'block';
@@ -657,7 +709,7 @@ export function mountMatchPitch3DScene(
     pointer.style.margin = '0 auto';
     pointer.style.borderLeft = '4px solid transparent';
     pointer.style.borderRight = '4px solid transparent';
-    pointer.style.borderTop = '5px solid rgba(212, 175, 55, 0.9)';
+    pointer.style.borderTop = '4px solid rgba(212, 175, 55, 0.85)';
 
     slotRoot.appendChild(card);
     slotRoot.appendChild(pointer);
@@ -668,9 +720,11 @@ export function mountMatchPitch3DScene(
       card,
       swatch,
       nameText,
-      roleText,
+      staminaTrack,
+      staminaFill,
       pointer,
       lastKey: '',
+      lastStaminaKey: '',
     });
   }
 
@@ -753,13 +807,22 @@ export function mountMatchPitch3DScene(
         slot.lastKey = key;
         const styleCfg = ROLE_STYLES[plate.role];
         slot.swatch.style.backgroundColor = plate.teamColor;
-        slot.nameText.textContent = `#${plate.shirtNumber} ${plate.shortName}`;
-        slot.roleText.textContent = plate.roleLabel;
-        slot.roleText.style.color = styleCfg.accent;
+        // Player NAME ONLY above head (shirt number is now rendered on the back of the jersey)
+        slot.nameText.textContent = plate.shortName;
         slot.card.style.borderColor = styleCfg.border;
         slot.pointer.style.borderTopColor = styleCfg.border;
         slot.root.setAttribute('data-player-name', plate.fullName);
         slot.root.setAttribute('data-player-role', plate.role);
+      }
+
+      const matchedPlayer = snap.players.find((p) => p.id === plate.playerId);
+      const stamPct = Math.max(0, Math.min(100, Math.round(matchedPlayer?.staminaPct ?? 100)));
+      const stamColor = stamPct > 65 ? '#22C58B' : stamPct >= 38 ? '#EFA83B' : '#F0523A';
+      const stamKey = `${stamPct}:${stamColor}`;
+      if (slot.lastStaminaKey !== stamKey) {
+        slot.lastStaminaKey = stamKey;
+        slot.staminaFill.style.width = `${stamPct}%`;
+        slot.staminaFill.style.backgroundColor = stamColor;
       }
 
       slot.root.style.display = 'block';
@@ -776,7 +839,7 @@ export function mountMatchPitch3DScene(
     const snap = latestSnapshot;
     const ballX = snap.ball.x - 52.5;
     const ballZ = snap.ball.z - 34;
-    const ballY = Math.max(0.24, snap.ball.y);
+    const ballY = Math.max(0.12, snap.ball.y);
 
     // Animate 360° scrolling LED perimeter boards & swap to GOAL! flash during goal replay
     const isGoalLed = snap.slowMoTimer > 0;
@@ -819,21 +882,40 @@ export function mountMatchPitch3DScene(
       crowdMesh.instanceMatrix.needsUpdate = true;
     }
 
-    // Update 3D PBR match ball & ground shadow
-    ballGroup.position.set(ballX, ballY, ballZ);
+    // Update 3D PBR match ball & tight contact ground shadow (smooth lerp during play, snap on resets)
+    const ballJump = Math.hypot(
+      ballX - ballGroup.position.x,
+      ballZ - ballGroup.position.z,
+    );
+    if (ballJump > 5.0 || telemetryFrameCounter === 0) {
+      ballGroup.position.set(ballX, ballY, ballZ);
+    } else {
+      const bAlpha = 1 - Math.exp(-22 * Math.min(dt, 0.08));
+      ballGroup.position.x += (ballX - ballGroup.position.x) * bAlpha;
+      ballGroup.position.y += (ballY - ballGroup.position.y) * bAlpha;
+      ballGroup.position.z += (ballZ - ballGroup.position.z) * bAlpha;
+    }
     const ballSpeed = Math.hypot(snap.ball.vx, snap.ball.vz);
-    ballSpinPivot.rotation.x += dt * ballSpeed * 1.4;
-    ballSpinPivot.rotation.z -= dt * snap.ball.spin * 1.2;
-    ballShadow.position.set(ballX, 0.025, ballZ);
-    const shadowScale = THREE.MathUtils.clamp(1 - ballY * 0.06, 0.45, 1.0);
+    ballSpinPivot.rotation.x += dt * ballSpeed * 7.8;
+    ballSpinPivot.rotation.z -= dt * snap.ball.spin * 1.4;
+    ballShadow.position.set(ballGroup.position.x, 0.028, ballGroup.position.z);
+    const shadowScale = THREE.MathUtils.clamp(1 - ballGroup.position.y * 0.08, 0.4, 1.0);
     ballShadow.scale.set(shadowScale, shadowScale, 1);
+
+    // VAR offside review line
+    if (snap.offsideLineX != null) {
+      offsideLineMesh.visible = true;
+      offsideLineMesh.position.x = snap.offsideLineX - 52.5;
+    } else {
+      offsideLineMesh.visible = false;
+    }
 
     // Update all 22 real Mixamo footballers
     for (let i = 0; i < Math.min(playerRigs.length, snap.players.length); i++) {
       playerRigs[i].updateFromState(snap.players[i], dt, elapsed);
     }
 
-    // Update real Mixamo referee
+    // Update real Mixamo referee + red/yellow card / offside flag indicator
     const refState: PitchPlayerState = {
       id: 'referee',
       name: 'Referee',
@@ -853,7 +935,10 @@ export function mountMatchPitch3DScene(
       yellowCards: 0,
       injured: false,
       isSubstitute: false,
-      animState: snap.referee.gesture === 'goal' ? 'celebrate' : 'jog',
+      animState:
+        snap.referee.gesture === 'goal' || snap.referee.gesture === 'red_card'
+          ? 'celebrate'
+          : 'jog',
       animTimer: 0,
       skinTone: '#d9ac89',
       hairColor: '#2a2420',
@@ -861,6 +946,24 @@ export function mountMatchPitch3DScene(
       tacticalIntent: 'hold_line',
     };
     refereeRig.updateFromState(refState, dt, elapsed);
+
+    if (
+      snap.referee.gesture === 'red_card' ||
+      snap.referee.gesture === 'card' ||
+      snap.referee.gesture === 'offside'
+    ) {
+      refCardMesh.visible = true;
+      refCardMat.color.set(
+        snap.referee.gesture === 'red_card'
+          ? '#EF4444'
+          : snap.referee.gesture === 'offside'
+            ? '#F97316'
+            : '#FACC15',
+      );
+      refCardMesh.lookAt(camera.position);
+    } else {
+      refCardMesh.visible = false;
+    }
 
     // GTEX Premier League Broadcast Camera Director (smooth exponential damping)
     const isNearGoal = Math.abs(ballX) > 33;

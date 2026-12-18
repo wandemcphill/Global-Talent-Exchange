@@ -340,13 +340,21 @@ export function loadMixamoFootballerAssets(): Promise<LoadedMixamoFootballerAsse
 /**
  * Maps GTEX match engine animation states to genuine Adobe Mixamo clip names inside gtex_mixamo_clips.glb.
  */
-export function pickMixamoClipName(anim: PlayerAnimState, isGoalkeeper: boolean): string {
+export function pickMixamoClipName(
+  anim: PlayerAnimState,
+  isGoalkeeper: boolean,
+  speed = 0,
+): string {
   if (isGoalkeeper) {
     if (anim === 'gk_dive_left') return 'Goalkeeper_Left_Diving_Save';
     if (anim === 'gk_dive_right') return 'Goalkeeper_Right_Diving_Save';
-    if (anim === 'pass' || anim === 'shoot') return 'Goalkeeper_Drop_Kicking_Ball';
+    if (anim === 'gk_miss') return 'Goalkeeper_Jump_And_Miss';
+    if (anim === 'gk_catch') return 'Goalkeeper_Catching_Ball_Medium_Height';
+    if (anim === 'pass' || anim === 'shoot' || anim === 'chip_shot') return 'Goalkeeper_Drop_Kicking_Ball';
     if (anim === 'run' || anim === 'sprint') return 'Soccer_Jog_Forward';
+    if (anim === 'jog_back') return 'Soccer_Jog_Backward';
     if (anim === 'walk' || anim === 'jog') return 'Goalkeeper_Left_Sidestep';
+    if (anim === 'disappointed' || anim === 'exhausted') return 'Offensive_Soccer_Idle';
     return 'Goalkeeper_Idle_Without_Ball';
   }
 
@@ -355,29 +363,45 @@ export function pickMixamoClipName(anim: PlayerAnimState, isGoalkeeper: boolean)
       return 'Running_Forwards';
     case 'dribble':
       return 'Forward_Jog_Dribbling_Soccer_Ball';
+    case 'receive':
+      return 'Receiving_A_Soccerball_And_Playing_With_It';
+    case 'jog_back':
+      return 'Soccer_Jog_Backward';
     case 'run':
     case 'jog':
       return 'Soccer_Jog_Forward';
     case 'walk':
       return 'Walking_Forwards';
     case 'pass':
-      return 'Soccer_Pass_From_Idle_Pose';
+      return 'Jogging_And_Kicking_A_Soccerball_Forward';
     case 'shoot':
-      return 'Male_Soccer_Penalty_Kick';
+      return speed > 4.0 ? 'Jogging_And_Kicking_A_Soccerball_Forward' : 'Male_Soccer_Penalty_Kick';
+    case 'chip_shot':
+      return 'Soccer_Chip_Shot_While_Jogging';
     case 'tackle':
       return 'Soccer_Slide_Tackle';
+    case 'fall':
+      return 'Running_Fall_Over_A_Soccer_Slide_Tackle';
+    case 'hurt':
+    case 'injured':
+      return 'Hurt_Ground_Idle_From_A_Soccer_Fall';
+    case 'throw_in':
+      return 'Soccer_Sideline_Throw_In';
     case 'header':
       return 'Soccer_Header_In_Place';
     case 'celebrate':
       return 'Kicking_Up_A_Soccer_Ball';
     case 'exhausted':
     case 'disappointed':
-    case 'injured':
       return 'Offensive_Soccer_Idle';
     case 'gk_dive_left':
       return 'Goalkeeper_Left_Diving_Save';
     case 'gk_dive_right':
       return 'Goalkeeper_Right_Diving_Save';
+    case 'gk_miss':
+      return 'Goalkeeper_Jump_And_Miss';
+    case 'gk_catch':
+      return 'Goalkeeper_Catching_Ball_Medium_Height';
     case 'gk_ready':
       return 'Goalkeeper_Idle_Without_Ball';
     case 'idle':

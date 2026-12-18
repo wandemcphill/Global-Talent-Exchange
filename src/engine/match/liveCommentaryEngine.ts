@@ -7,6 +7,16 @@ export type CommentaryTone = 'headline' | 'play_by_play' | 'tactical' | 'alert';
 
 export type CommentaryProviderSource = 'openai_sse' | 'gtex_grounded_sse' | 'gtex_grounded_local';
 
+export type CommentaryFilterMode =
+  | 'all'
+  | 'goal'
+  | 'card'
+  | 'missed_chance'
+  | 'save'
+  | 'offside_goal'
+  | 'match_event'
+  | 'tactical_analysis';
+
 export interface PitchZoneDescriptor {
   third: 'defensive_third' | 'middle_third' | 'final_third';
   lane: 'left_wing' | 'left_half_space' | 'central_corridor' | 'right_half_space' | 'right_wing';
@@ -116,10 +126,14 @@ const VALID_EVENT_TYPES = new Set<MatchEventRecord['type']>([
   'tackle',
   'interception',
   'shot',
+  'missed_chance',
   'save',
   'goal',
+  'offside_goal',
   'var_check',
   'yellow_card',
+  'red_card',
+  'penalty',
   'injury',
   'substitution',
   'halftime',
@@ -527,6 +541,64 @@ export function composeGroundedEventCommentary(
       };
     }
 
+    case 'missed_chance': {
+      const line = pickPhrase(
+        [
+          `Agonizing miss for ${teamClub}! ${player} goes close from the ${zone.label.toLowerCase()} but fails to convert.`,
+          `So close! ${player} bends it narrowly past the target after carving open ${oppClub}'s back line.`,
+          `Big chance wasted by ${player}—the crowd holds its breath as the strike flashes off frame.`,
+        ],
+        seedKey,
+      );
+      return {
+        headline: `Missed Chance · ${player}`,
+        text: `${line}${lateClause}`,
+        tone: 'alert',
+        tacticalTag: 'Missed Chance',
+        zoneLabel: zone.label,
+      };
+    }
+
+    case 'offside_goal': {
+      return {
+        headline: `DISALLOWED · Offside (${player})`,
+        text: `The net bulges through ${player}, but the assistant's flag shoots up immediately. VAR confirms ${teamClub} were marginally offside in the buildup.`,
+        tone: 'alert',
+        tacticalTag: 'VAR Offside',
+        zoneLabel: zone.label,
+      };
+    }
+
+    case 'red_card': {
+      return {
+        headline: `RED CARD · ${player}`,
+        text: `${event.commentary} ${teamClub} must reorganize immediately down to ten men.`,
+        tone: 'alert',
+        tacticalTag: 'Red Card',
+        zoneLabel: zone.label,
+      };
+    }
+
+    case 'yellow_card': {
+      return {
+        headline: `Yellow Card · ${player}`,
+        text: `${event.commentary}${lateClause}`,
+        tone: 'alert',
+        tacticalTag: 'Booking',
+        zoneLabel: zone.label,
+      };
+    }
+
+    case 'penalty': {
+      return {
+        headline: `PENALTY · ${teamClub}`,
+        text: `${event.commentary} High drama inside the box as the referee points straight to the spot.`,
+        tone: 'headline',
+        tacticalTag: 'Penalty',
+        zoneLabel: zone.label,
+      };
+    }
+
     default: {
       return {
         headline: `${event.type.replace(/_/g, ' ')} · ${player}`,
@@ -537,6 +609,84 @@ export function composeGroundedEventCommentary(
       };
     }
   }
+}
+
+/**
+ * Pure filter helper matching live commentary entries by event category chip and free-text query.
+ */
+export function matchesCommentaryFilter(
+  entry: LiveCommentaryEntry,
+  filter: CommentaryFilterMode,
+): boolean {
+  switch (filter) {
+    case 'all':
+      return true;
+    case 'goal':
+      return entry.eventType === 'goal' || entry.eventType === 'penalty';
+    case 'card':
+      return entry.eventType === 'yellow_card' || entry.eventType === 'red_card';
+    case 'missed_chance':
+      return entry.eventType === 'missed_chance';
+    case 'save':
+      return entry.eventType === 'save';
+    case 'offside_goal':
+      return entry.eventType === 'offside_goal';
+    case 'match_event':
+      return entry.category === 'match_event';
+    case 'tactical_analysis':
+      return entry.category === 'tactical_analysis';
+    default:
+      return true;
+  }
+}
+
+export function filterCommentaryEntries(
+  entries: readonly LiveCommentaryEntry[],
+  filter: CommentaryFilterMode,
+  query = '',
+): LiveCommentaryEntry[] {
+  const normalizedQuery = query.trim().toLowerCase();
+  return entries.filter((entry) => {
+    if (!matchesCommentaryFilter(entry, filter)) return false;
+    if (!normalizedQuery) return true;
+    const haystack = [
+      `${entry.minute}'`,
+      `${entry.minute}`,
+      entry.eventType.replace(/_/g, ' '),
+      entry.headline,
+      entry.text,
+      entry.tacticalTag,
+      entry.zoneLabel,
+    ]
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(normalizedQuery);
+  });
+}
+
+export function countCommentaryByFilter(
+  entries: readonly LiveCommentaryEntry[],
+): Record<CommentaryFilterMode, number> {
+  const counts: Record<CommentaryFilterMode, number> = {
+    all: entries.length,
+    goal: 0,
+    card: 0,
+    missed_chance: 0,
+    save: 0,
+    offside_goal: 0,
+    match_event: 0,
+    tactical_analysis: 0,
+  };
+  for (const entry of entries) {
+    if (entry.eventType === 'goal' || entry.eventType === 'penalty') counts.goal += 1;
+    if (entry.eventType === 'yellow_card' || entry.eventType === 'red_card') counts.card += 1;
+    if (entry.eventType === 'missed_chance') counts.missed_chance += 1;
+    if (entry.eventType === 'save') counts.save += 1;
+    if (entry.eventType === 'offside_goal') counts.offside_goal += 1;
+    if (entry.category === 'match_event') counts.match_event += 1;
+    if (entry.category === 'tactical_analysis') counts.tactical_analysis += 1;
+  }
+  return counts;
 }
 
 /**

@@ -12,7 +12,7 @@ import {
 } from '../../engine/match/liveCommentaryEngine';
 import { streamLiveMatchCommentary } from '../../engine/match/commentaryStreamClient';
 
-export type CommentaryFilterMode = 'all' | 'match_event' | 'tactical_analysis';
+export type { CommentaryFilterMode } from '../../engine/match/liveCommentaryEngine';
 
 interface QueuedCommentaryJob {
   id: string;
@@ -27,6 +27,8 @@ interface QueuedCommentaryJob {
 
 const HIGH_PRIORITY_EVENTS = new Set<MatchEventRecord['type']>([
   'goal',
+  'missed_chance',
+  'offside_goal',
   'save',
   'shot',
   'substitution',
@@ -34,6 +36,8 @@ const HIGH_PRIORITY_EVENTS = new Set<MatchEventRecord['type']>([
   'fulltime',
   'kickoff',
   'yellow_card',
+  'red_card',
+  'penalty',
   'injury',
 ]);
 
@@ -106,7 +110,7 @@ export function useLiveCommentaryStream(snapshot: MatchSnapshot): UseLiveComment
       createdAtMs: Date.now(),
     };
 
-    setEntries((prev) => [initialEntry, ...prev].slice(0, 36));
+    setEntries((prev) => [initialEntry, ...prev].slice(0, 80));
 
     void streamLiveMatchCommentary(
       nextJob.payload,

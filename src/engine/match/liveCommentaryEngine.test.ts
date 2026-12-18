@@ -5,9 +5,12 @@ import {
   buildTacticalTelemetryContext,
   composeGroundedEventCommentary,
   composeGroundedTacticalAnalysis,
+  countCommentaryByFilter,
   createInitialCommentaryMemory,
   describePitchZone,
+  filterCommentaryEntries,
   fnv1aHash,
+  LiveCommentaryEntry,
   sanitizeCommentaryStreamRequest,
   tokenizeForBroadcastStream,
   verifyCommentaryGrounding,
@@ -172,4 +175,58 @@ test('sanitizeCommentaryStreamRequest rejects malformed inputs and clamps bounds
   assert.equal(sanitized.tacticalContext.homeClubName, 'Lagos Crown FC');
   assert.equal(sanitized.tacticalContext.homeGoals, 0);
   assert.equal(sanitized.tacticalContext.homePossessionPct, 100);
+});
+
+test('filterCommentaryEntries and countCommentaryByFilter support goals, cards, misses, saves, offside, tactical, and search', () => {
+  const mk = (
+    id: string,
+    minute: number,
+    eventType: LiveCommentaryEntry['eventType'],
+    headline: string,
+    text: string,
+    category: LiveCommentaryEntry['category'] = 'match_event',
+  ): LiveCommentaryEntry => ({
+    id,
+    matchId: 'm-filter',
+    eventId: `e-${id}`,
+    minute,
+    second: 0,
+    category,
+    tone: category === 'tactical_analysis' ? 'tactical' : 'alert',
+    eventType,
+    team: 'home',
+    headline,
+    text,
+    tacticalTag: eventType,
+    zoneLabel: 'Final Third · Central Channel',
+    provider: 'gtex_grounded_sse',
+    isStreaming: false,
+    createdAtMs: 0,
+  });
+
+  const sample: LiveCommentaryEntry[] = [
+    mk('1', 12, 'goal', 'GOAL · Lagos', 'Victor Osimhen buries it top corner.'),
+    mk('2', 24, 'yellow_card', 'Yellow Card · Rodri', 'Late sliding foul near midfield.'),
+    mk('3', 38, 'red_card', 'RED CARD · Pepe', 'Reckless tackle sends him off.'),
+    mk('4', 51, 'missed_chance', 'Missed Chance · Osimhen', 'Strikes narrowly wide of the post.'),
+    mk('5', 63, 'save', 'Key Save · Courtois', 'Superb fingertip diving stop.'),
+    mk('6', 74, 'offside_goal', 'DISALLOWED · Offside', 'Goal ruled out by VAR flag.'),
+    mk('7', 79, 'tactical_pulse', 'Tactical Desk', 'High line pushing forward.', 'tactical_analysis'),
+  ];
+
+  const counts = countCommentaryByFilter(sample);
+  assert.equal(counts.all, 7);
+  assert.equal(counts.goal, 1);
+  assert.equal(counts.card, 2);
+  assert.equal(counts.missed_chance, 1);
+  assert.equal(counts.save, 1);
+  assert.equal(counts.offside_goal, 1);
+  assert.equal(counts.tactical_analysis, 1);
+
+  assert.equal(filterCommentaryEntries(sample, 'card').length, 2);
+  assert.equal(filterCommentaryEntries(sample, 'missed_chance')[0]?.id, '4');
+  assert.equal(filterCommentaryEntries(sample, 'all', 'courtois')[0]?.id, '5');
+  assert.equal(filterCommentaryEntries(sample, 'all', "74'")[0]?.id, '6');
+  assert.equal(filterCommentaryEntries(sample, 'goal', 'osimhen').length, 1);
+  assert.equal(filterCommentaryEntries(sample, 'save', 'osimhen').length, 0);
 });

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   buildChallengeOpponentSetup,
   buildHomeMatchSetup,
@@ -6,7 +6,13 @@ import {
   GtexPlatformState,
 } from '../../domain/gtexWorldState';
 import { FootballMatchEngine } from '../../engine/match/footballMatchEngine';
-import { MatchSnapshot, TacticalApproach } from '../../engine/match/matchTypes';
+import {
+  applyHighlightClipToSnapshot,
+  getHighlightBadgeMeta,
+  HighlightSimulationResult,
+  simulateMatchHighlights,
+} from '../../engine/match/matchHighlightDirector';
+import { MatchHighlightClip, MatchSnapshot, TacticalApproach } from '../../engine/match/matchTypes';
 import { matchAudioEngine } from '../../engine/audio/matchAudioEngine';
 import {
   BroadcastCameraMode,
@@ -45,6 +51,7 @@ interface MatchdayWorkspaceProps {
 }
 
 type MentalityPreset = 'defensive' | 'balanced' | 'attacking';
+type PlaybackMode = 'highlights' | 'full_sim';
 
 const TACTICAL_PRESETS: Array<{
   approach: TacticalApproach;
@@ -68,6 +75,7 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
   const [selectedOpponentKey, setSelectedOpponentKey] = useState<string>(
     worldState.challengeClubs[1].key,
   );
+  const [playbackMode, setPlaybackMode] = useState<PlaybackMode>('highlights');
   const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d');
   const [cameraMode, setCameraMode] = useState<BroadcastCameraMode>('auto_tv');
   const [lightingMode, setLightingMode] = useState<StadiumLightingMode>('daylight');
@@ -80,8 +88,15 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
   const [showPlayerNames3D, setShowPlayerNames3D] = useState<boolean>(true);
   const [commentaryFilter, setCommentaryFilter] = useState<CommentaryFilterMode>('all');
   const [mentalityPreset, setMentalityPreset] = useState<MentalityPreset>('balanced');
+  const [homeApproachOverride, setHomeApproachOverride] = useState<TacticalApproach | null>(null);
   const [matchSeed, setMatchSeed] = useState<number>(20261217);
   const [webglStatus, setWebglStatus] = useState<'ready' | 'lost'>('ready');
+
+  // Extended Highlights reel state
+  const [activeClipIdx, setActiveClipIdx] = useState<number>(0);
+  const [clipLocalTime, setClipLocalTime] = useState<number>(0);
+  const [highlightsFinished, setHighlightsFinished] = useState<boolean>(false);
+  const [clockSkipLabel, setClockSkipLabel] = useState<string | null>(null);
 
   const selectedOpponent: ChallengeOpponentClub = useMemo(
     () =>
@@ -95,28 +110,70 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
   const mount3DRef = useRef<HTMLDivElement | null>(null);
   const completedIdsRef = useRef<Set<string>>(new Set());
   const prevGoalsRef = useRef<number>(0);
+  const clipTimeRef = useRef<number>(0);
+  const skipTimerRef = useRef<number>(0);
+  const activeClipIdxRef = useRef<number>(0);
+  const finishedRef = useRef<boolean>(false);
 
-  const [snapshot, setSnapshot] = useState<MatchSnapshot>(() => {
-    const home = buildHomeMatchSetup(worldState);
-    const away = buildChallengeOpponentSetup(selectedOpponent);
-    const eng = new FootballMatchEngine(home, away, {
-      seed: matchSeed,
-      isChallengeMatch: true,
-      startPhase: 'first_half',
-    });
-    engineRef.current = eng;
-    return eng.getSnapshot();
-  });
-
-  // Rebuild match engine cleanly when opponent, active club, manager, kit, or reset seed changes
   const activeClub =
     worldState.clubs.find((c) => c.id === worldState.activeClubId) || worldState.clubs[0];
   const kitSignature = JSON.stringify(activeClub.kits.home);
   const managerSignature = `${activeClub.hiredManagerId || 'none'}-${activeClub.id}`;
 
-  useEffect(() => {
+  const buildMatchSetups = useCallback(() => {
     const home = buildHomeMatchSetup(worldState);
+    if (homeApproachOverride) {
+      const preset =
+        TACTICAL_PRESETS.find((t) => t.approach === homeApproachOverride) || TACTICAL_PRESETS[0];
+      home.tactics = {
+        ...home.tactics,
+        approach: preset.approach,
+        defensiveLineHeight: preset.defLine,
+        pressingIntensity: preset.press,
+        width: preset.width,
+        tempo: preset.tempo,
+        mentality: mentalityPreset === 'attacking' ? 80 : mentalityPreset === 'defensive' ? 30 : 58,
+      };
+    } else if (mentalityPreset !== 'balanced') {
+      home.tactics = {
+        ...home.tactics,
+        mentality: mentalityPreset === 'attacking' ? 80 : 30,
+      };
+    }
     const away = buildChallengeOpponentSetup(selectedOpponent);
+    return { home, away };
+  }, [worldState, selectedOpponent, homeApproachOverride, mentalityPreset]);
+
+  // Pre-simulate the full 90 minutes deterministically to extract genuine extended key actions
+  const highlightResult: HighlightSimulationResult = useMemo(() => {
+    const { home, away } = buildMatchSetups();
+    return simulateMatchHighlights({
+      seed: matchSeed,
+      matchId: `hl-${selectedOpponentKey}-${matchSeed}`,
+      home,
+      away,
+      isChallengeMatch: true,
+      maxClips: 14,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedOpponentKey, matchSeed, kitSignature, managerSignature, homeApproachOverride, mentalityPreset]);
+
+  const activeClip: MatchHighlightClip | null =
+    playbackMode === 'highlights' && highlightResult.clips.length > 0
+      ? highlightResult.clips[Math.min(activeClipIdx, highlightResult.clips.length - 1)]
+      : null;
+
+  const [snapshot, setSnapshot] = useState<MatchSnapshot>(() => {
+    const firstClip = highlightResult.clips[0];
+    if (firstClip) {
+      return applyHighlightClipToSnapshot(highlightResult.initialSnapshot, firstClip, 0);
+    }
+    return highlightResult.initialSnapshot;
+  });
+
+  // Reset playback state when highlight simulation changes (new opponent / rematch / tactics)
+  useEffect(() => {
+    const { home, away } = buildMatchSetups();
     const eng = new FootballMatchEngine(home, away, {
       seed: matchSeed,
       isChallengeMatch: true,
@@ -124,20 +181,38 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
     });
     engineRef.current = eng;
     prevGoalsRef.current = 0;
-    const snap = eng.getSnapshot();
-    setSnapshot({ ...snap });
-    setMentalityPreset('balanced');
-    controllerRef.current?.updateSnapshot(snap);
+    activeClipIdxRef.current = 0;
+    clipTimeRef.current = 0;
+    skipTimerRef.current = 0;
+    finishedRef.current = false;
+    setActiveClipIdx(0);
+    setClipLocalTime(0);
+    setHighlightsFinished(false);
+    setClockSkipLabel(null);
     setIsPlaying(true);
+
+    if (playbackMode === 'highlights' && highlightResult.clips.length > 0) {
+      const firstSnap = applyHighlightClipToSnapshot(
+        highlightResult.initialSnapshot,
+        highlightResult.clips[0],
+        0,
+      );
+      setSnapshot(firstSnap);
+      controllerRef.current?.updateSnapshot(firstSnap);
+    } else {
+      const snap = eng.getSnapshot();
+      setSnapshot({ ...snap });
+      controllerRef.current?.updateSnapshot(snap);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedOpponentKey, matchSeed, kitSignature, managerSignature]);
+  }, [highlightResult, playbackMode]);
 
   // Mount Three.js 3D stadium viewport once per 3D mount / kit rebuild
   useEffect(() => {
-    if (viewMode !== '3d' || !mount3DRef.current || !engineRef.current) return;
+    if (viewMode !== '3d' || !mount3DRef.current) return;
     const ctrl = mountMatchPitch3DScene(
       mount3DRef.current,
-      engineRef.current.getSnapshot(),
+      snapshot,
       (status) => setWebglStatus(status),
     );
     ctrl.setCameraMode(cameraMode);
@@ -165,17 +240,134 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
 
   const liveCommentary = useLiveCommentaryStream(snapshot);
 
-  // Decoupled simulation tick loop (throttled HUD React state sync at ~10Hz; 3D renders continuously!)
+  const jumpToClip = useCallback(
+    (idx: number) => {
+      const clips = highlightResult.clips;
+      if (clips.length === 0) return;
+      const clampedIdx = Math.max(0, Math.min(clips.length - 1, idx));
+      activeClipIdxRef.current = clampedIdx;
+      clipTimeRef.current = 0;
+      skipTimerRef.current = 0;
+      finishedRef.current = false;
+      setActiveClipIdx(clampedIdx);
+      setClipLocalTime(0);
+      setHighlightsFinished(false);
+      setClockSkipLabel(null);
+      const nextSnap = applyHighlightClipToSnapshot(
+        highlightResult.initialSnapshot,
+        clips[clampedIdx],
+        0,
+      );
+      setSnapshot(nextSnap);
+      controllerRef.current?.updateSnapshot(nextSnap);
+    },
+    [highlightResult],
+  );
+
+  // Playback loop: Extended Key Actions reel OR continuous full 2D/3D simulation
   useEffect(() => {
     if (!isPlaying) return;
     let lastTime = performance.now();
     let uiSyncAccum = 0;
+
     const intervalId = window.setInterval(() => {
-      const eng = engineRef.current;
-      if (!eng) return;
       const now = performance.now();
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
+
+      if (playbackMode === 'highlights') {
+        const clips = highlightResult.clips;
+        if (clips.length === 0 || finishedRef.current) return;
+
+        // Brief advancing-play clock-skip transition between key moments
+        if (skipTimerRef.current > 0) {
+          skipTimerRef.current = Math.max(0, skipTimerRef.current - dt);
+          if (skipTimerRef.current === 0) {
+            setClockSkipLabel(null);
+          }
+          return;
+        }
+
+        const idx = activeClipIdxRef.current;
+        const clip = clips[idx];
+        if (!clip) return;
+
+        const nearClimax =
+          clip.type === 'goal' || clip.type === 'offside_goal' || clip.type === 'red_card'
+            ? Math.abs(clipTimeRef.current - clip.eventOffsetSeconds) < 0.7
+            : false;
+        const rate = nearClimax ? 0.58 : 1.0;
+        clipTimeRef.current += dt * rate;
+
+        if (clipTimeRef.current >= clip.durationSeconds) {
+          if (idx + 1 < clips.length) {
+            const nextIdx = idx + 1;
+            const prevMin = clip.minute;
+            const nextMin = clips[nextIdx].minute;
+            activeClipIdxRef.current = nextIdx;
+            clipTimeRef.current = 0;
+            skipTimerRef.current = 0.85;
+            setActiveClipIdx(nextIdx);
+            setClipLocalTime(0);
+            setClockSkipLabel(`ADVANCING PLAY · ${prevMin}' → ${nextMin}'`);
+            const nextSnap = applyHighlightClipToSnapshot(
+              highlightResult.initialSnapshot,
+              clips[nextIdx],
+              0,
+            );
+            setSnapshot(nextSnap);
+            controllerRef.current?.updateSnapshot(nextSnap);
+          } else {
+            // Final whistle after last key highlight
+            finishedRef.current = true;
+            setHighlightsFinished(true);
+            setIsPlaying(false);
+            const finalSnap = highlightResult.finalSnapshot;
+            setSnapshot(finalSnap);
+            controllerRef.current?.updateSnapshot(finalSnap);
+            if (!completedIdsRef.current.has(finalSnap.matchId)) {
+              completedIdsRef.current.add(finalSnap.matchId);
+              matchAudioEngine.playWhistle();
+              onRecordMatchComplete({
+                matchId: finalSnap.matchId,
+                homeClub: finalSnap.home.clubName,
+                awayClub: finalSnap.away.clubName,
+                homeGoals: finalSnap.stats.home.goals,
+                awayGoals: finalSnap.stats.away.goals,
+                competition: `GTEX Premier League · ${selectedOpponent.tierLabel}`,
+                isChallengeMatch: true,
+              });
+            }
+          }
+          return;
+        }
+
+        const liveSnap = applyHighlightClipToSnapshot(
+          highlightResult.initialSnapshot,
+          clip,
+          clipTimeRef.current,
+          { isInSlowMo: nearClimax },
+        );
+        controllerRef.current?.updateSnapshot(liveSnap);
+
+        const totalGoals = liveSnap.stats.home.goals + liveSnap.stats.away.goals;
+        if (totalGoals > prevGoalsRef.current) {
+          prevGoalsRef.current = totalGoals;
+          matchAudioEngine.playGoalRoar();
+        }
+
+        uiSyncAccum += dt;
+        if (uiSyncAccum >= 0.08) {
+          uiSyncAccum = 0;
+          setClipLocalTime(clipTimeRef.current);
+          setSnapshot(liveSnap);
+        }
+        return;
+      }
+
+      // Full continuous sim mode (optional inspector view)
+      const eng = engineRef.current;
+      if (!eng) return;
 
       const snap = eng.step(dt, speedMultiplier);
       controllerRef.current?.updateSnapshot(snap);
@@ -214,7 +406,7 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
     }, 33);
 
     return () => clearInterval(intervalId);
-  }, [isPlaying, speedMultiplier, onRecordMatchComplete, selectedOpponent.tierLabel]);
+  }, [isPlaying, playbackMode, highlightResult, speedMultiplier, onRecordMatchComplete, selectedOpponent.tierLabel]);
 
   const totalPoss = Math.max(
     1,
@@ -228,17 +420,23 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
   ).padStart(2, '0')}`;
 
   const phaseLabel =
-    snapshot.slowMoTimer > 0
-      ? 'REPLAY 0.35×'
-      : snapshot.phase === 'first_half'
-        ? 'FIRST HALF'
-        : snapshot.phase === 'halftime'
-          ? 'HALF-TIME'
-          : snapshot.phase === 'second_half'
-            ? 'SECOND HALF'
-            : snapshot.phase === 'full_time'
-              ? 'FULL-TIME'
-              : 'KICKOFF';
+    playbackMode === 'highlights'
+      ? highlightsFinished
+        ? 'FULL-TIME'
+        : activeClip
+          ? `KEY ACTION ${activeClipIdx + 1}/${highlightResult.clips.length} · ${getHighlightBadgeMeta(activeClip.type).label}`
+          : 'EXTENDED ACTIONS'
+      : snapshot.slowMoTimer > 0
+        ? 'REPLAY 0.35×'
+        : snapshot.phase === 'first_half'
+          ? 'FIRST HALF'
+          : snapshot.phase === 'halftime'
+            ? 'HALF-TIME'
+            : snapshot.phase === 'second_half'
+              ? 'SECOND HALF'
+              : snapshot.phase === 'full_time'
+                ? 'FULL-TIME'
+                : 'KICKOFF';
 
   const handleToggleSound = () => {
     const next = !soundEnabled;
@@ -248,31 +446,38 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
   };
 
   const handleApplyLiveTactics = (approach: TacticalApproach) => {
-    const eng = engineRef.current;
-    if (!eng) return;
-    const preset = TACTICAL_PRESETS.find((t) => t.approach === approach) || TACTICAL_PRESETS[0];
-    const mentalityVal =
-      mentalityPreset === 'attacking' ? 78 : mentalityPreset === 'defensive' ? 32 : 58;
-    eng.applyManagerTactics('home', {
-      approach: preset.approach,
-      defensiveLineHeight: preset.defLine,
-      pressingIntensity: preset.press,
-      width: preset.width,
-      tempo: preset.tempo,
-      mentality: mentalityVal,
-    });
-    setSnapshot({ ...eng.getSnapshot() });
+    setHomeApproachOverride(approach);
+    if (playbackMode === 'full_sim') {
+      const eng = engineRef.current;
+      if (eng) {
+        const preset = TACTICAL_PRESETS.find((t) => t.approach === approach) || TACTICAL_PRESETS[0];
+        const mentalityVal =
+          mentalityPreset === 'attacking' ? 78 : mentalityPreset === 'defensive' ? 32 : 58;
+        eng.applyManagerTactics('home', {
+          approach: preset.approach,
+          defensiveLineHeight: preset.defLine,
+          pressingIntensity: preset.press,
+          width: preset.width,
+          tempo: preset.tempo,
+          mentality: mentalityVal,
+        });
+        setSnapshot({ ...eng.getSnapshot() });
+      }
+    }
     liveCommentary.triggerTacticalPulse();
   };
 
   const handleApplyMentality = (nextMentality: MentalityPreset) => {
     setMentalityPreset(nextMentality);
-    const eng = engineRef.current;
-    if (!eng) return;
-    const mentalityVal =
-      nextMentality === 'attacking' ? 82 : nextMentality === 'defensive' ? 30 : 58;
-    eng.applyManagerTactics('home', { mentality: mentalityVal });
-    setSnapshot({ ...eng.getSnapshot() });
+    if (playbackMode === 'full_sim') {
+      const eng = engineRef.current;
+      if (eng) {
+        const mentalityVal =
+          nextMentality === 'attacking' ? 82 : nextMentality === 'defensive' ? 30 : 58;
+        eng.applyManagerTactics('home', { mentality: mentalityVal });
+        setSnapshot({ ...eng.getSnapshot() });
+      }
+    }
     liveCommentary.triggerTacticalPulse();
   };
 
@@ -286,6 +491,27 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
   };
 
   const homePlayers = snapshot.players.filter((p) => p.team === 'home');
+  const activeBannerAccent = snapshot.latestBanner?.accent || 'gold';
+  const bannerBorderClass =
+    activeBannerAccent === 'danger'
+      ? 'border-[#EF4444]'
+      : activeBannerAccent === 'emerald'
+        ? 'border-[#22C58B]'
+        : activeBannerAccent === 'info'
+          ? 'border-[#60A5FA]'
+          : 'border-[#D4AF37]';
+  const bannerTitleClass =
+    activeBannerAccent === 'danger'
+      ? 'text-[#F87171]'
+      : activeBannerAccent === 'emerald'
+        ? 'text-[#22C58B]'
+        : activeBannerAccent === 'info'
+          ? 'text-[#93C5FD]'
+          : 'text-[#E8C766]';
+
+  const clipProgressPct = activeClip
+    ? Math.min(100, (clipLocalTime / Math.max(0.1, activeClip.durationSeconds)) * 100)
+    : 0;
 
   return (
     <div className="space-y-4">
@@ -296,18 +522,45 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
             GTEX Premier League · 3D Matchday Broadcast
           </h1>
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#9BAAC2] mt-0.5">
-            <span>Authoritative 22-Player Engine (gtex-possession-2)</span>
+            <span>
+              {playbackMode === 'highlights'
+                ? 'Extended Key Actions Only (Goals · Big Saves · Missed Chances · Offside · Cards)'
+                : 'Continuous 90-Minute Tactical Sim (gtex-possession-2)'}
+            </span>
             <span aria-hidden="true">·</span>
             <span>
               Manager: {snapshot.home.managerName} ({snapshot.home.tactics.formation})
             </span>
-            <span aria-hidden="true">·</span>
-            <span>{spectatorMode ? 'TV Spectator Mode' : 'Owner Broadcast Suite'}</span>
           </div>
         </div>
 
-        {/* 3D / 2D Toggle + TV Spectator Mode */}
+        {/* Mode + 3D/2D Toggle */}
         <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1 p-1 bg-[#0F1C30] border border-[#1E3250] rounded-lg">
+            <button
+              type="button"
+              onClick={() => setPlaybackMode('highlights')}
+              className={`px-2.5 py-1.5 text-xs font-semibold rounded-md cursor-pointer whitespace-nowrap ${
+                playbackMode === 'highlights'
+                  ? 'bg-[#22C58B] text-[#05120D]'
+                  : 'text-[#9BAAC2] hover:text-[#F2F5FA]'
+              }`}
+            >
+              Extended Actions
+            </button>
+            <button
+              type="button"
+              onClick={() => setPlaybackMode('full_sim')}
+              className={`px-2.5 py-1.5 text-xs font-semibold rounded-md cursor-pointer whitespace-nowrap ${
+                playbackMode === 'full_sim'
+                  ? 'bg-[#223B61] text-[#F2F5FA]'
+                  : 'text-[#9BAAC2] hover:text-[#F2F5FA]'
+              }`}
+            >
+              Full Sim
+            </button>
+          </div>
+
           <div className="flex items-center gap-1 p-1 bg-[#0F1C30] border border-[#1E3250] rounded-lg">
             <button
               type="button"
@@ -341,12 +594,12 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
             }`}
           >
             <GtexIcon name="broadcast" size={14} />
-            <span>{spectatorMode ? 'TV Spectator Feed Active' : 'Watch as TV Spectator'}</span>
+            <span>{spectatorMode ? 'TV Feed On' : 'TV Spectator'}</span>
           </button>
         </div>
       </div>
 
-      {/* Main GTEX Premier League 3D / 2D Stadium Broadcast Frame + Attached Control & Tactics Strip */}
+      {/* Main GTEX Premier League 3D / 2D Stadium Broadcast Frame + Attached Key Actions Reel & Controls */}
       <div className="rounded-xl overflow-hidden border border-[#1E3250] bg-[#060E1A] shadow-2xl">
         {/* Live 3D / 2D Stadium Viewport */}
         <div className="relative w-full h-[500px] sm:h-[590px] bg-[#060E1A] overflow-hidden">
@@ -401,7 +654,7 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
                   {snapshot.away.shortCode}
                 </span>
               </div>
-              <div className="px-2.5 sm:px-3 py-1.5 bg-[#050B14] border-l border-[#1E3250] font-mono-tabular text-xs sm:text-sm font-bold text-[#E8C766] flex items-center whitespace-nowrap">
+              <div className="px-2.5 sm:px-3.5 py-1.5 bg-[#050B14] border-l border-[#1E3250] font-mono-tabular text-xs sm:text-sm font-bold text-[#E8C766] flex items-center whitespace-nowrap">
                 {formattedClock}
               </div>
             </div>
@@ -433,17 +686,34 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
             </div>
           )}
 
-          {/* Dynamic Goal / Event Broadcast Lower-Third Banner */}
-          {snapshot.latestBanner && (
-            <div className="absolute top-20 left-1/2 -translate-x-1/2 z-10 gx-hud-surface border-[#D4AF37] px-5 py-2 text-center pointer-events-none">
-              <div className="font-display text-lg font-bold text-[#E8C766] tracking-wide">
+          {/* Advancing Play Clock-Skip Transition Banner */}
+          {clockSkipLabel && (
+            <div
+              data-testid="gtex-clock-skip-banner"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 gx-hud-surface border-[#D4AF37]/80 px-6 py-3 text-center pointer-events-none"
+            >
+              <div className="font-mono-tabular text-sm font-bold text-[#E8C766] tracking-[0.14em]">
+                {clockSkipLabel}
+              </div>
+              <div className="text-[11px] text-[#9BAAC2] mt-0.5">
+                Next decisive extended moment loading...
+              </div>
+            </div>
+          )}
+
+          {/* Dynamic Goal / Offside / Red Card / Save Broadcast Banner */}
+          {snapshot.latestBanner && !clockSkipLabel && (
+            <div
+              className={`absolute top-20 left-1/2 -translate-x-1/2 z-10 gx-hud-surface ${bannerBorderClass} px-5 py-2 text-center pointer-events-none`}
+            >
+              <div className={`font-display text-lg font-bold tracking-wide ${bannerTitleClass}`}>
                 {snapshot.latestBanner.title}
               </div>
               <div className="text-xs text-[#F2F5FA]">{snapshot.latestBanner.subtitle}</div>
             </div>
           )}
 
-          {/* Bottom-Left Active Player Spotlight Card (GTEX Premier League Style) */}
+          {/* Bottom-Left Active Player Spotlight Card */}
           <div className="absolute bottom-3 left-3 z-10 hidden sm:block">
             <ActivePlayerSpotlightCard snapshot={snapshot} />
           </div>
@@ -459,7 +729,7 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
             </div>
           )}
 
-          {/* Bottom-Right Compact Match Stats Card (visible when wide enough, clears right rail cleanly) */}
+          {/* Bottom-Right Compact Match Stats Card */}
           <div
             className={`absolute bottom-3 z-10 ${
               rightRailVisible ? 'right-[272px]' : 'right-3'
@@ -472,7 +742,7 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
             />
           </div>
 
-          {/* Compact Streaming Commentary Ticker for mobile/tablet where right sidebar collapses */}
+          {/* Compact Streaming Commentary Ticker for mobile/tablet */}
           <div className="lg:hidden">
             <BroadcastCommentaryTickerBar
               activeEntry={liveCommentary.activeEntry}
@@ -484,8 +754,8 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
             />
           </div>
 
-          {/* Half-Time Studio Overlay */}
-          {snapshot.phase === 'halftime' && (
+          {/* Half-Time Studio Overlay (full_sim only) */}
+          {playbackMode === 'full_sim' && snapshot.phase === 'halftime' && (
             <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#060E1A]/85 p-4">
               <div className="w-full max-w-xl gx-elevated p-5 space-y-4 border-[#D4AF37]/50">
                 <div className="flex items-center justify-between">
@@ -501,10 +771,6 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
                     {snapshot.stats.away.avgStaminaPct}%
                   </span>
                 </div>
-                <p className="text-xs text-[#9BAAC2]">
-                  {snapshot.home.managerName} awaits your boardroom halftime direction (Owner ≠ Manager:
-                  manager translates your strategic posture into touchline execution for the second half).
-                </p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <button
                     type="button"
@@ -536,7 +802,7 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
           )}
 
           {/* Full-Time Post-Match Studio Report */}
-          {snapshot.phase === 'full_time' && (
+          {(highlightsFinished || (playbackMode === 'full_sim' && snapshot.phase === 'full_time')) && (
             <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#060E1A]/88 p-4">
               <div className="w-full max-w-xl gx-elevated p-6 space-y-4 border-[#D4AF37]/60">
                 <div className="text-xs font-semibold text-[#D4AF37]">
@@ -567,25 +833,103 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
                     </div>
                   </div>
                 </div>
-                <p className="text-xs text-[#9BAAC2]">
-                  Result recorded in Club Match History &amp; Newsroom. Simulation-only CPU squad verified
-                  with zero player-share minting.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setMatchSeed((s) => s + 1)}
-                  className="px-5 py-2.5 text-xs font-semibold bg-[#D4AF37] hover:bg-[#E8C766] text-[#08111E] rounded-lg cursor-pointer"
-                >
-                  Kick Off Rematch
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  {playbackMode === 'highlights' && highlightResult.clips.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        jumpToClip(0);
+                        setIsPlaying(true);
+                      }}
+                      className="px-4 py-2.5 text-xs font-semibold bg-[#0F1C30] border border-[#2E4A73] text-[#F2F5FA] hover:border-[#D4AF37] rounded-lg cursor-pointer"
+                    >
+                      Replay Extended Actions
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setMatchSeed((s) => s + 1)}
+                    className="px-5 py-2.5 text-xs font-semibold bg-[#D4AF37] hover:bg-[#E8C766] text-[#08111E] rounded-lg cursor-pointer"
+                  >
+                    Play New Fixture
+                  </button>
+                </div>
               </div>
             </div>
           )}
         </div>
 
-        {/* Attached Broadcast Controls & Live Touchline Tactics Bar (Zero Grass Occlusion) */}
+        {/* Extended Key Actions Timeline Reel */}
+        {playbackMode === 'highlights' && highlightResult.clips.length > 0 && (
+          <div
+            data-testid="gtex-highlights-reel"
+            className="bg-[#07101E] border-t border-[#1E3250] px-3 py-2 space-y-1.5"
+          >
+            <div className="flex items-center justify-between gap-2 text-[11px]">
+              <div className="flex items-center gap-2 text-[#9BAAC2] font-semibold">
+                <span className="text-[#E8C766] uppercase tracking-wider">Key Actions Reel</span>
+                <span className="font-mono-tabular text-[#6B7E9B]">
+                  {highlightResult.clips.length} decisive moments from 90&apos;
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => jumpToClip(Math.max(0, activeClipIdx - 1))}
+                  disabled={activeClipIdx === 0}
+                  className="px-2 py-0.5 text-[11px] rounded border border-[#1E3250] text-[#CBD5E1] disabled:opacity-40 hover:border-[#D4AF37] cursor-pointer"
+                >
+                  Prev Action
+                </button>
+                <button
+                  type="button"
+                  onClick={() => jumpToClip(Math.min(highlightResult.clips.length - 1, activeClipIdx + 1))}
+                  disabled={activeClipIdx >= highlightResult.clips.length - 1}
+                  className="px-2 py-0.5 text-[11px] rounded border border-[#1E3250] text-[#CBD5E1] disabled:opacity-40 hover:border-[#D4AF37] cursor-pointer"
+                >
+                  Next Action
+                </button>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              {highlightResult.clips.map((clip, idx) => {
+                const badge = getHighlightBadgeMeta(clip.type);
+                const isActive = idx === activeClipIdx && !highlightsFinished;
+                return (
+                  <button
+                    key={clip.id}
+                    type="button"
+                    onClick={() => jumpToClip(idx)}
+                    data-testid={`gtex-highlight-chip-${idx}`}
+                    className={`shrink-0 px-2.5 py-1 rounded border text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                      isActive
+                        ? `${badge.colorClass} ring-1 ring-white/40`
+                        : 'bg-[#0C192C] border-[#1E3250] text-[#9BAAC2] hover:text-[#F2F5FA] hover:border-[#2E4A73]'
+                    }`}
+                  >
+                    <span
+                      className="w-1.5 h-1.5 rounded-full shrink-0"
+                      style={{ backgroundColor: badge.dotColor }}
+                    />
+                    <span className="font-mono-tabular">{clip.minute}&apos;</span>
+                    <span>{badge.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {activeClip && (
+              <div className="h-1 w-full bg-[#12233B] rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-[#E8C766] transition-[width] duration-75"
+                  style={{ width: `${clipProgressPct}%` }}
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Attached Broadcast Controls & Live Touchline Tactics Bar */}
         <div className="bg-[#0B1628] border-t border-[#1E3250] px-3 py-2.5 space-y-2">
-          {/* Row 1: Playback, Broadcast Cameras, 3D Overhead Names & Stadium Lighting */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               <button
@@ -597,17 +941,20 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
                 <GtexIcon name={isPlaying ? 'pause' : 'play'} weight="fill" size={13} />
                 <span>{isPlaying ? 'Pause' : 'Play'}</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setSpeedMultiplier((s) => (s === 10 ? 24 : s === 24 ? 48 : 10))}
-                className="px-2.5 py-1.5 text-xs font-mono-tabular text-[#F2F5FA] bg-[#0F1C30] border border-[#1E3250] rounded-md cursor-pointer whitespace-nowrap"
-              >
-                {speedMultiplier === 10 ? '1× Live' : speedMultiplier === 24 ? '2.5× Fast' : '5× Rapid'}
-              </button>
+              {playbackMode === 'full_sim' && (
+                <button
+                  type="button"
+                  onClick={() => setSpeedMultiplier((s) => (s === 10 ? 24 : s === 24 ? 48 : 10))}
+                  className="px-2.5 py-1.5 text-xs font-mono-tabular text-[#F2F5FA] bg-[#0F1C30] border border-[#1E3250] rounded-md cursor-pointer whitespace-nowrap"
+                >
+                  {speedMultiplier === 10 ? '1× Live' : speedMultiplier === 24 ? '2.5× Fast' : '5× Rapid'}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setMatchSeed((s) => s + 1)}
-                aria-label="Restart fixture"
+                aria-label="New fixture"
+                title="Generate new match"
                 className="p-1.5 text-[#9BAAC2] hover:text-[#F2F5FA] bg-[#0F1C30] border border-[#1E3250] rounded-md cursor-pointer"
               >
                 <GtexIcon name="arrow-counter-clockwise" size={14} />
@@ -662,7 +1009,7 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
                       : 'bg-transparent border-[#1E3250] text-[#9BAAC2] hover:text-[#F2F5FA]'
                   }`}
                 >
-                  {showPlayerNames3D ? '3D Names On' : '3D Names Off'}
+                  {showPlayerNames3D ? '3D Names + Stamina' : '3D Names Off'}
                 </button>
                 <span aria-hidden="true" className="text-[#2E4A73] mx-0.5">|</span>
                 {(
@@ -689,7 +1036,6 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
             )}
           </div>
 
-          {/* Row 2: Live Touchline Tactical Philosophy (Tiki-Taka, Counter-Attack, High Press, etc.) & Mentality */}
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#162742]">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-[11px] font-semibold text-[#9BAAC2] mr-1">
@@ -743,7 +1089,6 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
 
       {/* Below-Viewport: Challenge Ladder + Live Match Stats & Stamina + Full AI Commentary & Tactical Desk */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* GTEX Challenge Opponents Ladder */}
         <div className="lg:col-span-4 gx-panel p-4 space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-lg font-bold text-[#F2F5FA]">
@@ -780,7 +1125,6 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
           </div>
         </div>
 
-        {/* Live Broadcast Stats & Individual Stamina Telemetry */}
         <div className="lg:col-span-4 gx-panel p-4 space-y-3">
           <h2 className="font-display text-lg font-bold text-[#F2F5FA]">
             Live Telemetry &amp; Individual Stamina
@@ -813,6 +1157,7 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
                   <span className="font-mono-tabular text-[#6B7E9B] mr-1.5">#{p.shirtNumber}</span>
                   <span>{p.name}</span>
                   {p.isSubstitute && <span className="text-[#22C58B] ml-1">(Sub)</span>}
+                  {p.redCarded && <span className="text-[#F87171] ml-1">(RED)</span>}
                 </div>
                 <span className="text-[10px] text-[#9BAAC2] w-20 truncate text-right">
                   {p.tacticalIntent.replace(/_/g, ' ')}
@@ -835,7 +1180,6 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
           </div>
         </div>
 
-        {/* Real-Time AI Live Commentary & Tactical Desk */}
         <LiveCommentaryDeskPanel
           entries={liveCommentary.entries}
           isStreaming={liveCommentary.isStreaming}

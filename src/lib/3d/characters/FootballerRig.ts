@@ -17,6 +17,7 @@ export interface ArticulatedFootballerRig {
   isMixamoLoaded: () => boolean;
   getActiveClipName: () => string;
   hasFailed: () => boolean;
+  setShirtNumber: (shirtNumber: number) => void;
   updateFromState: (state: PitchPlayerState, dt: number, elapsed: number) => void;
 }
 
@@ -24,6 +25,53 @@ let sharedShadowTex: THREE.CanvasTexture | null = null;
 function getShadowTexture(): THREE.CanvasTexture {
   if (!sharedShadowTex) sharedShadowTex = createContactShadowTexture();
   return sharedShadowTex;
+}
+
+function isLightHex(hex: string): boolean {
+  const c = new THREE.Color(hex);
+  const lum = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+  return lum > 0.6;
+}
+
+function createBackNumberTexture(
+  shirtNumber: number,
+  kit: TeamKitColors,
+  isGoalkeeper: boolean,
+): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+  ctx.clearRect(0, 0, 256, 256);
+
+  if (shirtNumber > 0) {
+    const jerseyColor = isGoalkeeper ? kit.gkPrimary : kit.primary;
+    const fillHex = isLightHex(jerseyColor) ? '#0B1628' : '#F8FAFC';
+    const strokeHex = isLightHex(jerseyColor) ? 'rgba(248,250,252,0.85)' : 'rgba(8,17,30,0.85)';
+
+    const numText = String(shirtNumber);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = numText.length >= 2 ? '800 176px "Barlow Condensed", "Arial Narrow", sans-serif' : '800 198px "Barlow Condensed", "Arial Narrow", sans-serif';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 14;
+    ctx.strokeStyle = strokeHex;
+    ctx.strokeText(numText, 128, 134);
+    ctx.fillStyle = fillHex;
+    ctx.fillText(numText, 128, 134);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function lerpAngle(current: number, target: number, alpha: number): number {
+  let diff = target - current;
+  while (diff > Math.PI) diff -= Math.PI * 2;
+  while (diff < -Math.PI) diff += Math.PI * 2;
+  return current + diff * alpha;
 }
 
 /**
@@ -65,7 +113,6 @@ function createMixamoKitFabricTexture(kit: TeamKitColors, isGoalkeeper: boolean)
     ctx.fillRect(-190, 24, 380, 4);
     ctx.restore();
   } else {
-    // Subtle athletic collar/seam accent weave
     ctx.fillStyle = secondary;
     ctx.globalAlpha = 0.2;
     for (let y = 0; y < 256; y += 8) {
@@ -94,8 +141,7 @@ function createMixamoKitFabricTexture(kit: TeamKitColors, isGoalkeeper: boolean)
  * Real 65-Bone Mixamo Footballer Rig (Stage A Bundled Runtime GLB).
  * Strictly loads `public/models/footballer/gtex_home_kit_mixamo.glb` + all 65 genuine Adobe Mixamo
  * clips from `public/models/footballer/gtex_mixamo_clips.glb` (4 Unity-retargeted clips excluded).
- * Zero procedural humanoid stand-ins: displays only a minimal subtle ground loading ring while the
- * GLB streams in, then mounts the real skinned Mixamo footballer automatically.
+ * Renders crisp shirt numbers directly on the back of the jersey via the `mixamorig:Spine2` bone.
  */
 export function createFootballerRig(options: {
   kit: TeamKitColors;
@@ -107,7 +153,6 @@ export function createFootballerRig(options: {
 }): ArticulatedFootballerRig {
   const root = new THREE.Group();
   const scaleH = THREE.MathUtils.clamp(options.heightMeters / 1.8, 0.92, 1.1);
-  // Subtle natural athletic build variation (GK & defenders slightly broader, wingers leaner)
   const buildSeed = ((options.shirtNumber * 17 + 7) % 11) / 10; // 0..1
   const scaleW = options.isGoalkeeper
     ? 1.04
@@ -133,6 +178,23 @@ export function createFootballerRig(options: {
     metalness: 0.08,
   });
 
+  // Back-of-shirt number badge material (attached to mixamorig:Spine2 when GLB loads)
+  let currentShirtNumber = options.shirtNumber;
+  let backNumberTex = createBackNumberTexture(currentShirtNumber, options.kit, options.isGoalkeeper);
+  const backNumberMat = new THREE.MeshBasicMaterial({
+    map: backNumberTex,
+    transparent: true,
+    alphaTest: 0.15,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+    side: THREE.FrontSide,
+  });
+  const backNumberGeo = new THREE.PlaneGeometry(0.24, 0.24);
+  const backNumberMesh = new THREE.Mesh(backNumberGeo, backNumberMat);
+  backNumberMesh.visible = currentShirtNumber > 0;
+
   // Ground contact shadow
   const shadowMesh = new THREE.Mesh(
     new THREE.CircleGeometry(0.58, 20),
@@ -151,7 +213,7 @@ export function createFootballerRig(options: {
   const staminaMat = new THREE.MeshBasicMaterial({
     color: '#22C58B',
     transparent: true,
-    opacity: 0.48,
+    opacity: 0.42,
     depthWrite: false,
   });
   const staminaRing = new THREE.Mesh(new THREE.RingGeometry(0.46, 0.56, 24), staminaMat);
@@ -159,13 +221,13 @@ export function createFootballerRig(options: {
   staminaRing.position.y = 0.024;
   root.add(staminaRing);
 
-  // Active ball-carrier gold chevron halo on pitch
+  // Active ball-carrier gold ring on pitch
   const ballIndicator = new THREE.Mesh(
     new THREE.RingGeometry(0.62, 0.76, 24),
     new THREE.MeshBasicMaterial({
       color: '#D4AF37',
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.88,
       depthWrite: false,
     }),
   );
@@ -177,7 +239,6 @@ export function createFootballerRig(options: {
   const actorHost = new THREE.Group();
   root.add(actorHost);
 
-  // Minimal non-humanoid loading indicator ring (removed immediately when Mixamo GLB mounts)
   const loadingRingMat = new THREE.MeshBasicMaterial({
     color: options.isGoalkeeper ? options.kit.gkPrimary : options.kit.primary,
     transparent: true,
@@ -198,9 +259,21 @@ export function createFootballerRig(options: {
   const actionsCache = new Map<string, THREE.AnimationAction>();
   let clipsMap: Map<string, THREE.AnimationClip> | null = null;
   let disposed = false;
+  let hasInitializedRotation = false;
 
   const skinTintColor = new THREE.Color(options.skinTone);
   const sockTintColor = new THREE.Color(options.kit.socks);
+
+  function setShirtNumber(num: number): void {
+    if (num === currentShirtNumber) return;
+    currentShirtNumber = num;
+    const oldTex = backNumberTex;
+    backNumberTex = createBackNumberTexture(currentShirtNumber, options.kit, options.isGoalkeeper);
+    backNumberMat.map = backNumberTex;
+    backNumberMat.needsUpdate = true;
+    backNumberMesh.visible = currentShirtNumber > 0;
+    oldTex.dispose();
+  }
 
   loadMixamoFootballerAssets()
     .then((assets) => {
@@ -221,7 +294,6 @@ export function createFootballerRig(options: {
           }
           if (m instanceof THREE.MeshStandardMaterial) {
             if (name === 'HEAD') {
-              // Fix raw GLB emissiveFactor [1,1,1] so 2048px face texture shades naturally without white blowout
               m.emissive.setHex(0x000000);
               m.emissiveIntensity = 0;
               m.roughness = 0.66;
@@ -249,15 +321,27 @@ export function createFootballerRig(options: {
       });
 
       const mixamoPivot = new THREE.Group();
-      model.scale.set(
-        assets.normalizedScale * scaleH * scaleW,
-        assets.normalizedScale * scaleH,
-        assets.normalizedScale * scaleH * scaleW,
-      );
+      const totalScaleY = assets.normalizedScale * scaleH;
+      const totalScaleXZ = totalScaleY * scaleW;
+      model.scale.set(totalScaleXZ, totalScaleY, totalScaleXZ);
       model.position.y = assets.groundOffsetY * scaleH;
       mixamoPivot.add(model);
 
-      // Remove loading indicator and mount genuine Mixamo SkinnedMesh
+      // Attach shirt number flush onto the BACK of the jersey via mixamorig:Spine2 bone
+      const spine2 =
+        model.getObjectByName('mixamorig:Spine2') ||
+        model.getObjectByName('mixamorigSpine2') ||
+        model.getObjectByName('mixamorig:Spine1') ||
+        model.getObjectByName('mixamorigSpine1');
+      if (spine2) {
+        const invScale = 1 / Math.max(totalScaleY, 0.01);
+        backNumberMesh.scale.setScalar(invScale);
+        // Spine2 local +Z is chest front, -Z is upper back; face outward (-Z) upright (+Y)
+        backNumberMesh.position.set(0, 0.04 * invScale, -0.145 * invScale);
+        backNumberMesh.rotation.set(0, Math.PI, 0);
+        spine2.add(backNumberMesh);
+      }
+
       actorHost.remove(loadingRing);
       loadingRing.geometry.dispose();
       loadingRingMat.dispose();
@@ -267,7 +351,6 @@ export function createFootballerRig(options: {
       mixer = new THREE.AnimationMixer(model);
       mixamoLoaded = true;
 
-      // Start immediately in idle or GK stance with deterministic phase offset so teammates never move in lockstep
       const startClip = options.isGoalkeeper ? 'Goalkeeper_Idle_Without_Ball' : 'Breathing_Idle';
       switchMixamoClip(startClip, 1.0, true);
       if (activeAction) {
@@ -286,9 +369,47 @@ export function createFootballerRig(options: {
     disposed = true;
   });
 
-  function switchMixamoClip(clipName: string, timeScale: number, immediate = false) {
+  let activeAnimState: PlayerAnimState = options.isGoalkeeper ? 'gk_ready' : 'idle';
+  let hasInitializedPos = false;
+
+  const ONE_SHOT_CLIPS = new Set<string>([
+    'Male_Soccer_Penalty_Kick',
+    'Soccer_Chip_Shot_While_Jogging',
+    'Jogging_And_Kicking_A_Soccerball_Forward',
+    'Goalkeeper_Drop_Kicking_Ball',
+    'Soccer_Slide_Tackle',
+    'Running_Fall_Over_A_Soccer_Slide_Tackle',
+    'Soccer_Sideline_Throw_In',
+    'Soccer_Header_In_Place',
+    'Goalkeeper_Left_Diving_Save',
+    'Goalkeeper_Right_Diving_Save',
+    'Goalkeeper_Jump_And_Miss',
+    'Goalkeeper_Catching_Ball_Medium_Height',
+    'Receiving_A_Soccerball_And_Playing_With_It',
+  ]);
+
+  const LOCKED_FACING_ANIMS = new Set<PlayerAnimState>([
+    'shoot',
+    'chip_shot',
+    'pass',
+    'tackle',
+    'fall',
+    'hurt',
+    'injured',
+    'gk_dive_left',
+    'gk_dive_right',
+    'gk_miss',
+    'gk_catch',
+  ]);
+
+  function switchMixamoClip(
+    clipName: string,
+    timeScale: number,
+    immediate = false,
+    forceReplay = false,
+  ) {
     if (!mixer || !clipsMap) return;
-    if (clipName === activeClipName && activeAction) {
+    if (clipName === activeClipName && activeAction && !forceReplay) {
       activeAction.setEffectiveTimeScale(timeScale);
       return;
     }
@@ -298,7 +419,9 @@ export function createFootballerRig(options: {
       const clip = clipsMap.get(clipName) || clipsMap.get('Breathing_Idle');
       if (!clip) return;
       nextAction = mixer.clipAction(clip);
-      nextAction.loop = THREE.LoopRepeat;
+      const isOneShot = ONE_SHOT_CLIPS.has(clipName);
+      nextAction.loop = isOneShot ? THREE.LoopOnce : THREE.LoopRepeat;
+      nextAction.clampWhenFinished = isOneShot;
       actionsCache.set(clipName, nextAction);
     }
 
@@ -309,7 +432,8 @@ export function createFootballerRig(options: {
     nextAction.play();
 
     if (activeAction && activeAction !== nextAction && !immediate) {
-      activeAction.crossFadeTo(nextAction, 0.16, false);
+      const fadeDur = ONE_SHOT_CLIPS.has(clipName) ? 0.1 : 0.16;
+      activeAction.crossFadeTo(nextAction, fadeDur, false);
     } else if (activeAction && activeAction !== nextAction) {
       activeAction.stop();
     }
@@ -323,17 +447,48 @@ export function createFootballerRig(options: {
   function updateFromState(state: PitchPlayerState, dt: number, elapsed: number) {
     const safeDt = Math.min(dt, 0.08);
 
-    // Convert engine pitch coords (x: 0..105, z: 0..68) into centered Three.js world coords
+    // Hide players who have exited the pitch after a red card
+    if (state.sentOff && (state.z < 0.2 || state.z > 67.8)) {
+      root.visible = false;
+      return;
+    }
+    root.visible = true;
+
+    if (state.shirtNumber !== currentShirtNumber) {
+      setShirtNumber(state.shirtNumber);
+    }
+
+    // Smooth positional interpolation for open-play movement (snap on kickoff reset / substitution > 3.5m)
     const worldX = state.x - 52.5;
     const worldZ = state.z - 34;
-    root.position.set(worldX, 0, worldZ);
+    if (!hasInitializedPos) {
+      root.position.set(worldX, 0, worldZ);
+      hasInitializedPos = true;
+    } else {
+      const jumpDist = Math.hypot(worldX - root.position.x, worldZ - root.position.z);
+      if (jumpDist > 3.5) {
+        root.position.set(worldX, 0, worldZ);
+      } else {
+        const posAlpha = 1 - Math.exp(-16 * safeDt);
+        root.position.x += (worldX - root.position.x) * posAlpha;
+        root.position.z += (worldZ - root.position.z) * posAlpha;
+        root.position.y = 0;
+      }
+    }
 
-    // Three.js +Z is forward on the Mixamo rig; align with engine facingRad
+    // Smooth angular damping; lock/heavily damp facing during dives, shots, tackles, and falls
     const targetRotY = Math.atan2(Math.cos(state.facingRad), Math.sin(state.facingRad));
-    root.rotation.y = targetRotY;
+    if (!hasInitializedRotation) {
+      root.rotation.y = targetRotY;
+      hasInitializedRotation = true;
+    } else {
+      const turnRate = LOCKED_FACING_ANIMS.has(state.animState) ? 2.2 : 9.5;
+      const rotAlpha = 1 - Math.exp(-turnRate * safeDt);
+      root.rotation.y = lerpAngle(root.rotation.y, targetRotY, rotAlpha);
+    }
 
-    ballIndicator.visible = state.hasBall;
-    if (state.hasBall) {
+    ballIndicator.visible = state.hasBall && !state.sentOff;
+    if (ballIndicator.visible) {
       const pulse = 1 + Math.sin(elapsed * 6) * 0.05;
       ballIndicator.scale.set(pulse, pulse, 1);
     }
@@ -348,22 +503,25 @@ export function createFootballerRig(options: {
       if (desiredAnim === 'idle' && speed > 0.65) {
         desiredAnim = speed > 5.8 ? 'sprint' : speed > 2.4 ? 'run' : 'walk';
       }
-      const clipName = pickMixamoClipName(desiredAnim, options.isGoalkeeper);
+      const clipName = pickMixamoClipName(desiredAnim, options.isGoalkeeper, speed);
+      const isOneShot = ONE_SHOT_CLIPS.has(clipName);
+      const animJustEntered = desiredAnim !== activeAnimState;
+      activeAnimState = desiredAnim;
+
       const speedScale =
         desiredAnim === 'sprint'
-          ? THREE.MathUtils.clamp(speed / 6.2, 0.95, 1.45)
-          : desiredAnim === 'run' || desiredAnim === 'dribble' || desiredAnim === 'jog'
-            ? THREE.MathUtils.clamp(speed / 4.4, 0.78, 1.32)
+          ? THREE.MathUtils.clamp(speed / 6.8, 0.92, 1.48)
+          : desiredAnim === 'run' || desiredAnim === 'dribble' || desiredAnim === 'jog' || desiredAnim === 'jog_back'
+            ? THREE.MathUtils.clamp(speed / 4.2, 0.72, 1.38)
             : desiredAnim === 'walk'
-              ? THREE.MathUtils.clamp(speed / 1.9, 0.75, 1.25)
+              ? THREE.MathUtils.clamp(speed / 1.55, 0.7, 1.25)
               : 1.0;
 
-      switchMixamoClip(clipName, speedScale, false);
+      switchMixamoClip(clipName, speedScale, false, isOneShot && animJustEntered);
       mixer.update(safeDt);
       return;
     }
 
-    // Minimal loading indicator pulse while Mixamo GLB streams over HTTP
     if (!loadFailed && loadingRing.parent === actorHost) {
       const s = 0.85 + Math.sin(elapsed * 5.2 + stridePhase) * 0.15;
       loadingRing.scale.set(s, s, 1);
@@ -380,6 +538,7 @@ export function createFootballerRig(options: {
     isMixamoLoaded: () => mixamoLoaded,
     getActiveClipName: () => activeClipName,
     hasFailed: () => loadFailed,
+    setShirtNumber,
     updateFromState,
   };
 }
