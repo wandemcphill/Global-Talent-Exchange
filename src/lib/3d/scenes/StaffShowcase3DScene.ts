@@ -36,12 +36,12 @@ export function mountStaffShowcase3DScene(
   camera.position.set(0, 1.38, 3.65);
 
   // 3-point portrait studio lighting for realistic skin, hair, and clothing PBR shading
-  scene.add(new THREE.HemisphereLight('#b6d6ff', '#1b2940', 1.15));
-  const key = new THREE.DirectionalLight('#fff2db', 2.25);
+  scene.add(new THREE.HemisphereLight('#b6d6ff', '#1b2940', 0.9));
+  const key = new THREE.DirectionalLight('#fff2db', 1.68);
   key.position.set(3.2, 4.8, 5.2);
   scene.add(key);
 
-  const fill = new THREE.DirectionalLight('#8ab8f0', 0.72);
+  const fill = new THREE.DirectionalLight('#8ab8f0', 0.62);
   fill.position.set(-4.2, 2.8, 2.8);
   scene.add(fill);
 

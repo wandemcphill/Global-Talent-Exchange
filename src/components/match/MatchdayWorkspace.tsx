@@ -378,7 +378,7 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
 
           {/* Top-Left GTEX PREMIER LEAGUE TV Broadcast Scorebug */}
           <div className="absolute top-3 left-3 z-10 pointer-events-auto">
-            <div className="text-[10px] font-bold tracking-[0.14em] text-[#F2F5FA]/90 uppercase mb-1 drop-shadow">
+            <div className="inline-block px-2 py-0.5 rounded-xs bg-[#08111E]/90 border border-[#2E4A73]/60 text-[10px] font-bold tracking-[0.14em] text-[#F2F5FA] uppercase mb-1 shadow">
               GTEX PREMIER LEAGUE
             </div>
             <div className="flex items-stretch rounded-md overflow-hidden border border-[#2E4A73]/80 shadow-xl bg-[#08111E]/92">

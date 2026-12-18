@@ -115,7 +115,7 @@ export function mountIdentityStudio3DScene(
     activeRig = null;
 
     if (mode === 'crest_3d') {
-      camera.position.set(0, 1.65, 5.45);
+      camera.position.set(0, 1.58, 6.25);
       const metalHex =
         crest.metallicFinish === 'silver'
           ? '#d6dee8'
@@ -140,7 +140,7 @@ export function mountIdentityStudio3DScene(
       });
 
       const crestHolder = new THREE.Group();
-      crestHolder.position.y = 1.38;
+      crestHolder.position.y = 1.18;
 
       const outerGeo = new THREE.ExtrudeGeometry(buildCrestShape(crest.shape), {
         depth: crest.reliefDepth,
@@ -230,7 +230,7 @@ export function mountIdentityStudio3DScene(
         .catch(() => {});
     }
 
-    camera.lookAt(0, mode === 'crest_3d' ? 1.15 : 1.05, 0);
+    camera.lookAt(0, mode === 'crest_3d' ? 1.02 : 1.05, 0);
     renderer.render(scene, camera);
     syncTelemetry();
   }

@@ -363,16 +363,56 @@ export function mountClubWorldScene(
       deskBase.position.set(0, 0.38, 0);
       const deskTrim = new THREE.Mesh(new THREE.BoxGeometry(3.46, 0.05, 1.56), goldMat);
       deskTrim.position.set(0, 0.76, 0);
-      const monitor = new THREE.Mesh(
-        new THREE.BoxGeometry(1.0, 0.56, 0.05),
-        new THREE.MeshStandardMaterial({
-          color: '#1b3860',
-          emissive: '#14335c',
-          emissiveIntensity: 0.9,
-        }),
+      const monitorGroup = new THREE.Group();
+      monitorGroup.position.set(-0.75, 0.89, -0.35);
+      monitorGroup.rotation.y = 0.22;
+      const bezelMat = new THREE.MeshStandardMaterial({
+        color: '#0d1522',
+        metalness: 0.65,
+        roughness: 0.3,
+      });
+      const monitorBase = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.025, 0.22), bezelMat);
+      monitorBase.position.y = 0.0125;
+      const monitorNeck = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.04), bezelMat);
+      monitorNeck.position.set(0, 0.1, -0.04);
+      const monitorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.6, 0.045), bezelMat);
+      monitorFrame.position.y = 0.42;
+      const screenCanvas = document.createElement('canvas');
+      screenCanvas.width = 512;
+      screenCanvas.height = 288;
+      const sctx = screenCanvas.getContext('2d');
+      if (sctx) {
+        sctx.fillStyle = '#091426';
+        sctx.fillRect(0, 0, 512, 288);
+        sctx.fillStyle = '#0f213b';
+        sctx.fillRect(16, 16, 480, 40);
+        sctx.fillStyle = '#D4AF37';
+        sctx.fillRect(16, 56, 480, 3);
+        sctx.fillStyle = '#F2F5FA';
+        sctx.font = 'bold 18px sans-serif';
+        sctx.fillText('GTEX OWNER DESK · LIVE TELEMETRY', 28, 42);
+        const bars = [0.68, 0.82, 0.56, 0.91, 0.74, 0.86];
+        bars.forEach((v, idx) => {
+          const bx = 32 + idx * 74;
+          const bh = Math.round(v * 140);
+          sctx.fillStyle = '#183257';
+          sctx.fillRect(bx, 88, 52, 150);
+          sctx.fillStyle = idx === 3 ? '#2ED68A' : '#4E8DF5';
+          sctx.fillRect(bx, 238 - bh, 52, bh);
+        });
+        sctx.fillStyle = '#94A3B8';
+        sctx.font = '14px monospace';
+        sctx.fillText('CLUB GSI 86   |   SQUAD FIT 94%   |   GTX +4.2%', 28, 266);
+      }
+      const screenTex = new THREE.CanvasTexture(screenCanvas);
+      screenTex.colorSpace = THREE.SRGBColorSpace;
+      const screenFace = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.98, 0.52),
+        new THREE.MeshBasicMaterial({ map: screenTex }),
       );
-      monitor.position.set(-0.75, 1.22, -0.35);
-      desk.add(deskTop, deskBase, deskTrim, monitor);
+      screenFace.position.set(0, 0.42, 0.025);
+      monitorGroup.add(monitorBase, monitorNeck, monitorFrame, screenFace);
+      desk.add(deskTop, deskBase, deskTrim, monitorGroup);
       stageGroup.add(floor, backWall, sideWall, windowFrame, stadiumBackdrop, desk);
 
       // Real Poly Haven CC0 1.0 Executive Suite Furniture GLBs
