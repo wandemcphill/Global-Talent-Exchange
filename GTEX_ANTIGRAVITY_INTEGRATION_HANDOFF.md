@@ -1,8 +1,8 @@
 # GTEX — Antigravity Stage B Integration Handover Package
 
-**Prepared By:** Google AI Studio / Gemini 4 Neon (Primary Builder — Stage A Complete)  
+**Prepared By:** Google AI Studio / Gemini 4 Neon & Stage A Recovery Verification (2026-12-18)  
 **Handover Target:** Antigravity (Stage B Authenticated GitHub Repository Integration & Live E2E Verification)  
-**Verified GitHub Baseline (`refs/heads/main`):** `0a2baadf72472f6026120ec5c965ce94e7d936ba` (`https://github.com/wandemcphill/Global-Talent-Exchange.git`)  
+**Verified GitHub Baseline (`refs/heads/main`):** `b99173455514dc1052624481ab625cac8e5d8d1e` (predecessor `0a2baadf72472f6026120ec5c965ce94e7d936ba`) (`https://github.com/wandemcphill/Global-Talent-Exchange.git`)  
 **Canonical Production API:** `https://gtex-api-2gtu.onrender.com` (NEVER `https://gtex-api.onrender.com`)  
 **Phase 0 Readiness Gate:** `GTEX_PHASE_1_READINESS_GATE.md` Rev `1.2` (`GO — AUTHORISED FOR FULL PHASES 1–10 IMPLEMENTATION BUILD`)
 
@@ -40,9 +40,10 @@ Every deliverable is honestly classified into one of four evidence levels:
 - **Protected files (UNMODIFIED, UNMOVED, UNDELETED):**
   - `/src/domain/types.ts`
   - `/public/assets/aistudio/Paste_December_17__2026_-_3_12PM_c08719c0`
-- **Zero-SVG Absolute Proof:**
-  - `node scripts/verify_zero_svg.mjs` -> `ZERO-SVG VERIFICATION PASSED: 0 .svg files, 0 inline <svg>, 0 SVG data URIs, 0 SVG UI libraries.` (scanned `src/`, `public/`, `dist/`, `index.html`, `package.json`).
-  - Live Playwright DOM audit across all 6 workspaces + Cinematic Modal + 390×844 mobile -> `document.querySelectorAll('svg').length === 0` everywhere.
+- **Zero-SVG & Production 3D Runtime Proof:**
+  - `node scripts/verify_zero_svg.mjs` -> `ZERO-SVG VERIFICATION PASSED` (0 `.svg` files, 0 inline `<svg>`, 0 SVG data URIs, 0 SVG UI libraries across `src/`, `dist/`, `index.html`, `package.json`).
+  - Sequential `EXT_meshopt_compression` + lossless WebP pass reduced the 51 `public/models/` GLBs from `69,360,884` B (`66.15 MB`) to `43,858,036` B (`41.83 MB`), with Three.js `MeshoptDecoder`, `Armature` Hips alignment, and `server.ts` production `dist/` + `public/` static serving aligned with `vite.config.ts` (`copyPublicDir: false`).
+  - Live Playwright production E2E audit across all 6 workspaces (`Matchday`, `Club World`, `Staff Market`, `Identity 3D`, `Academy`, `GTEX Hub`) + Cinematic Director Modal -> `document.querySelectorAll('svg').length === 0` everywhere, `Console errors: 0`, `Page errors: 0`, `HTTP >=400 errors: 0`, `bundledCount: 37 / 37`, `mixamoClipsCount: 65`, `unityClipsDetected: 0`, all 4 Ara 3D Gen archetypes (`12` clips each) + all 14 core static GLBs verified loaded and rendered cleanly.
 - **Asset Licensing Governance:**
   - Owner-confirmed project permission (`OWNER_CONFIRMED_PROJECT_PERMISSION`) recorded separately from independently verified licences for the purchased Mixamo rig (`gtex_gt_mixamo_kit.glb`) and `cc0_championship_trophy.glb` (pivot offset `[-0.088, 0, 0.073]` applied; never falsely labelled CC0/MIT).
   - Defective `royal_penthouse_box.glb` (dugout duplicate) strictly rejected and replaced by in-house PBR VIP Box.
@@ -63,12 +64,12 @@ Every deliverable is honestly classified into one of four evidence levels:
 ## 3. Antigravity Stage B Execution Checklist
 
 1. **Create Implementation Branch from Verified Main:**
-   - Checkout `https://github.com/wandemcphill/Global-Talent-Exchange.git` at `main` (`0a2baadf72472f6026120ec5c965ce94e7d936ba` or latest verified HEAD) and create `feat/gtex-immersive-3d-world`.
+   - Checkout `https://github.com/wandemcphill/Global-Talent-Exchange.git` from latest verified `main` / `fix/glb-meshopt-webp-recovery` (`b99173455514dc1052624481ab625cac8e5d8d1e` + Stage A Meshopt/WebP pass) and create `feat/gtex-immersive-3d-world`.
    - Do **not** alter `ops/cloudflare/build-frontend.sh`, `GTEX_SHELL_V3`, or production routing (`/` and `/console`).
 2. **Integrate React + Three.js Modules into `frontend/react-shell/`:**
    - Copy `src/engine/`, `src/lib/3d/`, `src/domain/gtexWorldState.ts`, `src/components/`, `src/integration/fastApiContracts.ts`, `public/fonts/Phosphor*.woff2`, and `scripts/verify_zero_svg.mjs`.
    - Connect `App.tsx` action handlers to live FastAPI endpoints specified in `src/integration/fastApiContracts.ts` against `https://gtex-api-2gtu.onrender.com` (using Bearer JWT auth from `/api/v2/auth/login`).
-   - Map Draco-compressed `football-stadium.glb` and purchased `gtex_gt_mixamo_kit.glb` into `MatchPitch3DScene.ts` / `FootballerRig.ts` using the identical animation state vocabulary and `assetManifest.ts` bounds.
+   - All bundled 3D football/stadium/Ara/furniture GLBs (`football-stadium.glb`, `gtex_home_kit_mixamo.glb`, `gtex_mixamo_clips.glb`, all 4 Ara staff GLBs, all 7 PolyHaven furniture GLBs) are now Meshopt/WebP-optimized under `public/models/` and wired into `gtexGlbLoader.ts` + `assetManifest.ts` (`MeshoptDecoder`). Keep `vite.config.ts` (`copyPublicDir: false`) paired with `server.ts` production serving when shipping Stage B.
 3. **Apply Backend FastAPI Zero-SVG Patch (`src/integration/backendZeroSvgPatch.py`):**
    - Integrate `build_zero_svg_crest_payload`, `resolve_protected_player_portrait_url`, and `build_grounded_story_card` into `backend/app/services/crest_svg_builder.py`, `player_face_service.py`, and `storytelling.py`.
    - Verify 4,134 `legendary_player_profiles` records and existing Cloudinary portraits remain untouched.

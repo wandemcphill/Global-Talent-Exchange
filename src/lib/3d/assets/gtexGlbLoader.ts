@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader, GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { PlayerAnimState } from '../../../engine/match/matchTypes';
 import { StaffExpressionPose } from '../characters/AraStaffRig';
@@ -7,6 +8,7 @@ import { StaffExpressionPose } from '../characters/AraStaffRig';
 THREE.Cache.enabled = true;
 
 const gltfLoader = new GLTFLoader();
+gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 
 /**
  * 4 Unity-retargeted clips strictly excluded from browser WebGL
@@ -131,34 +133,76 @@ const araStaffPromises = new Map<AraStaffArchetype, Promise<LoadedAraStaffAsset>
 function loadRawGlb(url: string): Promise<GLTF> {
   const existing = rawGlbCache.get(url);
   if (existing) return existing;
-  const promise = new Promise<GLTF>((resolve, reject) => {
-    gltfLoader.load(
-      url,
-      (gltf) => {
-        resolve(gltf);
-      },
-      undefined,
-      (err) => {
-        recordAssetFailure(url, err);
-        reject(err instanceof Error ? err : new Error(`Failed to load GLB: ${url}`));
-      },
-    );
-  });
+  const promise = MeshoptDecoder.ready.then(
+    () =>
+      new Promise<GLTF>((resolve, reject) => {
+        gltfLoader.load(
+          url,
+          (gltf) => {
+            resolve(gltf);
+          },
+          undefined,
+          (err) => {
+            recordAssetFailure(url, err);
+            reject(err instanceof Error ? err : new Error(`Failed to load GLB: ${url}`));
+          },
+        );
+      }),
+    (err) => {
+      recordAssetFailure(url, err);
+      throw err instanceof Error ? err : new Error(`Failed to initialize MeshoptDecoder: ${url}`);
+    },
+  );
   rawGlbCache.set(url, promise);
   return promise;
+}
+
+function findMixamoHipsNode(root: THREE.Object3D): THREE.Object3D | null {
+  return root.getObjectByName('mixamorigHips') ?? root.getObjectByName('mixamorig:Hips') ?? null;
+}
+
+function getParentRelativeQuatAndScale(
+  hipsNode: THREE.Object3D | null,
+  sceneRoot: THREE.Object3D,
+): { quat: THREE.Quaternion; scale: THREE.Vector3 } {
+  sceneRoot.updateMatrixWorld(true);
+  if (!hipsNode || !hipsNode.parent || hipsNode.parent === sceneRoot) {
+    return { quat: new THREE.Quaternion(), scale: new THREE.Vector3(1, 1, 1) };
+  }
+  const parentPos = new THREE.Vector3();
+  const parentQuat = new THREE.Quaternion();
+  const parentScale = new THREE.Vector3(1, 1, 1);
+  const rootPos = new THREE.Vector3();
+  const rootQuat = new THREE.Quaternion();
+  const rootScale = new THREE.Vector3(1, 1, 1);
+  hipsNode.parent.matrixWorld.decompose(parentPos, parentQuat, parentScale);
+  sceneRoot.matrixWorld.decompose(rootPos, rootQuat, rootScale);
+  const relQuat = rootQuat.clone().invert().multiply(parentQuat);
+  const relScale = new THREE.Vector3(
+    Math.abs(rootScale.x) > 1e-5 ? parentScale.x / rootScale.x : 1,
+    Math.abs(rootScale.y) > 1e-5 ? parentScale.y / rootScale.y : 1,
+    Math.abs(rootScale.z) > 1e-5 ? parentScale.z / rootScale.z : 1,
+  );
+  return { quat: relQuat, scale: relScale };
 }
 
 /**
  * Remaps Mixamo clip tracks (`mixamorigHips.quaternion` -> `mixamorig:Hips.quaternion`)
  * so `gtex_mixamo_clips.glb` binds cleanly onto `gtex_home_kit_mixamo.glb` (65-bone skeleton),
+ * aligns Hips tracks when the rig Armature carries a rest-pose axis rotation (e.g. +90° X),
  * and strips horizontal XZ root-motion drift on Hips.position so the match engine controls pitch position.
  */
 function remapMixamoClipForRig(
   clip: THREE.AnimationClip,
   rigBoneNames: Set<string>,
+  hipsDeltaQuat: THREE.Quaternion,
+  hipsDeltaScale: THREE.Vector3,
 ): THREE.AnimationClip {
   const cloned = clip.clone();
   const remappedTracks: THREE.KeyframeTrack[] = [];
+  const needsHipsAlignment = hipsDeltaQuat.angleTo(new THREE.Quaternion()) > 1e-3;
+  const tmpVec = new THREE.Vector3();
+  const tmpQuat = new THREE.Quaternion();
 
   for (const track of cloned.tracks) {
     const dotIdx = track.name.indexOf('.');
@@ -183,16 +227,32 @@ function remapMixamoClipForRig(
 
     if (!rigBoneNames.has(targetBone)) continue;
 
-    // Strip horizontal XZ root-motion drift on Hips.position (preserve natural vertical bounce)
-    if (prop === 'position' && targetBone.toLowerCase().includes('hips')) {
+    const isHips = targetBone.toLowerCase().includes('hips');
+
+    // Strip horizontal XZ root-motion drift on Hips.position in clip Y-up space, then align into rig Armature space
+    if (prop === 'position' && isHips) {
       const vals = track.values;
       if (vals.length >= 3) {
         const baseX = vals[0];
         const baseZ = vals[2];
         for (let i = 0; i < vals.length; i += 3) {
-          vals[i] = baseX;
-          vals[i + 2] = baseZ;
+          tmpVec.set(baseX, vals[i + 1], baseZ);
+          if (needsHipsAlignment) {
+            tmpVec.applyQuaternion(hipsDeltaQuat).multiply(hipsDeltaScale);
+          }
+          vals[i] = tmpVec.x;
+          vals[i + 1] = tmpVec.y;
+          vals[i + 2] = tmpVec.z;
         }
+      }
+    } else if (prop === 'quaternion' && isHips && needsHipsAlignment) {
+      const vals = track.values;
+      for (let i = 0; i < vals.length; i += 4) {
+        tmpQuat.set(vals[i], vals[i + 1], vals[i + 2], vals[i + 3]).premultiply(hipsDeltaQuat);
+        vals[i] = tmpQuat.x;
+        vals[i + 1] = tmpQuat.y;
+        vals[i + 2] = tmpQuat.z;
+        vals[i + 3] = tmpQuat.w;
       }
     }
 
@@ -238,6 +298,15 @@ export function loadMixamoFootballerAssets(): Promise<LoadedMixamoFootballerAsse
     const normalizedScale = 1.8 / rawHeight;
     const groundOffsetY = -box.min.y * normalizedScale;
 
+    const rigHipsParent = getParentRelativeQuatAndScale(findMixamoHipsNode(templateScene), templateScene);
+    const clipHipsParent = getParentRelativeQuatAndScale(findMixamoHipsNode(clipsGltf.scene), clipsGltf.scene);
+    const hipsDeltaQuat = rigHipsParent.quat.clone().invert().multiply(clipHipsParent.quat);
+    const hipsDeltaScale = new THREE.Vector3(
+      Math.abs(rigHipsParent.scale.x) > 1e-5 ? clipHipsParent.scale.x / rigHipsParent.scale.x : 1,
+      Math.abs(rigHipsParent.scale.y) > 1e-5 ? clipHipsParent.scale.y / rigHipsParent.scale.y : 1,
+      Math.abs(rigHipsParent.scale.z) > 1e-5 ? clipHipsParent.scale.z / rigHipsParent.scale.z : 1,
+    );
+
     const clipsByName = new Map<string, THREE.AnimationClip>();
     let unityDetected = 0;
     for (const clip of clipsGltf.animations) {
@@ -245,7 +314,7 @@ export function loadMixamoFootballerAssets(): Promise<LoadedMixamoFootballerAsse
         unityDetected += 1;
         continue;
       }
-      const remapped = remapMixamoClipForRig(clip, rigBoneNames);
+      const remapped = remapMixamoClipForRig(clip, rigBoneNames, hipsDeltaQuat, hipsDeltaScale);
       if (remapped.tracks.length > 0) {
         clipsByName.set(clip.name, remapped);
       }

@@ -1,9 +1,9 @@
-# GTEX — 3D Asset & Commercial Licensing Register (Phase 0)
+# GTEX — 3D Asset & Commercial Licensing Register (Phase 0 / Stage A)
 
-**Audited Commit:** `06afecd69dce5732da966b3fa13ae5bc909936a8` (`https://github.com/wandemcphill/Global-Talent-Exchange.git`)  
-**Total GLB/GLTF Assets Audited:** **113 files** (binary glTF chunk + world-space vertex/node-transform verification)  
+**Audited Baseline Commit:** `06afecd69dce5732da966b3fa13ae5bc909936a8` · **Stage A Optimization Baseline (`origin/main`):** `b99173455514dc1052624481ab625cac8e5d8d1e` (`https://github.com/wandemcphill/Global-Talent-Exchange.git`)  
+**Total GLB/GLTF Assets Audited:** **113 files** (Stage A runtime bundle under `public/models/`: **51 GLBs**, reduced from `69,360,884` B / `66.15 MB` raw to `43,858,036` B / `41.83 MB` post-Meshopt + lossless WebP)  
 **Supporting Provenance Documents Audited:** `assets/incoming/free-3d/SOURCES.md`, `assets/incoming/player-prototype/SOURCES.md`, `frontend/react-shell/src/lib/3d/gifting/GIFTING_ASSET_LICENSES.md`, `Gtex_Test_Migration/Assets/External/FreeAssets/THIRD_PARTY_ASSETS.md`, `frontend/react-shell/public/models/furniture/CREDITS.txt`, `frontend/react-shell/public/models/presentation/training-field/CREDITS.txt`, `Gtex_Test_Migration/Assets/External/FreeAssets/Models/Crowd/License.txt`  
-**Revision:** `1.1` (Commercial Licensing & World-Space Geometry Verification Pass — 2026-12-17)
+**Revision:** `1.2` (Stage A `EXT_meshopt_compression` + Lossless WebP Optimization & Runtime Verification — 2026-12-18)
 
 ---
 
@@ -13,6 +13,7 @@
 | :---: | :--- | :--- |
 | `1.0` | 2026-12-17 | Initial binary header scan of all 113 GLBs, duplicate detection, Mixamo clip list, Ara verification, and owner approval table. |
 | `1.1` | 2026-12-17 | Upgraded to full 11-column commercial-use approval record; corrected `cc0_championship_trophy.glb` & `cc0_ceremony_stage.glb` bounds using actual world-space vertex & node-transform geometry evaluation (`cc0_championship_trophy.glb` is valid geometry at `0.165m × 0.292m × 0.119m`, NOT degenerate!); eliminated all CC0-from-filename assumptions; reclassified internal GTEX campus/showroom models as **GTEX Proprietary / All Rights Reserved** (not MIT); verified `3dassets.dev` site-wide CC0 1.0 policy across all **17** ingested GLBs while flagging missing per-item URLs; separated Mixamo (65 clips) from Unity-retargeted clips (4 clips) and purchased mesh (`gtex_gt_mixamo_kit.glb` / `gtex_home_kit_mixamo.glb`); separated Ara 3D Gen components into 5 distinct licensing rows. |
+| `1.2` | 2026-12-18 | Sequential `EXT_meshopt_compression` + lossless WebP texture pass across the 14 raw uncompressed GLBs (`public/models/` total reduced from `69,360,884` B / `66.15 MB` to `43,858,036` B / `41.83 MB` while preserving 100% of skeletons, morph targets, all 65 Mixamo clips, all 12 Ara animations per character, and textures); wired Three.js `MeshoptDecoder` and `Armature` Hips track alignment into `gtexGlbLoader.ts`; updated `assetManifest.ts` sizes/SHA-256 hashes (including `football-stadium.glb` at `1,734,416` B); aligned `server.ts` production `dist/` + `public/` static serving with `vite.config.ts` (`copyPublicDir: false`); verified across Three.js, `gtexInvariants.test.ts`, and Playwright production E2E (0 console/page/HTTP errors). |
 
 ---
 

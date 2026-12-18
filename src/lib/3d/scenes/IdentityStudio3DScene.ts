@@ -242,7 +242,7 @@ export function mountIdentityStudio3DScene(
     name: 'Kit Showcase',
     team: 'home',
     shirtNumber: 10,
-    role: 'AM',
+    role: 'CAM',
     gsi: 90,
     x: 52.5,
     z: 34,
@@ -272,6 +272,7 @@ export function mountIdentityStudio3DScene(
   resizeObserver.observe(container);
 
   let tickCount = 0;
+  let lastReportedMixamoLoaded = false;
 
   host.startLoop((dt, elapsed) => {
     if (activeRig) {
@@ -282,8 +283,10 @@ export function mountIdentityStudio3DScene(
     camera.lookAt(0, mode === 'crest_3d' ? 1.45 : 1.02, 0);
     renderer.render(scene, camera);
 
+    const currentMixamoLoaded = activeRig?.isMixamoLoaded() ?? false;
     tickCount += 1;
-    if (tickCount % 8 === 1) {
+    if (tickCount % 8 === 1 || currentMixamoLoaded !== lastReportedMixamoLoaded) {
+      lastReportedMixamoLoaded = currentMixamoLoaded;
       syncTelemetry();
     }
   });

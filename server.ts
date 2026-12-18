@@ -323,15 +323,18 @@ async function startServer(): Promise<void> {
   ];
 
   app.get('/api/assets/glb-availability', (_req, res) => {
-    const assetRoot =
-      process.env.NODE_ENV === 'production'
-        ? path.resolve(__dirname, 'dist')
-        : path.resolve(__dirname, 'public');
+    const publicRoot = path.resolve(__dirname, 'public');
+    const distRoot = path.resolve(__dirname, 'dist');
+    const assetRoots =
+      process.env.NODE_ENV === 'production' ? [distRoot, publicRoot] : [publicRoot];
     const available: Record<string, boolean> = {};
     const missingAssets: string[] = [];
     for (const relUrl of knownGlbPaths) {
-      const diskPath = path.join(assetRoot, relUrl.replace(/^\/+/, ''));
-      const exists = fs.existsSync(diskPath) && fs.statSync(diskPath).size > 0;
+      const cleanRel = relUrl.replace(/^\/+/, '');
+      const exists = assetRoots.some((rootDir) => {
+        const diskPath = path.join(rootDir, cleanRel);
+        return fs.existsSync(diskPath) && fs.statSync(diskPath).size > 0;
+      });
       available[relUrl] = exists;
       if (!exists) missingAssets.push(relUrl);
     }
@@ -352,6 +355,10 @@ async function startServer(): Promise<void> {
         missingAssets,
       },
     });
+  });
+
+  app.get('/favicon.ico', (_req, res) => {
+    res.status(204).end();
   });
 
   app.post('/api/v2/commentary/stream', async (req, res) => {
@@ -401,8 +408,19 @@ async function startServer(): Promise<void> {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
+    const publicDir = path.resolve(__dirname, 'public');
     app.use(express.static(distDir));
-    app.use((_req, res) => {
+    // vite.config.ts sets build.copyPublicDir: false, so production also serves public/models, fonts, and textures directly
+    app.use(express.static(publicDir));
+    app.use((req, res) => {
+      if (
+        req.path.startsWith('/models/') ||
+        req.path.startsWith('/textures/') ||
+        req.path.startsWith('/fonts/')
+      ) {
+        res.status(404).json({ error: `Static asset not found: ${req.path}` });
+        return;
+      }
       res.sendFile(path.join(distDir, 'index.html'));
     });
   }
