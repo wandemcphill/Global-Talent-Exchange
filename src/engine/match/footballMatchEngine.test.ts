@@ -301,4 +301,27 @@ describe('GTEX FootballMatchEngine (gtex-possession-2) — Authoritative Simulat
       );
     }
   });
+
+  it('FM23 Realism Calibration Proof: full 90-minute fixtures maintain realistic football shot & goal volumes', () => {
+    const state = createInitialGtexState();
+    const home = buildHomeMatchSetup(state);
+    const away = buildChallengeOpponentSetup(state.challengeClubs[3]); // GTEX Pantheon XI
+    const eng = new FootballMatchEngine(home, away, { seed: 20261217, startPhase: 'first_half' });
+
+    for (let i = 0; i < 18000; i++) {
+      const snap = eng.step(0.05, 8);
+      if (snap.phase === 'halftime') eng.setPhase('second_half');
+      if (snap.phase === 'full_time') break;
+    }
+
+    const final = eng.getSnapshot();
+    const totalGoals = final.stats.home.goals + final.stats.away.goals;
+    const totalShots = final.stats.home.shots + final.stats.away.shots;
+    assert.equal(final.phase, 'full_time');
+    assert.ok(totalGoals <= 8, `Expected realistic total goals <= 8, got ${totalGoals}`);
+    assert.ok(
+      totalShots >= 8 && totalShots <= 45,
+      `Expected realistic combined shot count (8..45), got ${totalShots}`,
+    );
+  });
 });

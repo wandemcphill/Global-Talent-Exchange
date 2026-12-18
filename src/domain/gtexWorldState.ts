@@ -423,10 +423,10 @@ export function createInitialGtexState(): GtexPlatformState {
     },
     {
       id: 'staff-hyd-santos',
-      name: 'Diogo Vasconcelos',
+      name: 'Sofia Vasconcelos',
       role: 'Head of Youth Dev',
       nationality: 'Portugal',
-      age: 45,
+      age: 38,
       rating: 88,
       wageFanPerWeek: 3400,
       severanceGtx: 650,
@@ -1050,7 +1050,7 @@ export function createInitialGtexState(): GtexPlatformState {
     {
       id: 'msg-3',
       channel: 'Direct Message',
-      sender: 'Diogo Vasconcelos',
+      sender: 'Sofia Vasconcelos',
       role: 'Head of Youth Dev',
       subject: 'Lukas Brenner & Tunde Adebayo Ready for First-Team Evaluation',
       body: 'Both academy graduates have cleared 85% development readiness in our training drills. You can review them live on the 3D Academy pitch and authorise promotion.',

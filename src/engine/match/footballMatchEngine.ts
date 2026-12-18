@@ -198,6 +198,9 @@ export class FootballMatchEngine {
   private minuteHomePressure = 0;
   private minuteAwayPressure = 0;
   private pendingShotMoment: { id: string; minute: number; team: 'home' | 'away'; xg: number } | null = null;
+  private shotCooldownByTeam = { home: 0, away: 0 };
+  private lastShotOriginDist = 18;
+  private pendingPenalty: { team: 'home' | 'away'; takerId: string; timer: number } | null = null;
 
   constructor(
     home: TeamMatchSetup,
@@ -449,6 +452,27 @@ export class FootballMatchEngine {
       return snap;
     }
 
+    // Countdown team shot cooldowns for realistic multi-pass buildup between open-play chances
+    if (this.shotCooldownByTeam.home > 0) {
+      this.shotCooldownByTeam.home = Math.max(0, this.shotCooldownByTeam.home - effectiveDt);
+    }
+    if (this.shotCooldownByTeam.away > 0) {
+      this.shotCooldownByTeam.away = Math.max(0, this.shotCooldownByTeam.away - effectiveDt);
+    }
+
+    // Execute staged penalty kick after brief spot setup pause
+    if (this.pendingPenalty) {
+      this.pendingPenalty.timer -= effectiveDt;
+      if (this.pendingPenalty.timer <= 0) {
+        const pen = this.pendingPenalty;
+        this.pendingPenalty = null;
+        this.executePenaltyKick(pen.team, pen.takerId);
+      }
+      this.captureReplayFrame(effectiveDt);
+      this.syncCurrentXgTimelinePoint();
+      return snap;
+    }
+
     // Possession stat accounting + territorial momentum accumulation
     const possTeam = this.getPossessingTeam();
     if (possTeam === 'home') {
@@ -586,14 +610,15 @@ export class FootballMatchEngine {
 
       if (p.role === 'GK') {
         p.tacticalIntent = 'gk_cone';
-        const ownGoalX = p.team === 'home' ? 2.2 : PITCH_LENGTH - 2.2;
+        const ownGoalX = p.team === 'home' ? 1.8 : PITCH_LENGTH - 1.8;
         const ballDistFromGoal = Math.abs(ball.x - ownGoalX);
-        const sweepAdvance = clamp((1 - ballDistFromGoal / 65) * 6.5, 0.8, 7.2);
+        // Stay anchored inside the 6-yard box when defending shots, sweeping out moderately on breaks
+        const sweepAdvance = clamp((1 - ballDistFromGoal / 68) * 3.8, 0.4, 4.4);
         targetX = ownGoalX + attackDir * sweepAdvance;
-        // Narrow shot cone toward ball Z
-        const zPull = clamp((ball.z - PITCH_WIDTH / 2) * 0.24, -GOAL_HALF_WIDTH * 0.88, GOAL_HALF_WIDTH * 0.88);
+        // Narrow shot cone toward ball Z across the 7.32m goal frame
+        const zPull = clamp((ball.z - PITCH_WIDTH / 2) * 0.28, -GOAL_HALF_WIDTH * 0.85, GOAL_HALF_WIDTH * 0.85);
         targetZ = PITCH_WIDTH / 2 + zPull;
-        if (!ball.ownerId && Math.hypot(ball.x - p.x, ball.z - p.z) < 11) {
+        if (!ball.ownerId && !ball.isShot && Math.hypot(ball.x - p.x, ball.z - p.z) < 9.5) {
           targetX = ball.x;
           targetZ = ball.z;
           wantSprint = true;
@@ -634,7 +659,12 @@ export class FootballMatchEngine {
 
         let baseRatioX = slot.xRatio;
         if (isAttacking) {
-          baseRatioX = clamp(slot.xRatio + 0.12 + (tactics.mentality / 100) * 0.1, 0.12, 0.92);
+          const counterPush = tactics.approach === 'low-block-counter' ? 0.16 : 0;
+          baseRatioX = clamp(
+            slot.xRatio + 0.12 + counterPush + (tactics.mentality / 100) * 0.1,
+            0.12,
+            0.92,
+          );
         } else {
           baseRatioX = clamp(slot.xRatio - 0.08 + ((tactics.defensiveLineHeight - 50) / 100) * 0.24, 0.08, 0.72);
         }
@@ -941,6 +971,25 @@ export class FootballMatchEngine {
           const isStraightRed = canSendOff && !isSecondYellow && foulRoll < 0.0022;
           const isYellow = !isSecondYellow && !isStraightRed && foulRoll < 0.024 && nearestOpponent.yellowCards === 0;
 
+          const inEnemyBox =
+            (owner.team === 'home' ? owner.x >= PITCH_LENGTH - 16.5 : owner.x <= 16.5) &&
+            Math.abs(owner.z - PITCH_WIDTH / 2) <= 20.16;
+
+          if (inEnemyBox && (isYellow || isStraightRed || foulRoll < 0.036) && !this.pendingPenalty) {
+            // Award a genuine Penalty Kick for a foul inside the 18-yard box!
+            if (isStraightRed || isSecondYellow) {
+              nearestOpponent.redCarded = true;
+              nearestOpponent.sentOff = true;
+              snap.stats[enemyTeam].redCards += 1;
+            } else if (isYellow && nearestOpponent.yellowCards === 0) {
+              nearestOpponent.yellowCards = 1;
+              snap.stats[enemyTeam].yellowCards += 1;
+            }
+            this.stagePenaltyKick(owner.team, owner, nearestOpponent);
+            this.decisionCooldown = 0.8;
+            return;
+          }
+
           if (isStraightRed || isSecondYellow) {
             // Dramatic red card send-off!
             nearestOpponent.redCarded = true;
@@ -1031,9 +1080,10 @@ export class FootballMatchEngine {
 
     // Through on goal: drive straight into the box & finish decisively — NEVER turn back or pass back!
     if (throughOnGoal) {
-      if (distToGoal < 22 || (distToGoal < 27 && (distToGk < 6.0 || distToNearestDef < 4.5))) {
+      if (distToGoal < 21 || (distToGoal < 26 && (distToGk < 6.0 || distToNearestDef < 4.5))) {
         this.executeShot(owner, ownerCfg, enemyGoalX, distToGoal, fatiguePrecision);
-        this.decisionCooldown = 0.55;
+        this.shotCooldownByTeam[owner.team] = 16 + this.rng() * 12;
+        this.decisionCooldown = 0.65;
         return;
       }
       // Only allow a rare square tap-in pass inside the penalty box to an open teammate ahead/level
@@ -1050,13 +1100,27 @@ export class FootballMatchEngine {
       return;
     }
 
-    // Decide whether to SHOOT (in range & clear angle)
-    const shootRange = owner.role === 'ST' || owner.role === 'CAM' ? 27 : 22;
-    if (owner.role !== 'GK' && distToGoal < shootRange) {
-      const shootChance = clamp(0.42 + (1 - distToGoal / shootRange) * 0.5, 0.3, 0.88);
+    // Decide whether to SHOOT (realistic shooting corridor, angle gating & build-up cooldown)
+    const shootRange =
+      owner.role === 'ST' || owner.role === 'CAM' || owner.role === 'LW' || owner.role === 'RW'
+        ? 26
+        : 22;
+    const lateralAngleOffset = Math.abs(owner.z - PITCH_WIDTH / 2);
+    const hasReasonableAngle = lateralAngleOffset < 18.5 || distToGoal < 15;
+    if (
+      owner.role !== 'GK' &&
+      this.shotCooldownByTeam[owner.team] <= 0 &&
+      distToGoal < shootRange &&
+      hasReasonableAngle
+    ) {
+      const defenderPressurePenalty = distToNearestDef < 2.6 ? 0.58 : distToNearestDef < 4.5 ? 0.84 : 1.0;
+      const anglePenalty = clamp(1 - (lateralAngleOffset / 25) * 0.38, 0.52, 1.0);
+      const rawShootChance = clamp(0.24 + (1 - distToGoal / shootRange) * 0.34, 0.18, 0.54);
+      const shootChance = rawShootChance * defenderPressurePenalty * anglePenalty;
       if (this.rng() < shootChance) {
         this.executeShot(owner, ownerCfg, enemyGoalX, distToGoal, fatiguePrecision);
-        this.decisionCooldown = 0.55;
+        this.shotCooldownByTeam[owner.team] = 7.5 + this.rng() * 7.5;
+        this.decisionCooldown = 0.62;
         return;
       }
     }
@@ -1108,7 +1172,7 @@ export class FootballMatchEngine {
       if (opp.team !== enemyTeam || opp.role === 'GK' || opp.sentOff) continue;
       if ((opp.x - owner.x) * attackDir > 0.5) {
         defendersAhead += 1;
-        if (defendersAhead > 1) return false;
+        if (defendersAhead > 0) return false;
       }
     }
     return true;
@@ -1127,17 +1191,21 @@ export class FootballMatchEngine {
     let bestScore = -999;
 
     const maxRange =
-      tactics.approach === 'low-block-counter'
-        ? 52
-        : tactics.approach === 'tiki-taka'
-          ? 24
-          : 38;
-    const idealDist =
-      tactics.approach === 'tiki-taka'
-        ? 11
+      owner.role === 'GK'
+        ? 68
         : tactics.approach === 'low-block-counter'
-          ? 28
-          : 18;
+          ? 52
+          : tactics.approach === 'tiki-taka'
+            ? 24
+            : 38;
+    const idealDist =
+      owner.role === 'GK'
+        ? 44
+        : tactics.approach === 'tiki-taka'
+          ? 11
+          : tactics.approach === 'low-block-counter'
+            ? 28
+            : 18;
     const inAttackingThird =
       owner.role !== 'GK' && typeof options?.distToGoal === 'number' && options.distToGoal < 32;
 
@@ -1204,16 +1272,25 @@ export class FootballMatchEngine {
     const accuracy = clamp((ownerCfg.passing / 100) * fatiguePrecision + tikiBonus, 0.45, 0.98);
     const spreadRad = (1 - accuracy) * 0.24 * (this.rng() - 0.5);
     const baseAngle = Math.atan2(dz, dx) + spreadRad;
-    const speed = clamp(
-      12 + dist * 0.42 + (tactics.tempo / 100) * 3 + (tactics.approach === 'low-block-counter' ? 2.5 : 0),
-      12,
-      27,
-    );
+    // GK drop-kicks / clearances travel fast and high over the high press into midfield/attack
+    const speed =
+      owner.role === 'GK' && dist > 26
+        ? clamp(20 + dist * 0.24, 22, 31)
+        : clamp(
+            12 + dist * 0.42 + (tactics.tempo / 100) * 3 + (tactics.approach === 'low-block-counter' ? 2.5 : 0),
+            12,
+            27,
+          );
 
     ball.ownerId = null;
     ball.vx = Math.cos(baseAngle) * speed;
     ball.vz = Math.sin(baseAngle) * speed;
-    ball.vy = dist > 22 && tactics.approach !== 'tiki-taka' ? clamp(dist * 0.16, 2.2, 6.4) : 0.28;
+    ball.vy =
+      owner.role === 'GK' && dist > 26
+        ? clamp(dist * 0.22, 4.8, 9.2)
+        : dist > 22 && tactics.approach !== 'tiki-taka'
+          ? clamp(dist * 0.16, 2.2, 6.4)
+          : 0.28;
     ball.spin = (this.rng() - 0.5) * 4;
     ball.isShot = false;
     ball.lastTouchTeam = owner.team;
@@ -1274,15 +1351,21 @@ export class FootballMatchEngine {
     const stats = snap.stats[owner.team];
     stats.shots += 1;
 
-    const xg = clamp(0.46 - distToGoal * 0.014 + (ownerCfg.shooting - 75) * 0.004, 0.03, 0.58);
+    // Calibrated Opta-style xG (0.03 from distance/tight angle up to 0.42 clean 1v1 inside 6-yard area)
+    const lateralOffset = Math.abs(owner.z - PITCH_WIDTH / 2);
+    const angleFactor = clamp(1 - (lateralOffset / 24) * 0.52, 0.35, 1.0);
+    const baseXg = clamp(0.38 - distToGoal * 0.0135 + (ownerCfg.shooting - 78) * 0.0025, 0.03, 0.44);
+    const xg = Number(clamp(baseXg * angleFactor, 0.03, 0.44).toFixed(2));
     stats.xg = Number((stats.xg + xg).toFixed(2));
+    this.lastShotOriginDist = distToGoal;
 
     owner.hasBall = false;
     owner.animState = distToGoal < 14 && this.rng() < 0.2 ? 'chip_shot' : 'shoot';
     owner.animTimer = 0.6;
 
-    // Realistic shot dispersion: ~58% on target, ~42% genuine missed chances (just wide / over / post)
-    const isOffTargetAttempt = this.rng() < 0.42;
+    // Realistic shot dispersion: ~50% on target, ~50% off target (wide / over / post)
+    const offTargetProb = clamp(0.46 + (distToGoal / 45) * 0.14 - (ownerCfg.shooting - 80) * 0.003, 0.36, 0.64);
+    const isOffTargetAttempt = this.rng() < offTargetProb;
     const sideSign = this.rng() < 0.5 ? -1 : 1;
     let targetZ = PITCH_WIDTH / 2;
     let shotVy = 2.4 + this.rng() * 3.0;
@@ -1328,10 +1411,114 @@ export class FootballMatchEngine {
     );
   }
 
+  private stagePenaltyKick(
+    attackingTeam: 'home' | 'away',
+    fouledPlayer: PitchPlayerState,
+    offender: PitchPlayerState,
+  ): void {
+    const snap = this.snapshot;
+    const spotX = attackingTeam === 'home' ? PITCH_LENGTH - 11 : 11;
+    const spotZ = PITCH_WIDTH / 2;
+    const defendingTeam: 'home' | 'away' = attackingTeam === 'home' ? 'away' : 'home';
+
+    const taker =
+      snap.players
+        .filter((p) => p.team === attackingTeam && p.role !== 'GK' && !p.sentOff)
+        .sort((a, b) => this.getPlayerConfig(b).shooting - this.getPlayerConfig(a).shooting)[0] ??
+      fouledPlayer;
+    const gk = snap.players.find((p) => p.team === defendingTeam && p.role === 'GK');
+
+    for (const p of snap.players) p.hasBall = false;
+    snap.ball.x = spotX;
+    snap.ball.y = BALL_RADIUS;
+    snap.ball.z = spotZ;
+    snap.ball.vx = 0;
+    snap.ball.vy = 0;
+    snap.ball.vz = 0;
+    snap.ball.ownerId = taker.id;
+    snap.ball.lastTouchTeam = attackingTeam;
+    snap.ball.lastTouchPlayerId = taker.id;
+    snap.ball.isShot = false;
+
+    taker.hasBall = true;
+    taker.x = attackingTeam === 'home' ? spotX - 1.2 : spotX + 1.2;
+    taker.z = spotZ;
+    taker.facingRad = attackingTeam === 'home' ? 0 : Math.PI;
+    taker.animState = 'idle';
+    taker.animTimer = 0.6;
+
+    if (gk) {
+      gk.x = defendingTeam === 'home' ? 1.1 : PITCH_LENGTH - 1.1;
+      gk.z = spotZ;
+      gk.facingRad = defendingTeam === 'home' ? 0 : Math.PI;
+      gk.animState = 'gk_ready';
+      gk.animTimer = 0.6;
+    }
+
+    snap.referee.gesture = 'whistle';
+    snap.referee.gestureTimer = 2.4;
+    const clubName = attackingTeam === 'home' ? snap.home.clubName : snap.away.clubName;
+    this.recordEvent(
+      attackingTeam,
+      'penalty',
+      `PENALTY AWARDED! ${offender.name} brings down ${fouledPlayer.name} inside the area — ${taker.name} steps up to the spot for ${clubName}!`,
+      taker.name,
+      undefined,
+      0.76,
+    );
+    snap.latestBanner = {
+      title: `PENALTY · ${clubName.toUpperCase()}`,
+      subtitle: `${taker.name} (${snap.minute}') steps up to the 12-yard spot`,
+      accent: 'gold',
+      expiresAtSimSec: snap.clockSeconds + 42,
+    };
+
+    this.pendingPenalty = { team: attackingTeam, takerId: taker.id, timer: 0.75 };
+  }
+
+  private executePenaltyKick(attackingTeam: 'home' | 'away', takerId: string): void {
+    const snap = this.snapshot;
+    const taker = snap.players.find((p) => p.id === takerId);
+    if (!taker) return;
+    const takerCfg = this.getPlayerConfig(taker);
+    const enemyGoalX = attackingTeam === 'home' ? PITCH_LENGTH : 0;
+    const stats = snap.stats[attackingTeam];
+    stats.shots += 1;
+    stats.xg = Number((stats.xg + 0.76).toFixed(2));
+    this.lastShotOriginDist = 11;
+
+    taker.hasBall = false;
+    taker.animState = 'shoot';
+    taker.animTimer = 0.75;
+
+    const sideSign = this.rng() < 0.5 ? -1 : 1;
+    const isMissedWide = this.rng() < 0.08;
+    const targetZ = isMissedWide
+      ? PITCH_WIDTH / 2 + sideSign * (GOAL_HALF_WIDTH + 0.9)
+      : PITCH_WIDTH / 2 + sideSign * (2.1 + this.rng() * 1.15);
+    const dx = enemyGoalX - snap.ball.x;
+    const dz = targetZ - snap.ball.z;
+    const dist = Math.max(1, Math.hypot(dx, dz));
+    const speed = 28 + (takerCfg.shooting / 100) * 5;
+
+    snap.ball.ownerId = null;
+    snap.ball.vx = (dx / dist) * speed;
+    snap.ball.vz = (dz / dist) * speed;
+    snap.ball.vy = 1.6 + this.rng() * 1.6;
+    snap.ball.spin = sideSign * 4;
+    snap.ball.isShot = true;
+    snap.ball.lastTouchTeam = attackingTeam;
+    snap.ball.lastTouchPlayerId = taker.id;
+    taker.facingRad = Math.atan2(dz, dx);
+  }
+
   private stepBallPhysics(dt: number): void {
     const snap = this.snapshot;
     const ball = snap.ball;
     if (ball.ownerId) return;
+
+    const prevBallX = ball.x;
+    const prevBallZ = ball.z;
 
     // Integrate ball trajectory + gravity + turf friction
     ball.x += ball.vx * dt;
@@ -1421,21 +1608,63 @@ export class FootballMatchEngine {
       return;
     }
 
-    // Check goalkeeper reactive dive & save or outfield player reception/interception
+    // Check goalkeeper reactive dive & save (using continuous swept segment distance so fast shots cannot tunnel past GK)
+    const segDx = ball.x - prevBallX;
+    const segDz = ball.z - prevBallZ;
+    const segLenSq = segDx * segDx + segDz * segDz;
+
     for (const p of snap.players) {
       if (p.sentOff) continue;
       if (p.id === ball.lastTouchPlayerId && Math.hypot(ball.vx, ball.vz) > 10) continue;
-      const d = Math.hypot(p.x - ball.x, p.z - ball.z);
 
-      const withinGoalFrame = Math.abs(ball.z - PITCH_WIDTH / 2) <= GOAL_HALF_WIDTH + 0.35 && ball.y < 2.55;
-      if (p.role === 'GK' && ball.isShot && p.team !== ball.lastTouchTeam && d < 2.75 && withinGoalFrame) {
+      let closestX = ball.x;
+      let closestZ = ball.z;
+      if (segLenSq > 1e-6) {
+        const proj = clamp(((p.x - prevBallX) * segDx + (p.z - prevBallZ) * segDz) / segLenSq, 0, 1);
+        closestX = prevBallX + segDx * proj;
+        closestZ = prevBallZ + segDz * proj;
+      }
+      const d = Math.hypot(p.x - closestX, p.z - closestZ);
+
+      // Outfield defender shot-blocking in front of goal (prevents unrealistic point-blank bombardment through crowded boxes)
+      if (
+        p.role !== 'GK' &&
+        ball.isShot &&
+        p.team !== ball.lastTouchTeam &&
+        d < 1.12 &&
+        ball.y < 1.75
+      ) {
+        const defCfg = this.getPlayerConfig(p);
+        const blockProb = clamp(0.28 + (defCfg.defending - 72) * 0.008, 0.2, 0.56);
+        if (this.rng() < blockProb) {
+          snap.stats[p.team].interceptions += 1;
+          ball.isShot = false;
+          ball.vx = -ball.vx * 0.32 + (this.rng() - 0.5) * 4;
+          ball.vz = ball.vz * 0.35 + (this.rng() - 0.5) * 6;
+          ball.vy = Math.max(1.2, ball.vy * 0.45);
+          ball.lastTouchTeam = p.team;
+          ball.lastTouchPlayerId = p.id;
+          p.animState = 'tackle';
+          p.animTimer = 0.5;
+          return;
+        }
+      }
+
+      const withinGoalFrame = Math.abs(closestZ - PITCH_WIDTH / 2) <= GOAL_HALF_WIDTH + 0.45 && ball.y < 2.65;
+      if (p.role === 'GK' && ball.isShot && p.team !== ball.lastTouchTeam && d < 3.45 && withinGoalFrame) {
         const gkCfg = this.getPlayerConfig(p);
-        const saveProb = clamp(0.38 + (gkCfg.gsi - 75) * 0.012, 0.28, 0.68);
+        const distBonus = clamp((this.lastShotOriginDist - 12) * 0.014, -0.1, 0.18);
+        const lateralReachPenalty = clamp((d - 1.1) * 0.09, 0, 0.24);
+        const saveProb = clamp(
+          0.56 + (gkCfg.gsi - 80) * 0.011 + distBonus - lateralReachPenalty,
+          0.32,
+          0.8,
+        );
         // Face out toward the pitch/shooter before diving so left/right dive aligns with the goal frame
         p.facingRad = p.team === 'home' ? 0 : Math.PI;
         p.vx *= 0.18;
         p.vz *= 0.18;
-        const diveRight = p.team === 'home' ? ball.z > p.z : ball.z < p.z;
+        const diveRight = p.team === 'home' ? closestZ > p.z : closestZ < p.z;
         p.animState = ball.y > 1.7 ? 'gk_catch' : diveRight ? 'gk_dive_right' : 'gk_dive_left';
         p.animTimer = 0.95;
         if (this.rng() < saveProb) {
@@ -1463,11 +1692,16 @@ export class FootballMatchEngine {
           };
           return;
         } else {
-          // Ball beats the keeper — play jump-and-miss clip!
+          // Ball beats the keeper — play jump-and-miss clip and let shot continue into the net!
           p.animState = 'gk_miss';
           p.animTimer = 1.05;
           ball.isShot = false;
+          continue;
         }
+      }
+
+      if (p.role === 'GK' && p.animState === 'gk_miss' && p.animTimer > 0) {
+        continue;
       }
 
       if (d < 1.35 && ball.y < 1.85) {

@@ -51,6 +51,10 @@ const _desiredCamPos = new THREE.Vector3();
 const _desiredLookAt = new THREE.Vector3();
 const _currentLookAt = new THREE.Vector3(0, 0.5, -2);
 const _projVec = new THREE.Vector3();
+const _ballRollAxis = new THREE.Vector3();
+const _ballRollQuat = new THREE.Quaternion();
+const _ballSpinQuat = new THREE.Quaternion();
+const _worldUp = new THREE.Vector3(0, 1, 0);
 
 const ROLE_STYLES: Record<OverheadNameplateRole, { border: string; accent: string }> = {
   ON_BALL: { border: 'rgba(212, 175, 55, 0.94)', accent: '#E8C766' },
@@ -352,22 +356,45 @@ export function mountMatchPitch3DScene(
     scene.add(pole, pennant);
   }
 
-  // Taut FIFA Goal Nets aligned precisely with football-stadium.glb Goals at ±52.5m
+  // Taut FIFA Goal Nets aligned precisely with football-stadium.glb Goals at ±52.5m (with spring-damped goal ripple!)
   const netMat = new THREE.MeshStandardMaterial({
     color: '#eef4fa',
     roughness: 0.85,
     transparent: true,
-    opacity: 0.3,
+    opacity: 0.34,
     wireframe: true,
   });
+  interface GoalNetRippleState {
+    side: -1 | 1;
+    geo: THREE.PlaneGeometry;
+    basePositions: Float32Array;
+    impactLocalX: number;
+    impactLocalY: number;
+    energy: number;
+    phase: number;
+    dirty: boolean;
+  }
+  const goalNetRipples: GoalNetRippleState[] = [];
   for (const side of [-1, 1] as const) {
     const x = side * 52.5;
     const netGroup = new THREE.Group();
-    const backNet = new THREE.Mesh(new THREE.PlaneGeometry(7.32, 2.52, 18, 7), netMat);
+    const backNetGeo = new THREE.PlaneGeometry(7.32, 2.52, 18, 7);
+    const backNet = new THREE.Mesh(backNetGeo, netMat);
     backNet.position.set(x + side * 1.92, 1.24, 0);
     backNet.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
     backNet.rotation.order = 'YXZ';
     backNet.rotation.x = -0.28;
+
+    goalNetRipples.push({
+      side,
+      geo: backNetGeo,
+      basePositions: new Float32Array(backNetGeo.attributes.position.array),
+      impactLocalX: 0,
+      impactLocalY: 0,
+      energy: 0,
+      phase: 0,
+      dirty: false,
+    });
 
     const topNet = new THREE.Mesh(new THREE.PlaneGeometry(1.65, 7.32, 5, 18), netMat);
     topNet.rotation.x = Math.PI / 2;
@@ -380,6 +407,34 @@ export function mountMatchPitch3DScene(
 
     netGroup.add(backNet, topNet, sideNetL, sideNetR);
     scene.add(netGroup);
+  }
+
+  // Subtle Volumetric Floodlight Cones for night_floodlit & golden_hour atmosphere (hidden in daylight)
+  const floodlightBeamMat = new THREE.MeshBasicMaterial({
+    color: '#fff4d4',
+    transparent: true,
+    opacity: 0.0,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+  const floodlightBeams: THREE.Mesh[] = [];
+  const beamGeo = new THREE.ConeGeometry(16, 62, 16, 1, true);
+  for (const [fx, fz, tx, tz] of [
+    [-64, -48, -24, -12],
+    [64, -48, 24, -12],
+    [-64, 48, -24, 12],
+    [64, 48, 24, 12],
+  ]) {
+    const beam = new THREE.Mesh(beamGeo, floodlightBeamMat);
+    const start = new THREE.Vector3(fx, 38, fz);
+    const target = new THREE.Vector3(tx, 0, tz);
+    beam.position.copy(start).lerp(target, 0.5);
+    const dir = new THREE.Vector3().subVectors(target, start).normalize();
+    beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir);
+    beam.visible = false;
+    scene.add(beam);
+    floodlightBeams.push(beam);
   }
 
   // Pitchside Broadcast Camera Jib Crane tracking live play
@@ -412,11 +467,14 @@ export function mountMatchPitch3DScene(
   craneGroup.add(craneBase, cranePost, craneArmPivot);
   scene.add(craneGroup);
 
-  // Dense Instanced Stadium Crowd (1,200 spectators seated along football-stadium.glb Lower Tier)
+  // 2-Layer Instanced Seated Stadium Crowd (1,200 sculpted torso + head silhouettes seated cleanly along lower tiers)
   const crowdCount = 1200;
-  const crowdGeo = new THREE.BoxGeometry(0.52, 1.08, 0.42);
-  const crowdMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82 });
-  const crowdMesh = new THREE.InstancedMesh(crowdGeo, crowdMat, crowdCount);
+  const crowdTorsoGeo = new THREE.CylinderGeometry(0.19, 0.26, 0.68, 6);
+  const crowdHeadGeo = new THREE.SphereGeometry(0.135, 7, 6);
+  const crowdMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 });
+  const crowdHeadMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72 });
+  const crowdMesh = new THREE.InstancedMesh(crowdTorsoGeo, crowdMat, crowdCount);
+  const crowdHeadMesh = new THREE.InstancedMesh(crowdHeadGeo, crowdHeadMat, crowdCount);
   const dummy = new THREE.Object3D();
   const cColor = new THREE.Color();
   const homeColor = initialSnapshot.home.kit.primary;
@@ -431,6 +489,7 @@ export function mountMatchPitch3DScene(
     '#1e3a6e',
     '#334155',
   ];
+  const skinPalette = ['#f2ccb0', '#d9a480', '#b87f5a', '#8d5535', '#683b24'];
 
   const crowdBasePositions: Array<{ x: number; y: number; z: number; scaleY: number }> = [];
   for (let i = 0; i < crowdCount; i++) {
@@ -448,7 +507,7 @@ export function mountMatchPitch3DScene(
         }
       }
       px = colX;
-      py = 2.0 + tier * 1.25;
+      py = 1.9 + tier * 1.25;
       pz = -44.2 - tier * 1.95 + ((i * 7) % 3) * 0.18;
     } else {
       // West & East End Lower Tiers
@@ -457,7 +516,7 @@ export function mountMatchPitch3DScene(
       const colRatio = (localIdx % 63) / 62;
       const colZ = (colRatio - 0.5) * 72;
       px = endSide * (63.5 + tier * 1.95);
-      py = 2.0 + tier * 1.25;
+      py = 1.9 + tier * 1.25;
       pz = colZ;
     }
     const scaleY = 0.88 + (i % 5) * 0.05;
@@ -468,11 +527,21 @@ export function mountMatchPitch3DScene(
     crowdMesh.setMatrixAt(i, dummy.matrix);
     cColor.set(fanPalette[(i * 3 + tier) % fanPalette.length]);
     crowdMesh.setColorAt(i, cColor);
+
+    dummy.position.set(px, py + 0.44 * scaleY, pz);
+    dummy.scale.setScalar(1);
+    dummy.updateMatrix();
+    crowdHeadMesh.setMatrixAt(i, dummy.matrix);
+    cColor.set(skinPalette[(i * 5 + tier) % skinPalette.length]);
+    crowdHeadMesh.setColorAt(i, cColor);
   }
   crowdMesh.instanceMatrix.needsUpdate = true;
+  crowdHeadMesh.instanceMatrix.needsUpdate = true;
   if (crowdMesh.instanceColor) crowdMesh.instanceColor.needsUpdate = true;
+  if (crowdHeadMesh.instanceColor) crowdHeadMesh.instanceColor.needsUpdate = true;
   crowdMesh.frustumCulled = false;
-  scene.add(crowdMesh);
+  crowdHeadMesh.frustumCulled = false;
+  scene.add(crowdMesh, crowdHeadMesh);
 
   // Real Bundled 3D PBR Match Ball (`football_pbr.glb`, node `football_inflated`) — true FIFA Size 5 (~0.24m diameter)
   const ballGroup = new THREE.Group();
@@ -589,6 +658,10 @@ export function mountMatchPitch3DScene(
       floodlightMeshes.forEach((m) => {
         m.emissiveIntensity = 1.0;
       });
+      floodlightBeamMat.opacity = 0;
+      floodlightBeams.forEach((b) => {
+        b.visible = false;
+      });
     } else if (mode === 'golden_hour') {
       scene.background = new THREE.Color('#22243b');
       scene.fog = new THREE.FogExp2('#2d2538', 0.0024);
@@ -600,6 +673,11 @@ export function mountMatchPitch3DScene(
       floodlightMeshes.forEach((m) => {
         m.emissiveIntensity = 1.9;
       });
+      floodlightBeamMat.color.set('#ffd49e');
+      floodlightBeamMat.opacity = 0.038;
+      floodlightBeams.forEach((b) => {
+        b.visible = true;
+      });
     } else {
       scene.background = new THREE.Color('#091529');
       scene.fog = new THREE.FogExp2('#091529', 0.0026);
@@ -610,6 +688,11 @@ export function mountMatchPitch3DScene(
       hemiLight.intensity = 0.92;
       floodlightMeshes.forEach((m) => {
         m.emissiveIntensity = 2.5;
+      });
+      floodlightBeamMat.color.set('#e8f2ff');
+      floodlightBeamMat.opacity = 0.055;
+      floodlightBeams.forEach((b) => {
+        b.visible = true;
       });
     }
   }
@@ -842,6 +925,7 @@ export function mountMatchPitch3DScene(
     const ballY = Math.max(0.12, snap.ball.y);
 
     // Animate 360° scrolling LED perimeter boards & swap to GOAL! flash during goal replay
+    const prevGoalLed = wasGoalLed;
     const isGoalLed = snap.slowMoTimer > 0;
     if (isGoalLed !== wasGoalLed) {
       wasGoalLed = isGoalLed;
@@ -869,17 +953,39 @@ export function mountMatchPitch3DScene(
       ballZ - craneGroup.position.z,
     );
 
-    // Crowd celebration bounce during goals (zero allocation)
+    // Crowd celebration bounce during goals (zero allocation) & crisp settle-back afterward
     if (isGoalLed) {
-      for (let i = 0; i < crowdCount; i += 3) {
+      for (let i = 0; i < crowdCount; i += 2) {
         const base = crowdBasePositions[i];
-        const hop = Math.abs(Math.sin(elapsed * 9 + i)) * 0.35;
+        const hop = Math.abs(Math.sin(elapsed * 9.5 + i * 0.35)) * 0.38;
         dummy.position.set(base.x, base.y + hop, base.z);
         dummy.scale.set(1, base.scaleY, 1);
         dummy.updateMatrix();
         crowdMesh.setMatrixAt(i, dummy.matrix);
+
+        dummy.position.set(base.x, base.y + hop + 0.44 * base.scaleY, base.z);
+        dummy.scale.setScalar(1);
+        dummy.updateMatrix();
+        crowdHeadMesh.setMatrixAt(i, dummy.matrix);
       }
       crowdMesh.instanceMatrix.needsUpdate = true;
+      crowdHeadMesh.instanceMatrix.needsUpdate = true;
+    } else if (prevGoalLed) {
+      // Reset spectators cleanly back into their seats after goal celebration ends
+      for (let i = 0; i < crowdCount; i += 2) {
+        const base = crowdBasePositions[i];
+        dummy.position.set(base.x, base.y, base.z);
+        dummy.scale.set(1, base.scaleY, 1);
+        dummy.updateMatrix();
+        crowdMesh.setMatrixAt(i, dummy.matrix);
+
+        dummy.position.set(base.x, base.y + 0.44 * base.scaleY, base.z);
+        dummy.scale.setScalar(1);
+        dummy.updateMatrix();
+        crowdHeadMesh.setMatrixAt(i, dummy.matrix);
+      }
+      crowdMesh.instanceMatrix.needsUpdate = true;
+      crowdHeadMesh.instanceMatrix.needsUpdate = true;
     }
 
     // Update 3D PBR match ball & tight contact ground shadow (smooth lerp during play, snap on resets)
@@ -895,12 +1001,64 @@ export function mountMatchPitch3DScene(
       ballGroup.position.y += (ballY - ballGroup.position.y) * bAlpha;
       ballGroup.position.z += (ballZ - ballGroup.position.z) * bAlpha;
     }
+
+    // True velocity-aligned rolling quaternion + Magnus curl spin around vertical Y
     const ballSpeed = Math.hypot(snap.ball.vx, snap.ball.vz);
-    ballSpinPivot.rotation.x += dt * ballSpeed * 7.8;
-    ballSpinPivot.rotation.z -= dt * snap.ball.spin * 1.4;
+    if (ballSpeed > 0.15) {
+      _ballRollAxis.set(snap.ball.vz / ballSpeed, 0, -snap.ball.vx / ballSpeed).normalize();
+      const rollAngle = (ballSpeed * Math.min(dt, 0.08)) / 0.12;
+      _ballRollQuat.setFromAxisAngle(_ballRollAxis, rollAngle);
+      ballSpinPivot.quaternion.premultiply(_ballRollQuat);
+    }
+    if (Math.abs(snap.ball.spin) > 0.05) {
+      _ballSpinQuat.setFromAxisAngle(_worldUp, snap.ball.spin * Math.min(dt, 0.08) * 1.5);
+      ballSpinPivot.quaternion.premultiply(_ballSpinQuat);
+    }
+    ballSpinPivot.quaternion.normalize();
+
     ballShadow.position.set(ballGroup.position.x, 0.028, ballGroup.position.z);
     const shadowScale = THREE.MathUtils.clamp(1 - ballGroup.position.y * 0.08, 0.4, 1.0);
     ballShadow.scale.set(shadowScale, shadowScale, 1);
+
+    // Trigger & update spring-damped Goal Net Ripple when ball hits either goal mouth
+    for (const net of goalNetRipples) {
+      const inThisGoal =
+        (net.side > 0 ? ballGroup.position.x > 52.0 : ballGroup.position.x < -52.0) &&
+        Math.abs(ballGroup.position.z) < 3.9 &&
+        ballGroup.position.y < 2.6;
+      if (inThisGoal && net.energy < 0.85) {
+        net.energy = 1.0;
+        net.phase = 0;
+        net.impactLocalX = net.side > 0 ? -ballGroup.position.z : ballGroup.position.z;
+        net.impactLocalY = ballGroup.position.y - 1.24;
+      }
+      if (net.energy > 0.008) {
+        net.phase += dt * 16;
+        net.energy *= Math.exp(-2.6 * dt);
+        const posAttr = net.geo.attributes.position as THREE.BufferAttribute;
+        const arr = posAttr.array as Float32Array;
+        const base = net.basePositions;
+        for (let vi = 0; vi < arr.length; vi += 3) {
+          const bx = base[vi];
+          const by = base[vi + 1];
+          const bz = base[vi + 2];
+          // Pin outer edges flush to frame; billow interior mesh cleanly away from impact
+          const edgePin =
+            Math.max(0, 1 - Math.pow(bx / 3.66, 2)) * Math.max(0, 1 - Math.pow(by / 1.26, 2));
+          const distFromHit = Math.hypot(bx - net.impactLocalX, by - net.impactLocalY);
+          const wave = Math.sin(net.phase - distFromHit * 1.9) * Math.exp(-distFromHit * 0.38);
+          arr[vi + 2] = bz - (0.38 * net.energy + 0.22 * wave * net.energy) * edgePin;
+        }
+        posAttr.needsUpdate = true;
+        net.dirty = true;
+      } else if (net.dirty) {
+        const posAttr = net.geo.attributes.position as THREE.BufferAttribute;
+        (posAttr.array as Float32Array).set(net.basePositions);
+        posAttr.needsUpdate = true;
+        net.energy = 0;
+        net.dirty = false;
+      }
+    }
 
     // VAR offside review line
     if (snap.offsideLineX != null) {
@@ -994,8 +1152,9 @@ export function mountMatchPitch3DScene(
       _desiredCamPos.set(ballX - 7.5, 4.4, ballZ + 9.2);
       _desiredLookAt.set(ballX, 1.15, ballZ);
     } else {
-      _desiredCamPos.set(ballX * 0.62, 19.2, 36.8 + ballZ * 0.16);
-      _desiredLookAt.set(ballX * 0.78, 0.7, ballZ * 0.42 - 3.2);
+      const leadX = THREE.MathUtils.clamp(snap.ball.vx * 0.24, -4.5, 4.5);
+      _desiredCamPos.set((ballX + leadX * 0.5) * 0.62, 19.2, 36.8 + ballZ * 0.16);
+      _desiredLookAt.set((ballX + leadX) * 0.78, 0.7, ballZ * 0.42 - 3.2);
     }
 
     const dampK = 1 - Math.exp(-3.6 * dt);

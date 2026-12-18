@@ -343,17 +343,112 @@ export function mountClubWorldScene(
       floor.position.y = -0.1;
       const backWall = new THREE.Mesh(new THREE.BoxGeometry(14, 5.2, 0.3), navyWallMat);
       backWall.position.set(0, 2.6, -5.4);
-      const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.2, 11), navyWallMat);
-      sideWall.position.set(-6.9, 2.6, 0);
+      const sideWallL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.2, 11), navyWallMat);
+      sideWallL.position.set(-6.9, 2.6, 0);
+      const sideWallR = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.2, 11), navyWallMat);
+      sideWallR.position.set(6.9, 2.6, 0);
 
-      // Panoramic glass window overlooking stadium pitch
-      const windowFrame = new THREE.Mesh(new THREE.BoxGeometry(9.6, 3.2, 0.25), goldMat);
-      windowFrame.position.set(0, 2.5, -5.22);
+      // Warm walnut acoustic slats & brass coving framing the Owner's Suite
+      for (const sideX of [-6.68, 6.68]) {
+        for (let s = -4.2; s <= 3.6; s += 0.65) {
+          const slat = new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.4, 0.14), walnutMat);
+          slat.position.set(sideX, 2.35, s);
+          stageGroup.add(slat);
+        }
+      }
+      const coveTrim = new THREE.Mesh(new THREE.BoxGeometry(13.8, 0.08, 0.12), goldMat);
+      coveTrim.position.set(0, 4.95, -5.18);
+
+      // Perspective panoramic glass window overlooking floodlit stadium horizon (not flat top-down turf)
+      const windowFrame = new THREE.Mesh(new THREE.BoxGeometry(9.8, 3.25, 0.25), goldMat);
+      windowFrame.position.set(0, 2.55, -5.22);
+      const panoCanvas = document.createElement('canvas');
+      panoCanvas.width = 1024;
+      panoCanvas.height = 384;
+      const pctx = panoCanvas.getContext('2d');
+      if (pctx) {
+        const sky = pctx.createLinearGradient(0, 0, 0, 230);
+        sky.addColorStop(0, timeOfDay === 'day' ? '#1c3e68' : '#060e1f');
+        sky.addColorStop(0.55, timeOfDay === 'day' ? '#3b6ea5' : '#0f2342');
+        sky.addColorStop(1, timeOfDay === 'day' ? '#7fa8cf' : '#1b3556');
+        pctx.fillStyle = sky;
+        pctx.fillRect(0, 0, 1024, 384);
+
+        // Stadium roof silhouette & glowing floodlight towers
+        pctx.fillStyle = timeOfDay === 'day' ? '#1b2b42' : '#0c1626';
+        pctx.beginPath();
+        pctx.moveTo(0, 220);
+        pctx.lineTo(140, 145);
+        pctx.lineTo(884, 145);
+        pctx.lineTo(1024, 220);
+        pctx.lineTo(1024, 255);
+        pctx.lineTo(0, 255);
+        pctx.closePath();
+        pctx.fill();
+
+        // Warm glowing floodlight flares
+        for (const lx of [165, 360, 664, 859]) {
+          const glow = pctx.createRadialGradient(lx, 128, 3, lx, 128, 72);
+          glow.addColorStop(0, 'rgba(255, 246, 214, 0.95)');
+          glow.addColorStop(0.35, 'rgba(232, 199, 102, 0.35)');
+          glow.addColorStop(1, 'rgba(232, 199, 102, 0)');
+          pctx.fillStyle = glow;
+          pctx.fillRect(lx - 75, 55, 150, 145);
+        }
+
+        // Illuminated tiered seating fascia + perspective mowed pitch below
+        pctx.fillStyle = '#D4AF37';
+        pctx.fillRect(110, 206, 804, 6);
+        const pitchGrad = pctx.createLinearGradient(0, 235, 0, 384);
+        pitchGrad.addColorStop(0, '#1e5c31');
+        pitchGrad.addColorStop(1, '#2f8a48');
+        pctx.fillStyle = pitchGrad;
+        pctx.fillRect(0, 235, 1024, 149);
+
+        // Perspective grass mow bands + subtle pitch touchline markings
+        pctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+        for (let band = 0; band < 10; band += 2) {
+          const xTop = 140 + band * 76;
+          const xBot = 20 + band * 100;
+          pctx.beginPath();
+          pctx.moveTo(xTop, 235);
+          pctx.lineTo(xTop + 76, 235);
+          pctx.lineTo(xBot + 100, 384);
+          pctx.lineTo(xBot, 384);
+          pctx.closePath();
+          pctx.fill();
+        }
+        pctx.strokeStyle = 'rgba(248, 250, 252, 0.48)';
+        pctx.lineWidth = 2;
+        pctx.beginPath();
+        pctx.moveTo(110, 260);
+        pctx.lineTo(914, 260);
+        pctx.moveTo(512, 260);
+        pctx.lineTo(512, 384);
+        pctx.stroke();
+
+        // Architectural glass sheen
+        const sheen = pctx.createLinearGradient(0, 0, 1024, 384);
+        sheen.addColorStop(0, 'rgba(180, 215, 255, 0.12)');
+        sheen.addColorStop(0.5, 'rgba(255, 255, 255, 0.02)');
+        sheen.addColorStop(1, 'rgba(232, 199, 102, 0.08)');
+        pctx.fillStyle = sheen;
+        pctx.fillRect(0, 0, 1024, 384);
+      }
+      const panoTex = new THREE.CanvasTexture(panoCanvas);
+      panoTex.colorSpace = THREE.SRGBColorSpace;
       const stadiumBackdrop = new THREE.Mesh(
-        new THREE.PlaneGeometry(9.2, 2.8),
-        new THREE.MeshBasicMaterial({ map: createPitchTurfTexture(2) }),
+        new THREE.PlaneGeometry(9.4, 2.95),
+        new THREE.MeshBasicMaterial({ map: panoTex }),
       );
-      stadiumBackdrop.position.set(0, 2.5, -5.06);
+      stadiumBackdrop.position.set(0, 2.55, -5.06);
+
+      // Vertical architectural window mullions
+      for (const mx of [-3.1, 0, 3.1]) {
+        const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.08, 3.0, 0.08), goldMat);
+        mullion.position.set(mx, 2.55, -5.02);
+        stageGroup.add(mullion);
+      }
 
       // Mahogany Executive Desk + Brass Trim + Dual Telemetry Monitor
       const desk = new THREE.Group();
@@ -413,7 +508,7 @@ export function mountClubWorldScene(
       screenFace.position.set(0, 0.42, 0.025);
       monitorGroup.add(monitorBase, monitorNeck, monitorFrame, screenFace);
       desk.add(deskTop, deskBase, deskTrim, monitorGroup);
-      stageGroup.add(floor, backWall, sideWall, windowFrame, stadiumBackdrop, desk);
+      stageGroup.add(floor, backWall, sideWallL, sideWallR, coveTrim, windowFrame, stadiumBackdrop, desk);
 
       // Real Poly Haven CC0 1.0 Executive Suite Furniture GLBs
       placeGlb(token, '/models/furniture/modern_arm_chair_01.glb', {
@@ -566,13 +661,64 @@ export function mountClubWorldScene(
       floor.position.y = -0.1;
       const wall = new THREE.Mesh(new THREE.BoxGeometry(15, 5.2, 0.3), navyWallMat);
       wall.position.set(0, 2.6, -5.8);
+      const sideWallL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.2, 12), navyWallMat);
+      sideWallL.position.set(-7.35, 2.6, 0);
+      const sideWallR = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.2, 12), navyWallMat);
+      sideWallR.position.set(7.35, 2.6, 0);
+
+      const boardCanvas = document.createElement('canvas');
+      boardCanvas.width = 1024;
+      boardCanvas.height = 440;
+      const bctx = boardCanvas.getContext('2d');
+      if (bctx) {
+        bctx.fillStyle = '#071120';
+        bctx.fillRect(0, 0, 1024, 440);
+        bctx.fillStyle = '#0e2039';
+        bctx.fillRect(24, 24, 976, 60);
+        bctx.fillStyle = '#D4AF37';
+        bctx.fillRect(24, 84, 976, 4);
+        bctx.fillStyle = '#F2F5FA';
+        bctx.font = 'bold 26px sans-serif';
+        bctx.fillText(`${currentClub.name.toUpperCase()} · EXECUTIVE BOARDROOM BRIEF`, 44, 63);
+        const metrics = [
+          { label: 'CLUB VALUATION', val: `${currentClub.valuationGtx.toLocaleString()} GTX`, color: '#E8C766' },
+          { label: 'STADIUM CAPACITY', val: `${currentClub.facilities.stadiumCapacity.toLocaleString()} SEATS`, color: '#22C58B' },
+          { label: 'DIVISION PYRAMID', val: currentClub.division.toUpperCase(), color: '#60A5FA' },
+        ];
+        metrics.forEach((m, idx) => {
+          const cx = 32 + idx * 326;
+          bctx.fillStyle = '#0c1b31';
+          bctx.fillRect(cx, 114, 304, 130);
+          bctx.strokeStyle = '#1E3250';
+          bctx.lineWidth = 2;
+          bctx.strokeRect(cx, 114, 304, 130);
+          bctx.fillStyle = '#9BAAC2';
+          bctx.font = 'bold 16px monospace';
+          bctx.fillText(m.label, cx + 22, 152);
+          bctx.fillStyle = m.color;
+          bctx.font = 'bold 30px sans-serif';
+          bctx.fillText(m.val, cx + 22, 206);
+        });
+        // Subtle KPI sparkline trend bar along bottom
+        bctx.strokeStyle = '#22C58B';
+        bctx.lineWidth = 4;
+        bctx.beginPath();
+        const trend = [355, 342, 348, 326, 318, 302, 294, 282];
+        trend.forEach((ty, idx) => {
+          const tx = 48 + idx * 132;
+          if (idx === 0) bctx.moveTo(tx, ty);
+          else bctx.lineTo(tx, ty);
+        });
+        bctx.stroke();
+        bctx.fillStyle = '#9BAAC2';
+        bctx.font = '15px monospace';
+        bctx.fillText('OWNER != MANAGER GOVERNANCE ACTIVE   ·   FREE ENTRY PYRAMID   ·   STAGE A/B LIVE TELEMETRY', 44, 404);
+      }
+      const boardTex = new THREE.CanvasTexture(boardCanvas);
+      boardTex.colorSpace = THREE.SRGBColorSpace;
       const screen = new THREE.Mesh(
         new THREE.BoxGeometry(6.4, 2.7, 0.12),
-        new THREE.MeshStandardMaterial({
-          color: '#112a4d',
-          emissive: '#1e3c6b',
-          emissiveIntensity: 0.85,
-        }),
+        new THREE.MeshBasicMaterial({ map: boardTex }),
       );
       screen.position.set(0, 2.75, -5.6);
       const screenFrame = new THREE.Mesh(new THREE.BoxGeometry(6.65, 2.95, 0.08), goldMat);
@@ -584,7 +730,7 @@ export function mountClubWorldScene(
       table.position.y = 0.84;
       const tableBase = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.8, 0.8, 20), navyWallMat);
       tableBase.position.y = 0.4;
-      stageGroup.add(floor, wall, screen, screenFrame, table, tableBase);
+      stageGroup.add(floor, wall, sideWallL, sideWallR, screen, screenFrame, table, tableBase);
 
       // Real Poly Haven CC0 1.0 Boardroom Credenza, Plants, Ceiling Lamps & Executive Chairs
       placeGlb(token, '/models/furniture/modern_wooden_cabinet.glb', {
