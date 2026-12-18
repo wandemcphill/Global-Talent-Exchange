@@ -263,6 +263,28 @@ export interface MatchHighlightClip {
   frames: MatchReplayFrame[];
 }
 
+export interface MatchXgMinutePoint {
+  minute: number; // 0..90
+  homeCumulativeXg: number;
+  awayCumulativeXg: number;
+  /** Net territorial & threat momentum for this minute in [-100, +100] (>0 Home pressure, <0 Away pressure). */
+  momentumShift: number;
+  homeGoals: number;
+  awayGoals: number;
+}
+
+export interface MatchXgKeyMoment {
+  id: string;
+  minute: number;
+  second: number;
+  team: 'home' | 'away';
+  type: 'shot' | 'goal' | 'offside_goal' | 'missed_chance' | 'save' | 'penalty' | 'red_card';
+  playerName?: string;
+  xg: number;
+  homeCumulativeXg: number;
+  awayCumulativeXg: number;
+}
+
 export interface MatchSnapshot {
   simulationVersion: 'gtex-possession-2';
   seed: number;
@@ -288,6 +310,8 @@ export interface MatchSnapshot {
   } | null;
   offsideLineX?: number | null;
   replayBuffer: MatchReplayFrame[];
+  xgTimeline?: MatchXgMinutePoint[];
+  xgKeyMoments?: MatchXgKeyMoment[];
   slowMoTimer: number;
   spectatorCount: number;
   isChallengeMatch: boolean;

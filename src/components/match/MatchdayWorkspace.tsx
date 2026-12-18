@@ -36,6 +36,7 @@ import {
   BroadcastMatchStatsOverlay,
   BroadcastRightFeedRail,
 } from './GtexBroadcastHudOverlays';
+import { MatchXgTimelineChart } from './MatchXgTimelineChart';
 
 interface MatchdayWorkspaceProps {
   worldState: GtexPlatformState;
@@ -512,6 +513,33 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
   const clipProgressPct = activeClip
     ? Math.min(100, (clipLocalTime / Math.max(0.1, activeClip.durationSeconds)) * 100)
     : 0;
+
+  const xgTimelinePoints =
+    playbackMode === 'highlights'
+      ? (highlightResult.finalSnapshot.xgTimeline ?? [])
+      : (snapshot.xgTimeline ?? []);
+  const xgTimelineMoments =
+    playbackMode === 'highlights'
+      ? (highlightResult.finalSnapshot.xgKeyMoments ?? [])
+      : (snapshot.xgKeyMoments ?? []);
+  const xgCurrentMinute =
+    playbackMode === 'highlights' && highlightsFinished ? 90 : snapshot.minute;
+
+  const handleSelectXgMinute =
+    playbackMode === 'highlights' && highlightResult.clips.length > 0
+      ? (clickedMinute: number) => {
+          let bestIdx = 0;
+          let bestDiff = Infinity;
+          for (let i = 0; i < highlightResult.clips.length; i++) {
+            const diff = Math.abs(highlightResult.clips[i].minute - clickedMinute);
+            if (diff < bestDiff) {
+              bestDiff = diff;
+              bestIdx = i;
+            }
+          }
+          jumpToClip(bestIdx);
+        }
+      : undefined;
 
   return (
     <div className="space-y-4">
@@ -1086,6 +1114,19 @@ export const MatchdayWorkspace: React.FC<MatchdayWorkspaceProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Below-Viewport: Interactive xG Timeline & Momentum Shift Chart (Zero-SVG Canvas) */}
+      <MatchXgTimelineChart
+        homeShortCode={snapshot.home.shortCode}
+        awayShortCode={snapshot.away.shortCode}
+        homeClubName={snapshot.home.clubName}
+        awayClubName={snapshot.away.clubName}
+        points={xgTimelinePoints}
+        keyMoments={xgTimelineMoments}
+        currentMinute={xgCurrentMinute}
+        isHighlightsMode={playbackMode === 'highlights'}
+        onSelectMinute={handleSelectXgMinute}
+      />
 
       {/* Below-Viewport: Challenge Ladder + Live Match Stats & Stamina + Full AI Commentary & Tactical Desk */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">

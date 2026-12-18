@@ -6,6 +6,8 @@ import {
   MatchPhase,
   MatchReplayFrame,
   MatchSnapshot,
+  MatchXgKeyMoment,
+  MatchXgMinutePoint,
   PitchPlayerConfig,
   PitchPlayerState,
   RefereeState,
@@ -192,6 +194,10 @@ export class FootballMatchEngine {
   private eventSeq = 1;
   private defLineSamples = { home: [] as number[], away: [] as number[] };
   private usedBenchIds = { home: new Set<string>(), away: new Set<string>() };
+  private lastTimelineMinute = 0;
+  private minuteHomePressure = 0;
+  private minuteAwayPressure = 0;
+  private pendingShotMoment: { id: string; minute: number; team: 'home' | 'away'; xg: number } | null = null;
 
   constructor(
     home: TeamMatchSetup,
@@ -260,6 +266,17 @@ export class FootballMatchEngine {
       latestBanner: null,
       offsideLineX: null,
       replayBuffer: [],
+      xgTimeline: [
+        {
+          minute: 0,
+          homeCumulativeXg: 0,
+          awayCumulativeXg: 0,
+          momentumShift: 0,
+          homeGoals: 0,
+          awayGoals: 0,
+        },
+      ],
+      xgKeyMoments: [],
       slowMoTimer: 0,
       spectatorCount: 1420 + Math.floor(this.rng() * 6800),
       isChallengeMatch: Boolean(options?.isChallengeMatch),
@@ -330,6 +347,9 @@ export class FootballMatchEngine {
     // Advance match clock
     snap.clockSeconds += effectiveDt * matchClockMultiplier;
     snap.minute = Math.min(90, Math.floor(snap.clockSeconds / 60));
+    if (snap.minute > this.lastTimelineMinute) {
+      this.rollXgTimelineToMinute(snap.minute);
+    }
 
     if (snap.latestBanner && snap.clockSeconds >= snap.latestBanner.expiresAtSimSec) {
       snap.latestBanner = null;
@@ -344,6 +364,10 @@ export class FootballMatchEngine {
     if (snap.phase === 'first_half' && snap.clockSeconds >= 2700) {
       snap.clockSeconds = 2700;
       snap.minute = 45;
+      if (snap.minute > this.lastTimelineMinute) {
+        this.rollXgTimelineToMinute(snap.minute);
+      }
+      this.syncCurrentXgTimelinePoint();
       snap.phase = 'halftime';
       this.recordEvent(
         'neutral',
@@ -367,6 +391,10 @@ export class FootballMatchEngine {
     if (snap.phase === 'second_half' && snap.clockSeconds >= 5400) {
       snap.clockSeconds = 5400;
       snap.minute = 90;
+      if (snap.minute > this.lastTimelineMinute) {
+        this.rollXgTimelineToMinute(snap.minute);
+      }
+      this.syncCurrentXgTimelinePoint();
       snap.phase = 'full_time';
       this.recordEvent(
         'neutral',
@@ -421,10 +449,19 @@ export class FootballMatchEngine {
       return snap;
     }
 
-    // Possession stat accounting
+    // Possession stat accounting + territorial momentum accumulation
     const possTeam = this.getPossessingTeam();
-    if (possTeam === 'home') snap.stats.home.possessionTicks += 1;
-    else if (possTeam === 'away') snap.stats.away.possessionTicks += 1;
+    if (possTeam === 'home') {
+      snap.stats.home.possessionTicks += 1;
+      const zoneWeight =
+        snap.ball.x > PITCH_LENGTH * 0.66 ? 2.1 : snap.ball.x > PITCH_LENGTH * 0.5 ? 1.35 : 0.9;
+      this.minuteHomePressure += zoneWeight;
+    } else if (possTeam === 'away') {
+      snap.stats.away.possessionTicks += 1;
+      const zoneWeight =
+        snap.ball.x < PITCH_LENGTH * 0.34 ? 2.1 : snap.ball.x < PITCH_LENGTH * 0.5 ? 1.35 : 0.9;
+      this.minuteAwayPressure += zoneWeight;
+    }
 
     // 1. Update all 22 players' tactical targets, steering, individual stamina & animations
     this.updateAllPlayers(effectiveDt);
@@ -449,6 +486,9 @@ export class FootballMatchEngine {
 
     // 7. Capture slow-motion replay ring buffer (8 seconds @ 10Hz)
     this.captureReplayFrame(effectiveDt);
+
+    // 8. Sync authoritative minute-by-minute xG & momentum timeline
+    this.syncCurrentXgTimelinePoint();
 
     return snap;
   }
@@ -1799,6 +1839,61 @@ export class FootballMatchEngine {
     return best;
   }
 
+  private computeCurrentMomentumScore(): number {
+    const net = this.minuteHomePressure - this.minuteAwayPressure;
+    const denom = Math.max(18, this.minuteHomePressure + this.minuteAwayPressure);
+    return clamp(Math.round((net / denom) * 100), -100, 100);
+  }
+
+  private rollXgTimelineToMinute(targetMinute: number): void {
+    const snap = this.snapshot;
+    const timeline = (snap.xgTimeline ??= []);
+    const finalizedMomentum = this.computeCurrentMomentumScore();
+    const lastEntry = timeline[timeline.length - 1];
+    if (lastEntry && lastEntry.minute === this.lastTimelineMinute) {
+      lastEntry.momentumShift = finalizedMomentum;
+      lastEntry.homeCumulativeXg = snap.stats.home.xg;
+      lastEntry.awayCumulativeXg = snap.stats.away.xg;
+      lastEntry.homeGoals = snap.stats.home.goals;
+      lastEntry.awayGoals = snap.stats.away.goals;
+    }
+
+    for (let m = this.lastTimelineMinute + 1; m <= targetMinute; m++) {
+      timeline.push({
+        minute: m,
+        homeCumulativeXg: snap.stats.home.xg,
+        awayCumulativeXg: snap.stats.away.xg,
+        momentumShift: m < targetMinute ? Math.round(finalizedMomentum * 0.5) : 0,
+        homeGoals: snap.stats.home.goals,
+        awayGoals: snap.stats.away.goals,
+      });
+    }
+
+    this.minuteHomePressure = 0;
+    this.minuteAwayPressure = 0;
+    this.lastTimelineMinute = targetMinute;
+  }
+
+  private syncCurrentXgTimelinePoint(): void {
+    const snap = this.snapshot;
+    const timeline = (snap.xgTimeline ??= []);
+    const momentum = this.computeCurrentMomentumScore();
+    const existing = timeline[timeline.length - 1];
+    const point: MatchXgMinutePoint = {
+      minute: snap.minute,
+      homeCumulativeXg: snap.stats.home.xg,
+      awayCumulativeXg: snap.stats.away.xg,
+      momentumShift: momentum,
+      homeGoals: snap.stats.home.goals,
+      awayGoals: snap.stats.away.goals,
+    };
+    if (existing && existing.minute === snap.minute) {
+      timeline[timeline.length - 1] = point;
+    } else {
+      timeline.push(point);
+    }
+  }
+
   private recordEvent(
     team: 'home' | 'away' | 'neutral',
     type: MatchEventRecord['type'],
@@ -1808,10 +1903,12 @@ export class FootballMatchEngine {
     xg?: number,
   ): void {
     const snap = this.snapshot;
+    const eventId = `evt-${this.eventSeq++}`;
+    const second = Math.floor(snap.clockSeconds % 60);
     snap.events.unshift({
-      id: `evt-${this.eventSeq++}`,
+      id: eventId,
       minute: snap.minute,
-      second: Math.floor(snap.clockSeconds % 60),
+      second,
       team,
       type,
       playerName,
@@ -1823,6 +1920,94 @@ export class FootballMatchEngine {
     });
     if (snap.events.length > 80) {
       snap.events.pop();
+    }
+
+    // Feed pressure impulses and uncapped key xG moments into xgTimeline / xgKeyMoments
+    if (team !== 'neutral') {
+      const impulse =
+        type === 'goal' || type === 'penalty'
+          ? 42
+          : type === 'shot' || type === 'missed_chance'
+            ? 18 + (xg ?? 0.1) * 45
+            : type === 'offside_goal' || type === 'save'
+              ? 22
+              : type === 'interception' || type === 'tackle'
+                ? 7
+                : 0;
+      if (type === 'red_card') {
+        // Opposition gains momentum surge when defender is sent off
+        if (team === 'home') this.minuteAwayPressure += 34;
+        else this.minuteHomePressure += 34;
+      } else if (impulse > 0) {
+        if (team === 'home') this.minuteHomePressure += impulse;
+        else this.minuteAwayPressure += impulse;
+      }
+
+      const keyMoments = (snap.xgKeyMoments ??= []);
+      if (type === 'shot') {
+        const shotXg = xg ?? 0;
+        const shotMoment: MatchXgKeyMoment = {
+          id: eventId,
+          minute: snap.minute,
+          second,
+          team,
+          type: 'shot',
+          playerName,
+          xg: shotXg,
+          homeCumulativeXg: snap.stats.home.xg,
+          awayCumulativeXg: snap.stats.away.xg,
+        };
+        keyMoments.push(shotMoment);
+        this.pendingShotMoment = { id: eventId, minute: snap.minute, team, xg: shotXg };
+      } else if (
+        type === 'goal' ||
+        type === 'offside_goal' ||
+        type === 'missed_chance' ||
+        type === 'save' ||
+        type === 'penalty' ||
+        type === 'red_card'
+      ) {
+        // Resolve/upgrade a just-preceding shot from the attacking team on goal / offside_goal / missed_chance
+        const shotTeamForEvent: 'home' | 'away' =
+          type === 'save' ? (team === 'home' ? 'away' : 'home') : team;
+        const pendingMatches =
+          this.pendingShotMoment &&
+          this.pendingShotMoment.team === shotTeamForEvent &&
+          snap.minute - this.pendingShotMoment.minute <= 2;
+        const inheritedXg = pendingMatches ? this.pendingShotMoment!.xg : (xg ?? 0);
+
+        if (
+          pendingMatches &&
+          (type === 'goal' || type === 'offside_goal' || type === 'missed_chance')
+        ) {
+          const prev = keyMoments.find((m) => m.id === this.pendingShotMoment!.id);
+          if (prev) {
+            prev.type = type;
+            prev.minute = snap.minute;
+            prev.second = second;
+            prev.homeCumulativeXg = snap.stats.home.xg;
+            prev.awayCumulativeXg = snap.stats.away.xg;
+            if (playerName) prev.playerName = playerName;
+            this.pendingShotMoment = null;
+            return;
+          }
+        }
+
+        keyMoments.push({
+          id: eventId,
+          minute: snap.minute,
+          second,
+          team,
+          type,
+          playerName,
+          xg: type === 'red_card' ? 0 : inheritedXg,
+          homeCumulativeXg: snap.stats.home.xg,
+          awayCumulativeXg: snap.stats.away.xg,
+        });
+        if (type === 'save' || type === 'goal' || type === 'offside_goal' || type === 'missed_chance') {
+          this.pendingShotMoment = null;
+        }
+      }
     }
   }
 }
