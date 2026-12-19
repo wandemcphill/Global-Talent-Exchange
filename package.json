@@ -8,7 +8,10 @@
     "start": "NODE_ENV=production tsx server.ts",
     "build": "vite build",
     "preview": "vite preview --port=3000 --host=0.0.0.0",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "lint:js": "eslint --max-warnings=0 .",
+    "format:js": "prettier --write \"**/*.{js,mjs,cjs}\"",
+    "format:js:check": "prettier --check \"**/*.{js,mjs,cjs}\""
   },
   "dependencies": {
     "@phosphor-icons/web": "^2.1.2",
@@ -27,5 +30,11 @@
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vite": "^8.4.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.38.0",
+    "eslint": "^9.38.0",
+    "globals": "^16.4.0",
+    "prettier": "^3.6.2"
   }
 }

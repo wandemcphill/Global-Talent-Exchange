@@ -298,6 +298,7 @@ def test_gtex_full_user_journey(client, app_session_factory, auth_user_factory, 
     )
 
     # National-team competition + rental player.
+    national_now = datetime.now(timezone.utc)
     national = _ok(
         client.post(
             "/api/admin/national-team-engine/competitions",
@@ -305,14 +306,14 @@ def test_gtex_full_user_journey(client, app_session_factory, auth_user_factory, 
             json={
                 "key": f"{PREFIX}-national",
                 "title": "GTEX Full Journey National Cup",
-                "season_label": "2026",
+                "season_label": str(national_now.year),
                 "region_type": "global",
                 "age_band": "u17",
                 "format_type": "cup",
                 "status": "published",
-                "entry_opens_at": "2026-01-01T00:00:00Z",
-                "entry_closes_at": "2026-12-31T23:59:00Z",
-                "kickoff_at": "2026-12-15T12:00:00Z",
+                "entry_opens_at": (national_now - timedelta(days=1)).isoformat(),
+                "entry_closes_at": (national_now + timedelta(days=14)).isoformat(),
+                "kickoff_at": (national_now + timedelta(days=15)).isoformat(),
             },
         )
     )
