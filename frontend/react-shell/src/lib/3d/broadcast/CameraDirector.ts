@@ -228,7 +228,15 @@ export class CameraDirector {
     // 1. Explicit non-default server preset or high-priority dramatic event cuts immediately
     if (
       normalizedPreset !== "broadcast" &&
-      ["attack_push", "box_zoom", "goal_celebration", "assistant_flag", "var_replay"].includes(normalizedPreset)
+      [
+        "attack_push",
+        "box_zoom",
+        "goal_celebration",
+        "assistant_flag",
+        "var_replay",
+        "goal_kick_placement",
+        "defensive_wall",
+      ].includes(normalizedPreset)
     ) {
       this.activeShotPreset = normalizedPreset;
       const mode: LiveCameraMode =
@@ -238,6 +246,24 @@ export class CameraDirector {
           ? "goal_replay"
           : "action";
       return { preset: normalizedPreset, liveMode: mode };
+    }
+
+    if (
+      eventType === "goal_kick" ||
+      gkAction === "gk_place_ball_short" ||
+      gkAction === "gk_place_ball_long"
+    ) {
+      this.activeShotPreset = "goal_kick_placement";
+      this.cutCooldownRemainingSec = Math.max(this.cutCooldownRemainingSec, 2.2);
+      return { preset: "goal_kick_placement", liveMode: "action" };
+    }
+    if (
+      gkAction === "gk_direct_defense" ||
+      eventType === "free_kick"
+    ) {
+      this.activeShotPreset = "defensive_wall";
+      this.cutCooldownRemainingSec = Math.max(this.cutCooldownRemainingSec, 2.0);
+      return { preset: "defensive_wall", liveMode: "action" };
     }
 
     if (eventType === "goal" || eventType === "goal_celebration") {
@@ -567,6 +593,30 @@ export class CameraDirector {
             position: [framedX >= 0 ? 35 : -35, 26, -42],
             target: [framedX, predictedBallY, framedZ],
             fov: 32,
+            roll: 0,
+          };
+          break;
+        }
+
+        case "goal_kick_placement": {
+          // Low 6-yard-box over-the-shoulder angle framing the GK placing the dead ball & scanning upfield
+          const gkSide = ballX >= 0 ? 1 : -1;
+          this.targetPose = {
+            position: [gkSide * 56.5, 4.4, clamp(ballZ + gkSide * 9.5, -24, 24)],
+            target: [gkSide * 41.0, 1.05, ballZ * 0.45],
+            fov: 31,
+            roll: 0,
+          };
+          break;
+        }
+
+        case "defensive_wall": {
+          // Broadcast low angle framing goalkeeper directing the defensive wall & vanishing spray line
+          const defSide = ballX >= 0 ? 1 : -1;
+          this.targetPose = {
+            position: [clamp(ballX - defSide * 11.5, -48, 48), 5.6, clamp(ballZ + 12.5, -26, 26)],
+            target: [defSide * 49.0, 1.35, ballZ * 0.3],
+            fov: 30,
             roll: 0,
           };
           break;

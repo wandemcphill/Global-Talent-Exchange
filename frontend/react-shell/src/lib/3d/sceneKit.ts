@@ -5,6 +5,7 @@
 
 import * as THREE from "three";
 import { AssetStreamingCache } from "./broadcast/AssetStreamingCache";
+import { fitAndGround, retargetMixamoClip } from "./broadcast/MixamoKitFootballer";
 import { StadiumEnvironmentLighting } from "./broadcast/StadiumEnvironmentLighting";
 import type { GtexSceneController, GtexWebGLContext } from "./GtexWebGLHost";
 
@@ -26,6 +27,23 @@ export const TROPHY_GLB = "/models/presentation/cc0_championship_trophy.glb";
 export const CEREMONY_STAGE_GLB = "/models/presentation/cc0_ceremony_stage.glb";
 export const KIT_GLB = "/models/footballer/gtex_gt_mixamo_kit.glb";
 export const KIT_CLIPS_GLB = "/models/footballer/gtex_mixamo_clips.glb";
+export const FOOTBALL_PBR_GLB = "/models/match/football_pbr.glb";
+
+/** Full stadium unveiling keepy-uppy + victory salute sequence using all 11 freestyle Mixamo clips. */
+export const SIGNING_FREESTYLE_CLIPS: readonly string[] = [
+  "Kicking_Up_A_Soccer_Ball",
+  "Juggling_Right_Kick_Of_A_Soccer_Ball",
+  "Juggling_Left_Kick_Of_A_Soccer_Ball",
+  "Juggling_Right_Knee_Of_A_Soccer_Ball",
+  "Juggling_Left_Knee_Of_A_Soccer_Ball",
+  "Juggling_Right_Foot_Stall_Of_A_Soccer_Ball",
+  "Juggling_Left_Foot_Stall_Of_A_Soccer_Ball",
+  "Juggling_Right_Knee_Stall_Of_A_Soccer_Ball",
+  "Juggling_Left_Knee_Stall_Of_A_Soccer_Ball",
+  "Juggling_Header_Of_A_Soccer_Ball",
+  "Juggling_Header_Of_A_Soccer_Ball_2",
+  "Mixamo_Victory_Celebration",
+] as const;
 
 export type PresentationKind =
   | "takeover"
@@ -254,9 +272,49 @@ export async function loadFramedModel(
   return group;
 }
 
+/**
+ * Loads only the inflated match ball from `football_pbr.glb` (filtering out the
+ * companion `football_deflated` variant) centered at origin with FIFA 0.22m diameter.
+ */
+export async function loadInflatedFootball(
+  renderer: THREE.WebGLRenderer,
+  diameter = 0.22
+): Promise<THREE.Group> {
+  const gltf = await AssetStreamingCache.getInstance().loadGltf(FOOTBALL_PBR_GLB, renderer);
+  if (!gltf?.scene) throw new Error("Empty football glTF");
+  const cloned = gltf.scene.clone(true) as THREE.Object3D;
+  const inflated = cloned.getObjectByName("football_inflated") || cloned.getObjectByName("Football_01_inflated");
+  const target = inflated ? inflated.clone(true) : cloned;
+  if (!inflated) {
+    target.traverse((o) => {
+      if (o.name && /deflated/i.test(o.name)) o.visible = false;
+    });
+  }
+  target.position.set(0, 0, 0);
+  const group = new THREE.Group();
+  group.add(target);
+  frameObject(group, diameter);
+  group.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (mesh.isMesh) {
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+    }
+  });
+  return group;
+}
+
+export interface PresentationFigureResult {
+  object: THREE.Object3D;
+  mixer: THREE.AnimationMixer | null;
+  activeClipName?: () => string;
+  updateChoreography?: (elapsedSec: number, ballObj?: THREE.Object3D | null) => void;
+}
+
 export async function loadPresentationFigure(
-  renderer: THREE.WebGLRenderer
-): Promise<{ object: THREE.Object3D; mixer: THREE.AnimationMixer | null }> {
+  renderer: THREE.WebGLRenderer,
+  options?: { mode?: "idle" | "signing_freestyle" }
+): Promise<PresentationFigureResult> {
   const cache = AssetStreamingCache.getInstance();
   const kit = await cache.loadGltf(KIT_GLB, renderer);
   let clips: { animations?: THREE.AnimationClip[] } = { animations: kit.animations };
@@ -267,20 +325,138 @@ export async function loadPresentationFigure(
     // The kit file's own clips are enough for an idle presentation.
   }
   const { clone } = await import("three/examples/jsm/utils/SkeletonUtils.js");
-  const object = clone(kit.scene) as THREE.Object3D;
-  object.traverse((child) => {
-    if (child.name === "Armature") child.rotation.x = 0;
+  const rigged = clone(kit.scene) as THREE.Object3D;
+  const boneNames: string[] = [];
+  const boneLookup = new Map<string, THREE.Object3D>();
+  rigged.traverse((child) => {
+    if (child.name) {
+      boneNames.push(child.name);
+      boneLookup.set(child.name.replace(/[^a-z0-9]/gi, "").toLowerCase(), child);
+    }
     const mesh = child as THREE.Mesh;
     if (mesh.isMesh) {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
     }
+    const skinned = child as THREE.SkinnedMesh;
+    if (skinned.isSkinnedMesh) {
+      skinned.frustumCulled = false;
+    }
   });
-  frameObject(object, 1.9);
-  const mixer = new THREE.AnimationMixer(object);
-  const clip = clips.animations?.[0];
-  if (clip) mixer.clipAction(clip).play();
-  return { object, mixer };
+  fitAndGround(rigged, 1.86);
+  const object = new THREE.Group();
+  object.name = "PresentationFigureRoot";
+  object.add(rigged);
+  const mixer = new THREE.AnimationMixer(rigged);
+  const allAnims = clips.animations || [];
+
+  if (options?.mode === "signing_freestyle" && allAnims.length > 0) {
+    const byName = new Map(allAnims.map((c) => [c.name, c]));
+    const sequence = SIGNING_FREESTYLE_CLIPS.map((name) => byName.get(name)).filter(
+      (c): c is THREE.AnimationClip => Boolean(c)
+    );
+    if (sequence.length > 0) {
+      const actions = sequence.map((clip) => {
+        const retargeted = retargetMixamoClip(clip, boneNames);
+        const tracks = retargeted.tracks.filter(
+          (t) => !t.name.endsWith(".scale") && !t.name.endsWith(".position")
+        );
+        const action = mixer.clipAction(
+          new THREE.AnimationClip(retargeted.name, retargeted.duration, tracks)
+        );
+        action.loop = THREE.LoopRepeat;
+        return { name: clip.name, action, duration: Math.max(1.2, Math.min(3.0, clip.duration || 2.0)) };
+      });
+
+      const findRigBone = (suffix: string) => {
+        const needle = suffix.toLowerCase();
+        for (const [k, b] of boneLookup.entries()) {
+          if (k.endsWith(needle)) return b;
+        }
+        return null;
+      };
+      const leftFoot = findRigBone("leftfoot");
+      const rightFoot = findRigBone("rightfoot");
+      const leftKnee = findRigBone("leftleg");
+      const rightKnee = findRigBone("rightleg");
+      const headBone = findRigBone("head");
+      const scratch = new THREE.Vector3();
+
+      let currentIdx = 0;
+      actions[0].action.reset().play();
+      const segmentSpanSec = 2.4;
+
+      return {
+        object,
+        mixer,
+        activeClipName: () => actions[currentIdx]?.name || "Breathing_Idle",
+        updateChoreography: (elapsedSec: number, ballObj?: THREE.Object3D | null) => {
+          const nextIdx = Math.floor(Math.max(0, elapsedSec) / segmentSpanSec) % actions.length;
+          if (nextIdx !== currentIdx) {
+            const prev = actions[currentIdx].action;
+            const next = actions[nextIdx].action;
+            next.reset().fadeIn(0.24).play();
+            prev.fadeOut(0.24);
+            currentIdx = nextIdx;
+          }
+          if (!ballObj) return;
+          const activeName = actions[currentIdx].name;
+          const localPhase = ((elapsedSec % segmentSpanSec) / segmentSpanSec);
+          const bounceArc = Math.abs(Math.sin(localPhase * Math.PI * 3));
+          object.updateMatrixWorld(true);
+
+          if (activeName === "Mixamo_Victory_Celebration") {
+            ballObj.position.set(object.position.x + 0.55, 0.11, object.position.z + 0.42);
+            return;
+          }
+          let anchor: THREE.Object3D | null = rightFoot || leftFoot;
+          let liftBase = 0.14;
+          let bounceAmp = 0.36;
+          if (activeName.includes("Header")) {
+            anchor = headBone;
+            liftBase = 0.24;
+            bounceAmp = 0.42;
+          } else if (activeName.includes("Left_Knee")) {
+            anchor = leftKnee;
+            liftBase = 0.18;
+            bounceAmp = activeName.includes("Stall") ? 0.04 : 0.28;
+          } else if (activeName.includes("Right_Knee")) {
+            anchor = rightKnee;
+            liftBase = 0.18;
+            bounceAmp = activeName.includes("Stall") ? 0.04 : 0.28;
+          } else if (activeName.includes("Left_Foot") || activeName.includes("Left_Kick")) {
+            anchor = leftFoot;
+            liftBase = 0.14;
+            bounceAmp = activeName.includes("Stall") ? 0.03 : 0.38;
+          } else if (activeName.includes("Right_Foot") || activeName.includes("Right_Kick")) {
+            anchor = rightFoot;
+            liftBase = 0.14;
+            bounceAmp = activeName.includes("Stall") ? 0.03 : 0.38;
+          }
+          if (anchor) {
+            anchor.getWorldPosition(scratch);
+            ballObj.position.set(
+              scratch.x,
+              Math.max(0.11, scratch.y + liftBase + bounceArc * bounceAmp),
+              scratch.z + 0.16
+            );
+            ballObj.rotation.x += 0.06;
+            ballObj.rotation.z += 0.04;
+          }
+        },
+      };
+    }
+  }
+
+  const clip = allAnims[0];
+  if (clip) {
+    const retargeted = retargetMixamoClip(clip, boneNames);
+    const tracks = retargeted.tracks.filter(
+      (t) => !t.name.endsWith(".scale") && !t.name.endsWith(".position")
+    );
+    mixer.clipAction(tracks.length > 0 ? new THREE.AnimationClip(retargeted.name, retargeted.duration, tracks) : clip).play();
+  }
+  return { object, mixer, activeClipName: () => clip?.name || "Breathing_Idle" };
 }
 
 function sampleCamera(keys: CameraKey[], elapsed: number, camera: THREE.PerspectiveCamera): void {

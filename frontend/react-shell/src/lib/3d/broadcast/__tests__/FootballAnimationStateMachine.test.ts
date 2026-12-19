@@ -94,10 +94,10 @@ describe("FootballAnimationStateMachine", () => {
     expect(GTEX_HUMANOID_BONE_NAMES).toContain("RightHand");
   });
 
-  it("builds valid 26-bone AnimationClips for all 67 football animation states across all 5 categories", () => {
-    expect(ALL_FOOTBALL_ANIMATION_STATES).toHaveLength(67);
+  it("builds valid 26-bone AnimationClips for all 87 football animation states across all 5 categories", () => {
+    expect(ALL_FOOTBALL_ANIMATION_STATES).toHaveLength(87);
     const clipLib = buildFootballAnimationClipLibrary([]);
-    expect(clipLib.size).toBe(67);
+    expect(clipLib.size).toBe(87);
 
     const validBoneSet = new Set(GTEX_HUMANOID_BONE_NAMES);
     for (const state of ALL_FOOTBALL_ANIMATION_STATES) {

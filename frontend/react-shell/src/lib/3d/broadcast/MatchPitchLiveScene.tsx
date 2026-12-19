@@ -1359,6 +1359,23 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
             state.possession_side === "home"
               ? arSummary.awayDefensiveLineX
               : arSummary.homeDefensiveLineX;
+          const activeGk = state.players.find(
+            (p) =>
+              p.active !== false &&
+              (p.role.toUpperCase() === "GK" || p.role.toLowerCase() === "goalkeeper") &&
+              (activeEvent?.event_type === "goal_kick"
+                ? p.side === state.possession_side
+                : p.side !== state.possession_side)
+          );
+          const resolvedGkAction = activeGk
+            ? animationStateMachine.resolvePlayerState({
+                player: activeGk,
+                allPlayers: state.players,
+                ball: state.ball,
+                matchState: state,
+                activeEvent,
+              })
+            : null;
           pose = cameraDirector.update(
             deltaSec,
             state.camera_preset,
@@ -1367,6 +1384,7 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
             {
               ballVelocity3D: state.ball.velocity ?? null,
               eventType: activeEvent?.event_type ?? null,
+              goalkeeperAction: resolvedGkAction,
               shotProbability:
                 state.danger_zone === "central_box"
                   ? 0.52
@@ -1465,6 +1483,13 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
           possessionSide: state.possession_side,
         });
         goalNetAndSetPieces.update(deltaSec, [bx, by, bz]);
+        const normalizedPhase = String(state.phase || "").toLowerCase();
+        if (
+          (normalizedPhase === "warmup" || normalizedPhase === "pre_match_warmup") &&
+          stadiumCeremony.getCeremonyState() !== "pre_match_warmup"
+        ) {
+          stadiumCeremony.setCeremonyState("pre_match_warmup", 0);
+        }
         stadiumCeremony.update(deltaSec);
 
         // Phase 4: Update Turf Degradation, Jumbotrons/Tifo & Immersion Layer

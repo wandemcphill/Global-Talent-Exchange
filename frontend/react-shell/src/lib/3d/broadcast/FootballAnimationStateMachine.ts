@@ -109,7 +109,18 @@ export type BallInteractionAnimationState =
   | "cross"
   | "shoot"
   | "header_shot"
-  | "volley";
+  | "volley"
+  | "freestyle_kick_up"
+  | "juggle_left_kick"
+  | "juggle_right_kick"
+  | "juggle_left_knee"
+  | "juggle_right_knee"
+  | "juggle_left_foot_stall"
+  | "juggle_right_foot_stall"
+  | "juggle_left_knee_stall"
+  | "juggle_right_knee_stall"
+  | "juggle_header"
+  | "juggle_header_2";
 
 export type DefensiveAnimationState =
   | "standing_tackle"
@@ -132,14 +143,21 @@ export type GoalkeeperAnimationState =
   | "gk_dive_high_right"
   | "gk_catch"
   | "gk_catch_low"
+  | "gk_claim_cross"
+  | "gk_claim_cross_run"
   | "gk_smother"
   | "gk_idle_holding"
   | "gk_parry"
   | "gk_parry_left"
   | "gk_parry_right"
+  | "gk_body_block_left_alt"
   | "gk_punch"
   | "gk_dive_miss"
   | "gk_recover"
+  | "gk_direct_defense"
+  | "gk_direct_offense"
+  | "gk_place_ball_short"
+  | "gk_place_ball_long"
   | "gk_roll_out"
   | "gk_throw_out"
   | "gk_distribution";
@@ -147,9 +165,11 @@ export type GoalkeeperAnimationState =
 export type MatchReactionAnimationState =
   | "goal_celebration"
   | "disappointment"
+  | "exhausted_slump"
   | "team_celebration"
   | "injury_reaction"
   | "foul_reaction"
+  | "foul_standing_fall"
   | "foul_running_fall"
   | "tumble_roll"
   | "substitution_exit"
@@ -453,6 +473,116 @@ export const FOOTBALL_ANIMATION_STATE_META: Record<FootballAnimationState, Footb
     ballContactPhase: 0.52,
     mocapSourceClip: "mocap_volley",
   },
+  freestyle_kick_up: {
+    state: "freestyle_kick_up",
+    category: "ball_interaction",
+    loop: false,
+    defaultDurationSec: 1.33,
+    crossFadeSec: 0.14,
+    minHoldSec: 0.45,
+    ballContactPhase: 0.56,
+    mocapSourceClip: "mocap_dribble",
+  },
+  juggle_left_kick: {
+    state: "juggle_left_kick",
+    category: "ball_interaction",
+    loop: true,
+    defaultDurationSec: 0.57,
+    crossFadeSec: 0.12,
+    minHoldSec: 0.25,
+    ballContactPhase: 0.46,
+    mocapSourceClip: "mocap_dribble",
+  },
+  juggle_right_kick: {
+    state: "juggle_right_kick",
+    category: "ball_interaction",
+    loop: true,
+    defaultDurationSec: 0.5,
+    crossFadeSec: 0.12,
+    minHoldSec: 0.25,
+    ballContactPhase: 0.46,
+    mocapSourceClip: "mocap_dribble",
+  },
+  juggle_left_knee: {
+    state: "juggle_left_knee",
+    category: "ball_interaction",
+    loop: true,
+    defaultDurationSec: 0.9,
+    crossFadeSec: 0.14,
+    minHoldSec: 0.3,
+    ballContactPhase: 0.48,
+    mocapSourceClip: "mocap_dribble",
+  },
+  juggle_right_knee: {
+    state: "juggle_right_knee",
+    category: "ball_interaction",
+    loop: true,
+    defaultDurationSec: 0.63,
+    crossFadeSec: 0.14,
+    minHoldSec: 0.3,
+    ballContactPhase: 0.48,
+    mocapSourceClip: "mocap_dribble",
+  },
+  juggle_left_foot_stall: {
+    state: "juggle_left_foot_stall",
+    category: "ball_interaction",
+    loop: true,
+    defaultDurationSec: 3.27,
+    crossFadeSec: 0.16,
+    minHoldSec: 0.5,
+    ballContactPhase: 0.5,
+    mocapSourceClip: "mocap_dribble",
+  },
+  juggle_right_foot_stall: {
+    state: "juggle_right_foot_stall",
+    category: "ball_interaction",
+    loop: true,
+    defaultDurationSec: 2.13,
+    crossFadeSec: 0.16,
+    minHoldSec: 0.5,
+    ballContactPhase: 0.5,
+    mocapSourceClip: "mocap_dribble",
+  },
+  juggle_left_knee_stall: {
+    state: "juggle_left_knee_stall",
+    category: "ball_interaction",
+    loop: true,
+    defaultDurationSec: 2.3,
+    crossFadeSec: 0.16,
+    minHoldSec: 0.5,
+    ballContactPhase: 0.5,
+    mocapSourceClip: "mocap_dribble",
+  },
+  juggle_right_knee_stall: {
+    state: "juggle_right_knee_stall",
+    category: "ball_interaction",
+    loop: true,
+    defaultDurationSec: 1.83,
+    crossFadeSec: 0.16,
+    minHoldSec: 0.5,
+    ballContactPhase: 0.5,
+    mocapSourceClip: "mocap_dribble",
+  },
+  juggle_header: {
+    state: "juggle_header",
+    category: "ball_interaction",
+    loop: true,
+    defaultDurationSec: 1.9,
+    crossFadeSec: 0.16,
+    minHoldSec: 0.45,
+    ballContactPhase: 0.45,
+    mocapSourceClip: "mocap_header",
+  },
+  juggle_header_2: {
+    state: "juggle_header_2",
+    category: "ball_interaction",
+    loop: true,
+    defaultDurationSec: 4.2,
+    crossFadeSec: 0.16,
+    minHoldSec: 0.55,
+    ballContactPhase: 0.45,
+    mocapSourceClip: "mocap_header",
+  },
 
   // Defensive Actions (6)
   standing_tackle: {
@@ -628,6 +758,26 @@ export const FOOTBALL_ANIMATION_STATE_META: Record<FootballAnimationState, Footb
     ballContactPhase: 0.4,
     mocapSourceClip: "mocap_gk_holding",
   },
+  gk_claim_cross: {
+    state: "gk_claim_cross",
+    category: "goalkeeper_action",
+    loop: false,
+    defaultDurationSec: 1.65,
+    crossFadeSec: 0.1,
+    minHoldSec: 0.62,
+    ballContactPhase: 0.44,
+    mocapSourceClip: "mocap_gk_jump",
+  },
+  gk_claim_cross_run: {
+    state: "gk_claim_cross_run",
+    category: "goalkeeper_action",
+    loop: false,
+    defaultDurationSec: 1.62,
+    crossFadeSec: 0.1,
+    minHoldSec: 0.62,
+    ballContactPhase: 0.44,
+    mocapSourceClip: "mocap_gk_jump",
+  },
   gk_smother: {
     state: "gk_smother",
     category: "goalkeeper_action",
@@ -677,6 +827,16 @@ export const FOOTBALL_ANIMATION_STATE_META: Record<FootballAnimationState, Footb
     ballContactPhase: 0.42,
     mocapSourceClip: "mocap_gk_dive_low",
   },
+  gk_body_block_left_alt: {
+    state: "gk_body_block_left_alt",
+    category: "goalkeeper_action",
+    loop: false,
+    defaultDurationSec: 1.25,
+    crossFadeSec: 0.09,
+    minHoldSec: 0.56,
+    ballContactPhase: 0.42,
+    mocapSourceClip: "mocap_gk_dive_low",
+  },
   gk_punch: {
     state: "gk_punch",
     category: "goalkeeper_action",
@@ -703,6 +863,44 @@ export const FOOTBALL_ANIMATION_STATE_META: Record<FootballAnimationState, Footb
     defaultDurationSec: 1.1,
     crossFadeSec: 0.14,
     minHoldSec: 0.45,
+    mocapSourceClip: "mocap_gk_idle",
+  },
+  gk_direct_defense: {
+    state: "gk_direct_defense",
+    category: "goalkeeper_action",
+    loop: true,
+    defaultDurationSec: 3.4,
+    crossFadeSec: 0.18,
+    minHoldSec: 0.5,
+    mocapSourceClip: "mocap_gk_idle",
+  },
+  gk_direct_offense: {
+    state: "gk_direct_offense",
+    category: "goalkeeper_action",
+    loop: true,
+    defaultDurationSec: 3.2,
+    crossFadeSec: 0.18,
+    minHoldSec: 0.5,
+    mocapSourceClip: "mocap_gk_holding",
+  },
+  gk_place_ball_short: {
+    state: "gk_place_ball_short",
+    category: "goalkeeper_action",
+    loop: false,
+    defaultDurationSec: 2.4,
+    crossFadeSec: 0.16,
+    minHoldSec: 0.75,
+    ballContactPhase: 0.48,
+    mocapSourceClip: "mocap_gk_idle",
+  },
+  gk_place_ball_long: {
+    state: "gk_place_ball_long",
+    category: "goalkeeper_action",
+    loop: false,
+    defaultDurationSec: 3.6,
+    crossFadeSec: 0.16,
+    minHoldSec: 0.85,
+    ballContactPhase: 0.48,
     mocapSourceClip: "mocap_gk_idle",
   },
   gk_roll_out: {
@@ -755,6 +953,15 @@ export const FOOTBALL_ANIMATION_STATE_META: Record<FootballAnimationState, Footb
     minHoldSec: 0.6,
     mocapSourceClip: "mocap_gk_miss",
   },
+  exhausted_slump: {
+    state: "exhausted_slump",
+    category: "match_reaction",
+    loop: true,
+    defaultDurationSec: 2.3,
+    crossFadeSec: 0.2,
+    minHoldSec: 0.65,
+    mocapSourceClip: "mocap_tackled",
+  },
   team_celebration: {
     state: "team_celebration",
     category: "match_reaction",
@@ -780,6 +987,15 @@ export const FOOTBALL_ANIMATION_STATE_META: Record<FootballAnimationState, Footb
     defaultDurationSec: 1.3,
     crossFadeSec: 0.15,
     minHoldSec: 0.55,
+    mocapSourceClip: "mocap_tackled",
+  },
+  foul_standing_fall: {
+    state: "foul_standing_fall",
+    category: "match_reaction",
+    loop: false,
+    defaultDurationSec: 1.7,
+    crossFadeSec: 0.14,
+    minHoldSec: 0.6,
     mocapSourceClip: "mocap_tackled",
   },
   foul_running_fall: {
@@ -823,6 +1039,42 @@ export const FOOTBALL_ANIMATION_STATE_META: Record<FootballAnimationState, Footb
 export const ALL_FOOTBALL_ANIMATION_STATES: readonly FootballAnimationState[] = Object.keys(
   FOOTBALL_ANIMATION_STATE_META
 ) as FootballAnimationState[];
+
+/** Ordered freestyle keepy-uppy choreography used by pre-match warmups and new signing unveilings. */
+export const FREESTYLE_JUGGLING_STATES: readonly FootballAnimationState[] = [
+  "freestyle_kick_up",
+  "juggle_right_kick",
+  "juggle_left_kick",
+  "juggle_right_knee",
+  "juggle_left_knee",
+  "juggle_right_foot_stall",
+  "juggle_left_foot_stall",
+  "juggle_right_knee_stall",
+  "juggle_left_knee_stall",
+  "juggle_header",
+  "juggle_header_2",
+] as const;
+
+export function pickWarmupAnimationState(
+  playerIndex: number,
+  elapsedSec: number,
+  isGoalkeeper: boolean
+): FootballAnimationState {
+  if (isGoalkeeper) {
+    const gkRoutine: FootballAnimationState[] = [
+      "gk_direct_defense",
+      "gk_place_ball_short",
+      "gk_sidestep_left",
+      "gk_body_block_left_alt",
+      "gk_direct_offense",
+      "gk_place_ball_long",
+      "gk_claim_cross",
+    ];
+    return gkRoutine[Math.floor(Math.max(0, elapsedSec) / 3.4 + playerIndex) % gkRoutine.length];
+  }
+  const slot = Math.floor(Math.max(0, elapsedSec) / 2.8 + playerIndex) % FREESTYLE_JUGGLING_STATES.length;
+  return FREESTYLE_JUGGLING_STATES[slot];
+}
 
 // -----------------------------------------------------------------------------
 // 3. Biomechanical Skeletal Clip Generator & Mocap Retargeter (26-Bone Standard)
@@ -1600,17 +1852,37 @@ export function buildClipForFootballState(
     state === "blocking" ||
     state === "tackle_recovery" ||
     state === "foul_reaction" ||
+    state === "foul_standing_fall" ||
     state === "foul_running_fall" ||
     state === "tumble_roll" ||
     state === "gk_dive_miss" ||
     state === "gk_roll_out" ||
     state === "gk_throw_out" ||
+    state === "gk_claim_cross" ||
+    state === "gk_claim_cross_run" ||
+    state === "gk_body_block_left_alt" ||
+    state === "gk_direct_defense" ||
+    state === "gk_direct_offense" ||
+    state === "gk_place_ball_short" ||
+    state === "gk_place_ball_long" ||
     state === "throw_in" ||
     state === "header_shot" ||
-    state === "disappointment"
+    state === "freestyle_kick_up" ||
+    state === "juggle_left_kick" ||
+    state === "juggle_right_kick" ||
+    state === "juggle_left_knee" ||
+    state === "juggle_right_knee" ||
+    state === "juggle_left_foot_stall" ||
+    state === "juggle_right_foot_stall" ||
+    state === "juggle_left_knee_stall" ||
+    state === "juggle_right_knee_stall" ||
+    state === "juggle_header" ||
+    state === "juggle_header_2" ||
+    state === "disappointment" ||
+    state === "exhausted_slump"
   ) {
     const isLunge = state === "standing_tackle" || state === "interception";
-    const isDisappointment = state === "disappointment";
+    const isDisappointment = state === "disappointment" || state === "exhausted_slump";
     return new THREE.AnimationClip(state, dur, [
       buildPosTrack("Hips", t, [
         [0, 96, 0],
@@ -1857,6 +2129,12 @@ export class FootballAnimationStateMachine {
       player.line === "goalkeeper";
 
     const stage = matchState.stage || "event";
+    const phaseLower = String(matchState.phase || "").trim().toLowerCase();
+    // Pre-Match Warmup phase: squad rotates through freestyle keepy-uppy drills & GK dead-ball routines
+    if (phaseLower === "warmup" || phaseLower === "pre_match_warmup" || activeEvent?.flags?.includes("warmup")) {
+      const playerIdx = Math.max(0, allPlayers.findIndex((p) => p.player_id === player.player_id));
+      return pickWarmupAnimationState(playerIdx, matchState.time_seconds, isGK);
+    }
     // Kick-Off Reset Stage immediately overrides any lingering celebration or dive hold
     if (stage === "reset") {
       return isGK ? "gk_ready_stance" : "idle";
@@ -1914,6 +2192,19 @@ export class FootballAnimationStateMachine {
         if (player.speed_ratio >= 0.5) {
           return "foul_running_fall";
         }
+        if (
+          player.speed_ratio < 0.22 &&
+          (activeEvent?.flags?.includes("slide_tackle") ||
+            allPlayers.some(
+              (other) =>
+                other.player_id !== player.player_id &&
+                other.side !== player.side &&
+                other.speed_ratio >= 0.65 &&
+                Math.hypot(other.position3D[0] - player.position3D[0], other.position3D[2] - player.position3D[2]) < 3.5
+            ))
+        ) {
+          return "foul_standing_fall";
+        }
         return "foul_reaction";
       }
       if (isPrimaryActor) {
@@ -1947,7 +2238,14 @@ export class FootballAnimationStateMachine {
       }
     }
 
-    if (evType === "miss" && stage === "post" && isPrimaryActor) {
+    if (
+      (evType === "penalty_missed" && isPrimaryActor) ||
+      (evType === "miss" && stage === "post" && isPrimaryActor) ||
+      activeEvent?.flags?.includes("exhausted")
+    ) {
+      if (evType === "penalty_missed" || (player.stamina_pct ?? 100) < 30 || activeEvent?.flags?.includes("exhausted")) {
+        return "exhausted_slump";
+      }
       return "disappointment";
     }
 
@@ -1979,6 +2277,51 @@ export class FootballAnimationStateMachine {
           ? authDiveSide
           : computedSide;
 
+      // Dead-ball Goal-Kick Placement Cinematics (short build-up vs long punt)
+      if (
+        evType === "goal_kick" ||
+        flags.includes("goal_kick") ||
+        flags.includes("gk_place_ball_short") ||
+        flags.includes("gk_place_ball_long") ||
+        authGkAction === "gk_place_ball_short" ||
+        authGkAction === "gk_place_ball_long"
+      ) {
+        if (
+          stage === "pre" ||
+          stage === "decision" ||
+          authGkAction === "gk_place_ball_short" ||
+          authGkAction === "gk_place_ball_long" ||
+          flags.includes("gk_place_ball_short") ||
+          flags.includes("gk_place_ball_long")
+        ) {
+          if (
+            authGkAction === "gk_place_ball_short" ||
+            flags.includes("gk_place_ball_short") ||
+            flags.includes("short_pass") ||
+            flags.includes("short_goal_kick")
+          ) {
+            return "gk_place_ball_short";
+          }
+          return "gk_place_ball_long";
+        }
+      }
+
+      // Goalkeeper Defensive-Wall Gestures on opposing free kicks / corners / set-piece setups
+      if (
+        (evType === "free_kick" ||
+          evType === "corner" ||
+          evType === "set_piece" ||
+          flags.includes("wall_setup") ||
+          flags.includes("direct_defense") ||
+          authGkAction === "gk_direct_defense") &&
+        (player.side !== matchState.possession_side ||
+          flags.includes("direct_defense") ||
+          authGkAction === "gk_direct_defense") &&
+        (stage === "pre" || stage === "decision" || flags.includes("wall_setup") || flags.includes("direct_defense") || authGkAction === "gk_direct_defense")
+      ) {
+        return "gk_direct_defense";
+      }
+
       const isSaveAction =
         player.animation_state === "save" ||
         (evType === "save" && (isPrimaryActor || isSecondaryActor || player.side !== matchState.possession_side));
@@ -1999,13 +2342,22 @@ export class FootballAnimationStateMachine {
           if (authGkAction === "gk_dive_high_right") return "gk_dive_high_right";
           if (authGkAction === "gk_catch_low") return "gk_catch_low";
           if (authGkAction === "gk_smother") return "gk_smother";
-          if (authGkAction === "gk_catch_mid" || authGkAction === "gk_catch_high" || authGkAction === "gk_claim_cross") {
+          if (authGkAction === "gk_claim_cross" || authGkAction === "gk_catch_high") {
+            return player.speed_ratio >= 0.32 ? "gk_claim_cross_run" : "gk_claim_cross";
+          }
+          if (authGkAction === "gk_catch_mid") {
             return "gk_catch";
           }
-          if (authGkAction === "gk_parry_left") return "gk_parry_left";
+          if (authGkAction === "gk_body_block_left_alt") return "gk_body_block_left_alt";
+          if (authGkAction === "gk_parry_left") {
+            return flags.includes("close_range") ? "gk_body_block_left_alt" : "gk_parry_left";
+          }
           if (authGkAction === "gk_parry_right") return "gk_parry_right";
           if (authGkAction === "gk_tip_over_bar" || authGkAction === "gk_punch") return "gk_punch";
           if (authGkAction === "gk_reflex_save") {
+            if (diveSide === "left" && (flags.includes("close_range") || distanceToBall <= 2.4)) {
+              return "gk_body_block_left_alt";
+            }
             return diveSide === "right" ? "gk_parry_right" : "gk_parry_left";
           }
           if (authGkAction === "gk_recover") return "gk_recover";
@@ -2017,6 +2369,9 @@ export class FootballAnimationStateMachine {
           return "gk_punch";
         }
         if (flags.includes("parry")) {
+          if (diveSide === "left" && (flags.includes("close_range") || distanceToBall <= 2.4)) {
+            return "gk_body_block_left_alt";
+          }
           return diveSide === "right" ? "gk_parry_right" : "gk_parry_left";
         }
         if (authDiveHeight === "low" || ball.height <= 0.85) {
@@ -2092,7 +2447,7 @@ export class FootballAnimationStateMachine {
         return "gk_distribution";
       }
 
-      // Goalkeeper in possession: holding ball securely or distributing
+      // Goalkeeper in possession: holding ball securely, directing teammates upfield, or distributing
       if (player.has_possession || ball.owner_player_id === player.player_id) {
         if (
           player.animation_state === "shoot" ||
@@ -2100,11 +2455,22 @@ export class FootballAnimationStateMachine {
         ) {
           return "gk_distribution";
         }
+        if (
+          flags.includes("direct_offense") ||
+          authGkAction === "gk_direct_offense" ||
+          matchState.transition_state?.includes("counter") ||
+          (previousState === "gk_idle_holding" && timeInCurrentStateSec >= 1.25)
+        ) {
+          return "gk_direct_offense";
+        }
         return "gk_idle_holding";
       }
 
-      // High aerial ball inside six-yard/penalty area
-      if (ball.height >= 1.55 && distanceToBall <= 4.2 && ball.state === "in_flight") {
+      // High aerial ball inside six-yard/penalty area: clean claim on crosses/corners vs punch clearance
+      if (ball.height >= 1.55 && distanceToBall <= 4.6 && ball.state === "in_flight") {
+        if (evType === "cross" || evType === "corner" || flags.includes("cross")) {
+          return player.speed_ratio >= 0.32 ? "gk_claim_cross_run" : "gk_claim_cross";
+        }
         return "gk_punch";
       }
 

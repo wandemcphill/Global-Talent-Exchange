@@ -20,6 +20,7 @@ import {
   STADIUM_GLB,
   drawCrestOnBoard,
   loadFramedModel,
+  loadInflatedFootball,
   loadPresentationFigure,
   paintIdentityBoard,
 } from "../sceneKit";
@@ -184,6 +185,8 @@ export function createTunnelWalkoutController(
 ): GtexSceneController {
   let camera: THREE.PerspectiveCamera | null = null;
   let lighting: StadiumEnvironmentLighting | null = null;
+  let signingBall: THREE.Object3D | null = null;
+  let updateSigningChoreography: ((elapsedSec: number, ballObj?: THREE.Object3D | null) => void) | null = null;
   const mixers: THREE.AnimationMixer[] = [];
   const disposables: Array<{ dispose: () => void }> = [];
   const ledTextures: THREE.CanvasTexture[] = [];
@@ -565,10 +568,11 @@ export function createTunnelWalkoutController(
 
       sampleWalkoutCamera(0, ctx.camera);
 
-      // 2. Concurrent GLB Streaming: Stadium Bowl + Animated Player Kit Figure
-      const [stadiumRes, figureRes] = await Promise.allSettled([
+      // 2. Concurrent GLB Streaming: Stadium Bowl + Freestyle Unveiling Signing + Inflated PBR Match Ball
+      const [stadiumRes, figureRes, ballRes] = await Promise.allSettled([
         loadFramedModel(STADIUM_GLB, ctx.renderer, 200),
-        loadPresentationFigure(ctx.renderer),
+        loadPresentationFigure(ctx.renderer, { mode: "signing_freestyle" }),
+        loadInflatedFootball(ctx.renderer, 0.23),
       ]);
       if (ctx.aborted()) return;
 
@@ -578,11 +582,26 @@ export function createTunnelWalkoutController(
         ctx.scene.add(stadium);
       }
 
+      if (ballRes.status === "fulfilled") {
+        signingBall = ballRes.value;
+        signingBall.position.set(0.35, 0.12, 2.75);
+        ctx.scene.add(signingBall);
+      } else {
+        const fallbackBallGeo = track(new THREE.SphereGeometry(0.11, 16, 12));
+        const fallbackBallMat = track(
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35, metalness: 0.05 })
+        );
+        signingBall = new THREE.Mesh(fallbackBallGeo, fallbackBallMat);
+        signingBall.position.set(0.35, 0.12, 2.75);
+        ctx.scene.add(signingBall);
+      }
+
       if (figureRes.status === "fulfilled") {
-        const { object, mixer } = figureRes.value;
+        const { object, mixer, updateChoreography } = figureRes.value;
         object.position.set(0, 0.02, 2.4);
         ctx.scene.add(object);
         if (mixer) mixers.push(mixer);
+        updateSigningChoreography = updateChoreography || null;
       }
 
       if (stadiumRes.status === "rejected" && figureRes.status === "rejected") {
@@ -592,6 +611,7 @@ export function createTunnelWalkoutController(
 
     update(dt, elapsed) {
       mixers.forEach((m) => m.update(dt));
+      updateSigningChoreography?.(elapsed, signingBall);
       if (camera) {
         camera.up.set(0, 1, 0);
         sampleWalkoutCamera(elapsed, camera);

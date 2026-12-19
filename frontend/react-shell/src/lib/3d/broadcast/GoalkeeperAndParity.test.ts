@@ -1,6 +1,11 @@
+import * as THREE from "three";
 import {
+  FREESTYLE_JUGGLING_STATES,
   FootballAnimationStateMachine,
 } from "./FootballAnimationStateMachine";
+import { CameraDirector } from "./CameraDirector";
+import { GoalNetPhysicsAndSetPieces } from "./GoalNetPhysicsAndSetPieces";
+import { StadiumCeremonySystem } from "./StadiumCeremonySystem";
 import { MIXAMO_CLIP_BY_STATE } from "./MixamoKitFootballer";
 import { SpatialInterpolator } from "./SpatialInterpolator";
 import type {
@@ -560,6 +565,132 @@ describe("Scenarios D, E, G, K — Directional GK Clips, Goal Restart & 2D/3D Pa
         activeEvent: null,
       })
     ).toBe("stance_transition");
+
+    // Dead-ball goal-kick placement cinematics (short & long) + CameraDirector + Set-Piece staging
+    expect(
+      fsm.resolvePlayerState({
+        player: { ...keeper, animation_state: "set_piece" },
+        allPlayers: state.players,
+        ball: state.ball,
+        matchState: { ...state, stage: "pre", possession_side: "away" },
+        activeEvent: { ...match.events[0], event_type: "goal_kick", primary_player_id: "a1", flags: ["short_goal_kick"] },
+      })
+    ).toBe("gk_place_ball_short");
+    expect(
+      fsm.resolvePlayerState({
+        player: { ...keeper, animation_state: "set_piece" },
+        allPlayers: state.players,
+        ball: state.ball,
+        matchState: { ...state, stage: "pre", possession_side: "away" },
+        activeEvent: { ...match.events[0], event_type: "goal_kick", primary_player_id: "a1", flags: [] },
+      })
+    ).toBe("gk_place_ball_long");
+
+    // Goalkeeper defensive-wall gestures, offensive counter directing, close-range left body block, cross claims
+    expect(
+      fsm.resolvePlayerState({
+        player: { ...keeper, animation_state: "idle" },
+        allPlayers: state.players,
+        ball: state.ball,
+        matchState: { ...state, stage: "pre", possession_side: "home" },
+        activeEvent: { ...match.events[0], event_type: "free_kick", primary_player_id: "h9", flags: ["wall_setup"] },
+      })
+    ).toBe("gk_direct_defense");
+    expect(
+      fsm.resolvePlayerState({
+        player: { ...keeper, animation_state: "idle", has_possession: true },
+        allPlayers: state.players,
+        ball: { ...state.ball, owner_player_id: "a1", state: "controlled" },
+        matchState: { ...state, transition_state: "away_counter" },
+        activeEvent: null,
+      })
+    ).toBe("gk_direct_offense");
+    expect(
+      fsm.resolvePlayerState({
+        player: { ...keeper, animation_state: "save" },
+        allPlayers: state.players,
+        ball: state.ball,
+        matchState: state,
+        activeEvent: { ...match.events[0], flags: ["gk_action:gk_parry_left", "gk_dive_side:left", "close_range"] },
+      })
+    ).toBe("gk_body_block_left_alt");
+    expect(
+      fsm.resolvePlayerState({
+        player: { ...keeper, animation_state: "save", speed_ratio: 0.1 },
+        allPlayers: state.players,
+        ball: { ...state.ball, height: 2.0 },
+        matchState: state,
+        activeEvent: { ...match.events[0], flags: ["gk_action:gk_claim_cross"] },
+      })
+    ).toBe("gk_claim_cross");
+    expect(
+      fsm.resolvePlayerState({
+        player: { ...keeper, animation_state: "save", speed_ratio: 0.5 },
+        allPlayers: state.players,
+        ball: { ...state.ball, height: 2.0 },
+        matchState: state,
+        activeEvent: { ...match.events[0], flags: ["gk_action:gk_claim_cross"] },
+      })
+    ).toBe("gk_claim_cross_run");
+
+    // Standing fall over slide tackle + exhausted slump + pre-match warmup freestyle juggling
+    expect(
+      fsm.resolvePlayerState({
+        player: { ...striker, animation_state: "idle", speed_ratio: 0.08 },
+        allPlayers: state.players,
+        ball: state.ball,
+        matchState: state,
+        activeEvent: { ...match.events[0], event_type: "foul", primary_player_id: "a1", secondary_player_id: "h9", flags: ["slide_tackle"] },
+      })
+    ).toBe("foul_standing_fall");
+    expect(
+      fsm.resolvePlayerState({
+        player: { ...striker, animation_state: "idle", stamina_pct: 18 },
+        allPlayers: state.players,
+        ball: state.ball,
+        matchState: { ...state, stage: "post" },
+        activeEvent: { ...match.events[0], event_type: "penalty_missed", primary_player_id: "h9", flags: [] },
+      })
+    ).toBe("exhausted_slump");
+    const warmupObserved = new Set<string>();
+    for (let t = 0; t < 40; t += 2.8) {
+      warmupObserved.add(
+        fsm.resolvePlayerState({
+          player: striker,
+          allPlayers: state.players,
+          ball: state.ball,
+          matchState: { ...state, phase: "warmup", time_seconds: t },
+          activeEvent: null,
+        })
+      );
+    }
+    for (const st of FREESTYLE_JUGGLING_STATES) {
+      expect(warmupObserved.has(st)).toBe(true);
+    }
+
+    // CameraDirector & SetPiece/Ceremony integration for goal-kick placement, defensive wall & pre-match warmup
+    const director = new CameraDirector();
+    const gkCut = director.evaluateShotGrammar("broadcast", [47, 0.1, 4], [0, 0, 0], {
+      eventType: "goal_kick",
+      goalkeeperAction: "gk_place_ball_long",
+    });
+    expect(gkCut.preset).toBe("goal_kick_placement");
+    const wallCut = director.evaluateShotGrammar("broadcast", [32, 0.1, 8], [0, 0, 0], {
+      eventType: "free_kick",
+      goalkeeperAction: "gk_direct_defense",
+    });
+    expect(wallCut.preset).toBe("defensive_wall");
+
+    const scene = new THREE.Scene();
+    const setPieces = new GoalNetPhysicsAndSetPieces(scene);
+    setPieces.triggerMatchEvent("goal_kick", "away", [47, 0.1, 4]);
+    expect(setPieces.getSummary().activeSetPiece).toBe("goal_kick");
+    setPieces.dispose();
+
+    const ceremony = new StadiumCeremonySystem(scene);
+    ceremony.triggerMatchEvent("pre_match_warmup");
+    expect(ceremony.getSummary().warmupActive).toBe(true);
+    ceremony.dispose();
   });
 
   test("Scenario G & K: 3D and 2D agree identically on goal celebration, centre-circle kick-off reset, and highlight stage", () => {

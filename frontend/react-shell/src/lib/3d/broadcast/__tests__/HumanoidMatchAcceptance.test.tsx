@@ -174,6 +174,8 @@ describe("U2A-006 Mandatory 5-Minute Humanoid Match Acceptance Test", () => {
     expect(
       observedStates.has("gk_catch") ||
         observedStates.has("gk_catch_low") ||
+        observedStates.has("gk_claim_cross") ||
+        observedStates.has("gk_claim_cross_run") ||
         observedStates.has("gk_idle_holding") ||
         observedStates.has("gk_smother")
     ).toBe(true);
@@ -192,6 +194,7 @@ describe("U2A-006 Mandatory 5-Minute Humanoid Match Acceptance Test", () => {
     ).toBe(true);
     expect(
       observedStates.has("foul_reaction") ||
+        observedStates.has("foul_standing_fall") ||
         observedStates.has("foul_running_fall") ||
         observedStates.has("tumble_roll")
     ).toBe(true);

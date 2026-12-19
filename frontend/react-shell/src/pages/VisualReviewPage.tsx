@@ -809,8 +809,26 @@ export default function VisualReviewPage() {
           subjectRole="Marquee Signing"
           primaryColor="#00E676"
           secondaryColor="#D4A24C"
-          title="3D Tunnel Walkout"
-          badgeText="OFFICIAL SIGNING"
+          title="3D New Signing Presentation"
+          badgeText="OFFICIAL SIGNING · FREESTYLE UNVEILING"
+          className="!h-screen !min-h-0"
+        />
+      </main>
+    );
+  }
+
+  if (only === "warmup") {
+    return (
+      <main className="min-h-screen bg-[#07111c] text-white">
+        <GtexSceneViewport
+          sceneId="pre_match_warmup"
+          clubName="Lagos Atlas Lions"
+          subjectName="Squad Warmups & GK Set-Piece Drills"
+          subjectRole="Pre-Match On-Pitch Warmups"
+          primaryColor="#0f766e"
+          secondaryColor="#f8fafc"
+          title="3D Pre-Match Warmups"
+          badgeText="WARMUP · 11 FREESTYLE & GK DRILLS"
           className="!h-screen !min-h-0"
         />
       </main>

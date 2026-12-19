@@ -19,12 +19,14 @@ import * as THREE from "three";
 
 export type StadiumCeremonyState =
   | "inactive"
+  | "pre_match_warmup"
   | "pre_match_walkout"
   | "goal_pyrotechnics"
   | "fulltime_trophy_presentation";
 
 export interface StadiumCeremonySummary {
   ceremonyState: StadiumCeremonyState;
+  warmupActive: boolean;
   pyroActive: boolean;
   confettiActive: boolean;
   trophyPlinthVisible: boolean;
@@ -35,6 +37,7 @@ const CONFETTI_COUNT = 600;
 
 export class StadiumCeremonySystem {
   public readonly group: THREE.Group;
+  public readonly warmupZoneGroup: THREE.Group;
   public readonly walkoutCarpetGroup: THREE.Group;
   public readonly pyroJetsGroup: THREE.Group;
   public readonly podiumGroup: THREE.Group;
@@ -56,7 +59,11 @@ export class StadiumCeremonySystem {
     this.group.name = "Phase3StadiumCeremonyGroup";
     scene.add(this.group);
 
-    // 1. Pre-Match Walkout Carpet, Trophy Plinth & Center-Circle Crest Banner
+    // 1. Pre-Match On-Pitch Warmup Training Cones & Rondo Circles
+    this.warmupZoneGroup = this.buildWarmupZones();
+    this.group.add(this.warmupZoneGroup);
+
+    // 2. Pre-Match Walkout Carpet, Trophy Plinth & Center-Circle Crest Banner
     this.walkoutCarpetGroup = this.buildWalkoutCarpetAndPlinth();
     this.group.add(this.walkoutCarpetGroup);
 
@@ -110,6 +117,43 @@ export class StadiumCeremonySystem {
     this.group.add(this.confettiPoints);
 
     this.setCeremonyState("inactive");
+  }
+
+  private buildWarmupZones(): THREE.Group {
+    const g = new THREE.Group();
+    g.name = "PreMatchWarmupZonesGroup";
+
+    const coneGeo = new THREE.ConeGeometry(0.18, 0.34, 8);
+    const homeConeMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+    const awayConeMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const rondoGeo = new THREE.RingGeometry(4.4, 4.58, 36);
+    const rondoMat = new THREE.MeshBasicMaterial({
+      color: 0xfacc15,
+      transparent: true,
+      opacity: 0.45,
+      side: THREE.DoubleSide,
+    });
+    this.disposables.push(coneGeo, homeConeMat, awayConeMat, rondoGeo, rondoMat);
+
+    // Home warmup rondo & cone drills (-22m) and Away warmup rondo (+22m)
+    const centers: Array<[number, number, THREE.MeshBasicMaterial]> = [
+      [-22, 0, homeConeMat],
+      [22, 0, awayConeMat],
+    ];
+    for (const [cx, cz, mat] of centers) {
+      const rondo = new THREE.Mesh(rondoGeo, rondoMat);
+      rondo.rotation.x = -Math.PI / 2;
+      rondo.position.set(cx, 0.032, cz);
+      g.add(rondo);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const cone = new THREE.Mesh(coneGeo, mat);
+        cone.position.set(cx + Math.cos(a) * 4.5, 0.17, cz + Math.sin(a) * 4.5);
+        g.add(cone);
+      }
+    }
+    g.visible = false;
+    return g;
   }
 
   private buildWalkoutCarpetAndPlinth(): THREE.Group {
@@ -236,6 +280,7 @@ export class StadiumCeremonySystem {
     this.ceremonyState = state;
     this.stateTimerSec = durationSec;
 
+    this.warmupZoneGroup.visible = state === "pre_match_warmup";
     this.walkoutCarpetGroup.visible = state === "pre_match_walkout";
     this.pyroJetsGroup.visible =
       state === "pre_match_walkout" ||
@@ -250,11 +295,13 @@ export class StadiumCeremonySystem {
   }
 
   /**
-   * Triggers ceremony transitions from match events (`walkout`, `goal`, `fulltime`).
+   * Triggers ceremony transitions from match events (`warmup`, `walkout`, `goal`, `fulltime`).
    */
   public triggerMatchEvent(eventType: string): void {
     const type = (eventType || "").toLowerCase();
-    if (type.includes("walkout")) {
+    if (type.includes("warmup")) {
+      this.setCeremonyState("pre_match_warmup", 25.0);
+    } else if (type.includes("walkout")) {
       this.setCeremonyState("pre_match_walkout", 10.0);
     } else if (type === "goal") {
       this.setCeremonyState("goal_pyrotechnics", 4.5);
@@ -321,6 +368,7 @@ export class StadiumCeremonySystem {
   public getSummary(): StadiumCeremonySummary {
     return {
       ceremonyState: this.ceremonyState,
+      warmupActive: this.warmupZoneGroup.visible,
       pyroActive: this.pyroJetsGroup.visible,
       confettiActive: this.confettiPoints.visible,
       trophyPlinthVisible: this.walkoutCarpetGroup.visible,

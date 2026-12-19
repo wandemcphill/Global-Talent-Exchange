@@ -18,10 +18,10 @@ import {
 import { ALL_FOOTBALL_ANIMATION_STATES } from "./FootballAnimationStateMachine";
 
 describe("MixamoKitFootballer clip map", () => {
-  test("maps all 67 football states onto baked Mixamo clips that physically exist in gtex_mixamo_clips.glb", () => {
-    expect(ALL_FOOTBALL_ANIMATION_STATES).toHaveLength(67);
+  test("maps all 87 football states onto 100% (76/76) of baked clips in gtex_mixamo_clips.glb", () => {
+    expect(ALL_FOOTBALL_ANIMATION_STATES).toHaveLength(87);
     expect(everyFootballStateHasMixamoClip()).toBe(true);
-    expect(new Set(Object.keys(MIXAMO_CLIP_BY_STATE)).size).toBe(67);
+    expect(new Set(Object.keys(MIXAMO_CLIP_BY_STATE)).size).toBe(87);
     expect(MIXAMO_CLIP_BY_STATE.gk_dive_low_left).toBe("Goalkeeper_Left_Diving_Save");
     expect(MIXAMO_CLIP_BY_STATE.gk_dive_low_right).toBe("Goalkeeper_Right_Diving_Save");
     expect(MIXAMO_CLIP_BY_STATE.gk_dive_low_left).not.toBe(MIXAMO_CLIP_BY_STATE.gk_dive_low_right);
@@ -32,36 +32,60 @@ describe("MixamoKitFootballer clip map", () => {
     expect(MIXAMO_CLIP_BY_STATE.gk_roll_out).toBe("Goalkeeper_Rolling_Pass");
     expect(MIXAMO_CLIP_BY_STATE.gk_throw_out).toBe("Goalie_Overhand_Throw");
     expect(MIXAMO_CLIP_BY_STATE.gk_catch_low).toBe("Goalkeeper_Catching_Ball_Low_Height");
+    expect(MIXAMO_CLIP_BY_STATE.gk_claim_cross).toBe("Goalkeeper_Jump_Catching_Ball_High_Height");
+    expect(MIXAMO_CLIP_BY_STATE.gk_claim_cross_run).toBe("Goalkeeper_Running_Jump_Catch_Ball_High_Height");
     expect(MIXAMO_CLIP_BY_STATE.gk_smother).toBe("Goalkeeper_Scooping_The_Ball_From_A_Roll");
     expect(MIXAMO_CLIP_BY_STATE.gk_parry_left).not.toBe(MIXAMO_CLIP_BY_STATE.gk_parry_right);
+    expect(MIXAMO_CLIP_BY_STATE.gk_body_block_left_alt).toBe("Goalkeeper_Left_Body_Block_2");
+    expect(MIXAMO_CLIP_BY_STATE.gk_direct_defense).toBe("Goalkeeper_Directing_The_Defensive_Players");
+    expect(MIXAMO_CLIP_BY_STATE.gk_direct_offense).toBe("Goalkeeper_Directing_The_Offensive_Players_Holding_Ball");
+    expect(MIXAMO_CLIP_BY_STATE.gk_place_ball_short).toBe("Goalkeeper_Placing_Ball_To_Short_Pass");
+    expect(MIXAMO_CLIP_BY_STATE.gk_place_ball_long).toBe("Goalkeeper_Placing_Ball_To_Long_Pass");
     expect(MIXAMO_CLIP_BY_STATE.gk_sidestep_left).not.toBe(MIXAMO_CLIP_BY_STATE.gk_sidestep_right);
     expect(MIXAMO_CLIP_BY_STATE.gk_recover).toBe("Standing_Up_From_A_Soccer_Fall");
     expect(MIXAMO_CLIP_BY_STATE.gk_idle_holding).toBe("Goalkeeper_Idle_Holding_Ball");
     expect(MIXAMO_CLIP_BY_STATE.goal_celebration).toBe("Mixamo_Victory_Celebration");
     expect(MIXAMO_CLIP_BY_STATE.team_celebration).toBe("Mixamo_Cartwheel_Celebration");
     expect(MIXAMO_CLIP_BY_STATE.disappointment).toBe("Mixamo_Defeat_Reaction");
+    expect(MIXAMO_CLIP_BY_STATE.exhausted_slump).toBe("Gtex_Slump");
     expect(MIXAMO_CLIP_BY_STATE.tumble_roll).toBe("Mixamo_Stand_To_Roll");
     expect(MIXAMO_CLIP_BY_STATE.stance_transition).toBe("Mixamo_Stance_Transition");
     expect(MIXAMO_CLIP_BY_STATE.throw_in).toBe("Soccer_Sideline_Throw_In");
     expect(MIXAMO_CLIP_BY_STATE.header_shot).toBe("Soccer_Header_In_Place");
+    expect(MIXAMO_CLIP_BY_STATE.foul_standing_fall).toBe("Standing_Fall_Over_A_Soccer_Slide_Tackle");
     expect(MIXAMO_CLIP_BY_STATE.foul_running_fall).toBe("Running_Fall_Over_A_Soccer_Slide_Tackle");
     expect(MIXAMO_CLIP_BY_STATE.offensive_idle).toBe("Offensive_Soccer_Idle");
     expect(MIXAMO_CLIP_BY_STATE.jog_diag_fwd_left).toBe("Soccer_Jog_Diagonal_Forward_Left");
     expect(MIXAMO_CLIP_BY_STATE.jog_diag_fwd_right).toBe("Soccer_Jog_Diagonal_Forward_Right");
     expect(MIXAMO_CLIP_BY_STATE.jog_diag_back_left).toBe("Soccer_Jog_Diagonal_Backward_Left");
     expect(MIXAMO_CLIP_BY_STATE.jog_diag_back_right).toBe("Soccer_Jog_Diagonal_Backward_Right");
+    // All 11 freestyle keepy-uppy clips bound
+    expect(MIXAMO_CLIP_BY_STATE.freestyle_kick_up).toBe("Kicking_Up_A_Soccer_Ball");
+    expect(MIXAMO_CLIP_BY_STATE.juggle_left_kick).toBe("Juggling_Left_Kick_Of_A_Soccer_Ball");
+    expect(MIXAMO_CLIP_BY_STATE.juggle_right_kick).toBe("Juggling_Right_Kick_Of_A_Soccer_Ball");
+    expect(MIXAMO_CLIP_BY_STATE.juggle_left_knee).toBe("Juggling_Left_Knee_Of_A_Soccer_Ball");
+    expect(MIXAMO_CLIP_BY_STATE.juggle_right_knee).toBe("Juggling_Right_Knee_Of_A_Soccer_Ball");
+    expect(MIXAMO_CLIP_BY_STATE.juggle_left_foot_stall).toBe("Juggling_Left_Foot_Stall_Of_A_Soccer_Ball");
+    expect(MIXAMO_CLIP_BY_STATE.juggle_right_foot_stall).toBe("Juggling_Right_Foot_Stall_Of_A_Soccer_Ball");
+    expect(MIXAMO_CLIP_BY_STATE.juggle_left_knee_stall).toBe("Juggling_Left_Knee_Stall_Of_A_Soccer_Ball");
+    expect(MIXAMO_CLIP_BY_STATE.juggle_right_knee_stall).toBe("Juggling_Right_Knee_Stall_Of_A_Soccer_Ball");
+    expect(MIXAMO_CLIP_BY_STATE.juggle_header).toBe("Juggling_Header_Of_A_Soccer_Ball");
+    expect(MIXAMO_CLIP_BY_STATE.juggle_header_2).toBe("Juggling_Header_Of_A_Soccer_Ball_2");
 
-    // Verify every mapped clip name physically exists in the meshopt-compressed GLB on disk
+    // Verify 100% bijective coverage: every mapped clip exists in GLB AND zero GLB clips remain unbound
     const glbPath = path.resolve(__dirname, "../../../../public/models/footballer/gtex_mixamo_clips.glb");
     const glb = fs.readFileSync(glbPath);
     const jsonLen = glb.readUInt32LE(12);
     const gltf = JSON.parse(glb.slice(20, 20 + jsonLen).toString("utf8"));
     expect(gltf.extensionsUsed).toContain("EXT_meshopt_compression");
-    const bundledNames = new Set((gltf.animations || []).map((a: { name: string }) => a.name));
+    const bundledNames = new Set<string>((gltf.animations || []).map((a: { name: string }) => a.name));
     expect(bundledNames.size).toBe(76);
-    for (const clipName of Object.values(MIXAMO_CLIP_BY_STATE)) {
+    const boundNames = new Set<string>([...Object.values(MIXAMO_CLIP_BY_STATE), "Male_Soccer_Penalty_Kick"]);
+    for (const clipName of boundNames) {
       expect(bundledNames.has(clipName)).toBe(true);
     }
+    const unbound = [...bundledNames].filter((name) => !boundNames.has(name));
+    expect(unbound).toEqual([]);
   });
 
   test("resolves all four diagonal jog clips from travel direction relative to facing", () => {

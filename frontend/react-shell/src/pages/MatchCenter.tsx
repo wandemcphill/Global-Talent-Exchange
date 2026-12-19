@@ -968,8 +968,9 @@ function PreMatchBriefing({
           <p className="text-xs text-slate-400">
             Interactive 3D pre-match inspection: orbit the stadium bowl, inspect kit liveries in the walkout tunnel, or preview the matchday silverware.
           </p>
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {[
+              { id: "pre_match_warmup", label: "3D PRE-MATCH WARMUPS" },
               { id: "facility_upgrade", label: "3D STADIUM FLYOVER" },
               { id: "signing_walkout", label: "3D TUNNEL WALKOUT" },
               { id: "competition_final", label: "3D TROPHY PLINTH" },
@@ -991,7 +992,9 @@ function PreMatchBriefing({
         <GtexSceneViewport
           sceneId={preMatch3DScene}
           title={
-            preMatch3DScene === "facility_upgrade"
+            preMatch3DScene === "pre_match_warmup"
+              ? `${match.home_name} ON-PITCH WARMUPS`
+              : preMatch3DScene === "facility_upgrade"
               ? `${match.home_name} STADIUM BOWL`
               : preMatch3DScene === "signing_walkout"
               ? `${keyDuel?.home_player?.name || "VICTOR OSIMHEN"} #9`

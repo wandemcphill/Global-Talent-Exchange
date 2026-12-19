@@ -18,7 +18,7 @@
 import * as THREE from "three";
 import { FIFA_PITCH_DIMENSIONS } from "./matchCoordinates";
 
-export type ActiveSetPieceType = "none" | "free_kick" | "corner" | "penalty";
+export type ActiveSetPieceType = "none" | "free_kick" | "corner" | "penalty" | "goal_kick";
 
 export interface GoalNetAndSetPieceSummary {
   activeSetPiece: ActiveSetPieceType;
@@ -227,6 +227,15 @@ export class GoalNetPhysicsAndSetPieces {
       const penX = ballPosition3D[0] >= 0 ? HALF_PITCH_L - 11.0 : -(HALF_PITCH_L - 11.0);
       this.ballSprayCircleMesh.position.set(penX, 0.035, 0);
       this.wallSprayLineMesh.position.set(penX - Math.sign(penX) * 9.15, 0.035, 0);
+    } else if (type.includes("goal_kick")) {
+      this.activeSetPiece = "goal_kick";
+      this.setPieceTimerSec = 5.5;
+      this.vanishingSprayGroup.visible = true;
+      this.sprayMaterial.opacity = 0.72;
+      const sixYardX = ballPosition3D[0] >= 0 ? HALF_PITCH_L - 5.5 : -(HALF_PITCH_L - 5.5);
+      const sixYardZ = Math.max(-7.5, Math.min(7.5, ballPosition3D[2] || 4.8));
+      this.ballSprayCircleMesh.position.set(sixYardX, 0.035, sixYardZ);
+      this.wallSprayLineMesh.position.set(sixYardX, -5, sixYardZ);
     } else if (type.includes("corner")) {
       this.activeSetPiece = "corner";
       this.setPieceTimerSec = 5.0;

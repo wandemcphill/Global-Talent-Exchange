@@ -21,6 +21,12 @@ const PLATES: Record<string, { src: string; eyebrow: string; title: string; focu
     title: "Signing walkout",
     focus: 0,
   },
+  pre_match_warmup: {
+    src: "/presentation/academy-pitch.jpg",
+    eyebrow: "Matchday pitch",
+    title: "Pre-match warmups",
+    focus: 1,
+  },
   world_gala: {
     src: "/presentation/awards-gala.jpg",
     eyebrow: "Gala night",
