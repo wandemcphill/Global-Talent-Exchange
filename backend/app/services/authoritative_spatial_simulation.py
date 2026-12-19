@@ -542,17 +542,50 @@ def _player_position(
     attacks_right = _side_attacks_right(runtime.view.side, home_attacks_right)
     anchors = precomputed_anchors if precomputed_anchors is not None else _anchors(runtime, attacks_right)
     anchor = anchors[player.player_id]
+    line_map = precomputed_line_map if precomputed_line_map is not None else _line_map(runtime)
+    line = line_map.get(player.player_id, "midfield")
+    in_possession = runtime.view.side is possession_side
+
+    # Authoritative post-goal / half-start centre-circle kick-off reset:
+    # Every player returns strictly to their own half; conceding team's taker stands on (50, 50)!
+    if stage == "reset":
+        event_meta = getattr(active_event, "metadata", None) if active_event is not None else None
+        kickoff_rows = event_meta.get("kickoff_positions") if isinstance(event_meta, dict) else None
+        if isinstance(kickoff_rows, list):
+            for row in kickoff_rows:
+                if isinstance(row, dict) and str(row.get("player_id") or "") == player.player_id:
+                    kx = row.get("x")
+                    ky = row.get("y")
+                    if isinstance(kx, (int, float)) and isinstance(ky, (int, float)):
+                        return (
+                            {"x": _clamp(float(kx)), "y": _clamp(float(ky))},
+                            MatchViewerPlayerState.IDLE,
+                            in_possession and str(row.get("run") or "") == "kickoff_taker",
+                        )
+        # Deterministic fallback kick-off formation strictly in own half
+        if line == "goalkeeper":
+            return ({"x": 7.0 if attacks_right else 93.0, "y": 50.0}, MatchViewerPlayerState.IDLE, False)
+        ordered = _ordered_lineup(runtime)
+        attack_ids = [pid for pid in ordered[1:] if line_map.get(pid) == "attack"]
+        taker_id = attack_ids[len(attack_ids) // 2] if attack_ids else (ordered[-1] if ordered else None)
+        if in_possession and player.player_id == taker_id:
+            return ({"x": 49.6 if attacks_right else 50.4, "y": 50.0}, MatchViewerPlayerState.IDLE, True)
+        max_own = 47.5 if in_possession else 40.2
+        raw_x = anchor["x"]
+        if attacks_right:
+            own_x = _clamp(min(raw_x * 0.62, max_own), 16.0, max_own)
+        else:
+            own_x = _clamp(max(100.0 - ((100.0 - raw_x) * 0.62), 100.0 - max_own), 100.0 - max_own, 84.0)
+        return ({"x": round(own_x, 2), "y": round(anchor["y"], 2)}, MatchViewerPlayerState.IDLE, False)
+
     recorded = _recorded_point(active_event, player.player_id)
     shape_locked = recorded is not None
     position = dict(recorded if shape_locked else anchor)
-    line_map = precomputed_line_map if precomputed_line_map is not None else _line_map(runtime)
-    line = line_map.get(player.player_id, "midfield")
     highlighted = bool(active_event is not None and player.player_id in active_event.view.highlighted_player_ids)
     state = MatchViewerPlayerState.IDLE
     event_side = getattr(active_event, "team_side", None) if active_event is not None else None
     attacking_side = event_side or possession_side
     direction = 1.0 if _side_attacks_right(attacking_side, home_attacks_right) else -1.0
-    in_possession = runtime.view.side is possession_side
     if shape_locked:
         state = MatchViewerPlayerState.MOVING if in_possession else MatchViewerPlayerState.DEFENDING
     elif in_possession:
@@ -597,21 +630,58 @@ def _player_position(
         event_weight = influence * max(0.0, release)
         target = _event_target(active_event, possession_side, home_attacks_right)
         origin = _event_point(active_event, "origin") or dict(anchor)
-        if player.player_id == active_event.view.primary_player_id:
-            strike = _smoothstep((local + 0.05) / 1.15)
-            desired = {
-                "x": origin["x"] + ((target["x"] - origin["x"]) * strike),
-                "y": origin["y"] + ((target["y"] - origin["y"]) * strike),
-            }
-            blend = 0.72 * event_weight
-            position["x"] += (desired["x"] - position["x"]) * blend
-            position["y"] += (desired["y"] - position["y"]) * blend
-            if active_event.view.event_type.value in {"goal", "shot", "miss", "save", "penalty"} and abs(local) < 0.55:
-                state = (
-                    MatchViewerPlayerState.ATTACKING
-                    if runtime.view.side is attacking_side
-                    else MatchViewerPlayerState.DEFENDING
+        event_type_val = active_event.view.event_type.value
+        event_meta = getattr(active_event, "metadata", None) or {}
+        gk_meta = event_meta.get("goalkeeper_decision") if isinstance(event_meta, dict) else None
+        if event_type_val == "save":
+            # On SAVE events: primary_player_id is the GOALKEEPER, secondary_player_id is the SHOOTER!
+            if player.player_id == active_event.view.primary_player_id:
+                goal_line_x = 96.2 if not attacks_right else 3.8
+                intercept_pt = gk_meta.get("intercept") if isinstance(gk_meta, dict) else None
+                dive_x = (
+                    float(intercept_pt["x"])
+                    if isinstance(intercept_pt, dict) and isinstance(intercept_pt.get("x"), (int, float))
+                    else goal_line_x
                 )
+                dive_y = (
+                    float(intercept_pt["y"])
+                    if isinstance(intercept_pt, dict) and isinstance(intercept_pt.get("y"), (int, float))
+                    else target["y"]
+                )
+                dive_progress = _smoothstep((local + 0.15) / 0.85)
+                position["x"] = _clamp(goal_line_x + ((dive_x - goal_line_x) * dive_progress), 2.0, 98.0)
+                position["y"] = _clamp(50.0 + ((dive_y - 50.0) * dive_progress), 38.0, 62.0)
+                state = MatchViewerPlayerState.DEFENDING
+            elif player.player_id == active_event.view.secondary_player_id:
+                # Shooter stays at shot origin and follows through — NEVER teleports to goalkeeper!
+                blend = 0.72 * event_weight
+                position["x"] += (origin["x"] - position["x"]) * blend
+                position["y"] += (origin["y"] - position["y"]) * blend
+                state = MatchViewerPlayerState.ATTACKING
+        elif player.player_id == active_event.view.primary_player_id:
+            if event_type_val == "goal" and stage in {"decision", "post"}:
+                # Goal celebration: scorer wheels away toward the corner flag!
+                corner_y = 14.0 if origin["y"] < 50.0 else 86.0
+                corner_x = 93.0 if attacks_right else 7.0
+                celeb = _smoothstep((local - 0.1) / 1.4)
+                position["x"] = _clamp(origin["x"] + ((corner_x - origin["x"]) * celeb), 4.0, 96.0)
+                position["y"] = _clamp(origin["y"] + ((corner_y - origin["y"]) * celeb), 8.0, 92.0)
+                state = MatchViewerPlayerState.ATTACKING
+            else:
+                strike = _smoothstep((local + 0.05) / 1.15)
+                desired = {
+                    "x": origin["x"] + ((target["x"] - origin["x"]) * strike),
+                    "y": origin["y"] + ((target["y"] - origin["y"]) * strike),
+                }
+                blend = 0.72 * event_weight
+                position["x"] += (desired["x"] - position["x"]) * blend
+                position["y"] += (desired["y"] - position["y"]) * blend
+                if event_type_val in {"goal", "shot", "miss", "save", "penalty"} and abs(local) < 0.55:
+                    state = (
+                        MatchViewerPlayerState.ATTACKING
+                        if runtime.view.side is attacking_side
+                        else MatchViewerPlayerState.DEFENDING
+                    )
         elif player.player_id == active_event.view.secondary_player_id:
             blend = 0.58 * event_weight
             position["x"] += (target["x"] - position["x"]) * blend
@@ -960,14 +1030,30 @@ def _velocity_for_player(
 
 
 def _animation_for_player(
-    player: Any, line: str, state: MatchViewerPlayerState, speed_ratio: float, event: Any, time_seconds: float
+    player: Any,
+    line: str,
+    state: MatchViewerPlayerState,
+    speed_ratio: float,
+    event: Any,
+    time_seconds: float,
+    stage: str = "event",
 ) -> MatchViewerAnimationState:
+    if stage == "reset":
+        return MatchViewerAnimationState.IDLE
     if event is not None:
         local = time_seconds - float(event.view.time_seconds)
+        ev_val = event.view.event_type.value
+        if ev_val == "goal" and stage in {"decision", "post"}:
+            if player.player_id == event.view.primary_player_id or player.team_id == event.view.team_id:
+                return MatchViewerAnimationState.CELEBRATE
+        if ev_val == "save" and player.player_id == event.view.primary_player_id:
+            return MatchViewerAnimationState.SAVE
+        if ev_val == "save" and player.player_id == event.view.secondary_player_id and abs(local) <= 0.45:
+            return MatchViewerAnimationState.SHOOT
         if player.player_id == event.view.primary_player_id and abs(local) <= 0.45:
-            if event.view.event_type.value in {"goal", "shot", "miss", "penalty"}:
+            if ev_val in {"goal", "shot", "miss", "penalty"}:
                 return MatchViewerAnimationState.SHOOT
-            if event.view.event_type.value in {"attack", "pass", "set_piece"}:
+            if ev_val in {"attack", "pass", "set_piece"}:
                 return MatchViewerAnimationState.PASS
         if player.player_id == event.view.secondary_player_id and abs(local) <= 0.55:
             return MatchViewerAnimationState.RUN
@@ -1111,7 +1197,7 @@ def build_player_payloads(
                     "position": position,
                     "anchor_position": dict(anchors[player_id]),
                     "animation_state": _animation_for_player(
-                        player, line, state, speed_ratio, active_event, time_seconds
+                        player, line, state, speed_ratio, active_event, time_seconds, stage=stage
                     ),
                     "speed_ratio": speed_ratio,
                     "blend_factor": _smoothstep(speed_ratio),
@@ -1192,22 +1278,53 @@ def build_ball_payload(
     possession_side: MatchViewerSide,
     time_seconds: float,
 ) -> dict[str, Any]:
-    if time_seconds <= 0.0:
+    if time_seconds <= 0.0 or stage == "reset":
+        # Centre-circle kick-off spot: concede team kicks off cleanly at (50, 50)!
+        kickoff_owner: str | None = None
+        if stage == "reset":
+            for player in player_payloads:
+                if player.get("side") is possession_side and player.get("highlighted"):
+                    kickoff_owner = str(player["player_id"])
+                    break
+            if kickoff_owner is None:
+                for player in player_payloads:
+                    if player.get("side") is possession_side and player.get("line") == "attack":
+                        kickoff_owner = str(player["player_id"])
+                        break
         return {
             "position": {"x": 50.0, "y": 50.0},
             "height": 0.05,
+            "owner_player_id": kickoff_owner if stage == "reset" else None,
+            "state": "kickoff_ready" if stage == "reset" else "rolling",
+            "spin": None,
+            "velocity": {"x": 0.0, "y": 0.0, "z": 0.0},
+        }
+    event_type = active_event.view.event_type.value if active_event is not None else "neutral"
+    # During goal celebration (decision/post), ball rests inside the goal net — never teleports back to play!
+    if event_type == "goal" and stage in {"decision", "post"}:
+        scoring_side = getattr(active_event, "team_side", None) or possession_side
+        net_x = 99.4 if _side_attacks_right(scoring_side, home_attacks_right) else 0.6
+        target_pt = _event_point(active_event, "target")
+        net_y = _clamp(float(target_pt["y"]), 45.0, 55.0) if target_pt is not None else 50.0
+        return {
+            "position": {"x": round(net_x, 3), "y": round(net_y, 3)},
+            "height": 0.14,
             "owner_player_id": None,
-            "state": "rolling",
+            "state": "in_net",
             "spin": None,
             "velocity": {"x": 0.0, "y": 0.0, "z": 0.0},
         }
     owner_id = None
     if active_event is not None:
-        owner_id = (
-            active_event.view.primary_player_id
-            if possession_side is active_event.team_side
-            else active_event.view.secondary_player_id
-        )
+        if event_type == "save":
+            # On SAVE, primary_player_id is the Goalkeeper; secondary_player_id is the Shooter!
+            owner_id = active_event.view.primary_player_id
+        else:
+            owner_id = (
+                active_event.view.primary_player_id
+                if possession_side is active_event.team_side
+                else active_event.view.secondary_player_id
+            )
     if not owner_id:
         for player in player_payloads:
             if player.get("has_possession"):
@@ -1224,7 +1341,6 @@ def build_ball_payload(
     target = _event_point(active_event, "target") if active_event is not None else None
     event_time = float(active_event.view.time_seconds) if active_event is not None else time_seconds
     local = time_seconds - event_time
-    event_type = active_event.view.event_type.value if active_event is not None else "neutral"
     flight_types = {"attack", "pass", "shot", "goal", "miss", "save", "penalty", "set_piece"}
     origin = origin or dict(owner_position or {"x": 50.0, "y": 50.0})
     if target is None:
@@ -1232,16 +1348,47 @@ def build_ball_payload(
         target = {"x": _clamp(origin["x"] + 10.0 * direction), "y": origin["y"]}
 
     trajectory, trajectory_spin = _trajectory_contract(active_event)
-    post_flight_handoff_types = {"pass", "attack", "set_piece", "save"}
+    post_flight_handoff_types = {"pass", "attack", "set_piece"}
+    event_meta = getattr(active_event, "metadata", None) if active_event is not None else None
+    gk_ball_state = str(event_meta.get("gk_ball_state") or "") if isinstance(event_meta, dict) else ""
     if trajectory and local >= 0.0:
         point, sampled_velocity, trajectory_duration = _sample_trajectory(trajectory, local)
-        if local <= trajectory_duration:
+        if event_type == "save" and gk_ball_state == "gk_caught_secured" and local >= (trajectory_duration * 0.72):
+            # Clean catch / smother: ball is firmly in the goalkeeper's hands — NEVER returned to shooter!
+            gk_id = active_event.view.primary_player_id if active_event is not None else None
+            gk_pos = player_by_id.get(gk_id, {}).get("position") if gk_id else None
+            owner_id = gk_id if gk_pos else None
+            x = gk_pos["x"] if gk_pos else point["x"]
+            y = gk_pos["y"] if gk_pos else point["y"]
+            height = min(1.25, max(0.35, point["z"]))
+            state = "controlled"
+            velocity_x = velocity_y = velocity_z = 0.0
+        elif local <= trajectory_duration:
             state = "in_flight"
             x, y = point["x"], point["y"]
             height = point["z"]
             velocity_x = sampled_velocity["x"]
             velocity_y = sampled_velocity["y"]
             velocity_z = sampled_velocity["z"]
+        elif event_type == "save":
+            # Post-save: caught ball stays with goalkeeper; parried/pushed ball stays at deflection target!
+            if gk_ball_state == "gk_caught_secured":
+                gk_id = active_event.view.primary_player_id if active_event is not None else None
+                gk_pos = player_by_id.get(gk_id, {}).get("position") if gk_id else None
+                owner_id = gk_id if gk_pos else None
+                x = gk_pos["x"] if gk_pos else point["x"]
+                y = gk_pos["y"] if gk_pos else point["y"]
+                height = 0.85
+                state = "controlled"
+                velocity_x = velocity_y = velocity_z = 0.0
+            else:
+                owner_id = None
+                x, y = point["x"], point["y"]
+                height = max(0.05, point["z"])
+                state = "parried" if gk_ball_state in {"parried_wide", "pushed_for_corner"} else "rolling"
+                velocity_x = sampled_velocity["x"]
+                velocity_y = sampled_velocity["y"]
+                velocity_z = sampled_velocity["z"]
         else:
             handoff_id = (
                 active_event.view.secondary_player_id

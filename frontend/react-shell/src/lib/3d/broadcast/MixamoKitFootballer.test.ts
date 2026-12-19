@@ -15,10 +15,19 @@ import {
 import { ALL_FOOTBALL_ANIMATION_STATES } from "./FootballAnimationStateMachine";
 
 describe("MixamoKitFootballer clip map", () => {
-  test("maps all 42 football states onto a baked Mixamo clip", () => {
-    expect(ALL_FOOTBALL_ANIMATION_STATES).toHaveLength(42);
+  test("maps all 54 football states onto a baked Mixamo clip including directional goalkeeper dives", () => {
+    expect(ALL_FOOTBALL_ANIMATION_STATES).toHaveLength(54);
     expect(everyFootballStateHasMixamoClip()).toBe(true);
-    expect(new Set(Object.keys(MIXAMO_CLIP_BY_STATE)).size).toBe(42);
+    expect(new Set(Object.keys(MIXAMO_CLIP_BY_STATE)).size).toBe(54);
+    expect(MIXAMO_CLIP_BY_STATE.gk_dive_low_left).toBe("Goalkeeper_Left_Diving_Save");
+    expect(MIXAMO_CLIP_BY_STATE.gk_dive_low_right).toBe("Goalkeeper_Right_Diving_Save");
+    expect(MIXAMO_CLIP_BY_STATE.gk_dive_low_left).not.toBe(MIXAMO_CLIP_BY_STATE.gk_dive_low_right);
+    expect(MIXAMO_CLIP_BY_STATE.gk_catch_low).toBe("Goalkeeper_Catching_Ball_Low_Height");
+    expect(MIXAMO_CLIP_BY_STATE.gk_smother).toBe("Goalkeeper_Scooping_The_Ball_From_A_Roll");
+    expect(MIXAMO_CLIP_BY_STATE.gk_parry_left).not.toBe(MIXAMO_CLIP_BY_STATE.gk_parry_right);
+    expect(MIXAMO_CLIP_BY_STATE.gk_sidestep_left).not.toBe(MIXAMO_CLIP_BY_STATE.gk_sidestep_right);
+    expect(MIXAMO_CLIP_BY_STATE.gk_recover).toBe("Standing_Up_From_A_Soccer_Fall");
+    expect(MIXAMO_CLIP_BY_STATE.gk_idle_holding).toBe("Goalkeeper_Idle_Holding_Ball");
   });
 
   test("picks a gait from how fast the body is actually travelling", () => {

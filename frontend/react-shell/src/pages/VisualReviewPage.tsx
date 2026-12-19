@@ -14,6 +14,16 @@ import type { SpectatorSafeMatchView } from "@/lib/3d/broadcast/spectatorContrac
 import { Pitch2DView } from "@/pages/match-center/Pitch2DView";
 import { MatchTimelineScrubber, buildTimelineModel } from "@/pages/match-center/MatchTimelineScrubber";
 import { MatchXgTimelineChart } from "@/pages/match-center/MatchXgTimelineChart";
+import { MatchCentreHub } from "@/pages/match-center/MatchCentreHub";
+import {
+  buildHighlightWindows,
+  buildMatchAnalysisNarrative,
+  deriveLiveLineupRows,
+  deriveLiveMatchCentreStats,
+  resolveHalftimeTimeSeconds,
+  resolvePresentationStage,
+  type HighlightLevel,
+} from "@/pages/match-center/matchHighlightPresentation";
 import { KitPlayerPortrait } from "@/components/gtex/KitPlayerPortrait";
 import {
   EditorialLineupPosterCard,
@@ -458,6 +468,272 @@ function Match2DReviewStage({ match }: { match: SpectatorSafeMatchView | null })
   );
 }
 
+function FmMatchdayReviewStage({ match }: { match: SpectatorSafeMatchView | null }) {
+  const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+  const requestedStage = params?.get("stage") || "centre";
+  const requestedMode = params?.get("mode") === "3d" ? "3d" : "2d";
+
+  const duration = Math.max(1, Number(match?.duration_seconds || 300));
+  const events = useMemo(() => (match?.events || []) as any[], [match?.events]);
+  const frames = useMemo(() => (match?.frames || []) as any[], [match?.frames]);
+
+  const [highlightLevel, setHighlightLevel] = useState<HighlightLevel>("key");
+  const [viewMode, setViewMode] = useState<"2d" | "3d">(requestedMode);
+  const [paused, setPaused] = useState(requestedStage !== "live");
+  const [halftimeCleared, setHalftimeCleared] = useState(
+    requestedStage === "fulltime" || requestedStage === "2d" || requestedStage === "3d",
+  );
+
+  const windows = useMemo(
+    () =>
+      buildHighlightWindows(
+        events,
+        duration,
+        highlightLevel,
+        match?.home_team?.team_id,
+        match?.away_team?.team_id,
+      ),
+    [events, duration, highlightLevel, match?.home_team?.team_id, match?.away_team?.team_id],
+  );
+  const halftimeSec = useMemo(
+    () => resolveHalftimeTimeSeconds(events, frames, duration),
+    [events, frames, duration],
+  );
+
+  const initialTime = useMemo(() => {
+    if (!match) return 0;
+    if (requestedStage === "halftime") return halftimeSec;
+    if (requestedStage === "fulltime") return duration;
+    if (requestedStage === "3d" || requestedStage === "2d") {
+      const goalOrSaveWin =
+        windows.find((w) => w.eventType === "goal" || w.eventType === "save") || windows[0];
+      return goalOrSaveWin ? goalOrSaveWin.triggerSec : Math.min(duration * 0.35, 90);
+    }
+    const firstWin = windows[0];
+    if (firstWin && firstWin.endSec + 4 < halftimeSec) {
+      return Number((firstWin.endSec + 4).toFixed(2));
+    }
+    return Number((duration * 0.28).toFixed(2));
+  }, [match, requestedStage, halftimeSec, duration, windows]);
+
+  const [timeSec, setTimeSec] = useState(0);
+  useEffect(() => {
+    if (match) setTimeSec(initialTime);
+  }, [match, initialTime]);
+
+  useEffect(() => {
+    if (paused || !match) return undefined;
+    const timer = window.setInterval(() => {
+      setTimeSec((prev) => {
+        const next = Math.min(duration, prev + 0.8);
+        if (!halftimeCleared && prev < halftimeSec && next >= halftimeSec) {
+          return halftimeSec;
+        }
+        return next;
+      });
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [paused, match, duration, halftimeCleared, halftimeSec]);
+
+  if (!match) {
+    return (
+      <div className="grid h-screen place-items-center bg-slate-950 text-sm text-slate-400">
+        Loading FM Matchday showcase...
+      </div>
+    );
+  }
+
+  const activeFrame =
+    frames.find((f) => Number(f.time_seconds ?? 0) >= timeSec) || frames[frames.length - 1] || null;
+  const minute =
+    requestedStage === "fulltime"
+      ? 90
+      : requestedStage === "halftime"
+        ? 45
+        : Math.max(1, Math.round(Number(activeFrame?.clock_minute ?? (timeSec / duration) * 90)));
+  const shownEvents = events.filter((ev) => Number(ev.time_seconds ?? 0) <= timeSec + 0.05);
+  const framesUpToNow = frames.filter((f) => Number(f.time_seconds ?? 0) <= timeSec + 0.05);
+  const homeScore = Number(activeFrame?.home_score ?? 0);
+  const awayScore = Number(activeFrame?.away_score ?? 0);
+
+  const isHalftimePause =
+    highlightLevel !== "full" &&
+    !halftimeCleared &&
+    (requestedStage === "halftime" || Math.abs(timeSec - halftimeSec) <= 0.35);
+  const isFullTime = requestedStage === "fulltime" || timeSec >= duration - 0.05;
+
+  const presentation = resolvePresentationStage({
+    highlightLevel,
+    currentTimeSec: timeSec,
+    durationSeconds: duration,
+    currentMinute: minute,
+    windows,
+    isFullTime,
+    isHalftimePause,
+  });
+
+  const stats = deriveLiveMatchCentreStats({
+    shownEvents,
+    framesUpToNow,
+    homeTeamId: match.home_team.team_id,
+    awayTeamId: match.away_team.team_id,
+  });
+
+  const framePlayers = (activeFrame?.players || frames[0]?.players || []) as any[];
+  const homeLineup = deriveLiveLineupRows({
+    players: framePlayers.filter((p) => String(p.side || "").toLowerCase() === "home"),
+    side: "home",
+    shownEvents,
+    minute,
+    teamGoalsConceded: awayScore,
+  });
+  const awayLineup = deriveLiveLineupRows({
+    players: framePlayers.filter((p) => String(p.side || "").toLowerCase() === "away"),
+    side: "away",
+    shownEvents,
+    minute,
+    teamGoalsConceded: homeScore,
+  });
+  const analysisNotes = buildMatchAnalysisNarrative({
+    homeName: match.home_team.team_name,
+    awayName: match.away_team.team_name,
+    homeScore,
+    awayScore,
+    minute,
+    stage: presentation.stage,
+    stats,
+    homeFormation: match.home_team.formation || "4-3-3",
+    awayFormation: match.away_team.formation || "4-2-3-1",
+    homeLineup,
+    awayLineup,
+  });
+
+  return (
+    <main className="min-h-screen bg-slate-950 p-4 text-white">
+      {!presentation.showPitch ? (
+        <MatchCentreHub
+          stage={presentation.stage}
+          minute={minute}
+          homeName={match.home_team.team_name}
+          awayName={match.away_team.team_name}
+          homeScore={homeScore}
+          awayScore={awayScore}
+          homeFormation={match.home_team.formation || "4-3-3"}
+          awayFormation={match.away_team.formation || "4-2-3-1"}
+          homePrimaryColor={match.home_team.primary_color || "#C8102E"}
+          awayPrimaryColor={match.away_team.primary_color || "#1E3A8A"}
+          highlightLevel={highlightLevel}
+          onHighlightLevelChange={setHighlightLevel}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          stats={stats}
+          homeLineup={homeLineup}
+          awayLineup={awayLineup}
+          analysisNotes={analysisNotes}
+          recentEvents={shownEvents}
+          nextHighlight={presentation.nextHighlight}
+          allEventsForChart={shownEvents}
+          isPaused={paused}
+          onTogglePause={() => setPaused((v) => !v)}
+          onStartSecondHalf={() => {
+            setHalftimeCleared(true);
+            setTimeSec(halftimeSec + 1.0);
+          }}
+          onJumpToNextHighlight={
+            presentation.nextHighlight ? () => setTimeSec(presentation.nextHighlight!.triggerSec) : undefined
+          }
+          onReplayMatch={() => {
+            setHalftimeCleared(false);
+            setTimeSec(0);
+            setPaused(false);
+          }}
+          homeTeamId={match.home_team.team_id}
+          awayTeamId={match.away_team.team_id}
+        />
+      ) : (
+        <div className="space-y-2">
+          <div
+            data-testid="fm-active-highlight-bar"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-400/30 bg-slate-900 px-3 py-2"
+          >
+            <div className="flex items-center gap-2 text-xs">
+              <span className="rounded bg-amber-400 px-2 py-0.5 font-mono text-[10px] font-black text-slate-950">
+                HIGHLIGHT · {minute}&apos; · {homeScore}–{awayScore}
+              </span>
+              <span className="font-bold text-white">
+                {presentation.activeHighlight?.title || "Authoritative Match Highlight"}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                data-testid="fm-switch-2d"
+                onClick={() => setViewMode("2d")}
+                className={`rounded px-2.5 py-1 text-[10px] font-black uppercase ${viewMode === "2d" ? "bg-sky-400 text-slate-950" : "bg-white/10 text-slate-300"}`}
+              >
+                2D Pitch
+              </button>
+              <button
+                type="button"
+                data-testid="fm-switch-3d"
+                onClick={() => setViewMode("3d")}
+                className={`rounded px-2.5 py-1 text-[10px] font-black uppercase ${viewMode === "3d" ? "bg-emerald-400 text-slate-950" : "bg-white/10 text-slate-300"}`}
+              >
+                3D WebGL
+              </button>
+              <button
+                type="button"
+                data-testid="fm-return-centre"
+                onClick={() =>
+                  setTimeSec(presentation.activeHighlight ? presentation.activeHighlight.endSec + 2 : timeSec + 8)
+                }
+                className="rounded border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-bold uppercase text-slate-200"
+              >
+                Match Centre
+              </button>
+            </div>
+          </div>
+          {viewMode === "3d" ? (
+            <MatchPitchLiveScene
+              matchViewState={match}
+              isLive={false}
+              playbackTimeSeconds={timeSec}
+              playbackSpeed={1}
+              isPaused={paused}
+              qualityTier="medium"
+              stadiumTier={2}
+              initialCameraMode="fm_director"
+              bloomEnabled={false}
+              lockServerPositions
+              className="h-[640px]"
+              testId="fm-review-3d-pitch"
+            />
+          ) : (
+            <Pitch2DView
+              matchId={match.match_id}
+              frames={frames}
+              timeSeconds={timeSec}
+              events={shownEvents}
+              homeName={match.home_team.team_name}
+              awayName={match.away_team.team_name}
+              homeScore={homeScore}
+              awayScore={awayScore}
+              homeColor={match.home_team.primary_color}
+              awayColor={match.away_team.primary_color}
+              goalkeeperHome={match.home_team.goalkeeper_color}
+              goalkeeperAway={match.away_team.goalkeeper_color}
+              cameraMode="2d"
+              isPaused={paused}
+              durationSeconds={duration}
+              clockMinute={minute}
+            />
+          )}
+        </div>
+      )}
+    </main>
+  );
+}
+
 export default function VisualReviewPage() {
   const [match, setMatch] = useState<SpectatorSafeMatchView | null>(null);
   const only = new URLSearchParams(window.location.search).get("scene");
@@ -466,9 +742,13 @@ export default function VisualReviewPage() {
   >(only === "match2d" ? "match2d" : "broadcast");
 
   useEffect(() => {
-    if (only && only !== "match2d") return;
+    if (only && only !== "match2d" && only !== "fm_matchday") return;
     void loadFiveMinuteShowcaseFixture(300).then(setMatch);
   }, [only]);
+
+  if (only === "fm_matchday") {
+    return <FmMatchdayReviewStage match={match} />;
+  }
 
   if (only === "match2d") {
     return <Match2DReviewStage match={match} />;

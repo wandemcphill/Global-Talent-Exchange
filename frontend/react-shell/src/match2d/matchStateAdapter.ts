@@ -1095,6 +1095,11 @@ export function animationFor(
       (ball.x < 0.35 && player.side === (context?.homeAttacksRight === false ? "away" : "home")) ||
       (ball.x > 0.65 && player.side === (context?.homeAttacksRight === false ? "home" : "away")));
 
+  // Authoritative centre-circle kick-off reset: all 22 players stand cleanly in kick-off shape
+  if (context?.stage === "reset") {
+    return "idle";
+  }
+
   if (event === "goal") {
     if (player.side && scoringSide && player.side === scoringSide) {
       if (keeper) return "idle";
@@ -1104,7 +1109,7 @@ export function animationFor(
       return "jog";
     }
     if (isDefendingKeeperNearBall) {
-      if (context?.stage === "post_event" || context?.stage === "reset") return "frustrated";
+      if (context?.stage === "post_event" || context?.stage === "post") return "frustrated";
       return "dive";
     }
     return resolveIndividualMovementAction(player);
@@ -1113,11 +1118,13 @@ export function animationFor(
   if (event === "save" || event === "double_save" || event === "catch") {
     if (keeper) {
       if (!isDefendingKeeperNearBall) return "idle";
-      if (state.includes("catch") || event === "catch") return "catch";
-      if (state.includes("parry")) return "parry";
+      if (state.includes("catch") || event === "catch" || ball?.state === "controlled" || (ball?.ownerPlayerId && ball.ownerPlayerId === player.playerId)) {
+        return "catch";
+      }
+      if (state.includes("parry") || ball?.state === "parried") return "parry";
       return "save";
     }
-    if (isPrimaryActor) return "shoot";
+    if (isPrimaryActor || isSecondaryActor) return "shoot";
     return resolveIndividualMovementAction(player);
   }
 

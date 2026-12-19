@@ -114,11 +114,23 @@ export type DefensiveAnimationState =
 export type GoalkeeperAnimationState =
   | "gk_ready_stance"
   | "gk_lateral_move"
+  | "gk_sidestep_left"
+  | "gk_sidestep_right"
   | "gk_dive_low"
+  | "gk_dive_low_left"
+  | "gk_dive_low_right"
   | "gk_dive_high"
+  | "gk_dive_high_left"
+  | "gk_dive_high_right"
   | "gk_catch"
+  | "gk_catch_low"
+  | "gk_smother"
+  | "gk_idle_holding"
   | "gk_parry"
+  | "gk_parry_left"
+  | "gk_parry_right"
   | "gk_punch"
+  | "gk_recover"
   | "gk_distribution";
 
 export type MatchReactionAnimationState =
@@ -431,12 +443,50 @@ export const FOOTBALL_ANIMATION_STATE_META: Record<FootballAnimationState, Footb
     minHoldSec: 0.2,
     mocapSourceClip: "mocap_gk_sidestep",
   },
+  gk_sidestep_left: {
+    state: "gk_sidestep_left",
+    category: "goalkeeper_action",
+    loop: true,
+    defaultDurationSec: 0.5,
+    crossFadeSec: 0.14,
+    minHoldSec: 0.18,
+    mocapSourceClip: "mocap_gk_sidestep",
+  },
+  gk_sidestep_right: {
+    state: "gk_sidestep_right",
+    category: "goalkeeper_action",
+    loop: true,
+    defaultDurationSec: 0.5,
+    crossFadeSec: 0.14,
+    minHoldSec: 0.18,
+    mocapSourceClip: "mocap_gk_sidestep",
+  },
   gk_dive_low: {
     state: "gk_dive_low",
     category: "goalkeeper_action",
     loop: false,
     defaultDurationSec: 1.15,
     crossFadeSec: 0.1,
+    minHoldSec: 0.65,
+    ballContactPhase: 0.42,
+    mocapSourceClip: "mocap_gk_dive_low",
+  },
+  gk_dive_low_left: {
+    state: "gk_dive_low_left",
+    category: "goalkeeper_action",
+    loop: false,
+    defaultDurationSec: 1.15,
+    crossFadeSec: 0.08,
+    minHoldSec: 0.65,
+    ballContactPhase: 0.42,
+    mocapSourceClip: "mocap_gk_dive_low",
+  },
+  gk_dive_low_right: {
+    state: "gk_dive_low_right",
+    category: "goalkeeper_action",
+    loop: false,
+    defaultDurationSec: 1.15,
+    crossFadeSec: 0.08,
     minHoldSec: 0.65,
     ballContactPhase: 0.42,
     mocapSourceClip: "mocap_gk_dive_low",
@@ -451,6 +501,26 @@ export const FOOTBALL_ANIMATION_STATE_META: Record<FootballAnimationState, Footb
     ballContactPhase: 0.48,
     mocapSourceClip: "mocap_gk_dive_high",
   },
+  gk_dive_high_left: {
+    state: "gk_dive_high_left",
+    category: "goalkeeper_action",
+    loop: false,
+    defaultDurationSec: 1.45,
+    crossFadeSec: 0.08,
+    minHoldSec: 0.72,
+    ballContactPhase: 0.46,
+    mocapSourceClip: "mocap_gk_dive_high",
+  },
+  gk_dive_high_right: {
+    state: "gk_dive_high_right",
+    category: "goalkeeper_action",
+    loop: false,
+    defaultDurationSec: 1.45,
+    crossFadeSec: 0.08,
+    minHoldSec: 0.72,
+    ballContactPhase: 0.46,
+    mocapSourceClip: "mocap_gk_dive_high",
+  },
   gk_catch: {
     state: "gk_catch",
     category: "goalkeeper_action",
@@ -459,6 +529,35 @@ export const FOOTBALL_ANIMATION_STATE_META: Record<FootballAnimationState, Footb
     crossFadeSec: 0.14,
     minHoldSec: 0.5,
     ballContactPhase: 0.4,
+    mocapSourceClip: "mocap_gk_holding",
+  },
+  gk_catch_low: {
+    state: "gk_catch_low",
+    category: "goalkeeper_action",
+    loop: false,
+    defaultDurationSec: 1.05,
+    crossFadeSec: 0.12,
+    minHoldSec: 0.52,
+    ballContactPhase: 0.4,
+    mocapSourceClip: "mocap_gk_holding",
+  },
+  gk_smother: {
+    state: "gk_smother",
+    category: "goalkeeper_action",
+    loop: false,
+    defaultDurationSec: 1.12,
+    crossFadeSec: 0.1,
+    minHoldSec: 0.58,
+    ballContactPhase: 0.42,
+    mocapSourceClip: "mocap_gk_dive_low",
+  },
+  gk_idle_holding: {
+    state: "gk_idle_holding",
+    category: "goalkeeper_action",
+    loop: true,
+    defaultDurationSec: 1.8,
+    crossFadeSec: 0.16,
+    minHoldSec: 0.35,
     mocapSourceClip: "mocap_gk_holding",
   },
   gk_parry: {
@@ -471,6 +570,26 @@ export const FOOTBALL_ANIMATION_STATE_META: Record<FootballAnimationState, Footb
     ballContactPhase: 0.44,
     mocapSourceClip: "mocap_gk_dive_high",
   },
+  gk_parry_left: {
+    state: "gk_parry_left",
+    category: "goalkeeper_action",
+    loop: false,
+    defaultDurationSec: 1.15,
+    crossFadeSec: 0.09,
+    minHoldSec: 0.55,
+    ballContactPhase: 0.42,
+    mocapSourceClip: "mocap_gk_dive_low",
+  },
+  gk_parry_right: {
+    state: "gk_parry_right",
+    category: "goalkeeper_action",
+    loop: false,
+    defaultDurationSec: 1.15,
+    crossFadeSec: 0.09,
+    minHoldSec: 0.55,
+    ballContactPhase: 0.42,
+    mocapSourceClip: "mocap_gk_dive_low",
+  },
   gk_punch: {
     state: "gk_punch",
     category: "goalkeeper_action",
@@ -480,6 +599,15 @@ export const FOOTBALL_ANIMATION_STATE_META: Record<FootballAnimationState, Footb
     minHoldSec: 0.58,
     ballContactPhase: 0.46,
     mocapSourceClip: "mocap_gk_jump",
+  },
+  gk_recover: {
+    state: "gk_recover",
+    category: "goalkeeper_action",
+    loop: false,
+    defaultDurationSec: 1.1,
+    crossFadeSec: 0.14,
+    minHoldSec: 0.45,
+    mocapSourceClip: "mocap_gk_idle",
   },
   gk_distribution: {
     state: "gk_distribution",
@@ -937,20 +1065,37 @@ export function buildClipForFootballState(
   const t = [0, dur * 0.25, dur * 0.5, dur * 0.75, dur];
 
   if (meta.category === "goalkeeper_action") {
-    const isDiveHigh = state === "gk_dive_high" || state === "gk_parry";
-    const isDiveLow = state === "gk_dive_low";
+    const isDiveHigh =
+      state === "gk_dive_high" ||
+      state === "gk_dive_high_left" ||
+      state === "gk_dive_high_right" ||
+      state === "gk_parry" ||
+      state === "gk_parry_left" ||
+      state === "gk_parry_right";
+    const isDiveLow =
+      state === "gk_dive_low" ||
+      state === "gk_dive_low_left" ||
+      state === "gk_dive_low_right" ||
+      state === "gk_smother";
+    const isRight =
+      state === "gk_dive_low_right" ||
+      state === "gk_dive_high_right" ||
+      state === "gk_parry_right" ||
+      state === "gk_sidestep_right";
+    const dirSign = isRight ? -1 : 1;
     const isJump = state === "gk_punch" || state === "gk_catch";
+    const isLowCatch = state === "gk_catch_low" || state === "gk_idle_holding" || state === "gk_recover";
     const isKick = state === "gk_distribution";
 
     if (isDiveHigh || isDiveLow) {
-      const peakY = isDiveHigh ? 132 : 42;
-      const rollZ = isDiveHigh ? 1.15 : 1.35;
+      const peakY = isDiveHigh ? 132 : 38;
+      const rollZ = (isDiveHigh ? 1.15 : 1.38) * dirSign;
       return new THREE.AnimationClip(state, dur, [
         buildPosTrack("Hips", t, [
           [0, 92, 0],
-          [6, peakY, 4],
-          [12, isDiveHigh ? 95 : 28, 6],
-          [8, 48, 3],
+          [6 * dirSign, peakY, 4],
+          [12 * dirSign, isDiveHigh ? 95 : 24, 6],
+          [8 * dirSign, 44, 3],
           [0, 92, 0],
         ]),
         buildQuatTrack("Hips", t, [
@@ -962,9 +1107,9 @@ export function buildClipForFootballState(
         ]),
         buildQuatTrack("Spine", t, [
           [0.18, 0, 0],
-          [-0.1, 0, 0.2],
-          [-0.15, 0, 0.25],
-          [0.1, 0, 0.1],
+          [-0.1, 0, 0.2 * dirSign],
+          [-0.15, 0, 0.25 * dirSign],
+          [0.1, 0, 0.1 * dirSign],
           [0.18, 0, 0],
         ]),
         buildQuatTrack("LeftArm", t, [
@@ -994,6 +1139,40 @@ export function buildClipForFootballState(
           [-0.2, 0, 0.15],
           [-0.4, 0, 0.12],
           [-0.35, 0, 0.12],
+        ]),
+      ]);
+    }
+
+    if (isLowCatch) {
+      const crouchY = state === "gk_catch_low" ? 68 : state === "gk_recover" ? 76 : 92;
+      return new THREE.AnimationClip(state, dur, [
+        buildPosTrack("Hips", t, [
+          [0, 92, 0],
+          [0, crouchY, 3],
+          [0, crouchY, 4],
+          [0, 88, 2],
+          [0, 92, 0],
+        ]),
+        buildQuatTrack("Spine", t, [
+          [0.18, 0, 0],
+          [state === "gk_catch_low" ? 0.55 : 0.22, 0, 0],
+          [state === "gk_catch_low" ? 0.5 : 0.2, 0, 0],
+          [0.24, 0, 0],
+          [0.18, 0, 0],
+        ]),
+        buildQuatTrack("LeftArm", t, [
+          [-0.75, 0.25, -0.35],
+          [-1.05, 0.35, -0.2],
+          [-1.1, 0.35, -0.18],
+          [-0.95, 0.3, -0.25],
+          [-0.75, 0.25, -0.35],
+        ]),
+        buildQuatTrack("RightArm", t, [
+          [-0.75, -0.25, 0.35],
+          [-1.05, -0.35, 0.2],
+          [-1.1, -0.35, 0.18],
+          [-0.95, -0.3, 0.25],
+          [-0.75, -0.25, 0.35],
         ]),
       ]);
     }
@@ -1519,6 +1698,17 @@ export class FootballAnimationStateMachine {
       timeInCurrentStateSec = 0,
     } = ctx;
 
+    const isGK =
+      player.role.toUpperCase() === "GK" ||
+      player.role.toLowerCase() === "goalkeeper" ||
+      player.line === "goalkeeper";
+
+    const stage = matchState.stage || "event";
+    // Kick-Off Reset Stage immediately overrides any lingering celebration or dive hold
+    if (stage === "reset") {
+      return isGK ? "gk_ready_stance" : "idle";
+    }
+
     // 0. Respect minimum hold window for active non-looping contact actions unless overridden by goal/card
     if (previousState) {
       const prevMeta = FOOTBALL_ANIMATION_STATE_META[previousState];
@@ -1534,16 +1724,9 @@ export class FootballAnimationStateMachine {
       }
     }
 
-    const isGK =
-      player.role.toUpperCase() === "GK" ||
-      player.role.toLowerCase() === "goalkeeper" ||
-      player.line === "goalkeeper";
-
     const dxBall = ball.position3D[0] - player.position3D[0];
     const dzBall = ball.position3D[2] - player.position3D[2];
     const distanceToBall = Math.hypot(dxBall, dzBall);
-
-    const stage = matchState.stage || "event";
     const evType = activeEvent?.event_type?.toLowerCase() || "";
     const isPrimaryActor = Boolean(activeEvent?.primary_player_id && activeEvent.primary_player_id === player.player_id);
     const isSecondaryActor = Boolean(
@@ -1608,34 +1791,107 @@ export class FootballAnimationStateMachine {
     }
 
     // -------------------------------------------------------------------------
-    // 2. Goalkeeper-Specific Actions
+    // 2. Goalkeeper-Specific Actions (Authoritative Trajectory & Directional Clips)
     // -------------------------------------------------------------------------
     if (isGK) {
+      const flags = activeEvent?.flags || [];
+      const flagValue = (prefix: string): string | null => {
+        const hit = flags.find((f) => typeof f === "string" && f.startsWith(prefix));
+        return hit ? hit.slice(prefix.length) : null;
+      };
+      const authGkAction = flagValue("gk_action:");
+      const authDiveSide = flagValue("gk_dive_side:");
+      const authDiveHeight = flagValue("gk_dive_height:");
+      const authBallState = flagValue("gk_ball_state:");
+
+      // Compute GK-relative lateral side from real 3D ball displacement relative to GK facing vector
+      const fx = Math.cos(player.facingAngleRad);
+      const fz = Math.sin(player.facingAngleRad);
+      // Right-hand side vector for facing (fx, fz) in XZ plane: (-fz, fx)
+      const relX = ball.position3D[0] - player.position3D[0];
+      const relZ = ball.position3D[2] - player.position3D[2];
+      const rightDot = relX * -fz + relZ * fx;
+      const computedSide: "left" | "right" | "center" =
+        Math.abs(rightDot) < 0.65 ? "center" : rightDot > 0 ? "right" : "left";
+      const diveSide =
+        authDiveSide === "left" || authDiveSide === "right" || authDiveSide === "center"
+          ? authDiveSide
+          : computedSide;
+
       const isSaveAction =
         player.animation_state === "save" ||
         (evType === "save" && (isPrimaryActor || isSecondaryActor || player.side !== matchState.possession_side));
 
       if (isSaveAction) {
-        if (ball.owner_player_id === player.player_id || ball.state === "controlled") {
-          return "gk_catch";
+        // After a clean catch secures possession, hold ball firmly in gloves
+        if (
+          (authBallState === "gk_caught_secured" && (ball.owner_player_id === player.player_id || ball.state === "controlled")) ||
+          (ball.owner_player_id === player.player_id && stage === "post")
+        ) {
+          return authDiveHeight === "low" ? "gk_catch_low" : "gk_idle_holding";
         }
-        if (ball.height > 1.85 || activeEvent?.flags?.includes("punch")) {
+        // Strictly obey authoritative backend goalkeeper action!
+        if (authGkAction) {
+          if (authGkAction === "gk_dive_low_left") return "gk_dive_low_left";
+          if (authGkAction === "gk_dive_low_right") return "gk_dive_low_right";
+          if (authGkAction === "gk_dive_high_left") return "gk_dive_high_left";
+          if (authGkAction === "gk_dive_high_right") return "gk_dive_high_right";
+          if (authGkAction === "gk_catch_low") return "gk_catch_low";
+          if (authGkAction === "gk_smother") return "gk_smother";
+          if (authGkAction === "gk_catch_mid" || authGkAction === "gk_catch_high" || authGkAction === "gk_claim_cross") {
+            return "gk_catch";
+          }
+          if (authGkAction === "gk_parry_left") return "gk_parry_left";
+          if (authGkAction === "gk_parry_right") return "gk_parry_right";
+          if (authGkAction === "gk_tip_over_bar" || authGkAction === "gk_punch") return "gk_punch";
+          if (authGkAction === "gk_reflex_save") {
+            return diveSide === "right" ? "gk_parry_right" : "gk_parry_left";
+          }
+          if (authGkAction === "gk_recover") return "gk_recover";
+        }
+        if (ball.owner_player_id === player.player_id || ball.state === "controlled") {
+          return ball.height <= 0.72 ? "gk_catch_low" : "gk_catch";
+        }
+        if (ball.height > 1.85 || flags.includes("punch")) {
           return "gk_punch";
         }
-        if (activeEvent?.flags?.includes("parry")) {
-          return "gk_parry";
+        if (flags.includes("parry")) {
+          return diveSide === "right" ? "gk_parry_right" : "gk_parry_left";
         }
-        return ball.height > 1.05 ? "gk_dive_high" : "gk_dive_low";
+        if (authDiveHeight === "low" || ball.height <= 0.85) {
+          return diveSide === "right" ? "gk_dive_low_right" : "gk_dive_low_left";
+        }
+        return diveSide === "right" ? "gk_dive_high_right" : "gk_dive_high_left";
       }
 
-      // Shot incoming toward goalkeeper's goal during event stage
+      // Shot incoming toward goalkeeper's goal during event stage (even on goals/misses, match height & side!)
       if (
         (evType === "goal" || evType === "shot" || evType === "miss" || evType === "penalty") &&
         player.side !== matchState.possession_side &&
         stage === "event" &&
         distanceToBall < 18.0
       ) {
-        return ball.height > 1.05 ? "gk_dive_high" : "gk_dive_low";
+        if (authGkAction === "gk_dive_low_left") return "gk_dive_low_left";
+        if (authGkAction === "gk_dive_low_right") return "gk_dive_low_right";
+        if (authGkAction === "gk_dive_high_left") return "gk_dive_high_left";
+        if (authGkAction === "gk_dive_high_right") return "gk_dive_high_right";
+        if (authDiveHeight === "low" || ball.height <= 0.85) {
+          return diveSide === "right" ? "gk_dive_low_right" : "gk_dive_low_left";
+        }
+        return diveSide === "right" ? "gk_dive_high_right" : "gk_dive_high_left";
+      }
+
+      // Goalkeeper recovery get-up immediately after a diving save completes
+      if (
+        (previousState === "gk_dive_low_left" ||
+          previousState === "gk_dive_low_right" ||
+          previousState === "gk_dive_low" ||
+          previousState === "gk_smother") &&
+        timeInCurrentStateSec >= 0.95 &&
+        timeInCurrentStateSec < 1.65 &&
+        !player.has_possession
+      ) {
+        return "gk_recover";
       }
 
       // Goalkeeper distribution (wind-up in possession or kick/throw release into flight)
@@ -1649,7 +1905,7 @@ export class FootballAnimationStateMachine {
         return "gk_distribution";
       }
 
-      // Goalkeeper in possession: catch or distribution
+      // Goalkeeper in possession: holding ball securely or distributing
       if (player.has_possession || ball.owner_player_id === player.player_id) {
         if (
           player.animation_state === "shoot" ||
@@ -1657,7 +1913,7 @@ export class FootballAnimationStateMachine {
         ) {
           return "gk_distribution";
         }
-        return "gk_catch";
+        return "gk_idle_holding";
       }
 
       // High aerial ball inside six-yard/penalty area
@@ -1665,9 +1921,9 @@ export class FootballAnimationStateMachine {
         return "gk_punch";
       }
 
-      // Lateral movement across goal line
+      // Directional lateral sidestep across goal line
       if (player.speed_ratio >= 0.16 && distanceToBall < 32.0) {
-        return "gk_lateral_move";
+        return rightDot > 0 ? "gk_sidestep_right" : "gk_sidestep_left";
       }
 
       // Ready stance when ball is in dangerous territory
@@ -1697,9 +1953,16 @@ export class FootballAnimationStateMachine {
         (stage === "pre" || stage === "event"))
     ) {
       if (
+        activeEvent?.flags?.includes("header") ||
+        activeEvent?.flags?.includes("finish_type:header")
+      ) {
+        return "jumping_challenge";
+      }
+      if (
         ball.height >= 0.65 ||
         activeEvent?.playback_profile === "volley" ||
-        activeEvent?.flags?.includes("volley")
+        activeEvent?.flags?.includes("volley") ||
+        activeEvent?.flags?.includes("finish_type:volley")
       ) {
         return "volley";
       }

@@ -15,13 +15,14 @@ from app.match_engine.schemas import MatchKitIdentityInput, MatchSimulationReque
 from app.match_engine.simulation.ball_physics import BallPhysicsEngine
 from app.match_engine.simulation.crowd import CrowdAtmosphereEngine
 from app.match_engine.simulation.decision_ai import PlayerDecisionAI, PlayerDecisionOutcome, PlayerDecisionScore
+from app.match_engine.simulation.goalkeeper_ai import GoalkeeperDecisionEngine, ShotTrajectoryInput
 from app.match_engine.simulation.possession_chain import (
     SIMULATION_VERSION,
     PossessionChain,
     PossessionChainEngine,
     choose_penalty_taker,
 )
-from app.match_engine.simulation.squad_shape import place_squad
+from app.match_engine.simulation.squad_shape import place_kickoff_formation, place_squad
 from app.match_engine.simulation.offside_var import (
     evaluate_law11_offside,
     evaluate_var_review_2026_27,
@@ -92,6 +93,7 @@ class MatchEventGenerator:
         self.xg_model = xg_model or XGModel()
         self.decision_ai = decision_ai or PlayerDecisionAI()
         self.possession_chain = PossessionChainEngine()
+        self.goalkeeper_ai = GoalkeeperDecisionEngine()
         self.ball_physics = ball_physics or BallPhysicsEngine()
         self.crowd_engine = crowd_engine or CrowdAtmosphereEngine()
 
@@ -2136,6 +2138,19 @@ class MatchEventGenerator:
             0.78,
         )
         home_state, away_state = self._ordered_states(attacking, defending)
+        shot_plan = chain.shot_plan
+        shot_target_x = shot_plan.target_x if shot_plan is not None else (99.4 if chain.attacks_right else 0.6)
+        shot_target_y = shot_plan.target_y if shot_plan is not None else round(50.0 + rng.uniform(-4.0, 4.0), 2)
+        shot_target_height = shot_plan.target_height_m if shot_plan is not None else round(rng.uniform(0.24, 1.75), 2)
+        shot_finish_type = shot_plan.finish_type if shot_plan is not None else "placed_corner"
+        shot_speed_mps = shot_plan.ball_speed_mps if shot_plan is not None else 24.0
+        if isinstance(ball_profile, dict):
+            ball_profile = {
+                **ball_profile,
+                "target_height_m": shot_target_height,
+                "ball_speed_mps": shot_speed_mps,
+                "finish_type": shot_finish_type,
+            }
         metadata = {
             "chance_family": family,
             "build_up_pattern": (
@@ -2182,8 +2197,19 @@ class MatchEventGenerator:
             "defender_proximity": round(shot.defender_proximity, 2),
             "goalkeeper_positioning": round(shot.goalkeeper_positioning, 2),
             "transition_speed": round(shot.transition_speed, 2),
+            "finish_type": shot_finish_type,
+            "shot_target_height_m": shot_target_height,
+            "shot_target_zone": (
+                shot_plan.target_zone if shot_plan is not None else ("low" if shot_target_height <= 0.72 else "mid")
+            ),
+            "shot_target_side": shot_plan.target_side if shot_plan is not None else "center",
+            "is_one_on_one": (
+                bool(shot_plan.is_one_on_one) if shot_plan is not None else (family == "through_ball_one_on_one")
+            ),
             "origin_x": chain.shot_x,
             "origin_y": chain.shot_y,
+            "target_x": shot_target_x,
+            "target_y": shot_target_y,
             "chain_zone": chain.zone,
             "manager_state": chain.manager_state,
             "spell": chain.spell,
@@ -2448,6 +2474,7 @@ class MatchEventGenerator:
                 attacking.stats.goals += 1
                 player_stats[shooter.player_id].goals += 1
                 self._apply_momentum(attacking, defending, delta=(2.1 + importance * 0.25))
+                pen_conceding_side = "away" if attacking.is_home else "home"
                 events.append(
                     self._make_event(
                         match_id=match_id,
@@ -2467,6 +2494,13 @@ class MatchEventGenerator:
                             "build_up_profile": "goal",
                             "xg": round(penalty_quality, 2),
                             "score_commit": "immediate",
+                            "kickoff_restart_side": pen_conceding_side,
+                            "kickoff_positions": place_kickoff_formation(
+                                home=home_state,
+                                away=away_state,
+                                kickoff_side=pen_conceding_side,
+                                home_attacks_right=(minute < 45),
+                            ),
                         },
                     )
                 )
@@ -2541,7 +2575,38 @@ class MatchEventGenerator:
                     metadata=metadata,
                 )
             )
-            if rng.random() < goal:
+            shot_traj = ShotTrajectoryInput(
+                origin_x=float(chain.shot_x),
+                origin_y=float(chain.shot_y),
+                target_x=float(shot_target_x),
+                target_y=float(shot_target_y),
+                target_height_m=float(shot_target_height),
+                ball_speed_mps=float(shot_speed_mps),
+                attacks_right=bool(chain.attacks_right),
+                finish_type=shot_finish_type,
+                curve=float(shot_plan.curve if shot_plan is not None else 0.25),
+                dip=float(shot_plan.dip if shot_plan is not None else 0.20),
+                is_header=(shot_finish_type == "header"),
+            )
+            gk_preview = self.goalkeeper_ai.evaluate_shot(
+                keeper=keeper,
+                shot=shot_traj,
+                rng=rng,
+            )
+            # Centered goalkeeper reachability adjustment: well-placed corner shots outside reach
+            # convert more often, while shots within GK reach produce realistic saves without skewing mean goals.
+            adjusted_goal_prob = self._clamp(
+                goal + ((0.55 - gk_preview.save_probability) * 0.18),
+                0.04,
+                0.88,
+            )
+            if rng.random() < adjusted_goal_prob:
+                gk_decision = self.goalkeeper_ai.evaluate_shot(
+                    keeper=keeper,
+                    shot=shot_traj,
+                    goal_scored_override=True,
+                    rng=rng,
+                )
                 review_decision = self._goal_review_outcome(
                     rng,
                     minute=minute,
@@ -2613,6 +2678,7 @@ class MatchEventGenerator:
                     offending_player_id=shooter.player_id,
                     offending_player_name=shooter.player_name,
                 )
+                conceding_side = "away" if attacking.is_home else "home"
                 goal_metadata = {
                     **metadata,
                     "assisted": creator is not None,
@@ -2624,6 +2690,18 @@ class MatchEventGenerator:
                         "after_review"
                         if review_decision == "confirmed"
                         else "never" if review_decision == "disallowed" else "immediate"
+                    ),
+                    "goalkeeper_decision": gk_decision.to_metadata(),
+                    "gk_action": gk_decision.gk_action,
+                    "gk_dive_side": gk_decision.dive_side,
+                    "gk_dive_height": gk_decision.dive_height,
+                    "gk_ball_state": gk_decision.ball_state,
+                    "kickoff_restart_side": conceding_side,
+                    "kickoff_positions": place_kickoff_formation(
+                        home=home_state,
+                        away=away_state,
+                        kickoff_side=conceding_side,
+                        home_attacks_right=(minute < 45),
                     ),
                     "offside_snapshot": goal_offside_snap.to_dict(),
                     "var_review": goal_var_review.to_dict() if goal_var_review is not None else None,
@@ -2680,15 +2758,33 @@ class MatchEventGenerator:
                     )
                 )
                 return events
+            gk_decision = self.goalkeeper_ai.evaluate_shot(
+                keeper=keeper,
+                shot=shot_traj,
+                goal_scored_override=False,
+                rng=rng,
+            )
             defending.stats.saves += 1
             if keeper is not None:
                 player_stats[keeper.player_id].saves += 1
             self._apply_momentum(defending, attacking, delta=(1.4 + importance * 0.20))
             save_type = (
                 MatchEventType.DOUBLE_SAVE
-                if quality >= 0.4 and importance >= 3 and rng.random() < 0.16
+                if gk_decision.creates_rebound and quality >= 0.42 and importance >= 3 and rng.random() < 0.25
                 else MatchEventType.GOALKEEPER_SAVE
             )
+            save_ball_profile = {
+                **(ball_profile if isinstance(ball_profile, dict) else {}),
+                "target_height_m": gk_decision.intercept_height_m,
+                "ball_speed_mps": float(shot_speed_mps),
+                "finish_type": shot_finish_type,
+                "gk_ball_state": gk_decision.ball_state,
+                "deflection_target": {
+                    "x": gk_decision.deflection_target_x,
+                    "y": gk_decision.deflection_target_y,
+                    "z": gk_decision.deflection_height_m,
+                },
+            }
             events.append(
                 self._make_event(
                     match_id=match_id,
@@ -2705,11 +2801,41 @@ class MatchEventGenerator:
                     secondary_player_name=shooter.player_name,
                     metadata={
                         **metadata,
+                        "ball_profile": save_ball_profile,
+                        "target_x": gk_decision.intercept_x,
+                        "target_y": gk_decision.intercept_y,
+                        "goalkeeper_decision": gk_decision.to_metadata(),
+                        "gk_action": gk_decision.gk_action,
+                        "gk_dive_side": gk_decision.dive_side,
+                        "gk_dive_height": gk_decision.dive_height,
+                        "gk_ball_state": gk_decision.ball_state,
                         "miss_variant": "save",
                         "score_commit": "never",
                     },
                 )
             )
+            if gk_decision.awards_corner:
+                events.append(
+                    self._make_event(
+                        match_id=match_id,
+                        event_counter=event_counter,
+                        event_type=MatchEventType.CORNER,
+                        minute=minute,
+                        home_state=home_state,
+                        away_state=away_state,
+                        team_id=attacking.team_id,
+                        team_name=attacking.team_name,
+                        primary_player_id=shooter.player_id,
+                        primary_player_name=shooter.player_name,
+                        metadata={
+                            "set_piece_kind": "corner",
+                            "awarded_from": gk_decision.gk_action,
+                            "origin_x": 98.5 if chain.attacks_right else 1.5,
+                            "origin_y": 8.0 if gk_decision.deflection_target_y < 50.0 else 92.0,
+                            "importance": 2,
+                        },
+                    )
+                )
             return events
 
         attacking.stats.missed_chances += 1

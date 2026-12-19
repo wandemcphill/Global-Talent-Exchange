@@ -55,11 +55,23 @@ export const MIXAMO_CLIP_BY_STATE: Record<FootballAnimationState, string> = {
   tackle_recovery: "Standing_Up_From_A_Soccer_Fall",
   gk_ready_stance: "Goalkeeper_Idle_Without_Ball",
   gk_lateral_move: "Goalkeeper_Left_Sidestep",
+  gk_sidestep_left: "Goalkeeper_Left_Sidestep",
+  gk_sidestep_right: "Goalkeeper_Right_Sidestep",
   gk_dive_low: "Goalkeeper_Left_Diving_Save",
+  gk_dive_low_left: "Goalkeeper_Left_Diving_Save",
+  gk_dive_low_right: "Goalkeeper_Right_Diving_Save",
   gk_dive_high: "Goalkeeper_Jump_Catching_Ball_High_Height",
+  gk_dive_high_left: "Goalkeeper_Jump_Catching_Ball_High_Height",
+  gk_dive_high_right: "Goalkeeper_Running_Jump_Catch_Ball_High_Height",
   gk_catch: "Goalkeeper_Catching_Ball_Medium_Height",
+  gk_catch_low: "Goalkeeper_Catching_Ball_Low_Height",
+  gk_smother: "Goalkeeper_Scooping_The_Ball_From_A_Roll",
+  gk_idle_holding: "Goalkeeper_Idle_Holding_Ball",
   gk_parry: "Goalkeeper_Right_Body_Block",
+  gk_parry_left: "Goalkeeper_Left_Body_Block",
+  gk_parry_right: "Goalkeeper_Right_Body_Block",
   gk_punch: "Goalkeeper_Far_Overhand_Throw",
+  gk_recover: "Standing_Up_From_A_Soccer_Fall",
   gk_distribution: "Goalkeeper_Drop_Kicking_Ball",
   goal_celebration: "Kicking_Up_A_Soccer_Ball",
   disappointment: "Gtex_Slump",
@@ -144,6 +156,15 @@ const LOCOMOTION_LOOP_STATES = new Set<FootballAnimationState>([
   "accelerate",
   "decelerate",
   "gk_lateral_move",
+  "gk_sidestep_left",
+  "gk_sidestep_right",
+]);
+
+const GK_HAND_HOLD_STATES = new Set<FootballAnimationState>([
+  "gk_catch",
+  "gk_catch_low",
+  "gk_smother",
+  "gk_idle_holding",
 ]);
 
 /**
@@ -301,8 +322,12 @@ export class MixamoKitFootballer {
   private disposed = false;
   private leftFoot: THREE.Object3D | null = null;
   private rightFoot: THREE.Object3D | null = null;
+  private leftHand: THREE.Object3D | null = null;
+  private rightHand: THREE.Object3D | null = null;
   private readonly leftFootWorld = new THREE.Vector3();
   private readonly rightFootWorld = new THREE.Vector3();
+  private readonly leftHandWorld = new THREE.Vector3();
+  private readonly rightHandWorld = new THREE.Vector3();
   private readonly forwardScratch = new THREE.Vector3();
   private supportSide: "left" | "right" | null = null;
   private readonly supportLock = new THREE.Vector3();
@@ -349,6 +374,8 @@ export class MixamoKitFootballer {
       this.attachKitIdentity(visual);
       this.leftFoot = findBone(visual, "mixamorigLeftToeBase") || findBone(visual, "mixamorigLeftFoot");
       this.rightFoot = findBone(visual, "mixamorigRightToeBase") || findBone(visual, "mixamorigRightFoot");
+      this.leftHand = findBone(visual, "mixamorigLeftHand") || findBone(visual, "LeftHand");
+      this.rightHand = findBone(visual, "mixamorigRightHand") || findBone(visual, "RightHand");
 
       this.mixer = new THREE.AnimationMixer(visual);
       for (const state of ALL_FOOTBALL_ANIMATION_STATES) {
@@ -609,8 +636,11 @@ export class MixamoKitFootballer {
     this.modelContainer.position.z = this.visualSlip.z;
   }
 
-  /** Keeps a controlled ball on the leading foot until a kick's contact frame. */
+  /** Keeps a controlled ball on the leading foot (or GK gloves during catches) until release. */
   public holdsBall(): boolean {
+    if (GK_HAND_HOLD_STATES.has(this.currentState)) {
+      return true;
+    }
     if (BALL_RELEASE_STATES.has(this.clipKey)) {
       const action = this.actions.get(this.clipKey);
       const duration = action?.getClip().duration || 1;
@@ -626,6 +656,15 @@ export class MixamoKitFootballer {
   }
 
   public placeBall(out: THREE.Vector3): boolean {
+    if (GK_HAND_HOLD_STATES.has(this.currentState) && this.leftHand && this.rightHand) {
+      this.leftHand.getWorldPosition(this.leftHandWorld);
+      this.rightHand.getWorldPosition(this.rightHandWorld);
+      this.forwardScratch.set(0, 0, 1).applyQuaternion(this.rootGroup.quaternion);
+      out.copy(this.leftHandWorld).add(this.rightHandWorld).multiplyScalar(0.5);
+      out.addScaledVector(this.forwardScratch, 0.08);
+      out.y = Math.max(0.22, out.y);
+      return true;
+    }
     if (!this.leftFoot || !this.rightFoot) return false;
     this.leftFoot.getWorldPosition(this.leftFootWorld);
     this.rightFoot.getWorldPosition(this.rightFootWorld);

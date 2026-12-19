@@ -84,6 +84,16 @@ import type { KitPattern } from "@/match2d/playerRig";
 import { sharedMatchAudio } from "@/match2d/matchAudio";
 import { MatchTimelineScrubber, buildTimelineModel } from "./match-center/MatchTimelineScrubber";
 import { MatchXgTimelineChart } from "./match-center/MatchXgTimelineChart";
+import { MatchCentreHub } from "@/pages/match-center/MatchCentreHub";
+import {
+  buildHighlightWindows,
+  buildMatchAnalysisNarrative,
+  deriveLiveLineupRows,
+  deriveLiveMatchCentreStats,
+  resolveHalftimeTimeSeconds,
+  resolvePresentationStage,
+  type HighlightLevel,
+} from "@/pages/match-center/matchHighlightPresentation";
 import { Pitch2DView } from "@/pages/match-center/Pitch2DView";
 import { MatchPitchLiveScene } from "@/lib/3d/broadcast/MatchPitchLiveScene";
 import {
@@ -1760,6 +1770,8 @@ export default function MatchCenter() {
   const [dismissedNudgeId, setDismissedNudgeId] = useState<string | null>(null);
   const tacticalFlashTimerRef = useRef<number | null>(null);
   const [cameraMode, setCameraMode] = useState<"2d" | "2.5d" | "zoom" | "webgl">("2d");
+  const [highlightLevel, setHighlightLevel] = useState<HighlightLevel>("key");
+  const [halftimeCleared, setHalftimeCleared] = useState(false);
   const [selectedPlayer, setSelectedPlayer] = useState<string | null>(null);
 
   // Lineup preview formation state (tactical parameters below reflect read-only authoritative backend state)
@@ -1884,7 +1896,24 @@ export default function MatchCenter() {
     [viewerData?.events, m?.events],
   );
 
-  // Monotonic 1.0x shared wall-clock progression for recorded broadcast timelines.
+  const highlightWindows = useMemo(
+    () =>
+      buildHighlightWindows(
+        allMatchEvents as any[],
+        replayDurationSeconds,
+        highlightLevel,
+        String(m?.home_club_id || viewerData?.home_team?.team_id || ""),
+        String(m?.away_club_id || viewerData?.away_team?.team_id || ""),
+      ),
+    [allMatchEvents, replayDurationSeconds, highlightLevel, m?.home_club_id, m?.away_club_id, viewerData?.home_team?.team_id, viewerData?.away_team?.team_id],
+  );
+  const halftimeTimeSec = useMemo(
+    () => resolveHalftimeTimeSeconds(allMatchEvents as any[], timedRecordedFrames as any[], replayDurationSeconds),
+    [allMatchEvents, timedRecordedFrames, replayDurationSeconds],
+  );
+  const highlightClockScaleRef = useRef<number>(1);
+
+  // Monotonic Football Manager-paced wall-clock progression for recorded broadcast timelines.
   useEffect(() => {
     if (isSimulatedMatch || acceptedLive || spectatorStream.lastFrame || timedRecordedFrames.length < 2) {
       return undefined;
@@ -1895,17 +1924,30 @@ export default function MatchCenter() {
       const deltaMs = Math.max(0, nowMs - lastTickMs);
       lastTickMs = nowMs;
       if (canLocalReplay && replayPaused) return;
-      const localScale = canLocalReplay ? (instantReplayActive ? 0.75 : replaySpeed) : 1;
+      const baseScale = canLocalReplay ? (instantReplayActive ? 0.75 : replaySpeed) : 1;
+      const fmScale = highlightClockScaleRef.current;
+      if (fmScale <= 0) return;
+      const localScale = baseScale * fmScale;
       setPlaybackSeconds((current) => {
         const authoritativePos = canLocalReplay ? null : deriveUniversalBroadcastPosition(broadcastSession, Date.now());
         if (authoritativePos !== null && Number.isFinite(authoritativePos)) {
           return Math.max(current, Math.min(replayDurationSeconds || authoritativePos, authoritativePos));
         }
-        return stepReplayClock({
+        const stepped = stepReplayClock({
           currentTimeSeconds: current,
           deltaMs: deltaMs * localScale,
           durationSeconds: replayDurationSeconds,
         });
+        if (
+          highlightLevel !== "full" &&
+          !halftimeCleared &&
+          halftimeTimeSec > 0 &&
+          current < halftimeTimeSec &&
+          stepped >= halftimeTimeSec
+        ) {
+          return halftimeTimeSec;
+        }
+        return stepped;
       });
     }, 250);
     return () => window.clearInterval(timer);
@@ -1919,6 +1961,9 @@ export default function MatchCenter() {
     replayPaused,
     replaySpeed,
     instantReplayActive,
+    highlightLevel,
+    halftimeCleared,
+    halftimeTimeSec,
   ]);
 
   const replayPair = useMemo(
@@ -2164,6 +2209,11 @@ export default function MatchCenter() {
   }, [watchingLive, spectatorStream.lastFrame, acceptedLive?.pitch_players, acceptedLive?.ball]);
   useEffect(() => {
     if (!watchingLive) {
+      setPictureOn(false);
+      setHighlightClip(null);
+      return undefined;
+    }
+    if (highlightLevel === "full") {
       setPictureOn(true);
       setHighlightClip(null);
       return undefined;
@@ -2197,7 +2247,7 @@ export default function MatchCenter() {
       window.clearInterval(tick);
       window.clearTimeout(hide);
     };
-  }, [watchingLive, pictureKey]);
+  }, [watchingLive, pictureKey, highlightLevel]);
   const playingHighlight = Boolean(watchingLive && pictureOn && highlightClip && highlightClip.length > 0);
   const highlightCaption = useMemo(() => {
     for (let index = shown.length - 1; index >= 0; index -= 1) {
@@ -2997,165 +3047,292 @@ export default function MatchCenter() {
               </div>
             )}
 
-            {/* The picture is the chance. Open play stays on the commentary. */}
-            <div className="relative">
-              {!pictureOn ? (
-                <div
-                  data-testid="match-commentary-stage"
-                  className="flex min-h-[420px] flex-col rounded-xl border border-white/10 bg-slate-950/80 p-4"
-                >
-                  <p className="font-mono text-[11px] font-black uppercase tracking-[0.18em] text-amber-300">
-                    {minute}&apos; · {score.home}–{score.away}
-                  </p>
-                  <p className="mt-1 text-xs text-slate-400">
-                    {m.home_name} {acceptedLive?.home?.formation || authoritativeTactics?.homeFormation || ""} /{" "}
-                    {m.away_name} {acceptedLive?.away?.formation || authoritativeTactics?.awayFormation || ""}
-                  </p>
-                  <ol className="mt-4 space-y-2">
-                    {commentary.slice(-8).map((entry, index) => (
-                      <li key={`${entry.minute}-${index}`} className="flex gap-3 text-sm text-slate-200">
-                        <span className="w-10 shrink-0 font-mono text-slate-500">{entry.minute}&apos;</span>
-                        <span>{entry.text || entry.title || entry.description}</span>
-                      </li>
-                    ))}
-                  </ol>
-                  <p className="mt-auto pt-4 text-xs text-slate-500">The 2D pitch comes on for the next chance.</p>
-                </div>
-              ) : null}
-              {pictureOn && watchingLive ? (
-                <p data-testid="highlight-caption" className="mb-2 text-sm font-semibold text-slate-100">
-                  {highlightCaption}
-                </p>
-              ) : null}
-              {pictureOn ? (cameraMode === "webgl" ? (
-                <MatchPitchLiveScene
-                  matchViewState={{
-                    match_id: String(id || m?.id || ""),
-                    canonical_match_id: String(id || m?.id || ""),
-                    source: sourceKind === "demo" ? "demo" : "canonical",
-                    match_label: `${m.home_name} vs ${m.away_name}`,
-                    home_team: {
-                      team_id: String(m.home_club_id || "home"),
-                      team_name: m.home_name,
-                      short_name: String(m.home_name || "HOM").slice(0, 3).toUpperCase(),
-                      formation: acceptedLive?.home?.formation || authoritativeTactics?.homeFormation || formation,
-                      primary_color: homePrimaryColor,
-                      secondary_color: homeSecondaryColor,
-                      accent_color: homeAccentColor,
-                      goalkeeper_color: acceptedLive?.home?.goalkeeper_color || homeTeamMeta?.goalkeeper_color || "#f8fafc",
-                    },
-                    away_team: {
-                      team_id: String(m.away_club_id || "away"),
-                      team_name: m.away_name,
-                      short_name: String(m.away_name || "AWY").slice(0, 3).toUpperCase(),
-                      formation: acceptedLive?.away?.formation || authoritativeTactics?.awayFormation || formation,
-                      primary_color: awayPrimaryColor,
-                      secondary_color: awaySecondaryColor,
-                      accent_color: awayAccentColor,
-                      goalkeeper_color: acceptedLive?.away?.goalkeeper_color || awayTeamMeta?.goalkeeper_color || "#111827",
-                    },
-                    frames: recordedFrames,
-                    events: shown,
-                    is_owner_or_manager: false,
-                    duration_seconds: replayDurationSeconds,
-                  }}
-                  isLive={!canLocalReplay}
-                  liveFrame={spectatorStream.lastFrame}
-                  liveEvents={spectatorStream.recentEvents}
-                  liveScore={spectatorStream.latestScore ?? { home_score: score.home, away_score: score.away, minute }}
-                  tacticalConfig={authoritativeTactics}
-                  playbackTimeSeconds={playbackSeconds}
-                  playbackSpeed={canLocalReplay ? replaySpeed : 1}
-                  isPaused={canLocalReplay ? replayPaused : false}
-                  qualityTier="medium"
-                  stadiumTier={2}
-                  initialCameraMode="fm_director"
-                  bloomEnabled={false}
-                  lockServerPositions
-                  className="h-[640px]"
-                  testId="match-webgl-scene"
-                />
-              ) : (
-              <Pitch2DView
-                matchId={id}
-                frames={
-                  playingHighlight
-                    ? (highlightClip || []).map((sample) => ({
-                        time_seconds: sample.timeSeconds,
-                        players: sample.players,
-                        ball: sample.ball,
-                      }))
-                    : recordedFrames
-                }
-                timeSeconds={playingHighlight ? highlightClock : playbackSeconds}
-                snapshotVersion={playingHighlight ? 0 : Number(acceptedLive?.snapshot_version ?? 0)}
-                snapshotPlayers={playingHighlight ? undefined : acceptedLive?.pitch_players}
-                snapshotBall={playingHighlight ? undefined : acceptedLive?.ball}
-                socketFrame={playingHighlight ? null : spectatorStream.lastFrame}
-                events={shown}
-                activeEventType={
-                  (spectatorStream.lastFrame as any)?.active_event?.event_type ||
-                  (spectatorStream.lastFrame as any)?.event_type ||
-                  acceptedLive?.active_event_type ||
-                  activeReplayFrame?.active_event?.event_type ||
-                  activeReplayFrame?.event_type ||
-                  null
-                }
-                homeColor={homePrimaryColor}
-                awayColor={awayPrimaryColor}
-                homeSecondaryColor={homeSecondaryColor}
-                homeAccentColor={homeAccentColor}
-                awaySecondaryColor={awaySecondaryColor}
-                awayAccentColor={awayAccentColor}
-                homeShortsColor={homeShortsColor}
-                awayShortsColor={awayShortsColor}
-                homeSocksColor={homeSocksColor}
-                awaySocksColor={awaySocksColor}
-                homeKitPattern={homeKitPattern}
-                awayKitPattern={awayKitPattern}
-                goalkeeperHome={acceptedLive?.home?.goalkeeper_color || homeTeamMeta?.goalkeeper_color || "#f8fafc"}
-                goalkeeperAway={acceptedLive?.away?.goalkeeper_color || awayTeamMeta?.goalkeeper_color || "#111827"}
-                homeScore={score.home}
-                awayScore={score.away}
-                homeName={m.home_name}
-                awayName={m.away_name}
-                homeCrest={homeCrestUrl}
-                awayCrest={awayCrestUrl}
-                selectedKey={selectedPlayer}
-                onSelect={setSelectedPlayer}
-                demo={sourceKind === "demo"}
-                reconnectToken={reconnectToken}
-                connectionStatus={spectatorStream.connectionStatus}
-                matchPhase={phaseName || null}
-                cameraMode={cameraMode}
-                onCameraModeChange={setCameraMode}
-                showVoronoi={showVoronoi}
-                showHeatmap={showHeatmap}
-                showTactics={showTactics}
-                showPassingLanes={showLanes}
-                showShotMap={showShotMap}
-                offsideSnapshot={activeOffsideSnapshot}
-                varReview={activeVarReview}
-                cardDetail={activeCardDetail}
-                isAutoVarReplay={Boolean(activeVarReview)}
-                tacticalBanner={tacticalBanner}
-                onWatchReplay={canLocalReplay ? triggerInstantReplay : undefined}
-                isInstantReplay={canLocalReplay && instantReplayActive}
-                onExitInstantReplay={canLocalReplay ? exitInstantReplay : undefined}
-                isPaused={canLocalReplay ? replayPaused : false}
-                playbackSpeed={canLocalReplay ? (instantReplayActive ? 0.75 : replaySpeed) : 1}
-                durationSeconds={replayDurationSeconds}
-                clockMinute={minute}
-                playerNameById={playerNameById}
-              />
-              )) : null}
-              {pictureOn && cameraMode === "2d" && <ClassicMatchFacts events={shown} />}
-              {pictureOn && cameraMode === "2d" && (
-                <ClassicTouchline
-                  kitColor={String(m.away_club_id) === String(clubId) ? awayPrimaryColor : homePrimaryColor}
-                  players={String(m.away_club_id) === String(clubId) ? awayLivePitch : homeLivePitch}
-                />
-              )}
+            {/* Unified FM-Style Highlight Presentation & Live Match Centre (Shared across 2D and 3D) */}
+            <div className="relative space-y-2">
+            {(() => {
+              const isHalftimePauseNow =
+                !watchingLive &&
+                highlightLevel !== "full" &&
+                !halftimeCleared &&
+                ((halftimeTimeSec > 0 && Math.abs(playbackSeconds - halftimeTimeSec) <= 0.35) || isHalftime);
+              const presentation = resolvePresentationStage({
+                highlightLevel,
+                currentTimeSec: playbackSeconds,
+                durationSeconds: replayDurationSeconds,
+                currentMinute: minute,
+                windows: highlightWindows,
+                isFullTime: done,
+                isHalftimePause: isHalftime || isHalftimePauseNow,
+                liveHighlightActive: watchingLive ? pictureOn : false,
+              });
+              highlightClockScaleRef.current = presentation.recommendedClockMultiplier;
+
+              const framesUpToNow = timedRecordedFrames.filter(
+                (f: any) => Number(f.timeSeconds ?? f.time_seconds ?? 0) <= playbackSeconds + 0.05,
+              );
+              const centreStats = deriveLiveMatchCentreStats({
+                shownEvents: shown as any[],
+                framesUpToNow: framesUpToNow as any[],
+                authoritativeStats: liveStats as any,
+                homeTeamId: String(m.home_club_id || viewerData?.home_team?.team_id || ""),
+                awayTeamId: String(m.away_club_id || viewerData?.away_team?.team_id || ""),
+              });
+              const homeFormationLabel = acceptedLive?.home?.formation || authoritativeTactics?.homeFormation || formation;
+              const awayFormationLabel = acceptedLive?.away?.formation || authoritativeTactics?.awayFormation || formation;
+              const homeLineupRows = deriveLiveLineupRows({
+                players: homeLivePitch as any[],
+                side: "home",
+                shownEvents: shown as any[],
+                minute,
+                teamGoalsConceded: score.away,
+              });
+              const awayLineupRows = deriveLiveLineupRows({
+                players: awayLivePitch as any[],
+                side: "away",
+                shownEvents: shown as any[],
+                minute,
+                teamGoalsConceded: score.home,
+              });
+              const analysisNotes = buildMatchAnalysisNarrative({
+                homeName: m.home_name,
+                awayName: m.away_name,
+                homeScore: score.home,
+                awayScore: score.away,
+                minute,
+                stage: presentation.stage,
+                stats: centreStats,
+                homeFormation: homeFormationLabel,
+                awayFormation: awayFormationLabel,
+                homeLineup: homeLineupRows,
+                awayLineup: awayLineupRows,
+              });
+
+              const highlightPitchFrames = playingHighlight
+                ? (highlightClip || []).map((sample) => ({
+                    time_seconds: sample.timeSeconds,
+                    players: sample.players,
+                    ball: sample.ball,
+                  }))
+                : recordedFrames;
+              const activePitchTime = playingHighlight ? highlightClock : playbackSeconds;
+
+              return (
+                <>
+                  {/* Compact Highlight Director Strip while Pitch is Active */}
+                  {presentation.showPitch && (
+                    <div
+                      data-testid="fm-active-highlight-bar"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-400/30 bg-slate-950/90 px-3 py-1.5"
+                    >
+                      <div className="flex items-center gap-2 text-xs">
+                        <span className="rounded bg-amber-400 px-1.5 py-0.5 font-mono text-[10px] font-black uppercase text-slate-950">
+                          {presentation.activeHighlight
+                            ? `HIGHLIGHT · ${presentation.activeHighlight.minute}'`
+                            : highlightLevel === "full"
+                              ? "FULL MATCH"
+                              : `LIVE CHANCE · ${minute}'`}
+                        </span>
+                        <span className="font-semibold text-slate-100">
+                          {presentation.activeHighlight?.title || highlightCaption}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        {(["key", "extended", "full"] as const).map((lvl) => (
+                          <button
+                            key={lvl}
+                            type="button"
+                            onClick={() => setHighlightLevel(lvl)}
+                            className={`rounded px-2 py-0.5 text-[10px] font-black uppercase ${
+                              highlightLevel === lvl
+                                ? "bg-amber-400 text-slate-950"
+                                : "bg-white/5 text-slate-400 hover:text-white"
+                            }`}
+                          >
+                            {lvl === "key" ? "Key" : lvl === "extended" ? "Extended" : "Full"}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {!presentation.showPitch ? (
+                    <MatchCentreHub
+                      stage={presentation.stage}
+                      minute={minute}
+                      homeName={m.home_name}
+                      awayName={m.away_name}
+                      homeScore={score.home}
+                      awayScore={score.away}
+                      homeFormation={homeFormationLabel}
+                      awayFormation={awayFormationLabel}
+                      homePrimaryColor={homePrimaryColor}
+                      awayPrimaryColor={awayPrimaryColor}
+                      highlightLevel={highlightLevel}
+                      onHighlightLevelChange={setHighlightLevel}
+                      viewMode={cameraMode === "webgl" ? "3d" : "2d"}
+                      onViewModeChange={(mode) => setCameraMode(mode === "3d" ? "webgl" : "2d")}
+                      stats={centreStats}
+                      homeLineup={homeLineupRows}
+                      awayLineup={awayLineupRows}
+                      analysisNotes={analysisNotes}
+                      recentEvents={shown as any[]}
+                      nextHighlight={presentation.nextHighlight}
+                      allEventsForChart={shown as any[]}
+                      isPaused={canLocalReplay ? replayPaused : false}
+                      onTogglePause={canLocalReplay ? () => setReplayPaused((v) => !v) : undefined}
+                      onStartSecondHalf={
+                        presentation.stage === "halftime_hub" && canLocalReplay
+                          ? () => {
+                              setHalftimeCleared(true);
+                              setPlaybackSeconds((prev) => Math.max(prev + 0.6, halftimeTimeSec + 0.6));
+                            }
+                          : undefined
+                      }
+                      onJumpToNextHighlight={
+                        presentation.nextHighlight && canLocalReplay
+                          ? () => setPlaybackSeconds(presentation.nextHighlight!.startSec)
+                          : undefined
+                      }
+                      onReplayMatch={
+                        canLocalReplay
+                          ? () => {
+                              setHalftimeCleared(false);
+                              setPlaybackSeconds(0);
+                              setReplayPaused(false);
+                            }
+                          : undefined
+                      }
+                      homeTeamId={String(m.home_club_id || viewerData?.home_team?.team_id || "")}
+                      awayTeamId={String(m.away_club_id || viewerData?.away_team?.team_id || "")}
+                    />
+                  ) : null}
+
+                  {presentation.showPitch ? (
+                    cameraMode === "webgl" ? (
+                      <MatchPitchLiveScene
+                        matchViewState={{
+                          match_id: String(id || m?.id || ""),
+                          canonical_match_id: String(id || m?.id || ""),
+                          source: sourceKind === "demo" ? "demo" : "canonical",
+                          match_label: `${m.home_name} vs ${m.away_name}`,
+                          home_team: {
+                            team_id: String(m.home_club_id || "home"),
+                            team_name: m.home_name,
+                            short_name: String(m.home_name || "HOM").slice(0, 3).toUpperCase(),
+                            formation: homeFormationLabel,
+                            primary_color: homePrimaryColor,
+                            secondary_color: homeSecondaryColor,
+                            accent_color: homeAccentColor,
+                            goalkeeper_color: acceptedLive?.home?.goalkeeper_color || homeTeamMeta?.goalkeeper_color || "#f8fafc",
+                          },
+                          away_team: {
+                            team_id: String(m.away_club_id || "away"),
+                            team_name: m.away_name,
+                            short_name: String(m.away_name || "AWY").slice(0, 3).toUpperCase(),
+                            formation: awayFormationLabel,
+                            primary_color: awayPrimaryColor,
+                            secondary_color: awaySecondaryColor,
+                            accent_color: awayAccentColor,
+                            goalkeeper_color: acceptedLive?.away?.goalkeeper_color || awayTeamMeta?.goalkeeper_color || "#111827",
+                          },
+                          frames: highlightPitchFrames as any,
+                          events: shown,
+                          is_owner_or_manager: false,
+                          duration_seconds: replayDurationSeconds,
+                        }}
+                        isLive={!canLocalReplay && !playingHighlight}
+                        liveFrame={playingHighlight ? null : spectatorStream.lastFrame}
+                        liveEvents={spectatorStream.recentEvents}
+                        liveScore={spectatorStream.latestScore ?? { home_score: score.home, away_score: score.away, minute }}
+                        tacticalConfig={authoritativeTactics}
+                        playbackTimeSeconds={activePitchTime}
+                        playbackSpeed={canLocalReplay ? replaySpeed : 1}
+                        isPaused={canLocalReplay ? replayPaused : false}
+                        qualityTier="medium"
+                        stadiumTier={2}
+                        initialCameraMode="fm_director"
+                        bloomEnabled={false}
+                        lockServerPositions
+                        className="h-[640px]"
+                        testId="match-webgl-scene"
+                      />
+                    ) : (
+                      <Pitch2DView
+                        matchId={id}
+                        frames={highlightPitchFrames}
+                        timeSeconds={activePitchTime}
+                        snapshotVersion={playingHighlight ? 0 : Number(acceptedLive?.snapshot_version ?? 0)}
+                        snapshotPlayers={playingHighlight ? undefined : acceptedLive?.pitch_players}
+                        snapshotBall={playingHighlight ? undefined : acceptedLive?.ball}
+                        socketFrame={playingHighlight ? null : spectatorStream.lastFrame}
+                        events={shown}
+                        activeEventType={
+                          (spectatorStream.lastFrame as any)?.active_event?.event_type ||
+                          (spectatorStream.lastFrame as any)?.event_type ||
+                          acceptedLive?.active_event_type ||
+                          activeReplayFrame?.active_event?.event_type ||
+                          activeReplayFrame?.event_type ||
+                          null
+                        }
+                        homeColor={homePrimaryColor}
+                        awayColor={awayPrimaryColor}
+                        homeSecondaryColor={homeSecondaryColor}
+                        homeAccentColor={homeAccentColor}
+                        awaySecondaryColor={awaySecondaryColor}
+                        awayAccentColor={awayAccentColor}
+                        homeShortsColor={homeShortsColor}
+                        awayShortsColor={awayShortsColor}
+                        homeSocksColor={homeSocksColor}
+                        awaySocksColor={awaySocksColor}
+                        homeKitPattern={homeKitPattern}
+                        awayKitPattern={awayKitPattern}
+                        goalkeeperHome={acceptedLive?.home?.goalkeeper_color || homeTeamMeta?.goalkeeper_color || "#f8fafc"}
+                        goalkeeperAway={acceptedLive?.away?.goalkeeper_color || awayTeamMeta?.goalkeeper_color || "#111827"}
+                        homeScore={score.home}
+                        awayScore={score.away}
+                        homeName={m.home_name}
+                        awayName={m.away_name}
+                        homeCrest={homeCrestUrl}
+                        awayCrest={awayCrestUrl}
+                        selectedKey={selectedPlayer}
+                        onSelect={setSelectedPlayer}
+                        demo={sourceKind === "demo"}
+                        reconnectToken={reconnectToken}
+                        connectionStatus={spectatorStream.connectionStatus}
+                        matchPhase={phaseName || null}
+                        cameraMode={cameraMode}
+                        onCameraModeChange={setCameraMode}
+                        showVoronoi={showVoronoi}
+                        showHeatmap={showHeatmap}
+                        showTactics={showTactics}
+                        showPassingLanes={showLanes}
+                        showShotMap={showShotMap}
+                        offsideSnapshot={activeOffsideSnapshot}
+                        varReview={activeVarReview}
+                        cardDetail={activeCardDetail}
+                        isAutoVarReplay={Boolean(activeVarReview)}
+                        tacticalBanner={tacticalBanner}
+                        onWatchReplay={canLocalReplay ? triggerInstantReplay : undefined}
+                        isInstantReplay={canLocalReplay && instantReplayActive}
+                        onExitInstantReplay={canLocalReplay ? exitInstantReplay : undefined}
+                        isPaused={canLocalReplay ? replayPaused : false}
+                        playbackSpeed={canLocalReplay ? (instantReplayActive ? 0.75 : replaySpeed) : 1}
+                        durationSeconds={replayDurationSeconds}
+                        clockMinute={minute}
+                        playerNameById={playerNameById}
+                      />
+                    )
+                  ) : null}
+                  {presentation.showPitch && cameraMode === "2d" && <ClassicMatchFacts events={shown} />}
+                  {presentation.showPitch && cameraMode === "2d" && (
+                    <ClassicTouchline
+                      kitColor={String(m.away_club_id) === String(clubId) ? awayPrimaryColor : homePrimaryColor}
+                      players={String(m.away_club_id) === String(clubId) ? awayLivePitch : homeLivePitch}
+                    />
+                  )}
+                </>
+              );
+            })()}
               {recentSubstitution && (
                 <div
                   data-testid="substitution-lower-third"

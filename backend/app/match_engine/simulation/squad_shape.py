@@ -5,7 +5,72 @@ The picture reads this list. It does not invent a second formation.
 
 from __future__ import annotations
 
+from app.match_engine.reality_engine.roles import resolve_role_profile
 from app.match_engine.simulation.models import PlayerRole, TeamRuntimeState
+
+
+def place_kickoff_formation(
+    *,
+    home: TeamRuntimeState,
+    away: TeamRuntimeState,
+    kickoff_side: str,
+    home_attacks_right: bool,
+) -> list[dict[str, object]]:
+    """Place all 22 players strictly inside their own halves for a centre-circle kick-off restart."""
+    rows: list[dict[str, object]] = []
+    for team, is_home in ((home, True), (away, False)):
+        team_side = "home" if is_home else "away"
+        attacks_right = home_attacks_right if is_home else (not home_attacks_right)
+        is_kickoff_team = team_side == kickoff_side
+        players = team.active_players()
+        keeper = next((p for p in players if p.role is PlayerRole.GOALKEEPER), None)
+        outfield = [p for p in players if p.role is not PlayerRole.GOALKEEPER]
+        lines = _lines(team.current_formation, outfield)
+        if keeper is not None:
+            gk_x = 7.0 if attacks_right else 93.0
+            row = _row(keeper, team, gk_x, 50.0, "goalkeeper")
+            row["run"] = "kickoff_ready"
+            rows.append(row)
+        num_lines = max(1, len(lines))
+        # Own half spans [16..48] when attacking right, or [52..84] when attacking left
+        for line_idx, group in enumerate(lines):
+            frac_x = line_idx / max(1, num_lines - 1) if num_lines > 1 else 0.5
+            # Deepest line near 20, midfield near 34, strikers near 46 (or 40 for defending team outside circle)
+            max_x = 48.2 if is_kickoff_team else 40.5
+            min_x = 20.0
+            own_x = min_x + frac_x * (max_x - min_x)
+            x = own_x if attacks_right else (100.0 - own_x)
+            line_name = "defense" if line_idx == 0 else ("attack" if line_idx == num_lines - 1 else "midfield")
+            for slot, player in enumerate(group):
+                frac_y = (slot + 1) / (len(group) + 1)
+                y = 50.0 + ((frac_y - 0.5) * 68.0)
+                px, py = x, y
+                run = "kickoff_shape"
+                # Kickoff taker stands on the centre spot; partner stands slightly back/off to receive tap
+                if is_kickoff_team and line_name == "attack" and slot == len(group) // 2:
+                    px = 49.6 if attacks_right else 50.4
+                    py = 50.0
+                    run = "kickoff_taker"
+                elif (
+                    is_kickoff_team
+                    and line_name == "attack"
+                    and slot == max(0, (len(group) // 2) - 1)
+                    and len(group) > 1
+                ):
+                    px = 46.8 if attacks_right else 53.2
+                    py = 44.5
+                    run = "kickoff_support"
+                elif not is_kickoff_team and line_name == "attack":
+                    # Defending players must stay outside the 9.15m centre circle (~9 units from 50,50)
+                    px = 40.2 if attacks_right else 59.8
+                row = _row(player, team, px, py, line_name)
+                row["run"] = run
+                rows.append(row)
+    for row in rows:
+        row["x"] = round(float(row["x"]), 1)
+        row["y"] = round(float(row["y"]), 1)
+        row["position"] = {"x": row["x"], "y": row["y"]}
+    return rows
 
 
 def place_squad(
@@ -52,22 +117,27 @@ def place_squad(
         )
     )
     by_id = {str(row["player_id"]): row for row in rows}
+    direction = 1.0 if attacks_right else -1.0
     if carrier_id in by_id:
         by_id[carrier_id]["x"] = _clamp(ball_x)
         by_id[carrier_id]["y"] = _clamp(ball_y)
     if receiver_id in by_id and receiver_id != carrier_id:
-        step = 8.0 if attacks_right else -8.0
+        step = 8.0 * direction
         by_id[receiver_id]["x"] = _clamp(ball_x + step)
         by_id[receiver_id]["y"] = _clamp(ball_y + (6.0 if ball_y < 50 else -6.0))
     if presser_id in by_id and presser_id not in {carrier_id, receiver_id}:
-        step = -5.0 if attacks_right else 5.0
+        step = -5.0 * direction
         by_id[presser_id]["x"] = _clamp(ball_x + step)
         by_id[presser_id]["y"] = _clamp(ball_y)
     _separate(rows)
     if carrier_id in by_id:
         by_id[carrier_id]["x"] = _clamp(ball_x)
         by_id[carrier_id]["y"] = _clamp(ball_y)
-    runner = choose_runner(attacking.active_outfielders(), carrier_id, receiver_id)
+
+    # Role- & tactic-driven intelligent off-ball runs
+    attack_outfield = attacking.active_outfielders()
+    runner = choose_runner(attack_outfield, carrier_id, receiver_id)
+    assigned_runs: set[str] = set()
     if runner is not None and runner.player_id in by_id and phase in {"transition", "final_third", "box"}:
         run = support_run(
             runner,
@@ -79,19 +149,65 @@ def place_squad(
             by_id[runner.player_id]["x"] = run[0]
             by_id[runner.player_id]["y"] = run[1]
             by_id[runner.player_id]["line"] = "attack"
-            by_id[runner.player_id]["run"] = "forward"
-    elif phase in {"buildup", "progression"}:
-        support = choose_support_midfielder(attacking.active_outfielders(), carrier_id, receiver_id)
+            # Differentiate box/penetration runs: in_behind on transitions, near/far post in box
+            if phase == "box":
+                by_id[runner.player_id]["run"] = "near_post" if abs(run[1] - ball_y) < 18.0 else "far_post"
+            elif phase == "transition":
+                by_id[runner.player_id]["run"] = "in_behind"
+            else:
+                by_id[runner.player_id]["run"] = "diagonal"
+            assigned_runs.add(runner.player_id)
+
+    # Secondary intelligent off-ball runs: overlap/underlap for wide fullbacks/wingers, between_lines for AM/CM
+    if phase in {"progression", "transition", "final_third", "box"}:
+        for player in attack_outfield:
+            pid = player.player_id
+            if pid in assigned_runs or pid in {carrier_id, receiver_id} or pid not in by_id:
+                continue
+            profile = resolve_role_profile(player)
+            row = by_id[pid]
+            if profile.code == "full_back" and attack_width >= 0.52 and ball_depth >= 0.42:
+                # Overlapping run down the ball-side flank
+                flank_side = (float(row["y"]) - 50.0) * (ball_y - 50.0) >= 0
+                if flank_side:
+                    row["x"] = _clamp(float(row["x"]) + (9.0 * direction))
+                    row["y"] = _clamp(10.0 if ball_y < 50.0 else 90.0)
+                    row["run"] = "overlap"
+                    assigned_runs.add(pid)
+            elif profile.code == "inverted_winger" and ball_depth >= 0.55:
+                # Underlap / diagonal cut inside into the half-space
+                row["x"] = _clamp(float(row["x"]) + (7.5 * direction))
+                row["y"] = _clamp(34.0 if float(row["y"]) < 50.0 else 66.0)
+                row["run"] = "underlap"
+                assigned_runs.add(pid)
+            elif profile.code in {"central_midfielder", "box_to_box_midfielder"} and ball_depth >= 0.45:
+                # Pocket between defensive and midfield lines
+                row["x"] = _clamp(ball_x + (8.0 * direction))
+                row["y"] = _clamp(50.0 + (12.0 if ball_y < 50.0 else -12.0))
+                row["run"] = "between_lines"
+                assigned_runs.add(pid)
+            elif profile.code in {"advanced_forward", "striker"} and phase == "box":
+                # Pull defender away to create space or attack far post
+                row["x"] = _clamp(88.0 if attacks_right else 12.0)
+                row["y"] = _clamp(62.0 if ball_y < 50.0 else 38.0)
+                row["run"] = "far_post" if len(assigned_runs) >= 1 else "pull_defender"
+                assigned_runs.add(pid)
+            if len(assigned_runs) >= 3:
+                break
+
+    if phase in {"buildup", "progression"}:
+        support = choose_support_midfielder(attack_outfield, carrier_id, receiver_id)
         if support is not None and support.player_id in by_id and support.player_id != carrier_id:
-            step = 6.0 if attacks_right else -6.0
+            step = 6.0 * direction
             lane = ball_y + (11.0 if ball_y < 50.0 else -11.0)
             by_id[support.player_id]["x"] = _clamp(ball_x + step)
             by_id[support.player_id]["y"] = _clamp(lane)
             by_id[support.player_id]["run"] = "support"
+
     if phase != "set_piece" and presser_id in by_id:
         cover = choose_cover_defender(defending.active_outfielders(), presser_id, carrier_id)
         if cover is not None and cover.player_id in by_id:
-            goal_step = -9.0 if attacks_right else 9.0
+            goal_step = -9.0 * direction
             by_id[cover.player_id]["x"] = _clamp(float(by_id[presser_id]["x"]) + goal_step)
             by_id[cover.player_id]["y"] = _clamp(float(by_id[presser_id]["y"]) * 0.7 + 50.0 * 0.3)
             by_id[cover.player_id]["run"] = "cover"

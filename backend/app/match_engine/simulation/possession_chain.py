@@ -12,6 +12,14 @@ from random import Random
 
 from app.match_engine.reality_engine.roles import resolve_role_profile
 from app.match_engine.reality_engine.tactics import TeamTacticalContext
+from app.match_engine.simulation.football_intelligence import (
+    ShotSelectionPlan,
+    build_snapshot_positions,
+    detect_breakaway_context,
+    evaluate_passing_options,
+    evaluate_shot_selection,
+    pick_intelligent_pass_option,
+)
 from app.match_engine.simulation.models import InternalPlayer, PlayerRole, TeamRuntimeState
 
 SIMULATION_VERSION = "gtex-possession-1"
@@ -73,6 +81,7 @@ class PossessionChain:
     on_target_modifier: float
     goal_modifier: float
     offside_modifier: float
+    shot_plan: ShotSelectionPlan | None = None
 
 
 def action_weights(
@@ -304,7 +313,12 @@ class PossessionChainEngine:
         pressure = 0.4
         zone = self._zone(depth)
         last_receiver: InternalPlayer | None = None
+        previous_carrier_id: str | None = None
         received = False
+        consecutive_recycles = 0
+        last_action: str | None = None
+        shot_plan: ShotSelectionPlan | None = None
+        is_counterattack = route in {"transition", "press_break"}
 
         span = 3 if directness > 0.62 else 4
         if spell == "circulation":
@@ -357,6 +371,41 @@ class PossessionChainEngine:
                     terminal = "turnover"
                     break
 
+            # Build real 2D spatial context for intelligent passing, breakaway, and shooting decisions
+            teammates_snap, defenders_pos, gk_pos = build_snapshot_positions(
+                attacking=attacking,
+                defending=defending,
+                ball_x=origin_x,
+                ball_y=origin_y,
+                attacks_right=attacks_right,
+                carrier_id=actor.player_id,
+                phase=phase,
+            )
+            is_breakaway, defenders_goal_side, _def_line_x = detect_breakaway_context(
+                carrier_x=origin_x,
+                carrier_y=origin_y,
+                attacks_right=attacks_right,
+                defenders=defenders_pos,
+                goalkeeper_pos=gk_pos,
+            )
+            pass_options = evaluate_passing_options(
+                carrier=actor,
+                carrier_x=origin_x,
+                carrier_y=origin_y,
+                teammates=teammates_snap,
+                defenders=defenders_pos,
+                attacks_right=attacks_right,
+                pressure=pressure,
+                tactics=attacking_context,
+                style=attacking.tactics.style,
+                directness=directness,
+                retention=retention,
+                route=route,
+                previous_carrier_id=previous_carrier_id,
+                consecutive_recycles=consecutive_recycles,
+                is_counterattack=is_counterattack,
+            )
+
             weights = action_weights(
                 actor=actor,
                 depth=depth,
@@ -374,6 +423,35 @@ class PossessionChainEngine:
             if not weights:
                 terminal = "none"
                 break
+
+            # Adjust weights using real spatial intelligence & anti-loop / breakaway safeguards
+            adjusted_weights: list[tuple[str, float]] = []
+            has_through_runner = any(opt.pass_kind == "through" and opt.lane_clearance >= 2.2 for opt in pass_options)
+            has_open_forward = any(
+                opt.pass_kind in {"pass", "through", "cross"} and opt.lane_clearance >= 2.4 for opt in pass_options
+            )
+            for name, weight in weights:
+                w = weight
+                # Anti-loop safeguard: prevent repetitive backward-forward-backward recycling
+                if name == "recycle":
+                    if consecutive_recycles >= 1:
+                        w *= 0.08
+                    elif is_breakaway or last_action == "through":
+                        w *= 0.02
+                    elif is_counterattack and depth >= 0.45:
+                        w *= 0.15
+                    elif has_open_forward and pressure < 0.58 and depth >= 0.52:
+                        w *= 0.35
+                elif name == "hold" and (is_breakaway or last_action == "through"):
+                    w *= 0.05
+                elif name == "through" and has_through_runner:
+                    w *= 1.55
+                elif name in {"shoot", "dribble"} and (is_breakaway or last_action == "through"):
+                    # Striker clean through on goal attacks decisively instead of turning back!
+                    w *= 2.4 if (name == "shoot" and depth >= 0.72) else 1.85
+                adjusted_weights.append((name, max(0.01, w)))
+            weights = adjusted_weights
+
             action = self._pick(weights, rng)
             if route == "set_piece" and not steps:
                 action = set_piece_delivery(
@@ -383,21 +461,115 @@ class PossessionChainEngine:
                     retention=retention,
                     rng=rng,
                 )
-            if (
-                spell == "attack"
-                and len(steps) >= 1
-                and depth >= 0.6
-                and action in {"pass", "recycle", "hold", "switch"}
-                and rng.random() < 0.82
-            ):
-                action = "shoot"
+
+            # Contextual shot selection replaces blind forced-shoot override:
+            # Evaluate GK position, shooting angle, distance, defender blocks, and open cutback teammates!
+            gk_x_now, gk_y_now = gk_pos if gk_pos is not None else ((96.2 if attacks_right else 3.8), 50.0)
+            in_shooting_zone = depth >= 0.60 and (
+                action == "shoot"
+                or (
+                    spell == "attack"
+                    and len(steps) >= 1
+                    and (is_breakaway or depth >= 0.66 or last_action == "through")
+                )
+            )
+            selected_pass_opt = None
+            if in_shooting_zone and actor.role is not PlayerRole.GOALKEEPER:
+                candidate_family = self._family(route, last_action or arrival, zone, len(steps), rng)
+                candidate_plan = evaluate_shot_selection(
+                    shooter=actor,
+                    shooter_x=origin_x,
+                    shooter_y=origin_y,
+                    attacks_right=attacks_right,
+                    gk_x=gk_x_now,
+                    gk_y=gk_y_now,
+                    gk_rushing=is_breakaway and depth >= 0.76,
+                    defenders=defenders_pos,
+                    teammates=teammates_snap,
+                    chance_family=candidate_family,
+                    pressure=pressure,
+                    arrival=last_action or arrival,
+                    rng=rng,
+                )
+                if candidate_plan.recommended_action == "shoot":
+                    action = "shoot"
+                    shot_plan = candidate_plan
+                elif candidate_plan.recommended_action == "pass" and candidate_plan.better_teammate_id:
+                    action = "pass"
+                    selected_pass_opt = next(
+                        (opt for opt in pass_options if opt.receiver.player_id == candidate_plan.better_teammate_id),
+                        None,
+                    )
+                elif candidate_plan.recommended_action == "dribble" and is_breakaway:
+                    action = "dribble"
+
+            # Never let a breakaway / through-ball receiver recycle backward without heavy pressure!
+            if (is_breakaway or last_action == "through") and action in {"recycle", "hold"} and pressure < 0.78:
+                action = "shoot" if depth >= 0.72 else "dribble"
+                if action == "shoot" and shot_plan is None:
+                    shot_plan = evaluate_shot_selection(
+                        shooter=actor,
+                        shooter_x=origin_x,
+                        shooter_y=origin_y,
+                        attacks_right=attacks_right,
+                        gk_x=gk_x_now,
+                        gk_y=gk_y_now,
+                        gk_rushing=is_breakaway,
+                        defenders=defenders_pos,
+                        teammates=teammates_snap,
+                        chance_family="through_ball_one_on_one" if last_action == "through" else "counterattack",
+                        pressure=pressure,
+                        arrival=last_action or arrival,
+                        rng=rng,
+                    )
+
             arrival = action
             defender = self._pick_defender(defending, rng)
             delta, next_y, detail = self._shape(action, depth, lane_y, width, attacks_right, rng)
             next_depth = self._clamp(depth + delta, 0.05, 0.96)
-            target = (
-                self._pick_receiver(attacking, actor, next_depth, rng, route=route) if action in _PASS_ACTIONS else None
-            )
+            target: InternalPlayer | None = None
+            pass_interception_risk: float | None = None
+            pass_lane_clearance: float | None = None
+
+            if action in _PASS_ACTIONS:
+                chosen_opt = selected_pass_opt or pick_intelligent_pass_option(
+                    pass_options,
+                    carrier=actor,
+                    pressure=pressure,
+                    rng=rng,
+                    preferred_kind=action,
+                )
+                if chosen_opt is not None:
+                    target = chosen_opt.receiver
+                    pass_interception_risk = chosen_opt.interception_risk
+                    pass_lane_clearance = chosen_opt.lane_clearance
+                    # Synchronize pass destination with the real receiver's spatial run!
+                    if action == "through":
+                        lead_x = 6.5 if attacks_right else -6.5
+                        rx = self._clamp(chosen_opt.receiver_x + lead_x, 6.0, 95.0)
+                        next_depth = self._clamp((rx / 100.0) if attacks_right else (1.0 - (rx / 100.0)), 0.08, 0.96)
+                        next_y = self._clamp(chosen_opt.receiver_y, 8.0, 92.0)
+                        detail = "through_in_behind"
+                    else:
+                        next_depth = self._clamp(
+                            (
+                                (chosen_opt.receiver_x / 100.0)
+                                if attacks_right
+                                else (1.0 - (chosen_opt.receiver_x / 100.0))
+                            ),
+                            0.06,
+                            0.96,
+                        )
+                        next_y = self._clamp(chosen_opt.receiver_y, 6.0, 94.0)
+                        detail = chosen_opt.reason
+                else:
+                    target = self._pick_receiver(attacking, actor, next_depth, rng, route=route)
+            elif action == "dribble" and (is_breakaway or last_action == "through"):
+                # Breakaway drive heads directly toward the goal corridor!
+                next_depth = self._clamp(depth + rng.uniform(0.08, 0.14), 0.12, 0.92)
+                next_y = self._clamp(lane_y + ((50.0 - lane_y) * 0.42), 26.0, 74.0)
+                detail = "breakaway_drive"
+
             outcome = self._resolve(
                 action=action,
                 actor=actor,
@@ -408,15 +580,36 @@ class PossessionChainEngine:
                 fatigue=attacking.fatigue_level,
                 spell=spell,
                 rng=rng,
+                interception_risk=pass_interception_risk,
+                lane_clearance=pass_lane_clearance,
             )
             if outcome == "shot":
                 shooter = actor
                 next_depth = depth
                 next_y = lane_y
+                if shot_plan is None:
+                    shot_plan = evaluate_shot_selection(
+                        shooter=actor,
+                        shooter_x=origin_x,
+                        shooter_y=origin_y,
+                        attacks_right=attacks_right,
+                        gk_x=gk_x_now,
+                        gk_y=gk_y_now,
+                        gk_rushing=is_breakaway,
+                        defenders=defenders_pos,
+                        teammates=teammates_snap,
+                        chance_family=self._family(route, last_action or arrival, zone, len(steps), rng),
+                        pressure=pressure,
+                        arrival=last_action or arrival,
+                        rng=rng,
+                    )
             target_x, target_y = self._point(next_depth, next_y, attacks_right)
-            if action == "shoot":
-                goal_x = 98.0 if attacks_right else 2.0
-                target_x, target_y = goal_x, self._clamp(50.0 + ((lane_y - 50.0) * 0.2), 42.0, 58.0)
+            if action == "shoot" and shot_plan is not None:
+                target_x, target_y = shot_plan.target_x, shot_plan.target_y
+                detail = shot_plan.finish_type
+            elif action == "shoot":
+                goal_x = 99.2 if attacks_right else 0.8
+                target_x, target_y = goal_x, self._clamp(50.0 + ((lane_y - 50.0) * 0.2), 45.0, 55.0)
             steps.append(
                 self._step(
                     action=action,
@@ -456,13 +649,18 @@ class PossessionChainEngine:
                 terminal = "corner"
                 break
             if outcome == "completed" and action in _PASS_ACTIONS and target is not None:
+                previous_carrier_id = actor.player_id
                 last_receiver = target
                 received = True
+                last_action = action
+                consecutive_recycles = consecutive_recycles + 1 if action == "recycle" else 0
                 depth, lane_y = next_depth, next_y
                 continue
             if outcome in {"completed", "held"}:
                 last_receiver = actor
                 received = False
+                last_action = action
+                consecutive_recycles = 0 if action == "dribble" else consecutive_recycles
                 depth, lane_y = next_depth, next_y
                 continue
             terminal = "turnover"
@@ -476,13 +674,17 @@ class PossessionChainEngine:
             shot_x, shot_y = self._point(depth, lane_y, attacks_right)
         credited = self._creator_for(steps, shooter, players)
         family = self._family(route, arrival, zone, len(steps), rng) if terminal == "shot" else route
-        distance = self._distance(depth, zone)
-        angle = self._clamp(0.92 - (abs(lane_y - 50.0) / 62.0), 0.1, 0.95)
-        quality = 0.0
-        on_target = 0.0
-        goal_mod = 0.0
+        distance = shot_plan.shot_distance_m if shot_plan is not None else self._distance(depth, zone)
+        angle = (
+            shot_plan.shot_angle
+            if shot_plan is not None
+            else self._clamp(0.92 - (abs(lane_y - 50.0) / 62.0), 0.1, 0.95)
+        )
+        quality = shot_plan.xg_bonus if shot_plan is not None else 0.0
+        on_target = shot_plan.on_target_bonus if shot_plan is not None else 0.0
+        goal_mod = shot_plan.goal_bonus if shot_plan is not None else 0.0
         offside_mod = 0.0
-        if arrival == "through":
+        if arrival == "through" or last_action == "through":
             quality += 0.04
             offside_mod += 0.04
         elif arrival == "cross":
@@ -518,6 +720,7 @@ class PossessionChainEngine:
             on_target_modifier=round(on_target, 3),
             goal_modifier=round(goal_mod, 3),
             offside_modifier=round(offside_mod, 3),
+            shot_plan=shot_plan,
         )
 
     def _creator_for(
@@ -625,6 +828,8 @@ class PossessionChainEngine:
         fatigue: float,
         spell: str,
         rng: Random,
+        interception_risk: float | None = None,
+        lane_clearance: float | None = None,
     ) -> str:
         if action == "shoot":
             return "shot"
@@ -657,15 +862,23 @@ class PossessionChainEngine:
             - defender_read
             - fatigue_drag
         )
+        # Integrate real spatial lane clearance & defender occlusion into pass resolution
+        if interception_risk is not None:
+            spatial_success = 1.0 - interception_risk
+            success = (success * 0.45) + (spatial_success * 0.55)
+        if lane_clearance is not None and lane_clearance >= 4.5:
+            success += 0.06
+        elif lane_clearance is not None and lane_clearance < 1.8:
+            success -= 0.18
         if action == "through":
-            success -= 0.08
+            success -= 0.07
         if action == "cross":
             success -= 0.04
         if action == "switch":
             success += 0.04
         if spell == "attack" and action in {"pass", "recycle", "switch"}:
-            success += 0.08
-        if rng.random() >= self._clamp(success, 0.16, 0.9):
+            success += 0.06
+        if rng.random() >= self._clamp(success, 0.14, 0.95):
             if action == "cross" and depth >= 0.72 and rng.random() < 0.38:
                 return "corner"
             return self._lost(actor, defender, rng)

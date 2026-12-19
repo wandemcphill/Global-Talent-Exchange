@@ -29,8 +29,6 @@ from app.match_engine.schemas import (
 from app.match_engine.simulation.models import MatchEventType, PlayerRole
 from app.replay_archive.schemas import ReplayArchiveRecord, ReplayMomentView
 from app.services.authoritative_spatial_simulation import (
-    _anchors,
-    _line,
     _ordered_lineup,
     build_ball_payload,
     build_player_payloads,
@@ -595,7 +593,7 @@ class MatchTimelineService:
                     )
                     if player_id is not None
                 ],
-                flags=[],
+                flags=self._event_flags_from_metadata(context_metadata),
                 playback_profile=self._optional_text(metadata.get("build_up_profile")) or "neutral",
                 miss_variant=self._optional_text(metadata.get("miss_variant")),
                 reviewable=bool(metadata.get("reviewable", False)),
@@ -1817,6 +1815,7 @@ class MatchTimelineService:
                             self._restart_side_after_goal(
                                 event.view.home_score,
                                 event.view.away_score,
+                                scoring_side=event.team_side or possession_side,
                             )
                             if goal_confirmed
                             else self._opposite_side(possession_side)
@@ -1859,6 +1858,7 @@ class MatchTimelineService:
                         possession_side=self._restart_side_after_goal(
                             event.view.home_score,
                             event.view.away_score,
+                            scoring_side=event.team_side or possession_side,
                         ),
                         camera_preset=MatchViewerCameraPreset.BROADCAST,
                     )
@@ -2616,47 +2616,68 @@ class MatchTimelineService:
             delta_t = 0.0 if previous_time is None else max(0.0, frame.time_seconds - previous_time)
             updated_players: list[MatchViewerPlayerFrameView] = []
             current_positions: dict[str, Any] = {}
+            is_reset_frame = frame.stage is MatchViewerPlaybackStage.RESET
             for player in frame.players:
                 current_positions[player.player_id] = player.position
                 runtime = player_lookup.get(player.player_id)
-                velocity = self._player_velocity(
-                    current=player.position,
-                    previous=previous_positions.get(player.player_id),
-                    delta_t=delta_t,
-                )
-                has_possession = ball_owner == player.player_id
-                speed_ratio = self._player_speed_ratio(
-                    player=player,
-                    event=event,
-                    velocity=velocity,
-                )
-                facing = self._player_facing(
-                    player=player,
-                    frame=frame,
-                    event=event,
-                    velocity=velocity,
-                    ball_point=ball_point,
-                    has_possession=has_possession,
-                )
-                stamina_pct = self._player_stamina_pct(
-                    player=player,
-                    runtime=runtime,
-                    clock_minute=frame.clock_minute,
-                    event=event,
-                    speed_ratio=speed_ratio,
-                )
-                blend_factor = self._player_blend_factor(
-                    player=player,
-                    event=event,
-                    speed_ratio=speed_ratio,
-                )
-                animation_state = self._player_animation_state(
-                    player=player,
-                    frame=frame,
-                    event=event,
-                    has_possession=has_possession,
-                    speed_ratio=speed_ratio,
-                )
+                if is_reset_frame:
+                    velocity = MatchViewerVector2View(x=0.0, y=0.0)
+                    has_possession = frame.ball.owner_player_id == player.player_id
+                    speed_ratio = 0.0
+                    team_attacks_right = (
+                        frame.home_attacks_right
+                        if player.side is MatchViewerSide.HOME
+                        else (not frame.home_attacks_right)
+                    )
+                    facing = MatchViewerVector2View(x=1.0 if team_attacks_right else -1.0, y=0.0)
+                    stamina_pct = self._player_stamina_pct(
+                        player=player,
+                        runtime=runtime,
+                        clock_minute=frame.clock_minute,
+                        event=event,
+                        speed_ratio=0.0,
+                    )
+                    blend_factor = 0.0
+                    animation_state = MatchViewerAnimationState.IDLE
+                else:
+                    velocity = self._player_velocity(
+                        current=player.position,
+                        previous=previous_positions.get(player.player_id),
+                        delta_t=delta_t,
+                    )
+                    has_possession = ball_owner == player.player_id
+                    speed_ratio = self._player_speed_ratio(
+                        player=player,
+                        event=event,
+                        velocity=velocity,
+                    )
+                    facing = self._player_facing(
+                        player=player,
+                        frame=frame,
+                        event=event,
+                        velocity=velocity,
+                        ball_point=ball_point,
+                        has_possession=has_possession,
+                    )
+                    stamina_pct = self._player_stamina_pct(
+                        player=player,
+                        runtime=runtime,
+                        clock_minute=frame.clock_minute,
+                        event=event,
+                        speed_ratio=speed_ratio,
+                    )
+                    blend_factor = self._player_blend_factor(
+                        player=player,
+                        event=event,
+                        speed_ratio=speed_ratio,
+                    )
+                    animation_state = self._player_animation_state(
+                        player=player,
+                        frame=frame,
+                        event=event,
+                        has_possession=has_possession,
+                        speed_ratio=speed_ratio,
+                    )
                 updated_players.append(
                     player.model_copy(
                         update={
@@ -3480,7 +3501,48 @@ class MatchTimelineService:
     def _opposite_side(self, side: MatchViewerSide) -> MatchViewerSide:
         return MatchViewerSide.AWAY if side is MatchViewerSide.HOME else MatchViewerSide.HOME
 
-    def _restart_side_after_goal(self, home_score: int, away_score: int) -> MatchViewerSide:
+    def _event_flags_from_metadata(self, metadata: dict[str, Any] | None) -> list[str]:
+        if not isinstance(metadata, dict):
+            return []
+        flags: list[str] = []
+        gk_action = self._optional_text(metadata.get("gk_action"))
+        gk_dive_side = self._optional_text(metadata.get("gk_dive_side"))
+        gk_dive_height = self._optional_text(metadata.get("gk_dive_height"))
+        gk_ball_state = self._optional_text(metadata.get("gk_ball_state"))
+        finish_type = self._optional_text(metadata.get("finish_type"))
+        kickoff_side = self._optional_text(metadata.get("kickoff_restart_side"))
+        if gk_action:
+            flags.append(f"gk_action:{gk_action}")
+            if "parry" in gk_action:
+                flags.append("parry")
+            if "punch" in gk_action or "tip_over" in gk_action:
+                flags.append("punch")
+            if "smother" in gk_action:
+                flags.append("smother")
+        if gk_dive_side:
+            flags.append(f"gk_dive_side:{gk_dive_side}")
+        if gk_dive_height:
+            flags.append(f"gk_dive_height:{gk_dive_height}")
+        if gk_ball_state:
+            flags.append(f"gk_ball_state:{gk_ball_state}")
+        if finish_type:
+            flags.append(f"finish_type:{finish_type}")
+            if finish_type in {"volley", "header", "chip", "low_driven", "one_on_one"}:
+                flags.append(finish_type)
+        if kickoff_side:
+            flags.append(f"kickoff_restart:{kickoff_side}")
+        return flags
+
+    def _restart_side_after_goal(
+        self,
+        home_score: int,
+        away_score: int,
+        *,
+        scoring_side: MatchViewerSide | None = None,
+    ) -> MatchViewerSide:
+        # Always give kick-off to the team that CONCEDED the goal!
+        if scoring_side is not None:
+            return self._opposite_side(scoring_side)
         return MatchViewerSide.AWAY if home_score > away_score else MatchViewerSide.HOME
 
     def _clock_value(self, minute: int, added_time: int) -> float:
