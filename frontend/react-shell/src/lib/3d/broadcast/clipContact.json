@@ -9,5 +9,9 @@
   "Gtex_Standing_Tackle": 0.5,
   "Kicking_Up_A_Soccer_Ball": 0.56,
   "Gtex_Slump": 0.34,
-  "Soccer_Chip_Shot_While_Jogging": 0.22
+  "Soccer_Chip_Shot_While_Jogging": 0.22,
+  "Soccer_Sideline_Throw_In": 0.59,
+  "Goalkeeper_Rolling_Pass": 0.41,
+  "Goalie_Overhand_Throw": 0.44,
+  "Soccer_Header_In_Place": 0.28
 }

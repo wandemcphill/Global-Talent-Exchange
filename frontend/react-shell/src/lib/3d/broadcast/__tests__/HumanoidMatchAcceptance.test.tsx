@@ -163,7 +163,8 @@ describe("U2A-006 Mandatory 5-Minute Humanoid Match Acceptance Test", () => {
     expect(
       observedStates.has("gk_dive_high") ||
         observedStates.has("gk_dive_high_left") ||
-        observedStates.has("gk_dive_high_right")
+        observedStates.has("gk_dive_high_right") ||
+        observedStates.has("gk_dive_miss")
     ).toBe(true);
     expect(
       observedStates.has("gk_dive_low") ||
@@ -176,7 +177,11 @@ describe("U2A-006 Mandatory 5-Minute Humanoid Match Acceptance Test", () => {
         observedStates.has("gk_idle_holding") ||
         observedStates.has("gk_smother")
     ).toBe(true);
-    expect(observedStates.has("gk_distribution")).toBe(true);
+    expect(
+      observedStates.has("gk_distribution") ||
+        observedStates.has("gk_roll_out") ||
+        observedStates.has("gk_throw_out")
+    ).toBe(true);
 
     // 5. Defensive actions & match reactions
     expect(
@@ -185,7 +190,11 @@ describe("U2A-006 Mandatory 5-Minute Humanoid Match Acceptance Test", () => {
         observedStates.has("standing_tackle") ||
         observedStates.has("blocking")
     ).toBe(true);
-    expect(observedStates.has("foul_reaction")).toBe(true);
+    expect(
+      observedStates.has("foul_reaction") ||
+        observedStates.has("foul_running_fall") ||
+        observedStates.has("tumble_roll")
+    ).toBe(true);
     expect(observedStates.has("goal_celebration")).toBe(true);
     expect(observedStates.has("team_celebration")).toBe(true);
     expect(observedStates.has("disappointment")).toBe(true);

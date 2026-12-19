@@ -27,8 +27,14 @@ export const CLIP_CONTACT_PHASE: Record<string, number> = clipContact;
 /** Every match state plays one baked Mixamo clip. Names match the GLB clip names. */
 export const MIXAMO_CLIP_BY_STATE: Record<FootballAnimationState, string> = {
   idle: "Breathing_Idle",
+  offensive_idle: "Offensive_Soccer_Idle",
+  stance_transition: "Mixamo_Stance_Transition",
   walk: "Walking_Forwards",
   jog: "Soccer_Jog_Forward",
+  jog_diag_fwd_left: "Soccer_Jog_Diagonal_Forward_Left",
+  jog_diag_fwd_right: "Soccer_Jog_Diagonal_Forward_Right",
+  jog_diag_back_left: "Soccer_Jog_Diagonal_Backward_Left",
+  jog_diag_back_right: "Soccer_Jog_Diagonal_Backward_Right",
   run: "Running_Forwards",
   sprint: "Running_Forwards",
   turn_left: "Soccer_Strafe_Left",
@@ -41,11 +47,13 @@ export const MIXAMO_CLIP_BY_STATE: Record<FootballAnimationState, string> = {
   short_pass: "Soccer_Pass_From_Idle_Pose",
   long_pass: "Jogging_And_Kicking_A_Soccerball_Forward",
   through_ball: "Soccer_Chip_Shot_While_Jogging",
+  throw_in: "Soccer_Sideline_Throw_In",
   dribble: "Forward_Jog_Dribbling_Soccer_Ball",
   dribble_run: "Gtex_Dribble_Run",
   shield_ball: "Playing_With_Ball_Idle",
   cross: "Soccer_Chip_Shot_While_Jogging",
   shoot: "Gtex_Strike",
+  header_shot: "Soccer_Header_In_Place",
   volley: "Soccer_Scissor_Kick_To_Goal",
   standing_tackle: "Gtex_Standing_Tackle",
   sliding_tackle: "Soccer_Slide_Tackle",
@@ -60,9 +68,9 @@ export const MIXAMO_CLIP_BY_STATE: Record<FootballAnimationState, string> = {
   gk_dive_low: "Goalkeeper_Left_Diving_Save",
   gk_dive_low_left: "Goalkeeper_Left_Diving_Save",
   gk_dive_low_right: "Goalkeeper_Right_Diving_Save",
-  gk_dive_high: "Goalkeeper_Jump_Catching_Ball_High_Height",
-  gk_dive_high_left: "Goalkeeper_Jump_Catching_Ball_High_Height",
-  gk_dive_high_right: "Goalkeeper_Running_Jump_Catch_Ball_High_Height",
+  gk_dive_high: "Mixamo_GK_High_Dive_Catch_Left",
+  gk_dive_high_left: "Mixamo_GK_High_Dive_Catch_Left",
+  gk_dive_high_right: "Mixamo_GK_High_Dive_Catch_Right",
   gk_catch: "Goalkeeper_Catching_Ball_Medium_Height",
   gk_catch_low: "Goalkeeper_Catching_Ball_Low_Height",
   gk_smother: "Goalkeeper_Scooping_The_Ball_From_A_Roll",
@@ -71,13 +79,18 @@ export const MIXAMO_CLIP_BY_STATE: Record<FootballAnimationState, string> = {
   gk_parry_left: "Goalkeeper_Left_Body_Block",
   gk_parry_right: "Goalkeeper_Right_Body_Block",
   gk_punch: "Goalkeeper_Far_Overhand_Throw",
+  gk_dive_miss: "Goalkeeper_Jump_And_Miss",
   gk_recover: "Standing_Up_From_A_Soccer_Fall",
+  gk_roll_out: "Goalkeeper_Rolling_Pass",
+  gk_throw_out: "Goalie_Overhand_Throw",
   gk_distribution: "Goalkeeper_Drop_Kicking_Ball",
-  goal_celebration: "Kicking_Up_A_Soccer_Ball",
-  disappointment: "Gtex_Slump",
-  team_celebration: "Soccer_360_Spin",
+  goal_celebration: "Mixamo_Victory_Celebration",
+  disappointment: "Mixamo_Defeat_Reaction",
+  team_celebration: "Mixamo_Cartwheel_Celebration",
   injury_reaction: "Hurt_Ground_Idle_From_A_Soccer_Fall",
   foul_reaction: "Tripping_Over_A_Soccer_Tackle",
+  foul_running_fall: "Running_Fall_Over_A_Soccer_Slide_Tackle",
+  tumble_roll: "Mixamo_Stand_To_Roll",
   substitution_exit: "Walking_Forwards",
   substitution_enter: "Soccer_Jog_Forward",
 };
@@ -115,8 +128,13 @@ export function everyFootballStateHasMixamoClip(): boolean {
 /** These requests describe intent, not how fast the body is actually travelling. */
 const GAIT_FROM_TRAVEL = new Set<FootballAnimationState>([
   "idle",
+  "offensive_idle",
   "walk",
   "jog",
+  "jog_diag_fwd_left",
+  "jog_diag_fwd_right",
+  "jog_diag_back_left",
+  "jog_diag_back_right",
   "run",
   "sprint",
   "turn_left",
@@ -136,6 +154,10 @@ const GAIT_FROM_TRAVEL = new Set<FootballAnimationState>([
 const STRIDE_METERS: Partial<Record<FootballAnimationState, number>> = {
   walk: 1.35,
   jog: 2.15,
+  jog_diag_fwd_left: 2.1,
+  jog_diag_fwd_right: 2.1,
+  jog_diag_back_left: 1.95,
+  jog_diag_back_right: 1.95,
   run: 3.1,
   sprint: 3.7,
   dribble: 1.85,
@@ -147,6 +169,10 @@ const STRIDE_METERS: Partial<Record<FootballAnimationState, number>> = {
 const LOCOMOTION_LOOP_STATES = new Set<FootballAnimationState>([
   "walk",
   "jog",
+  "jog_diag_fwd_left",
+  "jog_diag_fwd_right",
+  "jog_diag_back_left",
+  "jog_diag_back_right",
   "run",
   "sprint",
   "dribble",
@@ -200,9 +226,13 @@ const BALL_RELEASE_STATES = new Set<string>([
   "short_pass",
   "long_pass",
   "through_ball",
+  "throw_in",
   "cross",
   "shoot",
+  "header_shot",
   "volley",
+  "gk_roll_out",
+  "gk_throw_out",
   "gk_distribution",
   "penalty_kick",
 ]);
@@ -232,6 +262,34 @@ export function gaitForGroundSpeed(
   if (speed < 3.4) return hasPossession ? "dribble" : "jog";
   if (speed < 5.5) return hasPossession ? "dribble_run" : "run";
   return hasPossession ? "dribble_run" : "sprint";
+}
+
+/**
+ * Resolves off-ball diagonal & backward jog clips from actual world travel
+ * relative to the player's facing direction so jockeying and angled runs stay
+ * locked to real footwork.
+ */
+export function resolveDirectionalJogState(
+  moveX: number,
+  moveZ: number,
+  facingAngleRad: number
+): FootballAnimationState {
+  const dist = Math.hypot(moveX, moveZ);
+  if (dist < 1e-4) return "jog";
+  const fwdX = Math.cos(facingAngleRad);
+  const fwdZ = Math.sin(facingAngleRad);
+  const rightX = -fwdZ;
+  const rightZ = fwdX;
+  const fwdDot = (moveX * fwdX + moveZ * fwdZ) / dist;
+  const rightDot = (moveX * rightX + moveZ * rightZ) / dist;
+  if (Math.abs(rightDot) >= 0.36 && Math.abs(fwdDot) >= 0.36) {
+    if (fwdDot > 0) {
+      return rightDot > 0 ? "jog_diag_fwd_right" : "jog_diag_fwd_left";
+    }
+    return rightDot > 0 ? "jog_diag_back_right" : "jog_diag_back_left";
+  }
+  if (fwdDot <= -0.68) return "decelerate";
+  return "jog";
 }
 
 function boneKey(name: string): string {
@@ -473,11 +531,12 @@ export class MixamoKitFootballer {
     this.rootGroup.rotation.y += yawDelta * (1 - Math.exp(-Math.max(deltaSec, 0) * turnRate));
 
     let groundSpeed = 0;
+    let moveX = 0;
+    let moveZ = 0;
     if (this.lastPosition) {
-      const step = Math.hypot(
-        position3D[0] - this.lastPosition[0],
-        position3D[2] - this.lastPosition[2]
-      );
+      moveX = position3D[0] - this.lastPosition[0];
+      moveZ = position3D[2] - this.lastPosition[2];
+      const step = Math.hypot(moveX, moveZ);
       groundSpeed = Math.min(12, step / Math.max(deltaSec, 1 / 120));
     }
     this.lastPosition = [position3D[0], position3D[1], position3D[2]];
@@ -512,6 +571,9 @@ export class MixamoKitFootballer {
       if (this.smoothedSpeed >= 0.4) {
         this.stillSec = 0;
         visualState = gaitForGroundSpeed(this.smoothedSpeed, hasPossession);
+        if (visualState === "jog" && !hasPossession) {
+          visualState = resolveDirectionalJogState(moveX, moveZ, facingAngleRad);
+        }
         this.lastMovingGait = visualState;
       } else {
         this.stillSec += deltaSec;
@@ -519,7 +581,9 @@ export class MixamoKitFootballer {
         visualState =
           this.stillSec < 0.22
             ? this.lastMovingGait
-            : gaitForGroundSpeed(0, hasPossession);
+            : !hasPossession && targetState === "offensive_idle"
+              ? "offensive_idle"
+              : gaitForGroundSpeed(0, hasPossession);
       }
     }
     if (

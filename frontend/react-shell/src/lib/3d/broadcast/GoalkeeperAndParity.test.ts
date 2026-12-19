@@ -452,6 +452,114 @@ describe("Scenarios D, E, G, K — Directional GK Clips, Goal Restart & 2D/3D Pa
     });
     expect(smother).toBe("gk_smother");
     expect(MIXAMO_CLIP_BY_STATE[smother]).toBe("Goalkeeper_Scooping_The_Ball_From_A_Roll");
+
+    // High diving saves map to distinct left/right top-corner Mixamo catch clips
+    const highLeft = fsm.resolvePlayerState({
+      player: keeper,
+      allPlayers: state.players,
+      ball: { ...state.ball, height: 1.9 },
+      matchState: state,
+      activeEvent: { ...match.events[0], flags: ["gk_action:gk_dive_high_left", "gk_dive_side:left", "gk_dive_height:high"] },
+    });
+    const highRight = fsm.resolvePlayerState({
+      player: keeper,
+      allPlayers: state.players,
+      ball: { ...state.ball, height: 1.9 },
+      matchState: state,
+      activeEvent: { ...match.events[0], flags: ["gk_action:gk_dive_high_right", "gk_dive_side:right", "gk_dive_height:high"] },
+    });
+    expect(highLeft).toBe("gk_dive_high_left");
+    expect(highRight).toBe("gk_dive_high_right");
+    expect(MIXAMO_CLIP_BY_STATE[highLeft]).toBe("Mixamo_GK_High_Dive_Catch_Left");
+    expect(MIXAMO_CLIP_BY_STATE[highRight]).toBe("Mixamo_GK_High_Dive_Catch_Right");
+
+    // GK dive-and-miss on high goal shot + short roll-out & overhand throw distribution
+    const diveMiss = fsm.resolvePlayerState({
+      player: { ...keeper, animation_state: "idle" },
+      allPlayers: state.players,
+      ball: { ...state.ball, height: 1.65 },
+      matchState: { ...state, stage: "event" },
+      activeEvent: { ...match.events[1], event_type: "goal", flags: [] },
+    });
+    expect(diveMiss).toBe("gk_dive_miss");
+    expect(MIXAMO_CLIP_BY_STATE[diveMiss]).toBe("Goalkeeper_Jump_And_Miss");
+
+    const rollOut = fsm.resolvePlayerState({
+      player: { ...keeper, animation_state: "pass", has_possession: true },
+      allPlayers: state.players,
+      ball: { ...state.ball, height: 0.2 },
+      matchState: state,
+      activeEvent: { ...match.events[0], event_type: "pass", primary_player_id: "a1", flags: ["gk_action:gk_distribute_short"] },
+    });
+    expect(rollOut).toBe("gk_roll_out");
+    expect(MIXAMO_CLIP_BY_STATE[rollOut]).toBe("Goalkeeper_Rolling_Pass");
+
+    const throwOut = fsm.resolvePlayerState({
+      player: { ...keeper, animation_state: "pass", has_possession: true },
+      allPlayers: state.players,
+      ball: { ...state.ball, height: 0.9 },
+      matchState: state,
+      activeEvent: { ...match.events[0], event_type: "pass", primary_player_id: "a1", flags: ["gk_action:gk_distribute_throw"] },
+    });
+    expect(throwOut).toBe("gk_throw_out");
+    expect(MIXAMO_CLIP_BY_STATE[throwOut]).toBe("Goalie_Overhand_Throw");
+
+    // Outfield newly wired clips: sideline throw-in, header shot, running foul fall, tumble roll, offensive idle, stance transition
+    const striker = state.players.find((p) => p.player_id === "h9")!;
+    expect(
+      fsm.resolvePlayerState({
+        player: { ...striker, animation_state: "set_piece", position3D: [15, 0, 32] },
+        allPlayers: state.players,
+        ball: state.ball,
+        matchState: state,
+        activeEvent: { ...match.events[0], event_type: "set_piece", primary_player_id: "h9", flags: ["throw_in"] },
+      })
+    ).toBe("throw_in");
+    expect(
+      fsm.resolvePlayerState({
+        player: { ...striker, animation_state: "shoot" },
+        allPlayers: state.players,
+        ball: { ...state.ball, height: 1.0 },
+        matchState: state,
+        activeEvent: { ...match.events[0], event_type: "shot", primary_player_id: "h9", flags: ["finish_type:header"] },
+      })
+    ).toBe("header_shot");
+    expect(
+      fsm.resolvePlayerState({
+        player: { ...striker, animation_state: "run", speed_ratio: 0.6 },
+        allPlayers: state.players,
+        ball: state.ball,
+        matchState: state,
+        activeEvent: { ...match.events[0], event_type: "foul", primary_player_id: "a1", secondary_player_id: "h9", flags: [] },
+      })
+    ).toBe("foul_running_fall");
+    expect(
+      fsm.resolvePlayerState({
+        player: { ...striker, animation_state: "sprint", speed_ratio: 0.85 },
+        allPlayers: state.players,
+        ball: state.ball,
+        matchState: state,
+        activeEvent: { ...match.events[0], event_type: "foul", primary_player_id: "a1", secondary_player_id: "h9", flags: [] },
+      })
+    ).toBe("tumble_roll");
+    expect(
+      fsm.resolvePlayerState({
+        player: { ...striker, animation_state: "idle", speed_ratio: 0.01, has_possession: false, position3D: [25, 0, 0] },
+        allPlayers: state.players,
+        ball: { ...state.ball, position3D: [-20, 0.1, 0] },
+        matchState: { ...state, possession_side: "home", home_attacks_right: true },
+        activeEvent: null,
+      })
+    ).toBe("offensive_idle");
+    expect(
+      fsm.resolvePlayerState({
+        player: { ...striker, animation_state: "idle", speed_ratio: 0.04, angular_velocity_rad: 1.7, has_possession: false },
+        allPlayers: state.players,
+        ball: { ...state.ball, position3D: [-20, 0.1, 0] },
+        matchState: state,
+        activeEvent: null,
+      })
+    ).toBe("stance_transition");
   });
 
   test("Scenario G & K: 3D and 2D agree identically on goal celebration, centre-circle kick-off reset, and highlight stage", () => {
