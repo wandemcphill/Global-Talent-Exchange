@@ -13,6 +13,7 @@ import type { ClubOperationsHubPayload, OperationsHubDestination } from "@/lib/o
 import type { SpectatorSafeMatchView } from "@/lib/3d/broadcast/spectatorContract";
 import { Pitch2DView } from "@/pages/match-center/Pitch2DView";
 import { MatchTimelineScrubber, buildTimelineModel } from "@/pages/match-center/MatchTimelineScrubber";
+import { MatchXgTimelineChart } from "@/pages/match-center/MatchXgTimelineChart";
 import { KitPlayerPortrait } from "@/components/gtex/KitPlayerPortrait";
 import {
   EditorialLineupPosterCard,
@@ -22,6 +23,7 @@ import {
 import type { PitchCameraMode } from "@/match2d/OrthographicPitch";
 import {
   classicActionWindows,
+  extractShotMarkers,
   isClassicPitchAction,
   nextClassicActionStart,
 } from "@/match2d/matchStateAdapter";
@@ -264,6 +266,11 @@ function Match2DReviewStage({ match }: { match: SpectatorSafeMatchView | null })
     [match],
   );
 
+  const reviewShots = useMemo(
+    () => extractShotMarkers(((match?.events as ReadonlyArray<Record<string, any>>) || [])),
+    [match?.events],
+  );
+
   if (!match) {
     return <div className="grid h-screen place-items-center text-sm text-slate-400">Loading 2D match review...</div>;
   }
@@ -409,6 +416,17 @@ function Match2DReviewStage({ match }: { match: SpectatorSafeMatchView | null })
               homeColor={homeColor}
               awayColor={awayColor}
               onSeek={(s) => setTimeSeconds(s)}
+            />
+            <MatchXgTimelineChart
+              homeLabel={match.home_team?.short_name || homeName}
+              awayLabel={match.away_team?.short_name || awayName}
+              shots={reviewShots}
+              events={(match.events as ReadonlyArray<Record<string, any>>) || []}
+              frameMomentum={timelineModel.momentum}
+              currentMinute={Math.floor((timeSeconds / 300) * 90)}
+              durationSeconds={300}
+              isComplete={true}
+              onSeekSeconds={(s) => setTimeSeconds(s)}
             />
           </div>
         ) : (

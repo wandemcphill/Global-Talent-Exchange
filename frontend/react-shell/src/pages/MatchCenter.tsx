@@ -83,6 +83,7 @@ import {
 import type { KitPattern } from "@/match2d/playerRig";
 import { sharedMatchAudio } from "@/match2d/matchAudio";
 import { MatchTimelineScrubber, buildTimelineModel } from "./match-center/MatchTimelineScrubber";
+import { MatchXgTimelineChart } from "./match-center/MatchXgTimelineChart";
 import { Pitch2DView } from "@/pages/match-center/Pitch2DView";
 import { MatchPitchLiveScene } from "@/lib/3d/broadcast/MatchPitchLiveScene";
 import {
@@ -2335,6 +2336,18 @@ export default function MatchCenter() {
     return Math.abs(minute - subMin) <= 2 ? latest : null;
   }, [shown, minute]);
 
+  const extractedShotMarkers = useMemo(
+    () => extractShotMarkers(allMatchEvents as ReadonlyArray<Record<string, any>>),
+    [allMatchEvents],
+  );
+  const authoritativeXgTotals = useMemo(
+    () => ({
+      home: liveStats?.home_expected_goals ?? null,
+      away: liveStats?.away_expected_goals ?? null,
+    }),
+    [liveStats?.home_expected_goals, liveStats?.away_expected_goals],
+  );
+
   if (isLoading) return <Loading label="Loading match" />;
   if (isError || !m) {
     return (
@@ -2397,7 +2410,7 @@ export default function MatchCenter() {
   );
   // Live xG running totals — aligned to authoritative stats when available
   const liveXg = computeLiveXgTotals(
-    extractShotMarkers(allMatchEvents as ReadonlyArray<Record<string, any>>).filter((s) => done || s.minute <= minute),
+    extractedShotMarkers.filter((s) => done || s.minute <= minute),
     {
       homeXg: liveStats?.home_expected_goals ?? null,
       awayXg: liveStats?.away_expected_goals ?? null,
@@ -3241,6 +3254,26 @@ export default function MatchCenter() {
                     </div>
                   ))}
                 </div>
+                <MatchXgTimelineChart
+                  homeLabel={String((m as any).home_short_name || homeTeamMeta?.short_name || m.home_name || "HOME")}
+                  awayLabel={String((m as any).away_short_name || awayTeamMeta?.short_name || m.away_name || "AWAY")}
+                  shots={extractedShotMarkers}
+                  events={allMatchEvents as ReadonlyArray<Record<string, any>>}
+                  narrativeMomentum={m?.narrative?.momentum}
+                  frameMomentum={timelineModel.momentum}
+                  currentMinute={minute}
+                  durationSeconds={replayDurationSeconds}
+                  isComplete={done}
+                  authoritativeXg={authoritativeXgTotals}
+                  onSeekSeconds={
+                    canLocalReplay
+                      ? (s) => {
+                          setInstantReplayActive(false);
+                          setPlaybackSeconds(s);
+                        }
+                      : undefined
+                  }
+                />
                 {activeGift && (
                   <CinematicGiftingEngine
                     activeGift={activeGift}

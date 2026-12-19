@@ -924,6 +924,10 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
     const ballMesh = new THREE.Mesh(ballGeo, ballMat);
     ballMesh.castShadow = false;
     ballGroup.add(ballMesh);
+    const ballRollAxis = new THREE.Vector3();
+    const ballRollQuat = new THREE.Quaternion();
+    const ballSpinAxis = new THREE.Vector3();
+    const ballSpinQuat = new THREE.Quaternion();
 
     if (typeof window !== "undefined" && !/jsdom/i.test(window.navigator?.userAgent || "")) {
       AssetStreamingCache.getInstance()
@@ -1397,12 +1401,24 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
         ballMesh.position.set(bx, by + ballLift, bz);
         const ballVelocity = state.ball.velocity;
         if (state.ball.spin) {
-          ballMesh.rotation.x += state.ball.spin[0] * deltaSec * 2.4;
-          ballMesh.rotation.y += state.ball.spin[1] * deltaSec * 2.4;
-          ballMesh.rotation.z += state.ball.spin[2] * deltaSec * 2.4;
+          const sx = state.ball.spin[0];
+          const sy = state.ball.spin[1];
+          const sz = state.ball.spin[2];
+          const spinMag = Math.hypot(sx, sy, sz);
+          if (spinMag > 1e-4) {
+            ballSpinAxis.set(sx / spinMag, sy / spinMag, sz / spinMag);
+            ballSpinQuat.setFromAxisAngle(ballSpinAxis, spinMag * deltaSec * 2.4);
+            ballMesh.quaternion.premultiply(ballSpinQuat);
+            ballMesh.quaternion.normalize();
+          }
         } else if (ballVelocity && state.ball.state !== "controlled" && state.ball.state !== "idle") {
-          ballMesh.rotation.z -= (ballVelocity[0] / ballRadius) * deltaSec;
-          ballMesh.rotation.x += (ballVelocity[2] / ballRadius) * deltaSec;
+          const hSpeed = Math.hypot(ballVelocity[0], ballVelocity[2]);
+          if (hSpeed > 0.08) {
+            ballRollAxis.set(ballVelocity[2] / hSpeed, 0, -ballVelocity[0] / hSpeed).normalize();
+            ballRollQuat.setFromAxisAngle(ballRollAxis, (hSpeed / ballRadius) * deltaSec);
+            ballMesh.quaternion.premultiply(ballRollQuat);
+            ballMesh.quaternion.normalize();
+          }
         }
 
         // Phase 2: Detect ball kick state transitions for 3D spatial ball-strike audio

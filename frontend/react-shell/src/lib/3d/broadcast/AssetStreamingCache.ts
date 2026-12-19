@@ -54,6 +54,9 @@ const defaultGltfLoaderFactory: GltfLoaderFactory = async (paths, renderer) => {
     ktx2.detectSupport(renderer as import("three").WebGLRenderer);
   }
   loader.setKTX2Loader(ktx2);
+  if (MeshoptDecoder && MeshoptDecoder.ready) {
+    await MeshoptDecoder.ready;
+  }
   loader.setMeshoptDecoder(MeshoptDecoder);
   return (buffer, resourcePath) =>
     new Promise<GltfLoadResult>((resolve, reject) => {
