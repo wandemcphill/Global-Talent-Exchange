@@ -94,10 +94,10 @@ describe("FootballAnimationStateMachine", () => {
     expect(GTEX_HUMANOID_BONE_NAMES).toContain("RightHand");
   });
 
-  it("builds valid 26-bone AnimationClips for all 42 football animation states across all 5 categories", () => {
-    expect(ALL_FOOTBALL_ANIMATION_STATES).toHaveLength(42);
+  it("builds valid 26-bone AnimationClips for all 54 football animation states across all 5 categories", () => {
+    expect(ALL_FOOTBALL_ANIMATION_STATES).toHaveLength(54);
     const clipLib = buildFootballAnimationClipLibrary([]);
-    expect(clipLib.size).toBe(42);
+    expect(clipLib.size).toBe(54);
 
     const validBoneSet = new Set(GTEX_HUMANOID_BONE_NAMES);
     for (const state of ALL_FOOTBALL_ANIMATION_STATES) {
@@ -308,7 +308,7 @@ describe("FootballAnimationStateMachine", () => {
     const fsm = new FootballAnimationStateMachine([saveEv, goalEv]);
     const gk = makePlayer({ player_id: "away_1", team_id: "away_stars", side: "away", role: "GK", position3D: [48, 0, 0] });
 
-    // Goalkeeper high dive vs low dive vs catch
+    // Goalkeeper directional high dive vs low dive vs catch
     expect(
       fsm.resolvePlayerState({
         player: { ...gk, animation_state: "save" },
@@ -317,7 +317,7 @@ describe("FootballAnimationStateMachine", () => {
         matchState: makeMatchState([gk], makeBall(), { active_event_id: "ev_save" }),
         activeEvent: saveEv,
       })
-    ).toBe("gk_dive_high");
+    ).toBe("gk_dive_high_right");
 
     expect(
       fsm.resolvePlayerState({
@@ -327,7 +327,7 @@ describe("FootballAnimationStateMachine", () => {
         matchState: makeMatchState([gk], makeBall(), { active_event_id: "ev_save" }),
         activeEvent: saveEv,
       })
-    ).toBe("gk_dive_low");
+    ).toBe("gk_dive_low_right");
 
     expect(
       fsm.resolvePlayerState({

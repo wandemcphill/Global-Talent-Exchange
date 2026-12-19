@@ -325,9 +325,15 @@ class MatchCommentaryService:
         legacy = legacies.get(player_id) if player_id else None
         regen = regens.get(player_id) if player_id else None
         story = stories.get(player_id) if player_id else None
-        rivalry = rivalries.get(frozenset({player_id, secondary_player_id})) if player_id and secondary_player_id else None
+        rivalry = (
+            rivalries.get(frozenset({player_id, secondary_player_id})) if player_id and secondary_player_id else None
+        )
         request_context = request_lookup.get(player_id or "", {})
-        rivalry_intensity = float(rivalry.intensity_score) if rivalry is not None else float(request_context.get("rivalry_intensity") or 0.0)
+        rivalry_intensity = (
+            float(rivalry.intensity_score)
+            if rivalry is not None
+            else float(request_context.get("rivalry_intensity") or 0.0)
+        )
         legacy_score = float(legacy.legacy_score) if legacy is not None else 0.0
         awards_total = int(legacy.awards_total) if legacy is not None else 0
         player_rarity = self._player_rarity(regen=regen, legacy=legacy)
@@ -336,7 +342,9 @@ class MatchCommentaryService:
             awards_total=awards_total,
             player_rarity=player_rarity,
         )
-        documentary_insert = self._documentary_insert(story=story, player_name=event.primary_player.player_name if event.primary_player is not None else None)
+        documentary_insert = self._documentary_insert(
+            story=story, player_name=event.primary_player.player_name if event.primary_player is not None else None
+        )
         equalizer = self._is_equalizer(event.home_score, event.away_score, previous_home_score, previous_away_score)
         go_ahead = self._is_go_ahead_goal(event.home_score, event.away_score, previous_home_score, previous_away_score)
         narrative_insert = self._narrative_insert(
@@ -357,7 +365,11 @@ class MatchCommentaryService:
             home_score=event.home_score,
             away_score=event.away_score,
         )
-        commentary_type = "narrative_insert" if narrative_insert else "color_commentary" if family in {"save", "substitution", "stage"} else "play_by_play"
+        commentary_type = (
+            "narrative_insert"
+            if narrative_insert
+            else "color_commentary" if family in {"save", "substitution", "stage"} else "play_by_play"
+        )
         return {
             "match_id": replay_payload.match_id,
             "source_event_id": event.event_id,
@@ -381,7 +393,9 @@ class MatchCommentaryService:
             "rivalry_intensity": round(rivalry_intensity, 2),
             "recent_form": request_context.get("recent_form"),
             "leadership": request_context.get("leadership"),
-            "dna_archetype": str((player.dna_profile or {}).get("archetype", "balanced")) if player is not None else None,
+            "dna_archetype": (
+                str((player.dna_profile or {}).get("archetype", "balanced")) if player is not None else None
+            ),
             "documentary_insert": documentary_insert,
             "recognition_line": recognition_line,
             "player_rarity": player_rarity,
@@ -461,10 +475,7 @@ class MatchCommentaryService:
     def _players(self, player_ids: set[str]) -> dict[str, Player]:
         if not player_ids:
             return {}
-        return {
-            item.id: item
-            for item in self.session.scalars(select(Player).where(Player.id.in_(player_ids))).all()
-        }
+        return {item.id: item for item in self.session.scalars(select(Player).where(Player.id.in_(player_ids))).all()}
 
     def _stories(self, player_ids: set[str]) -> dict[str, PlayerStory]:
         if not player_ids:
@@ -479,7 +490,9 @@ class MatchCommentaryService:
             return {}
         return {
             item.player_id: item
-            for item in self.session.scalars(select(RegenLegacyRecord).where(RegenLegacyRecord.player_id.in_(player_ids))).all()
+            for item in self.session.scalars(
+                select(RegenLegacyRecord).where(RegenLegacyRecord.player_id.in_(player_ids))
+            ).all()
         }
 
     def _regens(self, player_ids: set[str]) -> dict[str, RegenProfile]:
@@ -543,7 +556,10 @@ class MatchCommentaryService:
         importance_bonus = {"final": 24, "knockout": 16, "derby": 18, "featured": 10, "standard": 0}.get(importance, 0)
         score_gap = abs(home_score - away_score)
         excitement = min(100, round(26 + impact + importance_bonus + (rivalry_intensity * 0.24) + (minute * 0.35)))
-        tension = min(100, round(22 + importance_bonus + (rivalry_intensity * 0.32) + ((2 - min(score_gap, 2)) * 12) + (minute * 0.4)))
+        tension = min(
+            100,
+            round(22 + importance_bonus + (rivalry_intensity * 0.32) + ((2 - min(score_gap, 2)) * 12) + (minute * 0.4)),
+        )
         return {"excitement_level": max(0, excitement), "tension_level": max(0, tension)}
 
     @staticmethod
@@ -631,7 +647,9 @@ class MatchCommentaryService:
 
     @staticmethod
     def _player_rarity(*, regen: RegenProfile | None, legacy: RegenLegacyRecord | None) -> str:
-        potential_max = int((regen.potential_range_json or {}).get("maximum", regen.current_gsi)) if regen is not None else 0
+        potential_max = (
+            int((regen.potential_range_json or {}).get("maximum", regen.current_gsi)) if regen is not None else 0
+        )
         legacy_score = float(legacy.legacy_score) if legacy is not None else 0.0
         if (regen is not None and regen.is_special_lineage) or potential_max >= 94 or legacy_score >= 88:
             return "generational"
@@ -681,11 +699,28 @@ class MatchCommentaryService:
     @staticmethod
     def _is_highlight_context(context: dict[str, Any]) -> bool:
         crowd = dict(context.get("crowd_state") or {})
-        return str(context.get("event_family") or "") == "goal" or int(crowd.get("excitement_level") or 0) >= 78
+        event_family = str(context.get("event_family") or "")
+        event_type = str(context.get("event_type") or "")
+        return (
+            event_family == "goal"
+            or event_type
+            in {
+                "woodwork",
+                "red_card",
+                "penalty_missed",
+                "penalty_awarded",
+                "goalkeeper_save",
+                "double_save",
+                "missed_big_chance",
+            }
+            or int(crowd.get("excitement_level") or 0) >= 78
+        )
 
     @staticmethod
     def _is_star_context(context: dict[str, Any]) -> bool:
-        return str(context.get("player_rarity") or "") == "generational" or float(context.get("legacy_score") or 0.0) >= 82
+        return (
+            str(context.get("player_rarity") or "") == "generational" or float(context.get("legacy_score") or 0.0) >= 82
+        )
 
     def _notify_audience(
         self,

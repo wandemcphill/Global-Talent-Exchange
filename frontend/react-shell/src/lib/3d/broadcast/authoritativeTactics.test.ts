@@ -76,8 +76,9 @@ describe("MatchCenter canonical 2D/2.5D broadcast & authoritative tactics contra
     expect(src).toContain("2D CLASSIC");
     expect(src).toContain("VORONOI");
     expect(src).toContain("<MatchPitchLiveScene");
-    expect(src).toContain("frames: recordedFrames");
-    expect(src).toContain("liveFrame={spectatorStream.lastFrame}");
+    expect(src).toContain("frames: highlightPitchFrames");
+    expect(src).toContain(": recordedFrames;");
+    expect(src).toContain("liveFrame={playingHighlight ? null : spectatorStream.lastFrame}");
     expect(src).toContain("tacticalConfig={authoritativeTactics}");
     expect(src).toContain("lockServerPositions");
     expect(src).toContain('if (id === "u2a-006-showcase")');
