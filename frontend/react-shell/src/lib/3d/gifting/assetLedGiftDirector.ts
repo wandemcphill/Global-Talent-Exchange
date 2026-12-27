@@ -11,6 +11,11 @@ const ASSETS = {
   yacht: "/assets/showroom/superyacht.glb",
   trophy: "/assets/showroom/trophy_plinth.glb",
   crown: "/assets/showroom/chronos_tourbillon_watch.glb",
+  royalCrown: "/models/gtex_world/luxury/gtex_sovereign_crown.glb",
+  goldenBoot: "/models/gtex_world/luxury/gtex_golden_boot.glb",
+  keeperGloves: "/models/gtex_world/luxury/gtex_keeper_gloves.glb",
+  tacticsBoard: "/models/gtex_world/luxury/gtex_tactics_board.glb",
+  helicopter: "/models/gtex_world/luxury/gtex_luxury_helicopter.glb",
   gulfstream: "/assets/showroom/gulfstream_g700_exec_jet.glb",
   coach: "/assets/showroom/vanguard_xii_coach.glb",
   suv: "/assets/showroom/executive_suv.glb",
@@ -559,16 +564,18 @@ export function createGiftDirector(options: Options): GiftDirector {
     }, options.rarity);
   }
 
-  if (shot === "coach" || shot === "vehicle" || shot === "facility") {
-    const path =
-      shot === "coach"
+  if (shot === "coach" || shot === "vehicle" || shot === "facility" || code.includes("helicopter") || code.includes("heli")) {
+    const isHeli = code.includes("helicopter") || code.includes("heli");
+    const path = isHeli
+      ? ASSETS.helicopter
+      : shot === "coach"
         ? ASSETS.coach
         : shot === "facility"
           ? ASSETS.facility
           : code.includes("hypercar") || code.includes("veloce")
             ? ASSETS.hypercar
             : ASSETS.suv;
-    const extent = shot === "facility" ? 42 : shot === "coach" ? 20 : 14;
+    const extent = shot === "facility" ? 42 : shot === "coach" ? 20 : isHeli ? 18 : 14;
     const accent = shot === "facility" ? 0x8fc6ff : shot === "coach" ? 0xffd28b : 0xe5eaf2;
     const light = addLights(bin, accent);
     const particles = addParticles(bin, options.quality, accent);
@@ -593,17 +600,42 @@ export function createGiftDirector(options: Options): GiftDirector {
   }
 
   const authoredWatch = shot === "crown" && (code.includes("watch") || code.includes("chronos"));
-  if (shot === "boot" || shot === "glove" || shot === "card" || shot === "tactics" || (shot === "crown" && !authoredWatch)) {
-    // These catalogue families do not yet have an approved hero model. Keep the
-    // reveal atmospheric rather than presenting a trophy or watch as the wrong gift.
-    const accent = shot === "glove" ? 0x9edcff : shot === "boot" ? 0xe9c36c : 0xb9c9e4;
-    const light = addLights(bin, accent);
-    const particles = addParticles(bin, options.quality, accent);
+  if (shot === "card") {
+    // Player-card gifts stay on clean atmospheric lighting rather than borrowing unrelated trophies.
+    const light = addLights(bin, 0xb9c9e4);
+    const particles = addParticles(bin, options.quality, 0xb9c9e4);
     ready(options, []);
     return finish(bin, 0x08090d, 1.12, (progress, delta, target) => {
       camera(target, progress);
       light.intensity = 2.5 + Math.sin(progress * Math.PI * 2) * 0.55;
       updateParticles(particles, progress, delta, 0.32);
+    }, options.rarity);
+  }
+
+  if (shot === "boot" || shot === "glove" || shot === "tactics" || (shot === "crown" && !authoredWatch)) {
+    const modelPath =
+      shot === "boot"
+        ? ASSETS.goldenBoot
+        : shot === "glove"
+          ? ASSETS.keeperGloves
+          : shot === "tactics"
+            ? ASSETS.tacticsBoard
+            : ASSETS.royalCrown;
+    const accent = shot === "glove" ? 0x9edcff : shot === "tactics" ? 0x34d399 : 0xe9c36c;
+    const light = addLights(bin, accent);
+    const particles = addParticles(bin, options.quality, accent);
+    const stageHero = new THREE.Group();
+    stageHero.name = `gift-${shot}-stage`;
+    stageHero.userData.assetPath = modelPath;
+    bin.root.add(stageHero);
+    const task = loadModel(bin, options, modelPath, `gift-${shot}-authored-model`, stageHero, shot === "tactics" ? 6.2 : 4.8, true);
+    ready(options, [task]);
+    return finish(bin, 0x08090d, 1.18, (progress, delta, target) => {
+      camera(target, progress);
+      animateHeroReveal(stageHero, progress, { startScale: 0.78, yaw: 0.08, drift: 0.004 });
+      stageHero.rotation.y = progress * Math.PI * 0.25;
+      light.intensity = 2.8 + Math.sin(progress * Math.PI * 2) * 0.45;
+      updateParticles(particles, progress, delta, 0.48);
     }, options.rarity);
   }
 

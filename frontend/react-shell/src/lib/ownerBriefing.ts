@@ -489,6 +489,15 @@ export interface OperationsHubDestination {
   } | null;
   glb_model: string;
   exterior_glb: string;
+  world_room_asset_id?: string;
+  facility_visual_tier?: "developing" | "established" | "elite" | string;
+  room_behavior_signals?: {
+    has_critical_event?: boolean;
+    tension_score?: number;
+    has_meeting?: boolean;
+    injured_count?: number;
+    facility_level?: number;
+  };
   accent_color: string;
   position_3d: [number, number, number];
   camera_position: [number, number, number];

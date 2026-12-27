@@ -49,35 +49,39 @@ function headquartersPreview(): ClubOperationsHubPayload {
     "medical_department",
     "finance_commercial_office",
   ];
-  const destinations: OperationsHubDestination[] = keys.map((key, index) => ({
-    destination_key: key,
-    label: key.replace(/_/g, " "),
-    short_label: key.replace(/_/g, " "),
-    subtitle: "Club operations",
-    lead_role_key: key,
-    communication_channel_mode: "office_wide",
-    staff_lead: {
-      role_key: key,
-      name: "Tunde Bakare",
-      role_label: "First-Team Manager",
-      mood: 80,
-      loyalty: 75,
-      is_vacant: false,
-      is_appointed: true,
-    },
-    glb_model: "/models/campus/club_hq.glb",
-    exterior_glb: "/models/campus/club_hq.glb",
-    accent_color: "#34d399",
-    position_3d: [(index - 2.5) * 14, 0, index % 2 === 0 ? -8 : 8],
-    camera_position: [3.4, 2.8, 6.2],
-    camera_target: [0, 1.25, -0.4],
-    hotspots: [{ id: `${key}-desk`, label: "Desk", action: "inspect_briefing", offset: [0, 1.2, 1.4] }],
-    report_section_key: "executive_briefing",
-    report: {},
-    open_decisions: [],
-    open_decisions_count: 0,
-    recent_messages: [],
-  }));
+  const destinations: OperationsHubDestination[] = keys.map((key, index) => {
+    const px = (index - 2.5) * 14;
+    const pz = index % 2 === 0 ? -8 : 8;
+    return {
+      destination_key: key,
+      label: key.replace(/_/g, " "),
+      short_label: key.replace(/_/g, " "),
+      subtitle: "Club operations",
+      lead_role_key: key,
+      communication_channel_mode: "office_wide",
+      staff_lead: {
+        role_key: key,
+        name: "Tunde Bakare",
+        role_label: "First-Team Manager",
+        mood: 80,
+        loyalty: 75,
+        is_vacant: false,
+        is_appointed: true,
+      },
+      glb_model: "/models/campus/club_hq.glb",
+      exterior_glb: "/models/campus/club_hq.glb",
+      accent_color: "#34d399",
+      position_3d: [px, 0, pz],
+      camera_position: [px + 2.2, 5.2, pz + 11.2],
+      camera_target: [px, 1.35, pz - 0.6],
+      hotspots: [{ id: `${key}-desk`, label: "Desk", action: "inspect_briefing", offset: [0, 1.2, 1.4] }],
+      report_section_key: "executive_briefing",
+      report: {},
+      open_decisions: [],
+      open_decisions_count: 0,
+      recent_messages: [],
+    };
+  });
   return {
     club: {
       club_id: "review-club",

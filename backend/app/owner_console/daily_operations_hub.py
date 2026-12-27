@@ -2416,6 +2416,32 @@ def get_club_operations_hub(
         "executive_office": "club_president",
     }
 
+    def _visual_tier(level_val: Any) -> str:
+        lvl = _safe_int(level_val, 1)
+        if lvl >= 4:
+            return "elite"
+        if lvl >= 2:
+            return "established"
+        return "developing"
+
+    world_room_assets = {
+        "executive_office": "room_executive_office",
+        "managers_office": "room_managers_office",
+        "general_managers_office": "room_gm_office",
+        "academy_department": "room_academy_hub",
+        "medical_department": "room_medical_centre",
+        "finance_commercial_office": "room_finance_commercial",
+    }
+    dept_facility_key = {
+        "executive_office": "stadium",
+        "managers_office": "training",
+        "general_managers_office": "commercial",
+        "academy_department": "academy",
+        "medical_department": "medical",
+        "finance_commercial_office": "commercial",
+    }
+    active_rehab_total = len(briefing["medical_directors_report"]["injured_players"])
+
     department_activity = {}
     for dest in destinations:
         d_key = dest["destination_key"]
@@ -2426,6 +2452,8 @@ def get_club_operations_hub(
         room_events = [e for e in formatted_active_events if e["category"] in cats]
         room_directives = [d for d in formatted_active_directives if d["department"] == dir_dept]
         room_rel = living_club_world.get_relationship_for_department(session, club_id, s_role)
+        fac_key = dept_facility_key.get(d_key, "training")
+        fac_level = _safe_int(facs.get(fac_key), 1)
 
         dest["active_events"] = room_events
         dest["active_events_count"] = len(room_events)
@@ -2433,6 +2461,15 @@ def get_club_operations_hub(
         dest["active_directives_count"] = len(room_directives)
         dest["relationship"] = room_rel
         dest["activity_score"] = len(room_events) * 2 + len(room_directives) * 3 + dest.get("alert_count", 0)
+        dest["world_room_asset_id"] = world_room_assets.get(d_key, "gtex_hq_atrium_hallway")
+        dest["facility_visual_tier"] = _visual_tier(fac_level)
+        dest["room_behavior_signals"] = {
+            "has_critical_event": any(e["severity"] == "critical" for e in room_events),
+            "tension_score": _safe_int((room_rel or {}).get("tension"), 0),
+            "has_meeting": len(dest.get("open_decisions") or []) > 0,
+            "injured_count": active_rehab_total if d_key == "medical_department" else 0,
+            "facility_level": fac_level,
+        }
 
         department_activity[d_key] = {
             "events_count": len(room_events),

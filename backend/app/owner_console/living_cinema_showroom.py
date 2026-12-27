@@ -751,6 +751,7 @@ def get_cinema_and_showroom_overview(session: Session, user_id: str, club_id: st
         "secondary_color": branding["secondary_color"],
         "accent_color": branding["accent_color"],
         "world_day": state.world_day or 1,
+        "blender_world_manifest_url": "/models/gtex_world/manifest.json",
         "supported_event_types": list(SUPPORTED_CINEMA_EVENT_TYPES.values()),
         "recent_cinematics": [_format_cinematic_event(ev, branding) for ev in cinema_events],
         "prestige_3d_catalog": prestige_3d_catalog,

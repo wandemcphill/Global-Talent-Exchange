@@ -1,0 +1,165 @@
+{
+  "profiles": [
+    {
+      "scenario": "headquarters_desktop",
+      "viewport": "1280x720",
+      "elapsedWallMs": 15475,
+      "glRenderer": "ANGLE (Intel, Intel(R) HD Graphics 620 (0x00005916) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "glVendor": "Google Inc. (Intel)",
+      "framesSampled": 33,
+      "fps": 9.6,
+      "frameMsMean": 104,
+      "frameMsP50": 16.7,
+      "frameMsP95": 716.6,
+      "totalTransferKB": 7006,
+      "glbTransferKB": 3201,
+      "glbCount": 7,
+      "resourceCount": 18,
+      "memory": {
+        "usedMB": 31,
+        "totalMB": 42.4
+      }
+    },
+    {
+      "scenario": "explore_atrium_desktop",
+      "viewport": "1280x720",
+      "elapsedWallMs": 16970,
+      "glRenderer": "ANGLE (Intel, Intel(R) HD Graphics 620 (0x00005916) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "glVendor": "Google Inc. (Intel)",
+      "framesSampled": 182,
+      "fps": 55.2,
+      "frameMsMean": 18.1,
+      "frameMsP50": 16.7,
+      "frameMsP95": 16.7,
+      "totalTransferKB": 9050,
+      "glbTransferKB": 2549,
+      "glbCount": 6,
+      "resourceCount": 21,
+      "memory": {
+        "usedMB": 56.1,
+        "totalMB": 99.2
+      }
+    },
+    {
+      "scenario": "explore_boardroom_desktop",
+      "viewport": "1280x720",
+      "elapsedWallMs": 10566,
+      "glRenderer": "ANGLE (Intel, Intel(R) HD Graphics 620 (0x00005916) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "glVendor": "Google Inc. (Intel)",
+      "framesSampled": 150,
+      "fps": 49.2,
+      "frameMsMean": 20.3,
+      "frameMsP50": 16.7,
+      "frameMsP95": 33.6,
+      "totalTransferKB": 7443,
+      "glbTransferKB": 1027,
+      "glbCount": 2,
+      "resourceCount": 17,
+      "memory": {
+        "usedMB": 92.4,
+        "totalMB": 145.1
+      }
+    },
+    {
+      "scenario": "campus_desktop",
+      "viewport": "1280x720",
+      "elapsedWallMs": 7659,
+      "glRenderer": "ANGLE (Intel, Intel(R) HD Graphics 620 (0x00005916) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "glVendor": "Google Inc. (Intel)",
+      "framesSampled": 182,
+      "fps": 59.7,
+      "frameMsMean": 16.8,
+      "frameMsP50": 16.7,
+      "frameMsP95": 16.8,
+      "totalTransferKB": 16248,
+      "glbTransferKB": 103,
+      "glbCount": 2,
+      "resourceCount": 20,
+      "memory": {
+        "usedMB": 101.2,
+        "totalMB": 148.4
+      }
+    },
+    {
+      "scenario": "showroom_jet_desktop",
+      "viewport": "1280x720",
+      "elapsedWallMs": 7366,
+      "glRenderer": "ANGLE (Intel, Intel(R) HD Graphics 620 (0x00005916) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "glVendor": "Google Inc. (Intel)",
+      "framesSampled": 181,
+      "fps": 60,
+      "frameMsMean": 16.7,
+      "frameMsP50": 16.7,
+      "frameMsP95": 16.7,
+      "totalTransferKB": 8183,
+      "glbTransferKB": 477,
+      "glbCount": 1,
+      "resourceCount": 20,
+      "memory": {
+        "usedMB": 56.6,
+        "totalMB": 115.4
+      }
+    },
+    {
+      "scenario": "match2d_desktop",
+      "viewport": "1280x720",
+      "elapsedWallMs": 6517,
+      "glRenderer": "ANGLE (Intel, Intel(R) HD Graphics 620 (0x00005916) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "glVendor": "Google Inc. (Intel)",
+      "framesSampled": 160,
+      "fps": 53,
+      "frameMsMean": 18.9,
+      "frameMsP50": 16.7,
+      "frameMsP95": 16.8,
+      "totalTransferKB": 130,
+      "glbTransferKB": 0,
+      "glbCount": 0,
+      "resourceCount": 13,
+      "memory": {
+        "usedMB": 45.6,
+        "totalMB": 85.9
+      }
+    },
+    {
+      "scenario": "headquarters_mobile",
+      "viewport": "390x844",
+      "elapsedWallMs": 10165,
+      "glRenderer": "ANGLE (Intel, Intel(R) HD Graphics 620 (0x00005916) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "glVendor": "Google Inc. (Intel)",
+      "framesSampled": 167,
+      "fps": 55.1,
+      "frameMsMean": 18.2,
+      "frameMsP50": 16.7,
+      "frameMsP95": 17.3,
+      "totalTransferKB": 9280,
+      "glbTransferKB": 5476,
+      "glbCount": 12,
+      "resourceCount": 23,
+      "memory": {
+        "usedMB": 30.9,
+        "totalMB": 53.8
+      }
+    },
+    {
+      "scenario": "showroom_jet_mobile",
+      "viewport": "390x844",
+      "elapsedWallMs": 7451,
+      "glRenderer": "ANGLE (Intel, Intel(R) HD Graphics 620 (0x00005916) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "glVendor": "Google Inc. (Intel)",
+      "framesSampled": 182,
+      "fps": 60,
+      "frameMsMean": 16.7,
+      "frameMsP50": 16.7,
+      "frameMsP95": 16.9,
+      "totalTransferKB": 11985,
+      "glbTransferKB": 477,
+      "glbCount": 1,
+      "resourceCount": 20,
+      "memory": {
+        "usedMB": 32.2,
+        "totalMB": 72.7
+      }
+    }
+  ],
+  "errors": []
+}

@@ -9,6 +9,7 @@ import { GtexSceneRegistry, QUALITY_PROFILES } from "./GtexSceneRegistry";
 import { DeviceQualityTier, GtexSceneViewportProps } from "./GtexSceneTypes";
 import { useQualityTelemetry } from "./qualityTelemetry";
 import { EditorialAnnouncement } from "./scenes/EditorialAnnouncement";
+import { resolveCinematicTemplate } from "./cinematics/GtexCinematicLibrary";
 import { hasProductSceneLoader, PRODUCT_SCENE_LOADERS } from "./productSceneLoaders";
 import type { GtexCustomSceneRenderer } from "./GtexSceneTypes";
 import { AlertCircle, ChevronRight, Cpu, Sparkles } from "lucide-react";
@@ -63,11 +64,13 @@ export const GtexSceneViewport: React.FC<GtexSceneViewportProps> = ({
     }
   }, [explicitQualityTier]);
 
+  const cinematicTemplate = useMemo(() => resolveCinematicTemplate(sceneId), [sceneId]);
+
   const descriptor = useMemo(() => {
     return (
       GtexSceneRegistry.getScene(sceneId) || {
         id: sceneId,
-        title: presentation.title || "GTEX 3D Environment",
+        title: presentation.title || cinematicTemplate?.title || "GTEX 3D Environment",
         category: "club" as const,
         description: "A dedicated renderer is not registered for this scene.",
         renderBackend: "threejs" as const,
@@ -77,7 +80,7 @@ export const GtexSceneViewport: React.FC<GtexSceneViewportProps> = ({
         tags: ["general"],
       }
     );
-  }, [sceneId, presentation.title]);
+  }, [sceneId, presentation.title, cinematicTemplate]);
 
   const activeQuality = QUALITY_PROFILES[selectedTier] || QUALITY_PROFILES.high;
 

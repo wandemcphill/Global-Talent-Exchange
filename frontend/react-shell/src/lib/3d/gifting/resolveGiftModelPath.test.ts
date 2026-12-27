@@ -16,6 +16,12 @@ describe("resolveGiftModelPath", () => {
       ["apex_performance_campus", "/assets/showroom/apex_performance_campus.glb"],
       ["maracana_stadium", "/assets/showroom/arena_imperiale_stadium.glb"],
       ["ballon_dor", "/assets/showroom/trophy_plinth.glb"],
+      ["sovereign_crown", "/models/gtex_world/luxury/gtex_sovereign_crown.glb"],
+      ["golden_boot", "/models/gtex_world/luxury/gtex_golden_boot.glb"],
+      ["golden_boot_king", "/models/gtex_world/luxury/gtex_golden_boot.glb"],
+      ["safe_hands_award", "/models/gtex_world/luxury/gtex_keeper_gloves.glb"],
+      ["king_of_tactics", "/models/gtex_world/luxury/gtex_tactics_board.glb"],
+      ["executive_helicopter", "/models/gtex_world/luxury/gtex_luxury_helicopter.glb"],
     ];
     cases.forEach(([code, path]) => {
       expect(resolveGiftModelPath(code)).toBe(path);
@@ -24,16 +30,11 @@ describe("resolveGiftModelPath", () => {
 
   test("unsupported hero gifts do not borrow unrelated trophy, watch or stadium models", () => {
     const codes = [
-      "sovereign_crown",
       "paris_skyline",
       "dubai_skyline",
-      "golden_boot",
-      "golden_boot_king",
-      "safe_hands_award",
       "red_card",
       "stadium_roar",
       "captain_armband",
-      "king_of_tactics",
       "player_of_the_match",
     ];
     codes.forEach((code) => {

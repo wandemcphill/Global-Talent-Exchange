@@ -1,0 +1,14 @@
+{
+  "tabs": [],
+  "errors": [
+    "TAB_ERR 2D / 2.5D MATCH: Locator.click: Timeout 10000ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"2D / 2.5D MATCH\", exact=True)\n",
+    "TAB_ERR PRESS ROOM: Locator.click: Timeout 10000ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"PRESS ROOM\", exact=True)\n",
+    "TAB_ERR GIFT ENGINE: Locator.click: Timeout 10000ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"GIFT ENGINE\", exact=True)\n",
+    "TAB_ERR TAKEOVER: Locator.click: Timeout 10000ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"TAKEOVER\", exact=True)\n",
+    "TAB_ERR SHOWROOM: Locator.click: Timeout 10000ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"SHOWROOM\", exact=True)\n"
+  ],
+  "keeper_gloves": {
+    "calls": 40,
+    "triangles": 5848
+  }
+}

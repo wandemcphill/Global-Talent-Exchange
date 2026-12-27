@@ -54,7 +54,13 @@ const ARCHETYPE_GLB_PATHS: Record<string, string> = {
   vip_suite: "/assets/showroom/royal_penthouse_box.glb",
   luxury_suv: "/assets/showroom/executive_suv.glb",
   hypercar: "/assets/showroom/veloce_gt9_hypercar.glb",
+  helicopter: "/models/gtex_world/luxury/gtex_luxury_helicopter.glb",
+  golden_boot: "/models/gtex_world/luxury/gtex_golden_boot.glb",
+  keeper_gloves: "/models/gtex_world/luxury/gtex_keeper_gloves.glb",
+  crown: "/models/gtex_world/luxury/gtex_sovereign_crown.glb",
+  trophy: "/assets/showroom/trophy_plinth.glb",
   stadium: "/models/match/football-stadium.glb",
+  golden_stadium: "/assets/showroom/golden_stadium.glb",
   campus: "/assets/showroom/apex_performance_campus.glb",
 };
 
@@ -70,6 +76,18 @@ function resolveShowroomGlbPath(
   const label = `${assetName || ""} ${modelName || ""}`.toLowerCase();
   if (label.includes("g700") || label.includes("gulfstream")) {
     return ARCHETYPE_GLB_PATHS.private_jet;
+  }
+  if (label.includes("helicopter") || label.includes("heli")) {
+    return ARCHETYPE_GLB_PATHS.helicopter;
+  }
+  if (label.includes("golden boot") || label.includes("boot")) {
+    return ARCHETYPE_GLB_PATHS.golden_boot;
+  }
+  if (label.includes("glove") || label.includes("safe hands")) {
+    return ARCHETYPE_GLB_PATHS.keeper_gloves;
+  }
+  if (label.includes("crown")) {
+    return ARCHETYPE_GLB_PATHS.crown;
   }
   if (label.includes("suv") || label.includes("convoy")) {
     return ARCHETYPE_GLB_PATHS.luxury_suv;
@@ -539,8 +557,12 @@ export const PrestigeShowroomScene: React.FC<PrestigeShowroomSceneProps> = ({
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x060b16);
 
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.3, 120);
+    const aspect = width / Math.max(height, 1);
+    const camera = new THREE.PerspectiveCamera(aspect < 0.85 ? 58 : 38, aspect, 0.3, 120);
     camera.position.copy(cameraGoalPosRef.current);
+    if (aspect < 0.85) {
+      camera.position.multiplyScalar(1.38);
+    }
     cameraRef.current = camera;
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -657,6 +679,11 @@ export const PrestigeShowroomScene: React.FC<PrestigeShowroomSceneProps> = ({
       if (autoRotate) {
         turntableGroup.rotation.y += dt * 0.45;
       }
+      // Drive Blender-exported animated sockets (tourbillon cage, helicopter rotor)
+      const tourbillonCage = activeAssetRoot.getObjectByName("socket_tourbillon_cage");
+      if (tourbillonCage) tourbillonCage.rotation.z += dt * 1.4;
+      const mainRotor = activeAssetRoot.getObjectByName("socket_main_rotor");
+      if (mainRotor) mainRotor.rotation.y += dt * 9.0;
 
       if (isTransitioningRef.current) {
         camera.position.lerp(cameraGoalPosRef.current, dt * 4.0);
@@ -722,9 +749,10 @@ export const PrestigeShowroomScene: React.FC<PrestigeShowroomSceneProps> = ({
         </div>
       )}
 
-      {/* Top HUD Overlay */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between p-3">
-        <div className="flex items-center gap-2">
+      {/* Top HUD Overlay (stacked flex-col prevents overlap on narrow mobile viewports) */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-1.5 p-2 sm:p-3">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <span
             data-testid="showroom-render-mode-badge"
             className={`rounded-lg px-2.5 py-1 text-[10px] font-black uppercase tracking-wider backdrop-blur-md ${
@@ -762,7 +790,7 @@ export const PrestigeShowroomScene: React.FC<PrestigeShowroomSceneProps> = ({
         </div>
 
         {/* Zoom, Snapshot & Turntable Spin Controls */}
-        <div className="pointer-events-auto flex items-center gap-1.5">
+        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             data-testid="capture-showroom-snapshot-btn"
@@ -797,22 +825,23 @@ export const PrestigeShowroomScene: React.FC<PrestigeShowroomSceneProps> = ({
             Zoom -
           </button>
         </div>
-      </div>
+        </div>
 
-      {/* Gameplay Utility & Club Modifier Strip */}
-      <div
-        data-testid="showroom-gameplay-utility-bar"
-        className="pointer-events-none absolute left-3 top-12 z-20 flex flex-wrap items-center gap-1.5"
-      >
-        <span className="rounded-md border border-amber-400/30 bg-slate-950/80 px-2 py-0.5 text-[10px] font-semibold text-amber-200 backdrop-blur-md">
-          {gameplayUtility.prestigeBoost}
-        </span>
-        <span className="rounded-md border border-cyan-400/30 bg-slate-950/80 px-2 py-0.5 text-[10px] font-semibold text-cyan-200 backdrop-blur-md">
-          {gameplayUtility.commercialPull}
-        </span>
-        <span className="rounded-md border border-emerald-400/30 bg-slate-950/80 px-2 py-0.5 text-[10px] font-semibold text-emerald-200 backdrop-blur-md">
-          {gameplayUtility.squadImpact}
-        </span>
+        {/* Gameplay Utility & Club Modifier Strip */}
+        <div
+          data-testid="showroom-gameplay-utility-bar"
+          className="pointer-events-none flex flex-wrap items-center gap-1.5"
+        >
+          <span className="rounded-md border border-amber-400/30 bg-slate-950/80 px-2 py-0.5 text-[10px] font-semibold text-amber-200 backdrop-blur-md">
+            {gameplayUtility.prestigeBoost}
+          </span>
+          <span className="rounded-md border border-cyan-400/30 bg-slate-950/80 px-2 py-0.5 text-[10px] font-semibold text-cyan-200 backdrop-blur-md">
+            {gameplayUtility.commercialPull}
+          </span>
+          <span className="rounded-md border border-emerald-400/30 bg-slate-950/80 px-2 py-0.5 text-[10px] font-semibold text-emerald-200 backdrop-blur-md">
+            {gameplayUtility.squadImpact}
+          </span>
+        </div>
       </div>
 
       {/* Bottom Camera Presets & Livery Customizer Bar */}

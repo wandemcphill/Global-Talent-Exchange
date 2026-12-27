@@ -86,3 +86,22 @@ In Rev `1.0`, local accessor `min/max` metadata was rounded without applying glT
 | **Private Jet Full Model (Exterior + Executive Cabin + Cockpit + Boarding Stairs)** | Phase 9 | Assemble modular PBR cabin & cockpit using Poly Haven CC0 textures + verified CC0/CC-BY aircraft shell *(no verified free full-cockpit business jet currently in repo)* | Commercial Gulfstream G700 / Bombardier Global 7500 with full interior + cockpit (TurboSquid / CGTrader) | **$0** (Modular CC0 build) or **$150–$400** (Commercial) | **YES — EXPLICIT OWNER APPROVAL REQUIRED** | **Yes (Phase 9.4 Jet Interior)** |
 | **Icon Font Replacement for `lucide-react` (`@phosphor-icons/web`)** | Phase 1 | `@phosphor-icons/web` (MIT License, pure `.woff2` font, zero SVG, matches Flutter `phosphor_flutter`) | Google Material Symbols WOFF2 (Apache 2.0) | **$0** | **Yes (Confirm `@phosphor-icons/web`)** | **Yes (Phase 1 Gate 2)** |
 | **Canvas Chart Replacement for `recharts`** | Phase 1 | TradingView `lightweight-charts` (Apache 2.0, pure HTML5 `<canvas>`) or custom GTEX Canvas2D chart | None | **$0** | **Yes (Confirm Canvas charting)** | **Yes (Phase 1 Gate 2)** |
+
+
+---
+
+## Revision 1.3 — Blender 5.3.1 World Overhaul & Runtime Reconciliation (2026-12-27)
+
+- **Pipeline:** Added repeatable headless Blender 5.3.1 production scripts (`tools/blender/`), native `.blend` sources (`assets/blender/`), and validated runtime manifest (`frontend/react-shell/public/models/gtex_world/manifest.json` — **39/39 valid · 224,698 tris · 14.67 MB · 0 errors · 0 warnings · 0 duplicate groups**).
+- **Critical Defect Replacements (all original Blender 5.3.1, SHA256 verified):**
+  - `assets/showroom/royal_penthouse_box.glb` (`592,080 B`, `caf79da30bf4fb19...`): replaced byte-duplicate of `dugout_shelter.glb` (`20,256 B`).
+  - `assets/showroom/chronos_tourbillon_watch.glb` (`376,736 B`, `4b3035f25c2abe9a...`): consolidated 188 materials / 168 calls → **6 PBR materials / 45 calls**.
+  - `assets/showroom/trophy_plinth.glb` (`377,832 B`, `098ae5b195d3acca...`): replaced 48-tri primitive block with sculpted fluted championship cup & winged Bezier handles.
+  - `assets/showroom/golden_stadium.glb` (`349,552 B`, `91495d26aa26dc0d...`): replaced 3-way duplicate with distinct gilded lotus-crown citadel.
+- **New Hero Assets:** `gtex_golden_boot`, `gtex_keeper_gloves`, `gtex_sovereign_crown`, `gtex_tactics_board`, `gtex_luxury_helicopter`, `gtex_stadium_{community,regional,sovereign}`, `campus_{club_hq,elite_academy,fleet_terminal,recovery_hydro}`, HQ atrium + 12 modular interior rooms (`models/gtex_world/`). Stylized vehicle/yacht/skyline placeholders (`gtex_executive_jet`, `gtex_hypercar_showcase`, `gtex_superyacht_marina`, `gtex_city_skyline`) remain staged pending high-detail authoring or license receipt reconciliation.
+- **Character Asset Preservation (Non-Negotiable):**
+  - **Footballers (`player`, `academy`):** **Mixamo 3D assets** (`gtex_gt_mixamo_kit.glb` + `gtex_mixamo_clips.glb`, preserving `origin/main`'s 76-clip upgrade).
+  - **Staff team (`executive`, `manager`, `medical`, `scout`, gym/coach, receptionist):** **Ara 3D staff assets** (`The_Corporate_High-Flier.glb`, `The_Female_Executive.glb`, `The_Doctor.glb`, `The_Gym_Instructor.glb`, 12 clips each, upright standing defaults).
+  - Blender `gtex_char_*.glb` files remain archived references only and are **not loaded at runtime** (`BLENDER_CHAR_REQUESTS=0` verified live on Intel HD Graphics 620 D3D11 at 59.6–60.0 FPS).
+- **Poly Haven Furniture Verification:** Confirmed all 7 Poly Haven furniture GLBs carry explicit embedded CC0 1.0 copyright headers; all 28 legacy `models/campus/*.glb` files have unique SHA256 hashes (`GTEX-ClubDynasty-Phase2.1-WebGL-Pipeline`).
+- **Remaining Disclosed Gaps:** Per-item `3dassets.dev` URL receipts (14 GLBs), Unity-retargeted Mixamo FBX origins, `ballon_dor` legal review, and unmodeled gifting long-tail categories (city landmarks, player cards, animals).

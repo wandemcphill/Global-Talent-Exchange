@@ -1,0 +1,82 @@
+{
+  "db_engine": "sqlite+pysqlite:///:memory: (PostgreSQL daemon unavailable on host)",
+  "unauth_status": 401,
+  "hub_status": 200,
+  "club_name": "QA Sovereign FC",
+  "world_day": 14,
+  "destinations": [
+    {
+      "key": "executive_office",
+      "world_room_asset_id": "room_executive_office",
+      "facility_visual_tier": "established",
+      "room_behavior_signals": {
+        "has_critical_event": false,
+        "tension_score": 10,
+        "has_meeting": true,
+        "injured_count": 0,
+        "facility_level": 3
+      }
+    },
+    {
+      "key": "managers_office",
+      "world_room_asset_id": "room_managers_office",
+      "facility_visual_tier": "elite",
+      "room_behavior_signals": {
+        "has_critical_event": false,
+        "tension_score": 0,
+        "has_meeting": true,
+        "injured_count": 0,
+        "facility_level": 4
+      }
+    },
+    {
+      "key": "general_managers_office",
+      "world_room_asset_id": "room_gm_office",
+      "facility_visual_tier": "developing",
+      "room_behavior_signals": {
+        "has_critical_event": false,
+        "tension_score": 0,
+        "has_meeting": true,
+        "injured_count": 0,
+        "facility_level": 1
+      }
+    },
+    {
+      "key": "academy_department",
+      "world_room_asset_id": "room_academy_hub",
+      "facility_visual_tier": "established",
+      "room_behavior_signals": {
+        "has_critical_event": false,
+        "tension_score": 0,
+        "has_meeting": true,
+        "injured_count": 0,
+        "facility_level": 2
+      }
+    },
+    {
+      "key": "medical_department",
+      "world_room_asset_id": "room_medical_centre",
+      "facility_visual_tier": "established",
+      "room_behavior_signals": {
+        "has_critical_event": false,
+        "tension_score": 0,
+        "has_meeting": true,
+        "injured_count": 1,
+        "facility_level": 3
+      }
+    },
+    {
+      "key": "finance_commercial_office",
+      "world_room_asset_id": "room_finance_commercial",
+      "facility_visual_tier": "developing",
+      "room_behavior_signals": {
+        "has_critical_event": false,
+        "tension_score": 0,
+        "has_meeting": false,
+        "injured_count": 0,
+        "facility_level": 1
+      }
+    }
+  ],
+  "blender_world_manifest_url": "/models/gtex_world/manifest.json"
+}

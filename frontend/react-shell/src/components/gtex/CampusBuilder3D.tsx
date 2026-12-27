@@ -967,7 +967,16 @@ export const CampusBuilder3D: React.FC<CampusBuilder3DProps> = ({
           }
         }
 
+        const blenderCampusUpgrades: Record<string, string> = {
+          club_hq_operations: "/models/gtex_world/campus/campus_club_hq.glb",
+          club_hq: "/models/gtex_world/campus/campus_club_hq.glb",
+          elite_academy_complex: "/models/gtex_world/campus/campus_elite_academy.glb",
+          academy_complex: "/models/gtex_world/campus/campus_elite_academy.glb",
+          executive_fleet_terminal: "/models/gtex_world/campus/campus_fleet_terminal.glb",
+          recovery_hydro_hub: "/models/gtex_world/campus/campus_recovery_hydro.glb",
+        };
         const primaryGlbUrl =
+          blenderCampusUpgrades[mod.module_key] ||
           mod.model_glb_url ||
           spec?.model_glb_url ||
           `/models/campus/${mod.module_key}.glb`;

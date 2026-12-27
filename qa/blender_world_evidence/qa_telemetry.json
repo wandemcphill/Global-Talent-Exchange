@@ -1,0 +1,239 @@
+{
+  "results": [
+    {
+      "file": "app_visual_review_match2d.png",
+      "route": "http://127.0.0.1:4184/console/visual-review?view=match2d",
+      "status": "captured"
+    },
+    {
+      "file": "app_visual_review_headquarters.png",
+      "route": "http://127.0.0.1:4184/console/visual-review?view=headquarters",
+      "status": "captured"
+    },
+    {
+      "file": "app_visual_review_showroom.png",
+      "route": "http://127.0.0.1:4184/console/visual-review?view=showroom",
+      "status": "captured"
+    },
+    {
+      "file": "app_visual_review_campus.png",
+      "route": "http://127.0.0.1:4184/console/visual-review?view=campus",
+      "status": "captured"
+    },
+    {
+      "file": "qa_royal_penthouse.png",
+      "url": "/assets/showroom/royal_penthouse_box.glb",
+      "calls": 74,
+      "triangles": 8366,
+      "animations": 0,
+      "nodes": {
+        "screens": 1,
+        "hotspots": 1,
+        "doors": 6,
+        "sockets": 1
+      }
+    },
+    {
+      "file": "qa_chronos_watch.png",
+      "url": "/assets/showroom/chronos_tourbillon_watch.glb",
+      "calls": 45,
+      "triangles": 9244,
+      "animations": 0,
+      "nodes": {
+        "screens": 0,
+        "hotspots": 0,
+        "doors": 0,
+        "sockets": 2
+      }
+    },
+    {
+      "file": "qa_trophy_plinth.png",
+      "url": "/assets/showroom/trophy_plinth.glb",
+      "calls": 75,
+      "triangles": 8612,
+      "animations": 0,
+      "nodes": {
+        "screens": 0,
+        "hotspots": 0,
+        "doors": 0,
+        "sockets": 1
+      }
+    },
+    {
+      "file": "qa_golden_boot.png",
+      "url": "/models/gtex_world/luxury/gtex_golden_boot.glb",
+      "calls": 16,
+      "triangles": 2608,
+      "animations": 0,
+      "nodes": {
+        "screens": 0,
+        "hotspots": 0,
+        "doors": 0,
+        "sockets": 1
+      }
+    },
+    {
+      "file": "qa_keeper_gloves.png",
+      "url": "/models/gtex_world/luxury/gtex_keeper_gloves.glb",
+      "calls": 38,
+      "triangles": 5576,
+      "animations": 0,
+      "nodes": {
+        "screens": 0,
+        "hotspots": 0,
+        "doors": 0,
+        "sockets": 1
+      }
+    },
+    {
+      "file": "qa_sovereign_crown.png",
+      "url": "/models/gtex_world/luxury/gtex_sovereign_crown.glb",
+      "calls": 36,
+      "triangles": 5944,
+      "animations": 0,
+      "nodes": {
+        "screens": 0,
+        "hotspots": 0,
+        "doors": 0,
+        "sockets": 1
+      }
+    },
+    {
+      "file": "qa_luxury_helicopter.png",
+      "url": "/models/gtex_world/luxury/gtex_luxury_helicopter.glb",
+      "calls": 26,
+      "triangles": 5332,
+      "animations": 0,
+      "nodes": {
+        "screens": 0,
+        "hotspots": 0,
+        "doors": 6,
+        "sockets": 1
+      }
+    },
+    {
+      "file": "qa_golden_stadium.png",
+      "url": "/assets/showroom/golden_stadium.glb",
+      "calls": 52,
+      "triangles": 6616,
+      "animations": 0,
+      "nodes": {
+        "screens": 0,
+        "hotspots": 0,
+        "doors": 0,
+        "sockets": 0
+      }
+    },
+    {
+      "file": "qa_stadium_sovereign.png",
+      "url": "/models/gtex_world/stadiums/gtex_stadium_sovereign.glb",
+      "calls": 89,
+      "triangles": 7932,
+      "animations": 0,
+      "nodes": {
+        "screens": 2,
+        "hotspots": 0,
+        "doors": 0,
+        "sockets": 1
+      }
+    },
+    {
+      "file": "qa_hq_atrium.png",
+      "url": "/models/gtex_world/interiors/gtex_hq_atrium_hallway.glb",
+      "calls": 58,
+      "triangles": 13302,
+      "animations": 0,
+      "nodes": {
+        "screens": 1,
+        "hotspots": 6,
+        "doors": 36,
+        "sockets": 2
+      }
+    },
+    {
+      "file": "qa_executive_office.png",
+      "url": "/models/gtex_world/interiors/room_executive_office.glb",
+      "calls": 123,
+      "triangles": 12080,
+      "animations": 0,
+      "nodes": {
+        "screens": 2,
+        "hotspots": 2,
+        "doors": 6,
+        "sockets": 2
+      }
+    },
+    {
+      "file": "qa_medical_centre.png",
+      "url": "/models/gtex_world/interiors/room_medical_centre.glb",
+      "calls": 37,
+      "triangles": 4392,
+      "animations": 0,
+      "nodes": {
+        "screens": 2,
+        "hotspots": 2,
+        "doors": 6,
+        "sockets": 2
+      }
+    },
+    {
+      "file": "qa_dressing_room.png",
+      "url": "/models/gtex_world/interiors/room_dressing_room.glb",
+      "calls": 66,
+      "triangles": 7022,
+      "animations": 0,
+      "nodes": {
+        "screens": 1,
+        "hotspots": 1,
+        "doors": 6,
+        "sockets": 2
+      }
+    },
+    {
+      "file": "qa_char_executive.png",
+      "url": "/models/gtex_world/characters/gtex_char_executive.glb",
+      "calls": 31,
+      "triangles": 5992,
+      "animations": 10,
+      "nodes": {
+        "screens": 0,
+        "hotspots": 0,
+        "doors": 0,
+        "sockets": 2
+      }
+    },
+    {
+      "file": "qa_char_player.png",
+      "url": "/models/gtex_world/characters/gtex_char_player.glb",
+      "calls": 30,
+      "triangles": 6264,
+      "animations": 10,
+      "nodes": {
+        "screens": 0,
+        "hotspots": 0,
+        "doors": 0,
+        "sockets": 2
+      }
+    },
+    {
+      "file": "qa_campus_hq.png",
+      "url": "/models/gtex_world/campus/campus_club_hq.glb",
+      "calls": 27,
+      "triangles": 2852,
+      "animations": 0,
+      "nodes": {
+        "screens": 0,
+        "hotspots": 0,
+        "doors": 6,
+        "sockets": 0
+      }
+    }
+  ],
+  "errors": [
+    "CONSOLE_ERR: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "CONSOLE_ERR: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "CONSOLE_ERR: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "CONSOLE_ERR: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+    "CONSOLE_ERR: Failed to load resource: net::ERR_CONNECTION_REFUSED"
+  ]
+}

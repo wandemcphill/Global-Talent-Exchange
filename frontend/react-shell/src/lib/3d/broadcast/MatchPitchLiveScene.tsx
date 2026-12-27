@@ -656,7 +656,13 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
     });
     stadiumArenaRef.current = stadiumArena;
     if (typeof window !== "undefined" && !/jsdom/i.test(window.navigator?.userAgent || "")) {
-      void stadiumArena.loadBroadcastBowl("/models/match/football-stadium.glb", renderer);
+      const bowlUrl =
+        stadiumTierRef.current === 1
+          ? "/models/gtex_world/stadiums/gtex_stadium_community.glb"
+          : stadiumTierRef.current === 2
+            ? "/models/gtex_world/stadiums/gtex_stadium_regional.glb"
+            : "/models/match/football-stadium.glb";
+      void stadiumArena.loadBroadcastBowl(bowlUrl, renderer);
     }
 
     // -------------------------------------------------------------------------

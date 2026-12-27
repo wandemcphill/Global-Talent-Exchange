@@ -1,0 +1,116 @@
+{
+  "scenes": [
+    {
+      "scene": "ara_headquarters",
+      "fps": 18.2,
+      "p50": 16.7,
+      "p95": 282.5,
+      "glbUrls": [
+        "campus/club_hq.glb",
+        "interiors/room_executive_office.glb",
+        "interiors/room_managers_office.glb",
+        "interiors/room_gm_office.glb",
+        "interiors/room_academy_hub.glb",
+        "interiors/room_medical_centre.glb",
+        "interiors/room_finance_commercial.glb",
+        "staff/The_Female_Executive.glb",
+        "staff/The_Corporate_High-Flier.glb",
+        "staff/The_Doctor.glb"
+      ]
+    },
+    {
+      "scene": "ara_atrium",
+      "fps": 60,
+      "p50": 16.7,
+      "p95": 16.9,
+      "glbUrls": [
+        "campus/club_hq.glb",
+        "interiors/room_executive_office.glb",
+        "interiors/room_managers_office.glb",
+        "interiors/room_gm_office.glb",
+        "interiors/room_academy_hub.glb",
+        "interiors/room_medical_centre.glb",
+        "interiors/room_finance_commercial.glb",
+        "staff/The_Female_Executive.glb",
+        "staff/The_Corporate_High-Flier.glb",
+        "staff/The_Doctor.glb",
+        "footballer/gtex_gt_mixamo_kit.glb",
+        "footballer/gtex_mixamo_clips.glb",
+        "interiors/gtex_hq_atrium_hallway.glb"
+      ]
+    },
+    {
+      "scene": "gym_performance",
+      "fps": 60,
+      "p50": 16.7,
+      "p95": 16.8,
+      "glbUrls": [
+        "campus/club_hq.glb",
+        "interiors/room_executive_office.glb",
+        "interiors/room_managers_office.glb",
+        "interiors/room_gm_office.glb",
+        "interiors/room_academy_hub.glb",
+        "interiors/room_medical_centre.glb",
+        "interiors/room_finance_commercial.glb",
+        "staff/The_Female_Executive.glb",
+        "staff/The_Corporate_High-Flier.glb",
+        "staff/The_Doctor.glb",
+        "footballer/gtex_gt_mixamo_kit.glb",
+        "footballer/gtex_mixamo_clips.glb",
+        "interiors/gtex_hq_atrium_hallway.glb",
+        "interiors/room_gym_performance.glb",
+        "staff/The_Gym_Instructor.glb"
+      ]
+    },
+    {
+      "scene": "dressing_room",
+      "fps": 59.6,
+      "p50": 16.7,
+      "p95": 16.8,
+      "glbUrls": [
+        "campus/club_hq.glb",
+        "interiors/room_executive_office.glb",
+        "interiors/room_managers_office.glb",
+        "interiors/room_gm_office.glb",
+        "interiors/room_academy_hub.glb",
+        "interiors/room_medical_centre.glb",
+        "interiors/room_finance_commercial.glb",
+        "staff/The_Female_Executive.glb",
+        "staff/The_Corporate_High-Flier.glb",
+        "staff/The_Doctor.glb",
+        "footballer/gtex_gt_mixamo_kit.glb",
+        "footballer/gtex_mixamo_clips.glb",
+        "interiors/gtex_hq_atrium_hallway.glb",
+        "interiors/room_gym_performance.glb",
+        "staff/The_Gym_Instructor.glb",
+        "interiors/room_dressing_room.glb"
+      ]
+    },
+    {
+      "scene": "academy_hub",
+      "fps": 60,
+      "p50": 16.7,
+      "p95": 16.8,
+      "glbUrls": [
+        "campus/club_hq.glb",
+        "interiors/room_executive_office.glb",
+        "interiors/room_managers_office.glb",
+        "interiors/room_gm_office.glb",
+        "interiors/room_academy_hub.glb",
+        "interiors/room_medical_centre.glb",
+        "interiors/room_finance_commercial.glb",
+        "staff/The_Female_Executive.glb",
+        "staff/The_Corporate_High-Flier.glb",
+        "staff/The_Doctor.glb",
+        "footballer/gtex_gt_mixamo_kit.glb",
+        "footballer/gtex_mixamo_clips.glb",
+        "interiors/gtex_hq_atrium_hallway.glb",
+        "interiors/room_gym_performance.glb",
+        "staff/The_Gym_Instructor.glb",
+        "interiors/room_dressing_room.glb"
+      ]
+    }
+  ],
+  "errors": [],
+  "blender_char_hits": []
+}

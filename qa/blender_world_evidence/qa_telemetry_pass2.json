@@ -1,0 +1,99 @@
+{
+  "results": [
+    {
+      "file": "qa_hypercar.png",
+      "url": "/models/gtex_world/luxury/gtex_hypercar_showcase.glb",
+      "calls": 24,
+      "triangles": 5848
+    },
+    {
+      "file": "qa_executive_jet.png",
+      "url": "/models/gtex_world/luxury/gtex_executive_jet.glb",
+      "calls": 53,
+      "triangles": 8684
+    },
+    {
+      "file": "qa_superyacht.png",
+      "url": "/models/gtex_world/luxury/gtex_superyacht_marina.glb",
+      "calls": 15,
+      "triangles": 1988
+    },
+    {
+      "file": "qa_city_skyline.png",
+      "url": "/models/gtex_world/luxury/gtex_city_skyline.glb",
+      "calls": 20,
+      "triangles": 2112
+    },
+    {
+      "file": "qa_tactics_board.png",
+      "url": "/models/gtex_world/luxury/gtex_tactics_board.glb",
+      "calls": 15,
+      "triangles": 1018
+    },
+    {
+      "file": "qa_stadium_community.png",
+      "url": "/models/gtex_world/stadiums/gtex_stadium_community.glb",
+      "calls": 34,
+      "triangles": 3250
+    },
+    {
+      "file": "qa_stadium_regional.png",
+      "url": "/models/gtex_world/stadiums/gtex_stadium_regional.glb",
+      "calls": 39,
+      "triangles": 4040
+    },
+    {
+      "file": "qa_campus_academy.png",
+      "url": "/models/gtex_world/campus/campus_elite_academy.glb",
+      "calls": 24,
+      "triangles": 2528
+    },
+    {
+      "file": "qa_campus_fleet.png",
+      "url": "/models/gtex_world/campus/campus_fleet_terminal.glb",
+      "calls": 10,
+      "triangles": 1420
+    },
+    {
+      "file": "qa_campus_hydro.png",
+      "url": "/models/gtex_world/campus/campus_recovery_hydro.glb",
+      "calls": 17,
+      "triangles": 1772
+    },
+    {
+      "file": "qa_room_boardroom.png",
+      "url": "/models/gtex_world/interiors/room_boardroom.glb",
+      "calls": 193,
+      "triangles": 14592
+    },
+    {
+      "file": "qa_room_academy.png",
+      "url": "/models/gtex_world/interiors/room_academy_hub.glb",
+      "calls": 49,
+      "triangles": 4824
+    },
+    {
+      "file": "qa_room_gym.png",
+      "url": "/models/gtex_world/interiors/room_gym_performance.glb",
+      "calls": 46,
+      "triangles": 4606
+    },
+    {
+      "file": "qa_room_press.png",
+      "url": "/models/gtex_world/interiors/room_press_conference.glb",
+      "calls": 46,
+      "triangles": 4646
+    },
+    {
+      "file": "app_mobile_headquarters.png",
+      "viewport": "390x844",
+      "scene": "headquarters"
+    },
+    {
+      "file": "app_mobile_showroom_jet.png",
+      "viewport": "390x844",
+      "scene": "jet"
+    }
+  ],
+  "errors": []
+}

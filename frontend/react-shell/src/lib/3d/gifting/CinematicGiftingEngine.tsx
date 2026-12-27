@@ -8,6 +8,7 @@ import { giftConceptFilm } from "./giftConceptFilms";
 import { createGiftDirector } from "./giftScenes";
 import { detectGiftQuality } from "./giftQuality";
 import { resolvePublicAssetPath } from "@/lib/publicPath";
+import { isTransactionConfirmedForCinematic } from "../cinematics/GtexCinematicLibrary";
 
 const VIDEO_GIFT_DURATION_MS = 8042;
 
@@ -27,6 +28,7 @@ function disposeObjectTree(objects: THREE.Object3D[], scene?: THREE.Scene | null
 export function resolveGiftModelPath(giftCode: string): string {
   const code = giftCode.toLowerCase();
   if (code.includes("gulfstream")) return "/assets/showroom/gulfstream_g700_exec_jet.glb";
+  if (code.includes("helicopter") || code.includes("heli")) return "/models/gtex_world/luxury/gtex_luxury_helicopter.glb";
   if (code.includes("jet") || code.includes("flyby")) return "/assets/showroom/sovereign_900x_jet.glb";
   if (code.includes("yacht")) return "/assets/showroom/superyacht.glb";
   if (code.includes("golden_stadium")) return "/assets/showroom/golden_stadium.glb";
@@ -40,6 +42,10 @@ export function resolveGiftModelPath(giftCode: string): string {
     return "/assets/showroom/arena_imperiale_stadium.glb";
   }
   if (code.includes("watch") || code.includes("chronos")) return "/assets/showroom/chronos_tourbillon_watch.glb";
+  if (code.includes("golden_boot") || code.includes("boot")) return "/models/gtex_world/luxury/gtex_golden_boot.glb";
+  if (code.includes("safe_hands") || code.includes("glove")) return "/models/gtex_world/luxury/gtex_keeper_gloves.glb";
+  if (code.includes("crown")) return "/models/gtex_world/luxury/gtex_sovereign_crown.glb";
+  if (code.includes("tactics")) return "/models/gtex_world/luxury/gtex_tactics_board.glb";
   if (code.includes("penthouse")) return "/assets/showroom/royal_penthouse_box.glb";
   if (code.includes("bus") || code.includes("coach")) return "/assets/showroom/vanguard_xii_coach.glb";
   if (code.includes("hypercar") || code.includes("veloce")) return "/assets/showroom/veloce_gt9_hypercar.glb";
@@ -229,6 +235,9 @@ export interface CinematicGiftEvent {
   duration_ms?: number;
   combo_count?: number;
   club_crest_url?: string;
+  backend_confirmed?: boolean;
+  transaction_status?: string;
+  is_preview?: boolean;
 }
 
 export interface CinematicGiftingEngineProps {
@@ -622,7 +631,7 @@ export const CinematicGiftingEngine: React.FC<CinematicGiftingEngineProps> = ({
 
   }, [giftInstanceKey, prefersReducedMotion, soundEnabled, giftFilmKey, hasGiftFilm]);
 
-  if (!activeGift) return null;
+  if (!activeGift || !isTransactionConfirmedForCinematic(activeGift)) return null;
 
   const rarity = String(activeGift.rarity || "common").toUpperCase();
   const rarityAccent =
@@ -768,19 +777,30 @@ export const CinematicGiftingEngine: React.FC<CinematicGiftingEngineProps> = ({
             "linear-gradient(180deg, rgba(3,7,15,0) 0%, rgba(3,7,15,.14) 30%, rgba(3,7,15,.72) 100%)",
         }}
       />
-      <button
-        type="button"
-        data-testid="gift-mute"
-        aria-label={muted ? "Turn gift sound on" : "Turn gift sound off"}
-        className="pointer-events-auto absolute right-4 top-4 z-50 rounded-full bg-black/30 px-3 py-2 text-[10px] font-semibold tracking-wide text-white/80 backdrop-blur-md transition hover:bg-black/55 hover:text-white"
-        onClick={() => {
-          mutedRef.current = !mutedRef.current;
-          setMuted(mutedRef.current);
-          GtexCelebrationAudioEngine.setMuted(mutedRef.current);
-        }}
-      >
-        {muted ? "SOUND OFF" : "SOUND ON"}
-      </button>
+      <div className="pointer-events-auto absolute right-4 top-4 z-50 flex items-center gap-2">
+        <button
+          type="button"
+          data-testid="gift-skip"
+          aria-label="Skip gift presentation"
+          className="rounded-full bg-black/35 px-3 py-2 text-[10px] font-semibold tracking-wide text-white/80 backdrop-blur-md transition hover:bg-black/60 hover:text-white"
+          onClick={() => onCompleteRef.current?.()}
+        >
+          SKIP
+        </button>
+        <button
+          type="button"
+          data-testid="gift-mute"
+          aria-label={muted ? "Turn gift sound on" : "Turn gift sound off"}
+          className="rounded-full bg-black/30 px-3 py-2 text-[10px] font-semibold tracking-wide text-white/80 backdrop-blur-md transition hover:bg-black/55 hover:text-white"
+          onClick={() => {
+            mutedRef.current = !mutedRef.current;
+            setMuted(mutedRef.current);
+            GtexCelebrationAudioEngine.setMuted(mutedRef.current);
+          }}
+        >
+          {muted ? "SOUND OFF" : "SOUND ON"}
+        </button>
+      </div>
       <div className="gtex-gift-caption relative z-40 mb-[7vh] flex w-full justify-center px-5 sm:px-8">
         <div className="w-full max-w-2xl text-center">
           <div className="flex items-center justify-center gap-3">

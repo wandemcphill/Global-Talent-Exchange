@@ -1,0 +1,2312 @@
+{
+  "schema_version": "1.0.0",
+  "pipeline": "GTEX Blender 5.3.1 Headless Production Pipeline",
+  "coordinate_convention": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+  "naming_contract": {
+    "screen_*": "Independently addressable flat quad with [0..1] UVs for live CanvasTexture binding",
+    "hotspot_*": "Interactive spatial anchor with extras.gtex_action & extras.gtex_label",
+    "door_*": "Navigable portal pivot connecting rooms or campus spaces",
+    "socket_*": "Mount point for characters, vehicles, trophies, props",
+    "camera_*": "Cinematic/preset camera transform & FOV reference"
+  },
+  "asset_count": 39,
+  "assets": [
+    {
+      "asset_id": "campus_club_hq",
+      "category": "campus",
+      "blend_source": "assets/blender/campus/campus_club_hq.blend",
+      "runtime_glb": "/models/gtex_world/campus/campus_club_hq.glb",
+      "size_bytes": 229244,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1 campus grid tile (12m x 12m), center-bottom origin",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "CampusBuilder3D",
+        "ClubOperationsCentre3D"
+      ],
+      "meshes": 23,
+      "vertices": 1256,
+      "triangles": 2420,
+      "materials": 7,
+      "material_names": [
+        "GTEX_ChampGold",
+        "GTEX_Concrete",
+        "GTEX_EmeraldAccent",
+        "GTEX_Glass",
+        "GTEX_GlassDark",
+        "GTEX_MarbleDark",
+        "GTEX_Slate"
+      ],
+      "blender_span_xyz": [
+        2.82,
+        1.94,
+        1.3712
+      ],
+      "gltf_span_yup_xyz": [
+        2.82,
+        1.3712,
+        1.94
+      ],
+      "named_nodes": {
+        "screen": [],
+        "hotspot": [],
+        "door": [
+          "door_hq_main",
+          "door_hq_main_handle",
+          "door_hq_main_header",
+          "door_hq_main_jamb_l",
+          "door_hq_main_jamb_r",
+          "door_hq_main_leaf"
+        ],
+        "socket": [],
+        "camera": []
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "campus_elite_academy",
+      "category": "campus",
+      "blend_source": "assets/blender/campus/campus_elite_academy.blend",
+      "runtime_glb": "/models/gtex_world/campus/campus_elite_academy.glb",
+      "size_bytes": 208876,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1 campus grid tile (12m x 12m), center-bottom origin",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "CampusBuilder3D",
+        "AcademyGroundScene"
+      ],
+      "meshes": 21,
+      "vertices": 1144,
+      "triangles": 2204,
+      "materials": 8,
+      "material_names": [
+        "GTEX_ChampGold",
+        "GTEX_Concrete",
+        "GTEX_EmeraldAccent",
+        "GTEX_Glass",
+        "GTEX_GlassDark",
+        "GTEX_Slate",
+        "GTEX_SolarPanel",
+        "GTEX_Turf"
+      ],
+      "blender_span_xyz": [
+        3.76,
+        2.76,
+        1.1962
+      ],
+      "gltf_span_yup_xyz": [
+        3.76,
+        1.1962,
+        2.76
+      ],
+      "named_nodes": {
+        "screen": [],
+        "hotspot": [],
+        "door": [
+          "door_academy_hub",
+          "door_academy_hub_handle",
+          "door_academy_hub_header",
+          "door_academy_hub_jamb_l",
+          "door_academy_hub_jamb_r",
+          "door_academy_hub_leaf"
+        ],
+        "socket": [],
+        "camera": []
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "campus_fleet_terminal",
+      "category": "campus",
+      "blend_source": "assets/blender/campus/campus_fleet_terminal.blend",
+      "runtime_glb": "/models/gtex_world/campus/campus_fleet_terminal.glb",
+      "size_bytes": 130316,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1 campus grid tile (12m x 12m), center-bottom origin",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "CampusBuilder3D",
+        "PrestigeShowroomScene"
+      ],
+      "meshes": 12,
+      "vertices": 744,
+      "triangles": 1444,
+      "materials": 5,
+      "material_names": [
+        "GTEX_BrushedSteel",
+        "GTEX_ChampGold",
+        "GTEX_Concrete",
+        "GTEX_Glass",
+        "GTEX_Slate"
+      ],
+      "blender_span_xyz": [
+        2.82,
+        1.84,
+        0.805
+      ],
+      "gltf_span_yup_xyz": [
+        2.82,
+        0.805,
+        1.84
+      ],
+      "named_nodes": {
+        "screen": [],
+        "hotspot": [],
+        "door": [],
+        "socket": [
+          "socket_helicopter_pad"
+        ],
+        "camera": []
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "campus_recovery_hydro",
+      "category": "campus",
+      "blend_source": "assets/blender/campus/campus_recovery_hydro.blend",
+      "runtime_glb": "/models/gtex_world/campus/campus_recovery_hydro.glb",
+      "size_bytes": 175500,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1 campus grid tile (12m x 12m), center-bottom origin",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "CampusBuilder3D",
+        "ClubOperationsCentre3D"
+      ],
+      "meshes": 14,
+      "vertices": 752,
+      "triangles": 1448,
+      "materials": 9,
+      "material_names": [
+        "GTEX_ChampGold",
+        "GTEX_Concrete",
+        "GTEX_Glass",
+        "GTEX_GlassDark",
+        "GTEX_HydroWater",
+        "GTEX_MarbleIvory",
+        "GTEX_MedicalTeal",
+        "GTEX_Slate",
+        "GTEX_Terracotta"
+      ],
+      "blender_span_xyz": [
+        2.82,
+        2.82,
+        0.9012
+      ],
+      "gltf_span_yup_xyz": [
+        2.82,
+        0.9012,
+        2.82
+      ],
+      "named_nodes": {
+        "screen": [],
+        "hotspot": [],
+        "door": [
+          "door_medical_centre",
+          "door_medical_centre_handle",
+          "door_medical_centre_header",
+          "door_medical_centre_jamb_l",
+          "door_medical_centre_jamb_r",
+          "door_medical_centre_leaf"
+        ],
+        "socket": [],
+        "camera": []
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "chronos_tourbillon_watch",
+      "category": "luxury",
+      "blend_source": "assets/blender/luxury/chronos_tourbillon_watch.blend",
+      "runtime_glb": "/assets/showroom/chronos_tourbillon_watch.glb",
+      "size_bytes": 376736,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "PrestigeShowroomScene",
+        "CinematicGiftingEngine",
+        "Showroom"
+      ],
+      "meshes": 44,
+      "vertices": 4308,
+      "triangles": 8452,
+      "materials": 6,
+      "material_names": [
+        "Watch_EmeraldDial",
+        "Watch_Gold",
+        "Watch_LeatherStrap",
+        "Watch_LumeAccent",
+        "Watch_SapphireCrystal",
+        "Watch_Titanium"
+      ],
+      "blender_span_xyz": [
+        2.0546,
+        2.705,
+        2.9832
+      ],
+      "gltf_span_yup_xyz": [
+        2.0546,
+        2.9832,
+        2.705
+      ],
+      "named_nodes": {
+        "screen": [],
+        "hotspot": [],
+        "door": [],
+        "socket": [
+          "socket_tourbillon_cage",
+          "socket_watch_center"
+        ],
+        "camera": [
+          "camera_watch_dial"
+        ]
+      },
+      "animations": [],
+      "replaces_defect": "Consolidated 188 materials -> 6 PBR materials"
+    },
+    {
+      "asset_id": "golden_stadium",
+      "category": "stadiums",
+      "blend_source": "assets/blender/stadiums/golden_stadium.blend",
+      "runtime_glb": "/assets/showroom/golden_stadium.glb",
+      "size_bytes": 349552,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "CinematicGiftingEngine",
+        "PrestigeShowroomScene"
+      ],
+      "meshes": 51,
+      "vertices": 3144,
+      "triangles": 6104,
+      "materials": 9,
+      "material_names": [
+        "GTEX_ChampGold",
+        "GTEX_GlassDark",
+        "GTEX_LEDAmber",
+        "GTEX_LEDWarm",
+        "GTEX_MarbleDark",
+        "GTEX_MarbleIvory",
+        "GTEX_Slate",
+        "GTEX_Turf",
+        "GTEX_WhiteLine"
+      ],
+      "blender_span_xyz": [
+        208.0,
+        208.0,
+        49.0
+      ],
+      "gltf_span_yup_xyz": [
+        208.0,
+        49.0,
+        208.0
+      ],
+      "named_nodes": {
+        "screen": [],
+        "hotspot": [],
+        "door": [],
+        "socket": [],
+        "camera": [
+          "camera_golden_hero"
+        ]
+      },
+      "animations": [],
+      "replaces_defect": "Replaced 3-way duplicate of arena_imperiale_stadium.glb"
+    },
+    {
+      "asset_id": "gtex_char_academy",
+      "category": "characters",
+      "archetype": "academy",
+      "blend_source": "assets/blender/characters/gtex_char_academy.blend",
+      "runtime_glb": "/models/gtex_world/characters/gtex_char_academy.glb",
+      "size_bytes": 457672,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), feet at Y=0",
+      "unit_scale": "1 unit = 1m (height scale 0.95)",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "ClubOperationsCentre3D",
+        "AcademyGroundScene",
+        "GtexCharacterSystem"
+      ],
+      "meshes": 30,
+      "vertices": 3190,
+      "triangles": 6264,
+      "materials": 8,
+      "material_names": [
+        "GTEX_Boots",
+        "GTEX_EyeDark",
+        "GTEX_Hair",
+        "GTEX_KitAccent",
+        "GTEX_KitShirt",
+        "GTEX_KitShorts",
+        "GTEX_KitSocks",
+        "GTEX_Skin"
+      ],
+      "blender_span_xyz": [
+        0.6219,
+        0.7373,
+        1.6538
+      ],
+      "gltf_span_yup_xyz": [
+        0.6219,
+        1.6538,
+        0.7373
+      ],
+      "named_nodes": {
+        "screen": [],
+        "hotspot": [],
+        "door": [],
+        "socket": [
+          "socket_hand_prop_academy",
+          "socket_head_label"
+        ],
+        "camera": []
+      },
+      "animations": [
+        "celebrate",
+        "concerned",
+        "idle",
+        "injured_rest",
+        "meeting_listen",
+        "run",
+        "sit",
+        "talk",
+        "walk",
+        "work_type"
+      ]
+    },
+    {
+      "asset_id": "gtex_char_executive",
+      "category": "characters",
+      "archetype": "executive",
+      "blend_source": "assets/blender/characters/gtex_char_executive.blend",
+      "runtime_glb": "/models/gtex_world/characters/gtex_char_executive.glb",
+      "size_bytes": 468920,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), feet at Y=0",
+      "unit_scale": "1 unit = 1m (height scale 1.01)",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "ClubOperationsCentre3D",
+        "AcademyGroundScene",
+        "GtexCharacterSystem"
+      ],
+      "meshes": 31,
+      "vertices": 3058,
+      "triangles": 5992,
+      "materials": 8,
+      "material_names": [
+        "GTEX_AccentTie",
+        "GTEX_Boots",
+        "GTEX_EyeDark",
+        "GTEX_Hair",
+        "GTEX_Shirt",
+        "GTEX_Skin",
+        "GTEX_SuitJacket",
+        "GTEX_Trousers"
+      ],
+      "blender_span_xyz": [
+        0.6612,
+        0.7839,
+        1.7583
+      ],
+      "gltf_span_yup_xyz": [
+        0.6612,
+        1.7583,
+        0.7839
+      ],
+      "named_nodes": {
+        "screen": [],
+        "hotspot": [],
+        "door": [],
+        "socket": [
+          "socket_hand_prop_executive",
+          "socket_head_label"
+        ],
+        "camera": []
+      },
+      "animations": [
+        "celebrate",
+        "concerned",
+        "idle",
+        "injured_rest",
+        "meeting_listen",
+        "run",
+        "sit",
+        "talk",
+        "walk",
+        "work_type"
+      ]
+    },
+    {
+      "asset_id": "gtex_char_manager",
+      "category": "characters",
+      "archetype": "manager",
+      "blend_source": "assets/blender/characters/gtex_char_manager.blend",
+      "runtime_glb": "/models/gtex_world/characters/gtex_char_manager.glb",
+      "size_bytes": 473780,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), feet at Y=0",
+      "unit_scale": "1 unit = 1m (height scale 1.02)",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "ClubOperationsCentre3D",
+        "AcademyGroundScene",
+        "GtexCharacterSystem"
+      ],
+      "meshes": 31,
+      "vertices": 3058,
+      "triangles": 5992,
+      "materials": 8,
+      "material_names": [
+        "GTEX_AccentTie",
+        "GTEX_Boots",
+        "GTEX_EyeDark",
+        "GTEX_Hair",
+        "GTEX_Shirt",
+        "GTEX_Skin",
+        "GTEX_SuitJacket",
+        "GTEX_Trousers"
+      ],
+      "blender_span_xyz": [
+        0.6677,
+        0.7916,
+        1.7757
+      ],
+      "gltf_span_yup_xyz": [
+        0.6677,
+        1.7757,
+        0.7916
+      ],
+      "named_nodes": {
+        "screen": [],
+        "hotspot": [],
+        "door": [],
+        "socket": [
+          "socket_hand_prop_manager",
+          "socket_head_label"
+        ],
+        "camera": []
+      },
+      "animations": [
+        "celebrate",
+        "concerned",
+        "idle",
+        "injured_rest",
+        "meeting_listen",
+        "run",
+        "sit",
+        "talk",
+        "walk",
+        "work_type"
+      ]
+    },
+    {
+      "asset_id": "gtex_char_medical",
+      "category": "characters",
+      "archetype": "medical",
+      "blend_source": "assets/blender/characters/gtex_char_medical.blend",
+      "runtime_glb": "/models/gtex_world/characters/gtex_char_medical.glb",
+      "size_bytes": 454208,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), feet at Y=0",
+      "unit_scale": "1 unit = 1m (height scale 0.99)",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "ClubOperationsCentre3D",
+        "AcademyGroundScene",
+        "GtexCharacterSystem"
+      ],
+      "meshes": 31,
+      "vertices": 3058,
+      "triangles": 5992,
+      "materials": 8,
+      "material_names": [
+        "GTEX_AccentTie",
+        "GTEX_Boots",
+        "GTEX_EyeDark",
+        "GTEX_Hair",
+        "GTEX_Shirt",
+        "GTEX_Skin",
+        "GTEX_SuitJacket",
+        "GTEX_Trousers"
+      ],
+      "blender_span_xyz": [
+        0.6481,
+        0.7684,
+        1.7234
+      ],
+      "gltf_span_yup_xyz": [
+        0.6481,
+        1.7234,
+        0.7684
+      ],
+      "named_nodes": {
+        "screen": [],
+        "hotspot": [],
+        "door": [],
+        "socket": [
+          "socket_hand_prop_medical",
+          "socket_head_label"
+        ],
+        "camera": []
+      },
+      "animations": [
+        "celebrate",
+        "concerned",
+        "idle",
+        "injured_rest",
+        "meeting_listen",
+        "run",
+        "sit",
+        "talk",
+        "walk",
+        "work_type"
+      ]
+    },
+    {
+      "asset_id": "gtex_char_player",
+      "category": "characters",
+      "archetype": "player",
+      "blend_source": "assets/blender/characters/gtex_char_player.blend",
+      "runtime_glb": "/models/gtex_world/characters/gtex_char_player.glb",
+      "size_bytes": 457804,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), feet at Y=0",
+      "unit_scale": "1 unit = 1m (height scale 1.03)",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "ClubOperationsCentre3D",
+        "AcademyGroundScene",
+        "GtexCharacterSystem"
+      ],
+      "meshes": 30,
+      "vertices": 3190,
+      "triangles": 6264,
+      "materials": 8,
+      "material_names": [
+        "GTEX_Boots",
+        "GTEX_EyeDark",
+        "GTEX_Hair",
+        "GTEX_KitAccent",
+        "GTEX_KitShirt",
+        "GTEX_KitShorts",
+        "GTEX_KitSocks",
+        "GTEX_Skin"
+      ],
+      "blender_span_xyz": [
+        0.6742,
+        0.7994,
+        1.7931
+      ],
+      "gltf_span_yup_xyz": [
+        0.6742,
+        1.7931,
+        0.7994
+      ],
+      "named_nodes": {
+        "screen": [],
+        "hotspot": [],
+        "door": [],
+        "socket": [
+          "socket_hand_prop_player",
+          "socket_head_label"
+        ],
+        "camera": []
+      },
+      "animations": [
+        "celebrate",
+        "concerned",
+        "idle",
+        "injured_rest",
+        "meeting_listen",
+        "run",
+        "sit",
+        "talk",
+        "walk",
+        "work_type"
+      ]
+    },
+    {
+      "asset_id": "gtex_char_scout",
+      "category": "characters",
+      "archetype": "scout",
+      "blend_source": "assets/blender/characters/gtex_char_scout.blend",
+      "runtime_glb": "/models/gtex_world/characters/gtex_char_scout.glb",
+      "size_bytes": 473176,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), feet at Y=0",
+      "unit_scale": "1 unit = 1m (height scale 1.0)",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "ClubOperationsCentre3D",
+        "AcademyGroundScene",
+        "GtexCharacterSystem"
+      ],
+      "meshes": 31,
+      "vertices": 3058,
+      "triangles": 5992,
+      "materials": 8,
+      "material_names": [
+        "GTEX_AccentTie",
+        "GTEX_Boots",
+        "GTEX_EyeDark",
+        "GTEX_Hair",
+        "GTEX_Shirt",
+        "GTEX_Skin",
+        "GTEX_SuitJacket",
+        "GTEX_Trousers"
+      ],
+      "blender_span_xyz": [
+        0.6546,
+        0.7761,
+        1.7409
+      ],
+      "gltf_span_yup_xyz": [
+        0.6546,
+        1.7409,
+        0.7761
+      ],
+      "named_nodes": {
+        "screen": [],
+        "hotspot": [],
+        "door": [],
+        "socket": [
+          "socket_hand_prop_scout",
+          "socket_head_label"
+        ],
+        "camera": []
+      },
+      "animations": [
+        "celebrate",
+        "concerned",
+        "idle",
+        "injured_rest",
+        "meeting_listen",
+        "run",
+        "sit",
+        "talk",
+        "walk",
+        "work_type"
+      ]
+    },
+    {
+      "asset_id": "gtex_city_skyline",
+      "category": "luxury",
+      "blend_source": "assets/blender/luxury/gtex_city_skyline.blend",
+      "runtime_glb": "/models/gtex_world/luxury/gtex_city_skyline.glb",
+      "size_bytes": 174220,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "CinematicGiftingEngine"
+      ],
+      "meshes": 16,
+      "vertices": 872,
+      "triangles": 1680,
+      "materials": 6,
+      "material_names": [
+        "GTEX_ChampGold",
+        "GTEX_Concrete",
+        "GTEX_Glass",
+        "GTEX_GlassDark",
+        "GTEX_MarbleDark",
+        "GTEX_Slate"
+      ],
+      "blender_span_xyz": [
+        18.0,
+        14.0,
+        17.0
+      ],
+      "gltf_span_yup_xyz": [
+        18.0,
+        17.0,
+        14.0
+      ],
+      "named_nodes": {
+        "screen": [],
+        "hotspot": [],
+        "door": [],
+        "socket": [],
+        "camera": []
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "gtex_executive_jet",
+      "category": "luxury",
+      "blend_source": "assets/blender/luxury/gtex_executive_jet.blend",
+      "runtime_glb": "/models/gtex_world/luxury/gtex_executive_jet.glb",
+      "size_bytes": 279572,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "PrestigeShowroomScene",
+        "CinematicGiftingEngine"
+      ],
+      "meshes": 38,
+      "vertices": 3174,
+      "triangles": 6196,
+      "materials": 7,
+      "material_names": [
+        "GTEX_BrushedSteel",
+        "GTEX_CarPaintEmerald",
+        "GTEX_CarPaintPearl",
+        "GTEX_ChampGold",
+        "GTEX_GlassDark",
+        "GTEX_Rubber",
+        "GTEX_Titanium"
+      ],
+      "blender_span_xyz": [
+        17.2699,
+        17.2637,
+        6.1989
+      ],
+      "gltf_span_yup_xyz": [
+        17.2699,
+        6.1989,
+        17.2637
+      ],
+      "named_nodes": {
+        "screen": [],
+        "hotspot": [],
+        "door": [
+          "door_jet_cabin",
+          "door_jet_cabin_handle",
+          "door_jet_cabin_header",
+          "door_jet_cabin_jamb_l",
+          "door_jet_cabin_jamb_r",
+          "door_jet_cabin_leaf"
+        ],
+        "socket": [],
+        "camera": [
+          "camera_jet_hero"
+        ]
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "gtex_golden_boot",
+      "category": "luxury",
+      "blend_source": "assets/blender/luxury/gtex_golden_boot.blend",
+      "runtime_glb": "/models/gtex_world/luxury/gtex_golden_boot.glb",
+      "size_bytes": 140824,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "CinematicGiftingEngine",
+        "PrestigeShowroomScene"
+      ],
+      "meshes": 16,
+      "vertices": 1334,
+      "triangles": 2608,
+      "materials": 4,
+      "material_names": [
+        "GTEX_BrushedSteel",
+        "GTEX_CarbonFiber",
+        "GTEX_ChampGold",
+        "GTEX_MarbleDark"
+      ],
+      "blender_span_xyz": [
+        1.6311,
+        1.6311,
+        0.9109
+      ],
+      "gltf_span_yup_xyz": [
+        1.6311,
+        0.9109,
+        1.6311
+      ],
+      "named_nodes": {
+        "screen": [],
+        "hotspot": [],
+        "door": [],
+        "socket": [
+          "socket_golden_boot"
+        ],
+        "camera": []
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "gtex_hq_atrium_hallway",
+      "category": "interiors",
+      "blend_source": "assets/blender/interiors/gtex_hq_atrium_hallway.blend",
+      "runtime_glb": "/models/gtex_world/interiors/gtex_hq_atrium_hallway.glb",
+      "size_bytes": 699464,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "ClubOperationsCentre3D"
+      ],
+      "meshes": 74,
+      "vertices": 7976,
+      "triangles": 15670,
+      "materials": 10,
+      "material_names": [
+        "GTEX_Bark",
+        "GTEX_ChampGold",
+        "GTEX_DynamicScreen",
+        "GTEX_EmeraldAccent",
+        "GTEX_Foliage",
+        "GTEX_LEDWarm",
+        "GTEX_MarbleDark",
+        "GTEX_MarbleIvory",
+        "GTEX_Slate",
+        "GTEX_Walnut"
+      ],
+      "blender_span_xyz": [
+        23.0,
+        23.0,
+        5.74
+      ],
+      "gltf_span_yup_xyz": [
+        23.0,
+        5.74,
+        23.0
+      ],
+      "named_nodes": {
+        "screen": [
+          "screen_atrium_directory"
+        ],
+        "hotspot": [
+          "hotspot_enter_academy_department",
+          "hotspot_enter_executive_office",
+          "hotspot_enter_finance_commercial_office",
+          "hotspot_enter_general_managers_office",
+          "hotspot_enter_managers_office",
+          "hotspot_enter_medical_department"
+        ],
+        "door": [
+          "door_academy_department",
+          "door_academy_department_handle",
+          "door_academy_department_header",
+          "door_academy_department_jamb_l",
+          "door_academy_department_jamb_r",
+          "door_academy_department_leaf",
+          "door_executive_office",
+          "door_executive_office_handle",
+          "door_executive_office_header",
+          "door_executive_office_jamb_l",
+          "door_executive_office_jamb_r",
+          "door_executive_office_leaf",
+          "door_finance_commercial_office",
+          "door_finance_commercial_office_handle",
+          "door_finance_commercial_office_header",
+          "door_finance_commercial_office_jamb_l",
+          "door_finance_commercial_office_jamb_r",
+          "door_finance_commercial_office_leaf",
+          "door_general_managers_office",
+          "door_general_managers_office_handle",
+          "door_general_managers_office_header",
+          "door_general_managers_office_jamb_l",
+          "door_general_managers_office_jamb_r",
+          "door_general_managers_office_leaf",
+          "door_managers_office",
+          "door_managers_office_handle",
+          "door_managers_office_header",
+          "door_managers_office_jamb_l",
+          "door_managers_office_jamb_r",
+          "door_managers_office_leaf",
+          "door_medical_department",
+          "door_medical_department_handle",
+          "door_medical_department_header",
+          "door_medical_department_jamb_l",
+          "door_medical_department_jamb_r",
+          "door_medical_department_leaf"
+        ],
+        "socket": [
+          "socket_owner_spawn",
+          "socket_receptionist"
+        ],
+        "camera": [
+          "camera_atrium_overview"
+        ]
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "gtex_hypercar_showcase",
+      "category": "luxury",
+      "blend_source": "assets/blender/luxury/gtex_hypercar_showcase.blend",
+      "runtime_glb": "/models/gtex_world/luxury/gtex_hypercar_showcase.glb",
+      "size_bytes": 218240,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "PrestigeShowroomScene",
+        "CinematicGiftingEngine"
+      ],
+      "meshes": 23,
+      "vertices": 2598,
+      "triangles": 5120,
+      "materials": 8,
+      "material_names": [
+        "GTEX_BrushedSteel",
+        "GTEX_CarPaintEmerald",
+        "GTEX_CarbonFiber",
+        "GTEX_ChampGold",
+        "GTEX_GlassDark",
+        "GTEX_LEDAmber",
+        "GTEX_LEDCool",
+        "GTEX_Rubber"
+      ],
+      "blender_span_xyz": [
+        2.19,
+        4.685,
+        1.4926
+      ],
+      "gltf_span_yup_xyz": [
+        2.19,
+        1.4926,
+        4.685
+      ],
+      "named_nodes": {
+        "screen": [],
+        "hotspot": [
+          "hotspot_hypercar_door"
+        ],
+        "door": [],
+        "socket": [
+          "socket_cockpit_interior"
+        ],
+        "camera": [
+          "camera_hypercar_hero"
+        ]
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "gtex_keeper_gloves",
+      "category": "luxury",
+      "blend_source": "assets/blender/luxury/gtex_keeper_gloves.blend",
+      "runtime_glb": "/models/gtex_world/luxury/gtex_keeper_gloves.glb",
+      "size_bytes": 278484,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "CinematicGiftingEngine",
+        "PrestigeShowroomScene"
+      ],
+      "meshes": 40,
+      "vertices": 3004,
+      "triangles": 5848,
+      "materials": 5,
+      "material_names": [
+        "GTEX_BrushedSteel",
+        "GTEX_ChampGold",
+        "GTEX_MarbleDark",
+        "GTEX_MedicalWhite",
+        "GTEX_Slate"
+      ],
+      "blender_span_xyz": [
+        1.48,
+        0.75,
+        1.1805
+      ],
+      "gltf_span_yup_xyz": [
+        1.48,
+        1.1805,
+        0.75
+      ],
+      "named_nodes": {
+        "screen": [],
+        "hotspot": [],
+        "door": [],
+        "socket": [
+          "socket_keeper_gloves"
+        ],
+        "camera": []
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "gtex_luxury_helicopter",
+      "category": "luxury",
+      "blend_source": "assets/blender/luxury/gtex_luxury_helicopter.blend",
+      "runtime_glb": "/models/gtex_world/luxury/gtex_luxury_helicopter.glb",
+      "size_bytes": 225396,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "PrestigeShowroomScene",
+        "CinematicGiftingEngine",
+        "Showroom"
+      ],
+      "meshes": 24,
+      "vertices": 2294,
+      "triangles": 4496,
+      "materials": 7,
+      "material_names": [
+        "GTEX_BrushedSteel",
+        "GTEX_CarPaintEmerald",
+        "GTEX_CarPaintObsidian",
+        "GTEX_CarbonFiber",
+        "GTEX_ChampGold",
+        "GTEX_GlassDark",
+        "GTEX_Titanium"
+      ],
+      "blender_span_xyz": [
+        10.0,
+        11.9604,
+        3.5039
+      ],
+      "gltf_span_yup_xyz": [
+        10.0,
+        3.5039,
+        11.9604
+      ],
+      "named_nodes": {
+        "screen": [],
+        "hotspot": [],
+        "door": [
+          "door_helicopter_cabin",
+          "door_helicopter_cabin_handle",
+          "door_helicopter_cabin_header",
+          "door_helicopter_cabin_jamb_l",
+          "door_helicopter_cabin_jamb_r",
+          "door_helicopter_cabin_leaf"
+        ],
+        "socket": [
+          "socket_main_rotor"
+        ],
+        "camera": [
+          "camera_heli_hero"
+        ]
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "gtex_sovereign_crown",
+      "category": "luxury",
+      "blend_source": "assets/blender/luxury/gtex_sovereign_crown.blend",
+      "runtime_glb": "/models/gtex_world/luxury/gtex_sovereign_crown.glb",
+      "size_bytes": 256588,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "CinematicGiftingEngine",
+        "PrestigeShowroomScene"
+      ],
+      "meshes": 36,
+      "vertices": 3042,
+      "triangles": 5944,
+      "materials": 5,
+      "material_names": [
+        "GTEX_CarpetNavy",
+        "GTEX_ChampGold",
+        "GTEX_EmeraldAccent",
+        "GTEX_LEDCool",
+        "GTEX_MarbleDark"
+      ],
+      "blender_span_xyz": [
+        1.5498,
+        1.5498,
+        1.135
+      ],
+      "gltf_span_yup_xyz": [
+        1.5498,
+        1.135,
+        1.5498
+      ],
+      "named_nodes": {
+        "screen": [],
+        "hotspot": [],
+        "door": [],
+        "socket": [
+          "socket_crown"
+        ],
+        "camera": []
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "gtex_stadium_community",
+      "category": "stadiums",
+      "blend_source": "assets/blender/stadiums/gtex_stadium_community.blend",
+      "runtime_glb": "/models/gtex_world/stadiums/gtex_stadium_community.glb",
+      "size_bytes": 280420,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "StadiumArenaEnvironment",
+        "CampusBuilder3D"
+      ],
+      "meshes": 34,
+      "vertices": 1692,
+      "triangles": 3250,
+      "materials": 9,
+      "material_names": [
+        "GTEX_BrushedSteel",
+        "GTEX_Concrete",
+        "GTEX_DynamicScreen",
+        "GTEX_EmeraldAccent",
+        "GTEX_LEDCool",
+        "GTEX_Slate",
+        "GTEX_Terracotta",
+        "GTEX_Turf",
+        "GTEX_WhiteLine"
+      ],
+      "blender_span_xyz": [
+        138.8537,
+        109.5411,
+        30.8954
+      ],
+      "gltf_span_yup_xyz": [
+        138.8537,
+        30.8954,
+        109.5411
+      ],
+      "named_nodes": {
+        "screen": [
+          "screen_scoreboard_main"
+        ],
+        "hotspot": [],
+        "door": [],
+        "socket": [
+          "socket_tunnel_portal"
+        ],
+        "camera": []
+      },
+      "animations": [],
+      "stadium_tier": 1,
+      "capacity_archetype": 12500
+    },
+    {
+      "asset_id": "gtex_stadium_regional",
+      "category": "stadiums",
+      "blend_source": "assets/blender/stadiums/gtex_stadium_regional.blend",
+      "runtime_glb": "/models/gtex_world/stadiums/gtex_stadium_regional.glb",
+      "size_bytes": 247180,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "StadiumArenaEnvironment",
+        "CampusBuilder3D"
+      ],
+      "meshes": 38,
+      "vertices": 1896,
+      "triangles": 3656,
+      "materials": 8,
+      "material_names": [
+        "GTEX_BrushedSteel",
+        "GTEX_Concrete",
+        "GTEX_DynamicScreen",
+        "GTEX_EmeraldAccent",
+        "GTEX_Glass",
+        "GTEX_Slate",
+        "GTEX_Turf",
+        "GTEX_WhiteLine"
+      ],
+      "blender_span_xyz": [
+        178.0,
+        136.0,
+        33.8813
+      ],
+      "gltf_span_yup_xyz": [
+        178.0,
+        33.8813,
+        136.0
+      ],
+      "named_nodes": {
+        "screen": [
+          "screen_scoreboard_e",
+          "screen_scoreboard_w"
+        ],
+        "hotspot": [],
+        "door": [],
+        "socket": [
+          "socket_tunnel_portal"
+        ],
+        "camera": []
+      },
+      "animations": [],
+      "stadium_tier": 2,
+      "capacity_archetype": 36000
+    },
+    {
+      "asset_id": "gtex_stadium_sovereign",
+      "category": "stadiums",
+      "blend_source": "assets/blender/stadiums/gtex_stadium_sovereign.blend",
+      "runtime_glb": "/models/gtex_world/stadiums/gtex_stadium_sovereign.glb",
+      "size_bytes": 443676,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "StadiumArenaEnvironment",
+        "ClubTakeoverScene"
+      ],
+      "meshes": 87,
+      "vertices": 3616,
+      "triangles": 6908,
+      "materials": 10,
+      "material_names": [
+        "GTEX_BrushedSteel",
+        "GTEX_ChampGold",
+        "GTEX_DynamicScreen",
+        "GTEX_EmeraldAccent",
+        "GTEX_Glass",
+        "GTEX_GlassDark",
+        "GTEX_MarbleDark",
+        "GTEX_Slate",
+        "GTEX_Turf",
+        "GTEX_WhiteLine"
+      ],
+      "blender_span_xyz": [
+        208.0,
+        164.0,
+        62.667
+      ],
+      "gltf_span_yup_xyz": [
+        208.0,
+        62.667,
+        164.0
+      ],
+      "named_nodes": {
+        "screen": [
+          "screen_jumbotron_e",
+          "screen_jumbotron_w"
+        ],
+        "hotspot": [],
+        "door": [],
+        "socket": [
+          "socket_tunnel_portal"
+        ],
+        "camera": [
+          "camera_stadium_aerial"
+        ]
+      },
+      "animations": [],
+      "stadium_tier": 3,
+      "capacity_archetype": 68000
+    },
+    {
+      "asset_id": "gtex_superyacht_marina",
+      "category": "luxury",
+      "blend_source": "assets/blender/luxury/gtex_superyacht_marina.blend",
+      "runtime_glb": "/models/gtex_world/luxury/gtex_superyacht_marina.glb",
+      "size_bytes": 134748,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "PrestigeShowroomScene",
+        "CinematicGiftingEngine"
+      ],
+      "meshes": 12,
+      "vertices": 854,
+      "triangles": 1664,
+      "materials": 8,
+      "material_names": [
+        "GTEX_BrushedSteel",
+        "GTEX_CarPaintObsidian",
+        "GTEX_CarPaintPearl",
+        "GTEX_ChampGold",
+        "GTEX_GlassDark",
+        "GTEX_HydroWater",
+        "GTEX_Slate",
+        "GTEX_Terracotta"
+      ],
+      "blender_span_xyz": [
+        6.1844,
+        18.329,
+        7.805
+      ],
+      "gltf_span_yup_xyz": [
+        6.1844,
+        7.805,
+        18.329
+      ],
+      "named_nodes": {
+        "screen": [],
+        "hotspot": [],
+        "door": [],
+        "socket": [
+          "socket_yacht_salon"
+        ],
+        "camera": [
+          "camera_yacht_hero"
+        ]
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "gtex_tactics_board",
+      "category": "luxury",
+      "blend_source": "assets/blender/luxury/gtex_tactics_board.blend",
+      "runtime_glb": "/models/gtex_world/luxury/gtex_tactics_board.glb",
+      "size_bytes": 101324,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "CinematicGiftingEngine",
+        "ManagerArrivalScene"
+      ],
+      "meshes": 15,
+      "vertices": 540,
+      "triangles": 1018,
+      "materials": 5,
+      "material_names": [
+        "GTEX_BrushedSteel",
+        "GTEX_ChampGold",
+        "GTEX_DynamicScreen",
+        "GTEX_EmeraldAccent",
+        "GTEX_Slate"
+      ],
+      "blender_span_xyz": [
+        2.24,
+        0.72,
+        2.1
+      ],
+      "gltf_span_yup_xyz": [
+        2.24,
+        2.1,
+        0.72
+      ],
+      "named_nodes": {
+        "screen": [
+          "screen_tactics_gift"
+        ],
+        "hotspot": [],
+        "door": [],
+        "socket": [],
+        "camera": []
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "room_academy_hub",
+      "category": "interiors",
+      "blend_source": "assets/blender/interiors/room_academy_hub.blend",
+      "runtime_glb": "/models/gtex_world/interiors/room_academy_hub.glb",
+      "size_bytes": 435628,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "ClubOperationsCentre3D",
+        "AcademyGroundScene"
+      ],
+      "meshes": 50,
+      "vertices": 2536,
+      "triangles": 4868,
+      "materials": 11,
+      "material_names": [
+        "GTEX_BrushedSteel",
+        "GTEX_ChampGold",
+        "GTEX_DynamicScreen",
+        "GTEX_EmeraldAccent",
+        "GTEX_LEDAmber",
+        "GTEX_LEDWarm",
+        "GTEX_Oak",
+        "GTEX_PlasterLight",
+        "GTEX_Slate",
+        "GTEX_Turf",
+        "GTEX_Walnut"
+      ],
+      "blender_span_xyz": [
+        11.0,
+        9.0,
+        4.64
+      ],
+      "gltf_span_yup_xyz": [
+        11.0,
+        4.64,
+        9.0
+      ],
+      "named_nodes": {
+        "screen": [
+          "screen_academy_banner",
+          "screen_academy_curriculum"
+        ],
+        "hotspot": [
+          "hotspot_commission_intake",
+          "hotspot_manage_regens"
+        ],
+        "door": [
+          "door_to_atrium",
+          "door_to_atrium_handle",
+          "door_to_atrium_header",
+          "door_to_atrium_jamb_l",
+          "door_to_atrium_jamb_r",
+          "door_to_atrium_leaf"
+        ],
+        "socket": [
+          "socket_academy_player_1",
+          "socket_academy_player_2",
+          "socket_character_lead"
+        ],
+        "camera": []
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "room_boardroom",
+      "category": "interiors",
+      "blend_source": "assets/blender/interiors/room_boardroom.blend",
+      "runtime_glb": "/models/gtex_world/interiors/room_boardroom.glb",
+      "size_bytes": 996304,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "BoardroomScene",
+        "ClubOperationsCentre3D"
+      ],
+      "meshes": 197,
+      "vertices": 7876,
+      "triangles": 14960,
+      "materials": 12,
+      "material_names": [
+        "GTEX_BrushedSteel",
+        "GTEX_ChampGold",
+        "GTEX_DynamicScreen",
+        "GTEX_EmeraldAccent",
+        "GTEX_Glass",
+        "GTEX_LEDWarm",
+        "GTEX_LeatherCognac",
+        "GTEX_LeatherDark",
+        "GTEX_MarbleDark",
+        "GTEX_PlasterWall",
+        "GTEX_Slate",
+        "GTEX_Walnut"
+      ],
+      "blender_span_xyz": [
+        12.6,
+        9.81,
+        4.64
+      ],
+      "gltf_span_yup_xyz": [
+        12.6,
+        4.64,
+        9.81
+      ],
+      "named_nodes": {
+        "screen": [
+          "screen_boardroom_main",
+          "screen_finance_dashboard"
+        ],
+        "hotspot": [
+          "hotspot_board_vote"
+        ],
+        "door": [
+          "door_to_atrium",
+          "door_to_atrium_handle",
+          "door_to_atrium_header",
+          "door_to_atrium_jamb_l",
+          "door_to_atrium_jamb_r",
+          "door_to_atrium_leaf"
+        ],
+        "socket": [
+          "socket_board_manager",
+          "socket_board_north_0",
+          "socket_board_north_1",
+          "socket_chair_chairman"
+        ],
+        "camera": [
+          "camera_boardroom_hero"
+        ]
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "room_dressing_room",
+      "category": "interiors",
+      "blend_source": "assets/blender/interiors/room_dressing_room.blend",
+      "runtime_glb": "/models/gtex_world/interiors/room_dressing_room.glb",
+      "size_bytes": 614076,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "ClubOperationsCentre3D"
+      ],
+      "meshes": 71,
+      "vertices": 3892,
+      "triangles": 7498,
+      "materials": 9,
+      "material_names": [
+        "GTEX_BrushedSteel",
+        "GTEX_ChampGold",
+        "GTEX_DynamicScreen",
+        "GTEX_EmeraldAccent",
+        "GTEX_LEDWarm",
+        "GTEX_LeatherDark",
+        "GTEX_MarbleDark",
+        "GTEX_Slate",
+        "GTEX_Walnut"
+      ],
+      "blender_span_xyz": [
+        11.0,
+        9.0,
+        4.64
+      ],
+      "gltf_span_yup_xyz": [
+        11.0,
+        4.64,
+        9.0
+      ],
+      "named_nodes": {
+        "screen": [
+          "screen_dressing_tactics"
+        ],
+        "hotspot": [
+          "hotspot_team_talk"
+        ],
+        "door": [
+          "door_to_atrium",
+          "door_to_atrium_handle",
+          "door_to_atrium_header",
+          "door_to_atrium_jamb_l",
+          "door_to_atrium_jamb_r",
+          "door_to_atrium_leaf"
+        ],
+        "socket": [
+          "socket_dressing_captain",
+          "socket_dressing_manager"
+        ],
+        "camera": []
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "room_executive_office",
+      "category": "interiors",
+      "blend_source": "assets/blender/interiors/room_executive_office.blend",
+      "runtime_glb": "/models/gtex_world/interiors/room_executive_office.glb",
+      "size_bytes": 871308,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "ClubOperationsCentre3D"
+      ],
+      "meshes": 126,
+      "vertices": 6424,
+      "triangles": 12340,
+      "materials": 15,
+      "material_names": [
+        "GTEX_Bark",
+        "GTEX_BrushedSteel",
+        "GTEX_CarpetNavy",
+        "GTEX_ChampGold",
+        "GTEX_DynamicScreen",
+        "GTEX_Foliage",
+        "GTEX_LEDWarm",
+        "GTEX_LeatherCognac",
+        "GTEX_LeatherDark",
+        "GTEX_MarbleDark",
+        "GTEX_MarbleIvory",
+        "GTEX_PlasterWall",
+        "GTEX_Slate",
+        "GTEX_Titanium",
+        "GTEX_Walnut"
+      ],
+      "blender_span_xyz": [
+        11.0,
+        9.0,
+        4.64
+      ],
+      "gltf_span_yup_xyz": [
+        11.0,
+        4.64,
+        9.0
+      ],
+      "named_nodes": {
+        "screen": [
+          "screen_boardroom_main",
+          "screen_executive_banner"
+        ],
+        "hotspot": [
+          "hotspot_exec_briefing",
+          "hotspot_exec_decisions"
+        ],
+        "door": [
+          "door_to_atrium",
+          "door_to_atrium_handle",
+          "door_to_atrium_header",
+          "door_to_atrium_jamb_l",
+          "door_to_atrium_jamb_r",
+          "door_to_atrium_leaf"
+        ],
+        "socket": [
+          "socket_character_lead",
+          "socket_character_visitor"
+        ],
+        "camera": [
+          "camera_exec_hero"
+        ]
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "room_finance_commercial",
+      "category": "interiors",
+      "blend_source": "assets/blender/interiors/room_finance_commercial.blend",
+      "runtime_glb": "/models/gtex_world/interiors/room_finance_commercial.glb",
+      "size_bytes": 455648,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "ClubOperationsCentre3D"
+      ],
+      "meshes": 55,
+      "vertices": 2928,
+      "triangles": 5636,
+      "materials": 9,
+      "material_names": [
+        "GTEX_BrushedSteel",
+        "GTEX_ChampGold",
+        "GTEX_DynamicScreen",
+        "GTEX_EmeraldAccent",
+        "GTEX_LEDWarm",
+        "GTEX_MarbleDark",
+        "GTEX_Slate",
+        "GTEX_Titanium",
+        "GTEX_Walnut"
+      ],
+      "blender_span_xyz": [
+        11.0,
+        9.0,
+        4.64
+      ],
+      "gltf_span_yup_xyz": [
+        11.0,
+        4.64,
+        9.0
+      ],
+      "named_nodes": {
+        "screen": [
+          "screen_finance_banner",
+          "screen_finance_dashboard"
+        ],
+        "hotspot": [
+          "hotspot_finance_ledger",
+          "hotspot_sign_sponsor"
+        ],
+        "door": [
+          "door_to_atrium",
+          "door_to_atrium_handle",
+          "door_to_atrium_header",
+          "door_to_atrium_jamb_l",
+          "door_to_atrium_jamb_r",
+          "door_to_atrium_leaf"
+        ],
+        "socket": [
+          "socket_character_lead"
+        ],
+        "camera": []
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "room_gm_office",
+      "category": "interiors",
+      "blend_source": "assets/blender/interiors/room_gm_office.blend",
+      "runtime_glb": "/models/gtex_world/interiors/room_gm_office.glb",
+      "size_bytes": 598080,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "ClubOperationsCentre3D"
+      ],
+      "meshes": 76,
+      "vertices": 3948,
+      "triangles": 7588,
+      "materials": 14,
+      "material_names": [
+        "GTEX_Bark",
+        "GTEX_BrushedSteel",
+        "GTEX_ChampGold",
+        "GTEX_DynamicScreen",
+        "GTEX_EmeraldAccent",
+        "GTEX_Foliage",
+        "GTEX_Glass",
+        "GTEX_LEDWarm",
+        "GTEX_LeatherDark",
+        "GTEX_Oak",
+        "GTEX_PlasterWall",
+        "GTEX_Slate",
+        "GTEX_Titanium",
+        "GTEX_Walnut"
+      ],
+      "blender_span_xyz": [
+        11.0,
+        9.0,
+        4.64
+      ],
+      "gltf_span_yup_xyz": [
+        11.0,
+        4.64,
+        9.0
+      ],
+      "named_nodes": {
+        "screen": [
+          "screen_gm_banner",
+          "screen_gm_operations"
+        ],
+        "hotspot": [
+          "hotspot_gm_campus",
+          "hotspot_gm_delegation"
+        ],
+        "door": [
+          "door_to_atrium",
+          "door_to_atrium_handle",
+          "door_to_atrium_header",
+          "door_to_atrium_jamb_l",
+          "door_to_atrium_jamb_r",
+          "door_to_atrium_leaf"
+        ],
+        "socket": [
+          "socket_character_lead"
+        ],
+        "camera": []
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "room_gym_performance",
+      "category": "interiors",
+      "blend_source": "assets/blender/interiors/room_gym_performance.blend",
+      "runtime_glb": "/models/gtex_world/interiors/room_gym_performance.glb",
+      "size_bytes": 419860,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "ClubOperationsCentre3D"
+      ],
+      "meshes": 49,
+      "vertices": 2532,
+      "triangles": 4866,
+      "materials": 11,
+      "material_names": [
+        "GTEX_BrushedSteel",
+        "GTEX_ChampGold",
+        "GTEX_DynamicScreen",
+        "GTEX_EmeraldAccent",
+        "GTEX_LEDWarm",
+        "GTEX_PlasterWall",
+        "GTEX_Rubber",
+        "GTEX_Slate",
+        "GTEX_Titanium",
+        "GTEX_Turf",
+        "GTEX_Walnut"
+      ],
+      "blender_span_xyz": [
+        11.0,
+        9.0,
+        4.64
+      ],
+      "gltf_span_yup_xyz": [
+        11.0,
+        4.64,
+        9.0
+      ],
+      "named_nodes": {
+        "screen": [
+          "screen_performance_lab"
+        ],
+        "hotspot": [],
+        "door": [
+          "door_to_atrium",
+          "door_to_atrium_handle",
+          "door_to_atrium_header",
+          "door_to_atrium_jamb_l",
+          "door_to_atrium_jamb_r",
+          "door_to_atrium_leaf"
+        ],
+        "socket": [
+          "socket_athlete_1",
+          "socket_athlete_2",
+          "socket_coach"
+        ],
+        "camera": []
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "room_managers_office",
+      "category": "interiors",
+      "blend_source": "assets/blender/interiors/room_managers_office.blend",
+      "runtime_glb": "/models/gtex_world/interiors/room_managers_office.glb",
+      "size_bytes": 528048,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "ClubOperationsCentre3D",
+        "TacticianSuiteScene"
+      ],
+      "meshes": 63,
+      "vertices": 3196,
+      "triangles": 6136,
+      "materials": 12,
+      "material_names": [
+        "GTEX_BrushedSteel",
+        "GTEX_ChampGold",
+        "GTEX_DynamicScreen",
+        "GTEX_EmeraldAccent",
+        "GTEX_LEDWarm",
+        "GTEX_LeatherDark",
+        "GTEX_PlasterWall",
+        "GTEX_Slate",
+        "GTEX_Titanium",
+        "GTEX_Turf",
+        "GTEX_Walnut",
+        "GTEX_WhiteLine"
+      ],
+      "blender_span_xyz": [
+        11.0,
+        9.0,
+        4.64
+      ],
+      "gltf_span_yup_xyz": [
+        11.0,
+        4.64,
+        9.0
+      ],
+      "named_nodes": {
+        "screen": [
+          "screen_managers_banner",
+          "screen_tactics_main"
+        ],
+        "hotspot": [
+          "hotspot_set_mentality",
+          "hotspot_win_bonus"
+        ],
+        "door": [
+          "door_to_atrium",
+          "door_to_atrium_handle",
+          "door_to_atrium_header",
+          "door_to_atrium_jamb_l",
+          "door_to_atrium_jamb_r",
+          "door_to_atrium_leaf"
+        ],
+        "socket": [
+          "socket_character_lead"
+        ],
+        "camera": [
+          "camera_manager_hero"
+        ]
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "room_medical_centre",
+      "category": "interiors",
+      "blend_source": "assets/blender/interiors/room_medical_centre.blend",
+      "runtime_glb": "/models/gtex_world/interiors/room_medical_centre.glb",
+      "size_bytes": 331912,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "ClubOperationsCentre3D"
+      ],
+      "meshes": 37,
+      "vertices": 2256,
+      "triangles": 4360,
+      "materials": 11,
+      "material_names": [
+        "GTEX_BrushedSteel",
+        "GTEX_ChampGold",
+        "GTEX_DynamicScreen",
+        "GTEX_Glass",
+        "GTEX_HydroWater",
+        "GTEX_LEDWarm",
+        "GTEX_MarbleIvory",
+        "GTEX_MedicalTeal",
+        "GTEX_MedicalWhite",
+        "GTEX_Slate",
+        "GTEX_Walnut"
+      ],
+      "blender_span_xyz": [
+        11.0,
+        9.0,
+        4.64
+      ],
+      "gltf_span_yup_xyz": [
+        11.0,
+        4.64,
+        9.0
+      ],
+      "named_nodes": {
+        "screen": [
+          "screen_medical_banner",
+          "screen_medical_vitals"
+        ],
+        "hotspot": [
+          "hotspot_medical_case",
+          "hotspot_medical_workload"
+        ],
+        "door": [
+          "door_to_atrium",
+          "door_to_atrium_handle",
+          "door_to_atrium_header",
+          "door_to_atrium_jamb_l",
+          "door_to_atrium_jamb_r",
+          "door_to_atrium_leaf"
+        ],
+        "socket": [
+          "socket_character_lead",
+          "socket_patient_player"
+        ],
+        "camera": []
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "room_player_lounge",
+      "category": "interiors",
+      "blend_source": "assets/blender/interiors/room_player_lounge.blend",
+      "runtime_glb": "/models/gtex_world/interiors/room_player_lounge.glb",
+      "size_bytes": 445676,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "ClubOperationsCentre3D"
+      ],
+      "meshes": 46,
+      "vertices": 2652,
+      "triangles": 5118,
+      "materials": 13,
+      "material_names": [
+        "GTEX_Bark",
+        "GTEX_BrushedSteel",
+        "GTEX_ChampGold",
+        "GTEX_DynamicScreen",
+        "GTEX_EmeraldAccent",
+        "GTEX_FabricCharcoal",
+        "GTEX_Foliage",
+        "GTEX_LEDWarm",
+        "GTEX_MarbleIvory",
+        "GTEX_Oak",
+        "GTEX_PlasterLight",
+        "GTEX_Slate",
+        "GTEX_Walnut"
+      ],
+      "blender_span_xyz": [
+        11.0,
+        9.0,
+        4.64
+      ],
+      "gltf_span_yup_xyz": [
+        11.0,
+        4.64,
+        9.0
+      ],
+      "named_nodes": {
+        "screen": [
+          "screen_lounge_media"
+        ],
+        "hotspot": [],
+        "door": [
+          "door_to_atrium",
+          "door_to_atrium_handle",
+          "door_to_atrium_header",
+          "door_to_atrium_jamb_l",
+          "door_to_atrium_jamb_r",
+          "door_to_atrium_leaf"
+        ],
+        "socket": [
+          "socket_player_lounge_1",
+          "socket_player_lounge_2"
+        ],
+        "camera": []
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "room_press_conference",
+      "category": "interiors",
+      "blend_source": "assets/blender/interiors/room_press_conference.blend",
+      "runtime_glb": "/models/gtex_world/interiors/room_press_conference.glb",
+      "size_bytes": 438024,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "ManagerArrivalScene",
+        "ClubOperationsCentre3D"
+      ],
+      "meshes": 49,
+      "vertices": 2552,
+      "triangles": 4906,
+      "materials": 9,
+      "material_names": [
+        "GTEX_BrushedSteel",
+        "GTEX_CarpetNavy",
+        "GTEX_ChampGold",
+        "GTEX_DynamicScreen",
+        "GTEX_FabricCharcoal",
+        "GTEX_LEDWarm",
+        "GTEX_Slate",
+        "GTEX_Titanium",
+        "GTEX_Walnut"
+      ],
+      "blender_span_xyz": [
+        11.0,
+        9.0,
+        4.64
+      ],
+      "gltf_span_yup_xyz": [
+        11.0,
+        4.64,
+        9.0
+      ],
+      "named_nodes": {
+        "screen": [
+          "screen_press_backdrop"
+        ],
+        "hotspot": [],
+        "door": [
+          "door_to_atrium",
+          "door_to_atrium_handle",
+          "door_to_atrium_header",
+          "door_to_atrium_jamb_l",
+          "door_to_atrium_jamb_r",
+          "door_to_atrium_leaf"
+        ],
+        "socket": [
+          "socket_press_manager",
+          "socket_press_player"
+        ],
+        "camera": []
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "room_scouting_recruitment",
+      "category": "interiors",
+      "blend_source": "assets/blender/interiors/room_scouting_recruitment.blend",
+      "runtime_glb": "/models/gtex_world/interiors/room_scouting_recruitment.glb",
+      "size_bytes": 541412,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "ClubOperationsCentre3D"
+      ],
+      "meshes": 56,
+      "vertices": 3898,
+      "triangles": 7574,
+      "materials": 11,
+      "material_names": [
+        "GTEX_BrushedSteel",
+        "GTEX_CarpetNavy",
+        "GTEX_ChampGold",
+        "GTEX_DynamicScreen",
+        "GTEX_EmeraldAccent",
+        "GTEX_GlassDark",
+        "GTEX_LEDWarm",
+        "GTEX_PlasterWall",
+        "GTEX_Slate",
+        "GTEX_Titanium",
+        "GTEX_Walnut"
+      ],
+      "blender_span_xyz": [
+        11.0,
+        9.0,
+        4.64
+      ],
+      "gltf_span_yup_xyz": [
+        11.0,
+        4.64,
+        9.0
+      ],
+      "named_nodes": {
+        "screen": [
+          "screen_scouting_radar"
+        ],
+        "hotspot": [
+          "hotspot_scout_watchlist"
+        ],
+        "door": [
+          "door_to_atrium",
+          "door_to_atrium_handle",
+          "door_to_atrium_header",
+          "door_to_atrium_jamb_l",
+          "door_to_atrium_jamb_r",
+          "door_to_atrium_leaf"
+        ],
+        "socket": [
+          "socket_character_analyst",
+          "socket_character_lead"
+        ],
+        "camera": []
+      },
+      "animations": []
+    },
+    {
+      "asset_id": "royal_penthouse_box",
+      "category": "luxury",
+      "blend_source": "assets/blender/luxury/royal_penthouse_box.blend",
+      "runtime_glb": "/assets/showroom/royal_penthouse_box.glb",
+      "size_bytes": 592080,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "PrestigeShowroomScene",
+        "CinematicGiftingEngine",
+        "Showroom"
+      ],
+      "meshes": 67,
+      "vertices": 3940,
+      "triangles": 7610,
+      "materials": 16,
+      "material_names": [
+        "GTEX_Bark",
+        "GTEX_BrushedSteel",
+        "GTEX_ChampGold",
+        "GTEX_Concrete",
+        "GTEX_DynamicScreen",
+        "GTEX_FabricCream",
+        "GTEX_Foliage",
+        "GTEX_Glass",
+        "GTEX_GlassDark",
+        "GTEX_HydroWater",
+        "GTEX_LEDWarm",
+        "GTEX_LeatherCognac",
+        "GTEX_MarbleDark",
+        "GTEX_MarbleIvory",
+        "GTEX_Slate",
+        "GTEX_Walnut"
+      ],
+      "blender_span_xyz": [
+        14.7,
+        9.8,
+        6.33
+      ],
+      "gltf_span_yup_xyz": [
+        14.7,
+        6.33,
+        9.8
+      ],
+      "named_nodes": {
+        "screen": [
+          "screen_penthouse_media"
+        ],
+        "hotspot": [
+          "hotspot_penthouse_terrace"
+        ],
+        "door": [
+          "door_penthouse_entry",
+          "door_penthouse_entry_handle",
+          "door_penthouse_entry_header",
+          "door_penthouse_entry_jamb_l",
+          "door_penthouse_entry_jamb_r",
+          "door_penthouse_entry_leaf"
+        ],
+        "socket": [
+          "socket_penthouse_owner"
+        ],
+        "camera": [
+          "camera_penthouse_hero"
+        ]
+      },
+      "animations": [],
+      "replaces_defect": "Replaced byte-duplicate of dugout_shelter.glb"
+    },
+    {
+      "asset_id": "trophy_plinth",
+      "category": "luxury",
+      "blend_source": "assets/blender/luxury/trophy_plinth.blend",
+      "runtime_glb": "/assets/showroom/trophy_plinth.glb",
+      "size_bytes": 377832,
+      "coordinate_system": "Right-handed Y-up (glTF 2.0), center-bottom origin",
+      "unit_scale": "1 unit = 1m, Y-up glTF",
+      "provenance": "original_gtex_blender (GTEX proprietary, authored in Blender 5.3.1)",
+      "status": "exported",
+      "used_in": [
+        "CeremonyScene",
+        "CinematicGiftingEngine",
+        "PrestigeShowroomScene"
+      ],
+      "meshes": 75,
+      "vertices": 4456,
+      "triangles": 8612,
+      "materials": 3,
+      "material_names": [
+        "GTEX_BrushedSteel",
+        "GTEX_ChampGold",
+        "GTEX_MarbleDark"
+      ],
+      "blender_span_xyz": [
+        1.5109,
+        1.5109,
+        2.8435
+      ],
+      "gltf_span_yup_xyz": [
+        1.5109,
+        2.8435,
+        1.5109
+      ],
+      "named_nodes": {
+        "screen": [],
+        "hotspot": [],
+        "door": [],
+        "socket": [
+          "socket_trophy"
+        ],
+        "camera": [
+          "camera_trophy_hero"
+        ]
+      },
+      "animations": [],
+      "replaces_defect": "Replaced 48-tri primitive plinth with sculpted GTEX championship cup"
+    }
+  ]
+}

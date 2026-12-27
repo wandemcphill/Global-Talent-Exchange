@@ -1,0 +1,40 @@
+{
+  "routes": [
+    {
+      "file": "app_scene_headquarters.png",
+      "scene": "headquarters",
+      "status": "captured"
+    },
+    {
+      "file": "app_scene_campus.png",
+      "scene": "campus",
+      "status": "captured"
+    },
+    {
+      "file": "app_scene_jet.png",
+      "scene": "jet",
+      "status": "captured"
+    },
+    {
+      "file": "app_scene_ceremony.png",
+      "scene": "ceremony",
+      "status": "captured"
+    },
+    {
+      "file": "app_scene_takeover.png",
+      "scene": "takeover",
+      "status": "captured"
+    },
+    {
+      "file": "app_scene_match2d.png",
+      "scene": "match2d",
+      "status": "captured"
+    },
+    {
+      "file": "app_scene_facility.png",
+      "scene": "facility",
+      "status": "captured"
+    }
+  ],
+  "errors": []
+}

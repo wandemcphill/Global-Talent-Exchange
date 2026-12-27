@@ -7,11 +7,14 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import {
+  attachBlenderDepartmentRoom,
+  type BlenderRoomAttachment,
   buildDepartmentInterior,
   type DepartmentScreenHandle,
   updateDepartmentActors,
   updateDepartmentScreens,
 } from "./operationsRoomInteriors";
+import { LivingFacilityRoomScene } from "@/lib/3d/scenes/LivingFacilityRoomScene";
 import { GtexSceneRegistry, QUALITY_PROFILES } from "@/lib/3d/GtexSceneRegistry";
 import { stepOperationsQuality } from "@/lib/3d/operationsAdaptiveQuality";
 import {
@@ -244,6 +247,7 @@ export function ClubOperationsCentre3D({
   const [cameraMode, setCameraMode] = useState<"room" | "overview">("room");
   const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
   const [lightingMode, setLightingMode] = useState<"day" | "night">("day");
+  const [exploreRoomSceneId, setExploreRoomSceneId] = useState<string | null>(null);
   const [renderMode, setRenderMode] = useState<"3d" | "2d">(() =>
     detectWebGLAvailable() ? "3d" : "2d",
   );
@@ -660,6 +664,7 @@ export function ClubOperationsCentre3D({
 
     const pickables: THREE.Object3D[] = [];
     const animatedActors: THREE.Group[] = [];
+    const blenderAttachments: BlenderRoomAttachment[] = [];
     const loader = new GLTFLoader();
     let mounted = true;
     const loadedDestKeys = new Set<string>();
@@ -819,6 +824,21 @@ export function ClubOperationsCentre3D({
       animatedActors.push(...interiorBuild.animatedActors);
       roomScreensRef.current.push(...interiorBuild.screens);
       roomActorsRef.current.push(...interiorBuild.animatedActors);
+
+      // Progressively upgrade room shell & staff actors with Blender 5.3.1 GLB assets
+      void attachBlenderDepartmentRoom(
+        interiorBuild,
+        dest,
+        hubRef.current,
+        () => !mounted,
+      ).then((attachment) => {
+        if (!attachment) return;
+        if (!mounted) {
+          attachment.dispose();
+          return;
+        }
+        blenderAttachments.push(attachment);
+      });
 
       // Corridor Light Path to Central Atrium
       const distToCenter = Math.hypot(rx, rz);
@@ -1076,6 +1096,11 @@ export function ClubOperationsCentre3D({
         if (head) head.rotation.y = Math.sin(now * 0.00055 + phase) * 0.075;
       });
 
+      // Advance Blender character animation mixers & autonomous navigation
+      blenderAttachments.forEach((attachment) => {
+        attachment.characters.forEach((ch) => ch.update(0.016));
+      });
+
       // Highlight selected room wing
       roomGroupsRef.current.forEach((grp, key) => {
         const isSelected = key === activeDestRef.current;
@@ -1108,6 +1133,7 @@ export function ClubOperationsCentre3D({
       controls.dispose();
 
       // Release room geometry, GLB materials and generated screen textures on every teardown.
+      blenderAttachments.forEach((attachment) => attachment.dispose());
       disposeObjectResources(scene);
       envTex.dispose();
       pmrem.dispose();
@@ -1626,6 +1652,20 @@ export function ClubOperationsCentre3D({
             <span>Living World ({hub?.living_world?.active_events_count || 0})</span>
           </button>
 
+          <button
+            type="button"
+            data-testid="toggle-explore-hq-rooms"
+            onClick={() => setExploreRoomSceneId((cur) => (cur ? null : "hq_living_world"))}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold uppercase transition ${
+              exploreRoomSceneId
+                ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-200"
+                : "border-emerald-400/30 bg-emerald-950/40 text-emerald-200 hover:bg-emerald-900/50"
+            }`}
+          >
+            <Building2 size={13} />
+            <span>{exploreRoomSceneId ? "Back to HQ Map" : "Explore Facilities"}</span>
+          </button>
+
           <Link
             to="/app/campus"
             className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-950/40 px-3 py-1.5 text-xs font-bold uppercase text-emerald-200 hover:bg-emerald-900/50"
@@ -1635,6 +1675,81 @@ export function ClubOperationsCentre3D({
           </Link>
         </div>
       </div>
+
+      {/* Explore Blender Living Facilities Panel (Phases C, D & E) */}
+      {exploreRoomSceneId && (
+        <div
+          data-testid="living-facilities-explorer"
+          className="rounded-xl border border-emerald-500/35 bg-[#06111e] p-3 space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[
+                { id: "hq_living_world", label: "HQ Atrium" },
+                { id: "boardroom_living", label: "Boardroom" },
+                { id: "dressing_room", label: "Dressing Room" },
+                { id: "press_conference", label: "Press Suite" },
+                { id: "scouting_office", label: "Scouting Hub" },
+                { id: "gym_performance", label: "Gym & Lab" },
+                { id: "player_lounge", label: "Player Lounge" },
+                { id: "academy_hub", label: "Academy Hub" },
+              ].map((room) => (
+                <button
+                  key={room.id}
+                  type="button"
+                  data-testid={`explore-room-tab-${room.id}`}
+                  onClick={() => setExploreRoomSceneId(room.id)}
+                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold uppercase transition ${
+                    exploreRoomSceneId === room.id
+                      ? "border-emerald-400 bg-emerald-500/20 text-emerald-200"
+                      : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
+                  }`}
+                >
+                  {room.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setExploreRoomSceneId(null)}
+              className="rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-bold uppercase text-slate-300 hover:bg-white/10"
+            >
+              Close
+            </button>
+          </div>
+          <div className="h-[380px] sm:h-[440px] w-full">
+            <LivingFacilityRoomScene
+              sceneId={exploreRoomSceneId}
+              clubName={hub.club.club_name}
+              facilityLevel={
+                Number(
+                  (activeDestination?.room_behavior_signals as { facility_level?: number } | undefined)
+                    ?.facility_level ?? 3,
+                )
+              }
+              activeQuality={activeQualityProfile}
+              onNavigateRoom={(roomKey) => {
+                if (
+                  [
+                    "executive_office",
+                    "managers_office",
+                    "general_managers_office",
+                    "academy_department",
+                    "medical_department",
+                    "finance_commercial_office",
+                  ].includes(roomKey)
+                ) {
+                  setExploreRoomSceneId(null);
+                  setCameraMode("room");
+                  setActiveDestKey(roomKey);
+                } else if (roomKey === "hq_atrium") {
+                  setExploreRoomSceneId("hq_living_world");
+                }
+              }}
+            />
+          </div>
+        </div>
+      )}
 
       {/* 6 Operational Destination Selector Pills */}
       <div
@@ -1652,18 +1767,18 @@ export function ClubOperationsCentre3D({
                 setCameraMode("room");
                 setActiveDestKey(dest.destination_key);
               }}
-              className={`group relative flex flex-col justify-between rounded-xl border p-3 text-left transition ${
+              className={`group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border p-3 text-left transition ${
                 isSelected
                   ? "border-sky-400 bg-sky-950/60 shadow-lg shadow-sky-950/50"
                   : "border-white/10 bg-black/40 hover:border-white/25 hover:bg-white/5"
               }`}
             >
-              <div className="flex items-center justify-between gap-1">
+              <div className="flex w-full min-w-0 items-center justify-between gap-1">
                 <span
-                  className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider"
+                  className="inline-flex min-w-0 items-center gap-1.5 text-xs font-black uppercase tracking-wider"
                   style={{ color: dest.accent_color }}
                 >
-                  {DESTINATION_ICONS[dest.destination_key] || <Building2 size={14} />}
+                  <span className="shrink-0">{DESTINATION_ICONS[dest.destination_key] || <Building2 size={14} />}</span>
                   <span className="truncate">{dest.short_label}</span>
                 </span>
                 <div className="flex items-center gap-1">

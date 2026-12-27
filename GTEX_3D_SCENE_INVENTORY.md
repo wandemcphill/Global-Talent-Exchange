@@ -18,6 +18,14 @@
 | `build_a_son`, `wonderkid_emergence`, `academy_upgrade`, `academy_training_pitch` | `academy` | **`AcademyGroundScene.tsx` (Dedicated)** | **Upgraded, Unit-Tested & CDP Verified** | `elite_academy_complex.glb`, `cc0_training_corner.glb`, `gtex_gt_mixamo_kit.glb` |
 | `facility_upgrade` | `campus` | **`StadiumCampusScene.tsx` (Dedicated)** | **Upgraded & Unit-Tested** | `cc0_football_stadium.glb`, `club_hq.glb`, `elite_academy_complex.glb`, `training_pitch.glb` |
 | `stadium_sponsor`, `stadium_ad_display`, `new_ad_deal` | `cinema` | **`SponsorshipBowlScene.tsx` (Dedicated)** | **Upgraded & Unit-Tested** | `cc0_football_stadium.glb` |
+| `hq_living_world` | `club` | **`LivingFacilityRoomScene.tsx` (Blender 5.3.1)** | **New · Integrated** | `gtex_hq_atrium_hallway.glb`, `gtex_char_executive.glb` |
+| `dressing_room` | `club` | **`LivingFacilityRoomScene.tsx` (Blender 5.3.1)** | **New · Integrated** | `room_dressing_room.glb`, `gtex_char_player.glb` |
+| `press_conference` | `cinema` | **`LivingFacilityRoomScene.tsx` (Blender 5.3.1)** | **New · Integrated** | `room_press_conference.glb`, `gtex_char_manager.glb` |
+| `scouting_office` | `club` | **`LivingFacilityRoomScene.tsx` (Blender 5.3.1)** | **New · Integrated** | `room_scouting_recruitment.glb`, `gtex_char_scout.glb` |
+| `gym_performance` | `campus` | **`LivingFacilityRoomScene.tsx` (Blender 5.3.1)** | **New · Integrated** | `room_gym_performance.glb`, `gtex_char_player.glb` |
+| `player_lounge` | `club` | **`LivingFacilityRoomScene.tsx` (Blender 5.3.1)** | **New · Integrated** | `room_player_lounge.glb`, `gtex_char_player.glb` |
+| `academy_hub` | `academy` | **`LivingFacilityRoomScene.tsx` (Blender 5.3.1)** | **New · Integrated** | `room_academy_hub.glb`, `gtex_char_academy.glb` |
+| `luxury_helicopter` | `showroom` | **`PrestigeShowroomScene.tsx` (Blender 5.3.1)** | **New · Integrated** | `gtex_luxury_helicopter.glb` |
 | `club_announcement` | `club` | `EditorialAnnouncement.tsx` | Intentionally 2D editorial | None |
 | `tactician_suite` | `club` | `TacticianSuiteScene.tsx` | Test-only scene (verified by `productSceneLoaders.test.ts`) | Procedural |
 

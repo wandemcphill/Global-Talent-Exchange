@@ -160,15 +160,19 @@ describe("asset-led cinematic gifting scenes", () => {
     mythic.dispose();
   });
 
-  test("missing boot, glove, crown, card and tactics assets never borrow another gift model", () => {
+  test("newly authored Blender boot, glove, crown and tactics gifts load their exact models; card stays atmospheric", () => {
     const boot = stage("boot", "golden_boot_king");
     const glove = stage("glove", "safe_hands_award");
     const crown = stage("crown", "king_of_tactics");
-    const card = stage("card", "player_of_the_match");
     const tactics = stage("tactics", "tactical_masterclass");
-    [boot, glove, crown, card, tactics].forEach((scene) => {
-      expect(scene.root.getObjectByName("gift-award-stage")).toBeFalsy();
-      expect(scene.root.getObjectByName("ballon-dor-stage")).toBeFalsy();
+    const card = stage("card", "player_of_the_match");
+    expect(boot.root.getObjectByName("gift-boot-stage")?.userData.assetPath).toBe("/models/gtex_world/luxury/gtex_golden_boot.glb");
+    expect(glove.root.getObjectByName("gift-glove-stage")?.userData.assetPath).toBe("/models/gtex_world/luxury/gtex_keeper_gloves.glb");
+    expect(crown.root.getObjectByName("gift-crown-stage")?.userData.assetPath).toBe("/models/gtex_world/luxury/gtex_sovereign_crown.glb");
+    expect(tactics.root.getObjectByName("gift-tactics-stage")?.userData.assetPath).toBe("/models/gtex_world/luxury/gtex_tactics_board.glb");
+    expect(card.root.getObjectByName("gift-award-stage")).toBeFalsy();
+    expect(card.root.getObjectByName("gift-cinematic-particles")).toBeTruthy();
+    [boot, glove, crown, tactics, card].forEach((scene) => {
       expect(meshes(scene.root)).toHaveLength(0);
       expect(scene.root.getObjectByName("gift-cinematic-particles")).toBeTruthy();
       scene.update(0.55, 1 / 60, new THREE.PerspectiveCamera(38, 1, 0.1, 400));

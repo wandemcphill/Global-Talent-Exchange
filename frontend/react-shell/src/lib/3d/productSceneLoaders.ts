@@ -34,6 +34,14 @@ export const PRODUCT_SCENE_LOADERS: Record<string, SceneLoader> = {
   luxury_turntable: () => component(() => import("./scenes/LuxuryTurntableScene"), (m) => m.LuxuryTurntableScene),
   luxury_inspection_turntable: () => component(() => import("./scenes/PrestigeShowroomScene"), (m) => m.PrestigeShowroomScene),
   private_jet_flex: () => component(() => import("./scenes/LuxuryTurntableScene"), (m) => m.LuxuryTurntableScene),
+  luxury_helicopter: () => component(() => import("./scenes/PrestigeShowroomScene"), (m) => m.PrestigeShowroomScene),
+  hq_living_world: () => component(() => import("./scenes/LivingFacilityRoomScene"), (m) => m.LivingFacilityRoomScene),
+  dressing_room: () => component(() => import("./scenes/LivingFacilityRoomScene"), (m) => m.LivingFacilityRoomScene),
+  press_conference: () => component(() => import("./scenes/LivingFacilityRoomScene"), (m) => m.LivingFacilityRoomScene),
+  scouting_office: () => component(() => import("./scenes/LivingFacilityRoomScene"), (m) => m.LivingFacilityRoomScene),
+  gym_performance: () => component(() => import("./scenes/LivingFacilityRoomScene"), (m) => m.LivingFacilityRoomScene),
+  player_lounge: () => component(() => import("./scenes/LivingFacilityRoomScene"), (m) => m.LivingFacilityRoomScene),
+  academy_hub: () => component(() => import("./scenes/LivingFacilityRoomScene"), (m) => m.LivingFacilityRoomScene),
   club_announcement: () => component(() => import("./scenes/EditorialAnnouncement"), (m) => m.EditorialAnnouncement),
 };
 
