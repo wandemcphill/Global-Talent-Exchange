@@ -257,6 +257,25 @@ describe("useMatchSpectatorStream", () => {
 
     const mockSocket = MockWebSocket.instances[0];
     act(() => mockSocket.triggerOpen());
+    const precedingFrame = {
+      frame_id: "match-transition-104:continuous:3",
+      time_seconds: 27.5,
+      clock_minute: 0,
+      phase: "open_play",
+      home_score: 0,
+      away_score: 0,
+      home_attacks_right: true,
+      players: [],
+      ball: { position: { x: 49, y: 50 } },
+      frame_tags: ["continuous-v1"],
+    };
+    act(() => {
+      mockSocket.triggerMessage({
+        type: "frame",
+        match_id: "match-transition-104",
+        payload: { frame: precedingFrame },
+      });
+    });
     const transitionFrame = {
       frame_id: "match-transition-104:engine-transition:4",
       time_seconds: 27.001,
@@ -283,8 +302,8 @@ describe("useMatchSpectatorStream", () => {
       });
     });
 
-    expect(onFrameReceived).toHaveBeenCalledTimes(1);
-    expect(onFrameReceived).toHaveBeenCalledWith(transitionFrame);
+    expect(onFrameReceived).toHaveBeenCalledTimes(2);
+    expect(onFrameReceived).toHaveBeenLastCalledWith(transitionFrame);
     expect(latestResult?.lastFrame?.frame_id).toBe(transitionFrame.frame_id);
     expect(latestResult?.lastFrame?.frame_tags).toEqual(["engine_transition", "legacy-event-v1"]);
   });

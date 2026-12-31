@@ -690,8 +690,21 @@ class CanonicalLiveExecutionService:
                 if LEGACY_ENGINE_VERSION not in tags:
                     tags.append(LEGACY_ENGINE_VERSION)
                 last_frame["frame_tags"] = tags
+                # Keep the hard-cut frame chronologically after retained continuous frames.
+                continuous_frame_times: list[float] = []
+                for continuous_frame in cont_cp.recent_frames_json:
+                    if not isinstance(continuous_frame, dict):
+                        continue
+                    try:
+                        continuous_frame_times.append(float(continuous_frame.get("time_seconds") or 0.0))
+                    except (TypeError, ValueError):
+                        continue
+                legacy_frame_time = max(0.0, float(last_frame.get("time_seconds") or 0.0))
+                last_frame["time_seconds"] = max(
+                    legacy_frame_time,
+                    max(continuous_frame_times, default=0.0),
+                ) + 0.001
                 last_frame["frame_id"] = f"{match.id}:engine-transition:{int(execution.execution_revision)}"
-                last_frame["time_seconds"] = max(0.0, float(last_frame.get("time_seconds") or 0.0)) + 0.001
                 fallback_record["transition_frame_id"] = last_frame["frame_id"]
                 fallback_record["transition_frame_time_seconds"] = last_frame["time_seconds"]
                 viewer_frames[-1] = last_frame
