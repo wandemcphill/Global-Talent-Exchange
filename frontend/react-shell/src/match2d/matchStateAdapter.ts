@@ -279,6 +279,15 @@ export class LiveRenderBuffer {
     if (!isValidLiveSample(sample)) return false;
     const normalized = normalizeSample(sample);
 
+    const meta = normalized as LiveSample & { engineTransition?: boolean; frameTags?: string[] };
+    const isEngineTransition =
+      Boolean(meta.engineTransition) ||
+      (Array.isArray(meta.frameTags) &&
+        meta.frameTags.some((tag) => String(tag).toLowerCase() === "engine_transition"));
+    if (isEngineTransition) {
+      return this.replace(normalized, nowMs);
+    }
+
     const hasSnapshotVersion =
       typeof normalized.snapshotVersion === "number" && Number.isFinite(normalized.snapshotVersion);
     const hasFrameId = typeof normalized.frameId === "string" && normalized.frameId.trim().length > 0;

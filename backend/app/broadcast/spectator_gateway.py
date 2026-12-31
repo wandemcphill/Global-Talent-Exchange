@@ -764,6 +764,15 @@ def _canonical_match_spectator_metadata(app: Any, match_id: str) -> dict[str, An
                     "execution_revision": int(execution.execution_revision),
                     "execution_status": execution.execution_status,
                     "engine_mode": str(exec_meta.get("engine_mode") or "legacy"),
+                    "engine_version": str(exec_meta.get("engine_version") or "legacy-event-v1"),
+                    "selected_engine_mode": str(
+                        exec_meta.get("selected_engine_mode") or exec_meta.get("engine_mode") or "legacy"
+                    ),
+                    "selected_engine_version": str(
+                        exec_meta.get("selected_engine_version") or exec_meta.get("engine_version") or "legacy-event-v1"
+                    ),
+                    "engine_selection_locked": bool(exec_meta.get("engine_selection_locked", True)),
+                    "fallback_transition": exec_meta.get("fallback_transition"),
                     "clock_phase": execution.clock_phase,
                     "current_minute": int(execution.current_minute),
                     "home_score": int(match.home_score or 0),

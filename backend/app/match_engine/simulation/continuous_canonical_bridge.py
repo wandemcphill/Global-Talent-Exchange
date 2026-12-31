@@ -7,8 +7,9 @@ Provides:
   - Lossless event mapping (`ContinuousMatchEvent` -> GTEX `MatchEvent`).
   - Canonical `SimulationResult` & `MatchViewStateView` assembly compatible with
     2D, 3D, Flutter, spectator WebSockets, highlights, and replay archives.
-  - Zero-data-loss fallback (`convert_continuous_checkpoint_to_legacy`) enabling safe
-    mid-match disabling of the continuous engine without corrupting or losing state.
+  - Explicit non-lossless degraded fallback (`convert_continuous_checkpoint_to_legacy` /
+    `convert_continuous_checkpoint_to_legacy_with_report`) reserved for controlled operator
+    transitions only; documents exact preserved and reset state elements.
 """
 
 from __future__ import annotations
@@ -46,8 +47,45 @@ from app.schemas.match_viewer import MatchTimelineFrameView, MatchViewStateView
 
 ENGINE_MODE_LEGACY = "legacy"
 ENGINE_MODE_CONTINUOUS = "continuous"
+LEGACY_ENGINE_VERSION = "legacy-event-v1"
+FALLBACK_FIDELITY_PARTIAL = "partial_degraded_fallback"
 
 _LIVE_VIEWER_RETAINED_FRAMES = 36
+
+FALLBACK_PRESERVED_FIELDS: tuple[str, ...] = (
+    "score",
+    "clock_minute",
+    "clock_phase",
+    "target_end_minute",
+    "committed_events",
+    "event_sequences",
+    "lineup_active_player_ids",
+    "bench_player_ids",
+    "substitutions_used",
+    "yellow_carded_ids",
+    "red_carded_ids",
+    "injured_ids",
+    "formation",
+    "mentality",
+    "pressing",
+    "defensive_line",
+    "tempo",
+    "width",
+    "aggression",
+    "tactical_instructions",
+    "pending_commands_recorded",
+    "penalty_shootout",
+    "team_and_player_box_stats",
+)
+
+FALLBACK_NOT_PRESERVED_FIELDS: tuple[str, ...] = (
+    "continuous_22_player_kinematics_positions_and_velocities",
+    "ball_3d_position_velocity_and_spin",
+    "individual_per_player_stamina_state",
+    "exact_rng_stream_continuity",
+    "recent_continuous_viewer_frames",
+    "mid_play_set_piece_or_action_lock_timers",
+)
 
 _CONTINUOUS_TO_CANONICAL_EVENT_TYPE: dict[str, MatchEventType] = {
     "kickoff": MatchEventType.KICKOFF,
@@ -772,16 +810,22 @@ def build_continuous_simulation_result(
     )
 
 
-def convert_continuous_checkpoint_to_legacy(
+def convert_continuous_checkpoint_to_legacy_with_report(
     checkpoint: ContinuousCanonicalCheckpoint,
     *,
     generator: MatchEventGenerator,
     request: MatchSimulationRequest,
-) -> MatchExecutionCheckpoint:
-    """Losslessly convert an active continuous checkpoint into a legacy `MatchExecutionCheckpoint`.
+) -> tuple[MatchExecutionCheckpoint, dict[str, Any]]:
+    """Transition an active continuous checkpoint into a legacy `MatchExecutionCheckpoint`.
 
-    Allows disabling the continuous match engine feature flag mid-match without
-    losing goals, cards, substitutions, committed event sequences, or corrupting state.
+    NOTE: This conversion is **NOT fully lossless**. It is an explicit, operator-controlled
+    partial degraded fallback:
+      - Preserved: score, match clock/phase, target end minute, committed events & sequences,
+        active/bench lineups, substitutions used, yellow/red cards, injuries, tactical settings
+        & instructions, pending commands (recorded in report), penalty shootout, and box stats.
+      - NOT preserved / reset: continuous 22-player positions & velocities, 3D ball kinematics
+        & spin, individual stamina state, exact RNG stream continuity, retained continuous
+        viewer frames, and mid-play set-piece/action-lock timers.
     """
     engine = checkpoint.engine
     legacy = initialize_execution(generator, request, revision=checkpoint.execution_revision)
@@ -809,6 +853,7 @@ def convert_continuous_checkpoint_to_legacy(
     legacy.away_state.stats = sim_result.away_stats
     legacy.shootout = sim_result.shootout
 
+    preserved_instructions: dict[str, list[str]] = {}
     for side, team_state in (("home", legacy.home_state), ("away", legacy.away_state)):
         tactics = engine.tactics[side]
         team_state.current_formation = tactics.formation
@@ -825,6 +870,17 @@ def convert_continuous_checkpoint_to_legacy(
             if tactics.mentality in {"defensive", "balanced", "attacking"}
             else TacticalStyle.BALANCED
         )
+        side_instructions = list(checkpoint.tactical_instructions.get(side) or [])
+        for pending_cmd in checkpoint.pending_commands:
+            if pending_cmd.get("side") != side:
+                continue
+            adj = pending_cmd.get("adjustment")
+            if isinstance(adj, dict) and adj.get("instructions") is not None:
+                side_instructions = list(adj["instructions"])
+        preserved_instructions[side] = side_instructions
+        merged_player_instructions = dict(team_state.tactics.player_instructions or {})
+        if side_instructions:
+            merged_player_instructions["team_instructions"] = side_instructions
         team_state.tactics = team_state.tactics.__class__(
             style=mentality_enum,
             pressing=int(round(tactics.pressing)),
@@ -842,7 +898,7 @@ def convert_continuous_checkpoint_to_legacy(
             width=int(round(tactics.width)),
             mentality=mentality_enum,
             set_piece_emphasis=team_state.tactics.set_piece_emphasis,
-            player_instructions=team_state.tactics.player_instructions,
+            player_instructions=merged_player_instructions or None,
             game_state_adjustments=team_state.tactics.game_state_adjustments,
             tactical_quality=team_state.tactics.tactical_quality,
             adaptability=team_state.tactics.adaptability,
@@ -863,6 +919,36 @@ def convert_continuous_checkpoint_to_legacy(
     else:
         legacy.future_schedule = []
 
+    pending_commands_copy = [dict(cmd) for cmd in checkpoint.pending_commands]
+    report: dict[str, Any] = {
+        "is_lossless": False,
+        "fidelity": FALLBACK_FIDELITY_PARTIAL,
+        "source_engine_mode": ENGINE_MODE_CONTINUOUS,
+        "source_engine_version": CONTINUOUS_ENGINE_VERSION,
+        "target_engine_mode": ENGINE_MODE_LEGACY,
+        "target_engine_version": LEGACY_ENGINE_VERSION,
+        "preserved_fields": list(FALLBACK_PRESERVED_FIELDS),
+        "not_preserved_fields": list(FALLBACK_NOT_PRESERVED_FIELDS),
+        "tactical_instructions_preserved": preserved_instructions,
+        "pending_commands_recorded": pending_commands_copy,
+        "pending_command_count": len(pending_commands_copy),
+        "presentation_transition": "hard_cut_reset_interpolation",
+    }
+    return legacy, report
+
+
+def convert_continuous_checkpoint_to_legacy(
+    checkpoint: ContinuousCanonicalCheckpoint,
+    *,
+    generator: MatchEventGenerator,
+    request: MatchSimulationRequest,
+) -> MatchExecutionCheckpoint:
+    """Partial degraded fallback from continuous to legacy (see `convert_continuous_checkpoint_to_legacy_with_report`)."""
+    legacy, _ = convert_continuous_checkpoint_to_legacy_with_report(
+        checkpoint,
+        generator=generator,
+        request=request,
+    )
     return legacy
 
 
