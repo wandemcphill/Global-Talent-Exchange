@@ -919,6 +919,14 @@ class MatchEventGenerator:
                         index=index,
                     )
                 )
+        strength_delta = home.strength.overall - away.strength.overall
+        if abs(strength_delta) > 12.0 and narrative.upset_probability > 0.0:
+            rng_words = rng.getstate()[1]
+            upset_rng = Random(f"upset:{home.team_id}:{away.team_id}:{rng_words[0]}:{rng_words[1]}")
+            trigger_prob = self._clamp(narrative.upset_probability * 0.42, 0.04, 0.12)
+            if upset_rng.random() < trigger_prob:
+                underdog = away if strength_delta > 0 else home
+                underdog.live_upset_momentum = round(upset_rng.uniform(0.70, 1.0), 3)
         total_chances = self._chance_count(home, away, rng, is_final=is_final, narrative=narrative)
         home_share = self._chance_share(home, away)
         for _ in range(self._circulation_count(home, away, rng)):
@@ -1149,7 +1157,12 @@ class MatchEventGenerator:
             + (away.tactical_mismatch_edge * 1.8)
             - (home.strength.defense * 0.16)
         )
-        return self._clamp(home_pressure / max(1.0, home_pressure + away_pressure), 0.28, 0.72)
+        share = self._clamp(home_pressure / max(1.0, home_pressure + away_pressure), 0.28, 0.72)
+        if away.live_upset_momentum > 0.0 and share > 0.50:
+            share = self._clamp(share - ((share - 0.50) * away.live_upset_momentum * 0.65), 0.42, 0.72)
+        elif home.live_upset_momentum > 0.0 and share < 0.50:
+            share = self._clamp(share + ((0.50 - share) * home.live_upset_momentum * 0.65), 0.28, 0.58)
+        return share
 
     def _incident_minute(self, rng: Random, minimum: int, maximum: int) -> int:
         minute = int(round(rng.triangular(minimum, maximum, (minimum + maximum) / 2)))
@@ -2124,16 +2137,25 @@ class MatchEventGenerator:
             upset_term = -0.05
         else:
             upset_term = 0.0
+        upset_attack_boost = attacking.live_upset_momentum * 0.24
+        upset_defense_drag = defending.live_upset_momentum * 0.28
         on_target = self._clamp(
             self.event_engine.on_target_probability(shot, shooter)
             + decision.on_target_modifier
             + ((float(ball_profile["control"]) - 0.5) * 0.05)
-            + (upset_term * 0.4),
+            + (upset_term * 0.4)
+            + (attacking.live_upset_momentum * 0.14)
+            - (defending.live_upset_momentum * 0.14),
             0.08,
             0.90,
         )
         goal = self._clamp(
-            quality + decision.goal_modifier + ((float(ball_profile["deception"]) - 0.5) * 0.05) + upset_term,
+            quality
+            + decision.goal_modifier
+            + ((float(ball_profile["deception"]) - 0.5) * 0.05)
+            + upset_term
+            + upset_attack_boost
+            - upset_defense_drag,
             0.04,
             0.78,
         )

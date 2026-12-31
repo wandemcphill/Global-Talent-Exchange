@@ -9,10 +9,27 @@ from app.match_engine.simulation.models import InternalPlayer
 GRAVITY = -9.81
 AIR_DRAG = 0.992
 GROUND_DRAG = 0.88
-SPIN_FACTOR = 0.0014
+SPIN_FACTOR = 0.0085
 BOUNCE_DAMPING = 0.68
 FIELD_LENGTH_METERS = 105.0
 FIELD_WIDTH_METERS = 68.0
+
+
+def compute_magnus_acceleration(
+    *,
+    vx: float,
+    vy: float,
+    vz: float,
+    spin_x: float,
+    spin_y: float,
+    spin_z: float,
+    magnus_factor: float = SPIN_FACTOR,
+) -> tuple[float, float, float]:
+    """Compute aerodynamic Magnus acceleration a = k * (spin x velocity)."""
+    ax = magnus_factor * ((spin_y * vz) - (spin_z * vy))
+    ay = magnus_factor * ((spin_z * vx) - (spin_x * vz))
+    az = magnus_factor * ((spin_x * vy) - (spin_y * vx))
+    return ax, ay, az
 
 
 @dataclass(slots=True)
@@ -272,9 +289,14 @@ class BallPhysicsEngine:
                 time += dt
                 continue
 
-            ax = SPIN_FACTOR * ((spin["y"] * vz) - (spin["z"] * vy))
-            ay = SPIN_FACTOR * ((spin["z"] * vx) - (spin["x"] * vz))
-            az = SPIN_FACTOR * ((spin["x"] * vy) - (spin["y"] * vx))
+            ax, ay, az = compute_magnus_acceleration(
+                vx=vx,
+                vy=vy,
+                vz=vz,
+                spin_x=spin["x"],
+                spin_y=spin["y"],
+                spin_z=spin["z"],
+            )
 
             if isinstance(target_height_m, (int, float)) and float(target_height_m) <= 0.65 and not save_triggered:
                 vz += (GRAVITY * 0.38 + az) * dt
