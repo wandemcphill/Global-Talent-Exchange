@@ -342,12 +342,12 @@ class ContinuousCanonicalCheckpoint:
         if not isinstance(envelope_version, str) or envelope_version != nested_version:
             raise ContinuousEngineCheckpointVersionError(
                 nested_version,
-                expected_version=str(envelope_version) if envelope_version is not None else "checkpoint envelope engine_version",
+                expected_version=(
+                    str(envelope_version) if envelope_version is not None else "checkpoint envelope engine_version"
+                ),
             )
         if expected_engine_version is not None and envelope_version != expected_engine_version:
-            raise ContinuousEngineCheckpointVersionError(
-                envelope_version, expected_version=expected_engine_version
-            )
+            raise ContinuousEngineCheckpointVersionError(envelope_version, expected_version=expected_engine_version)
         engine = ContinuousMatchEngine.from_checkpoint(continuous_state)
         raw_inst = payload.get("tactical_instructions") or {}
         raw_ment = payload.get("mentality_labels") or {}

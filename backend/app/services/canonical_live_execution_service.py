@@ -438,7 +438,9 @@ class CanonicalLiveExecutionService:
         )
 
     def _halt_incompatible_continuous_execution(
-        self, match: CompetitionMatch, execution: CompetitionMatchExecution,
+        self,
+        match: CompetitionMatch,
+        execution: CompetitionMatchExecution,
         error: ContinuousEngineCheckpointVersionError,
     ) -> None:
         """Fail closed without rewriting an unreadable checkpoint or releasing it to workers."""
@@ -700,10 +702,13 @@ class CanonicalLiveExecutionService:
                     except (TypeError, ValueError):
                         continue
                 legacy_frame_time = max(0.0, float(last_frame.get("time_seconds") or 0.0))
-                last_frame["time_seconds"] = max(
-                    legacy_frame_time,
-                    max(continuous_frame_times, default=0.0),
-                ) + 0.001
+                last_frame["time_seconds"] = (
+                    max(
+                        legacy_frame_time,
+                        max(continuous_frame_times, default=0.0),
+                    )
+                    + 0.001
+                )
                 last_frame["frame_id"] = f"{match.id}:engine-transition:{int(execution.execution_revision)}"
                 fallback_record["transition_frame_id"] = last_frame["frame_id"]
                 fallback_record["transition_frame_time_seconds"] = last_frame["time_seconds"]
@@ -908,8 +913,15 @@ class CanonicalLiveExecutionService:
                 base_metadata["frame"] = viewer_frames[-1]
             if isinstance(transition, dict):
                 public_fields = (
-                    "from", "to", "fidelity", "is_lossless", "presentation_transition",
-                    "transitioned_at", "at_minute", "at_revision", "transition_frame_id",
+                    "from",
+                    "to",
+                    "fidelity",
+                    "is_lossless",
+                    "presentation_transition",
+                    "transitioned_at",
+                    "at_minute",
+                    "at_revision",
+                    "transition_frame_id",
                 )
                 base_metadata["fallback_transition"] = {
                     key: transition[key] for key in public_fields if key in transition
@@ -1263,7 +1275,9 @@ class CanonicalLiveExecutionService:
                 self._publish_stream_events(match, execution, [], kind="halted")
                 logger.error(
                     "canonical_execution.engine_version_mismatch_halted match_id=%s checkpoint_version=%s expected_version=%s",
-                    match.id, exc.checkpoint_version, exc.expected_version,
+                    match.id,
+                    exc.checkpoint_version,
+                    exc.expected_version,
                 )
                 return match, execution, []
 

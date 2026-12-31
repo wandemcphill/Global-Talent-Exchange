@@ -90,6 +90,7 @@ def validate_continuous_engine_checkpoint_version(
         raise ContinuousEngineCheckpointVersionError(version, expected_version=expected_version)
     return version
 
+
 PITCH_LENGTH_M = 105.0
 PITCH_WIDTH_M = 68.0
 HALF_LENGTH_M = PITCH_LENGTH_M * 0.5  # 52.5m

@@ -76,7 +76,8 @@ class _RecordingMatchStreamService:
         return envelope
 
 
-def _seed(    session,
+def _seed(
+    session,
     *,
     match_id: str,
     seed: int = 20264101,
@@ -422,7 +423,8 @@ def test_explicit_fallback_preserves_state_and_reports_non_lossless_limitations(
         session.commit()
 
         transition_events = [
-            message for message in stream_service.messages
+            message
+            for message in stream_service.messages
             if message.get("source_event_type") == "match_engine_transition"
         ]
         assert len(transition_events) == 1

@@ -283,6 +283,7 @@ def test_engine_transition_stream_event_delivers_tagged_frame_to_spectator_webso
         assert delivered["payload"]["frame"]["frame_tags"] == ["engine_transition", "legacy-event-v1"]
         assert delivered["payload"]["fallback_transition"]["is_lossless"] is False
 
+
 def test_tournament_gateway_streams_featured_match_updates() -> None:
     app = _build_app()
     client = TestClient(app)
