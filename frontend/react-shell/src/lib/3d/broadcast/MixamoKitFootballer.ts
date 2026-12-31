@@ -25,12 +25,25 @@ import {
   markSharedAssetTree,
 } from "../disposeScene";
 import clipContact from "./clipContact.json";
+import {
+  HOLD_CLIP_APPROVED_MIXAMO_FALLBACKS,
+  HOLD_LICENSE_CLIPS,
+  isHoldLicenseClip,
+  resolveApprovedMixamoClipName,
+} from "./mixamoClipGovernance";
+
+export {
+  HOLD_CLIP_APPROVED_MIXAMO_FALLBACKS,
+  HOLD_LICENSE_CLIPS,
+  isHoldLicenseClip,
+  resolveApprovedMixamoClipName,
+};
 
 export const MIXAMO_KIT_URL = "/models/footballer/gtex_gt_mixamo_kit.glb";
 export const MIXAMO_CLIP_URL = "/models/footballer/gtex_mixamo_clips.glb";
 export const CLIP_CONTACT_PHASE: Record<string, number> = clipContact;
 
-/** Every match state plays one baked Mixamo clip. Names match the GLB clip names. */
+/** Every match state plays one approved baked Mixamo clip. Names match the GLB clip names. */
 export const MIXAMO_CLIP_BY_STATE: Record<FootballAnimationState, string> = {
   idle: "Breathing_Idle",
   offensive_idle: "Offensive_Soccer_Idle",
@@ -55,10 +68,12 @@ export const MIXAMO_CLIP_BY_STATE: Record<FootballAnimationState, string> = {
   through_ball: "Soccer_Chip_Shot_While_Jogging",
   throw_in: "Soccer_Sideline_Throw_In",
   dribble: "Forward_Jog_Dribbling_Soccer_Ball",
-  dribble_run: "Gtex_Dribble_Run",
+  // HOLD (`Gtex_Dribble_Run`) remapped to approved Mixamo dribble clip; stride timeScale separates jog vs sprint dribble.
+  dribble_run: resolveApprovedMixamoClipName("Gtex_Dribble_Run"),
   shield_ball: "Playing_With_Ball_Idle",
   cross: "Soccer_Chip_Shot_While_Jogging",
-  shoot: "Gtex_Strike",
+  // HOLD (`Gtex_Strike`) remapped to approved Mixamo moving strike clip (distinct from set-piece `Male_Soccer_Penalty_Kick`).
+  shoot: resolveApprovedMixamoClipName("Gtex_Strike"),
   header_shot: "Soccer_Header_In_Place",
   volley: "Soccer_Scissor_Kick_To_Goal",
   freestyle_kick_up: "Kicking_Up_A_Soccer_Ball",
@@ -72,7 +87,8 @@ export const MIXAMO_CLIP_BY_STATE: Record<FootballAnimationState, string> = {
   juggle_right_knee_stall: "Juggling_Right_Knee_Stall_Of_A_Soccer_Ball",
   juggle_header: "Juggling_Header_Of_A_Soccer_Ball",
   juggle_header_2: "Juggling_Header_Of_A_Soccer_Ball_2",
-  standing_tackle: "Gtex_Standing_Tackle",
+  // HOLD (`Gtex_Standing_Tackle`) remapped to approved Mixamo body-block lunge (distinct from `Soccer_Slide_Tackle`).
+  standing_tackle: resolveApprovedMixamoClipName("Gtex_Standing_Tackle"),
   sliding_tackle: "Soccer_Slide_Tackle",
   interception: "Soccer_Strafe_Left",
   blocking: "Goalkeeper_Left_Body_Block",
@@ -110,7 +126,8 @@ export const MIXAMO_CLIP_BY_STATE: Record<FootballAnimationState, string> = {
   gk_distribution: "Goalkeeper_Drop_Kicking_Ball",
   goal_celebration: "Mixamo_Victory_Celebration",
   disappointment: "Mixamo_Defeat_Reaction",
-  exhausted_slump: "Gtex_Slump",
+  // HOLD (`Gtex_Slump`) remapped to approved Mixamo defeat/slump reaction clip.
+  exhausted_slump: resolveApprovedMixamoClipName("Gtex_Slump"),
   team_celebration: "Mixamo_Cartwheel_Celebration",
   injury_reaction: "Hurt_Ground_Idle_From_A_Soccer_Fall",
   foul_reaction: "Tripping_Over_A_Soccer_Tackle",
@@ -137,7 +154,10 @@ function loadSharedKit(): Promise<SharedMixamoKit> {
         cache.loadGltf(MIXAMO_CLIP_URL),
       ]);
       const clips = new Map<string, THREE.AnimationClip>();
-      for (const clip of anim?.animations || []) clips.set(clip.name, clip);
+      for (const clip of anim?.animations || []) {
+        if (isHoldLicenseClip(clip.name)) continue;
+        clips.set(clip.name, clip);
+      }
       markSharedAssetTree(kit.scene);
       return { template: kit.scene, clips };
     })().catch((error) => {
@@ -149,7 +169,10 @@ function loadSharedKit(): Promise<SharedMixamoKit> {
 }
 
 export function everyFootballStateHasMixamoClip(): boolean {
-  return ALL_FOOTBALL_ANIMATION_STATES.every((state) => Boolean(MIXAMO_CLIP_BY_STATE[state]));
+  return ALL_FOOTBALL_ANIMATION_STATES.every((state) => {
+    const clip = MIXAMO_CLIP_BY_STATE[state];
+    return Boolean(clip) && !isHoldLicenseClip(clip);
+  });
 }
 
 /** These requests describe intent, not how fast the body is actually travelling. */

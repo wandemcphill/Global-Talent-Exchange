@@ -20,6 +20,7 @@
 import * as THREE from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { AssetStreamingCache } from "../broadcast/AssetStreamingCache";
+import { isHoldLicenseClip, resolveApprovedMixamoClipName } from "../broadcast/mixamoClipGovernance";
 import { GTEX_SHARED_ASSET_FLAG, markSharedAssetTree } from "../disposeScene";
 import { publicAssetPath } from "@/lib/publicPath";
 
@@ -124,7 +125,7 @@ export const ARA_CLIP_BY_STATE: Readonly<Record<GtexCharacterAnimState, string>>
   injured_rest: "Idle",
 };
 
-/** Exact baked clip names verified inside `gtex_mixamo_clips.glb` (69 clips). */
+/** Exact approved baked Mixamo clip names verified inside `gtex_mixamo_clips.glb` (72 approved clips; 4 Gtex_* clips held). */
 export const MIXAMO_LIVING_CLIP_BY_STATE: Readonly<Record<GtexCharacterAnimState, string>> = {
   idle: "Breathing_Idle",
   walk: "Walking_Forwards",
@@ -134,7 +135,8 @@ export const MIXAMO_LIVING_CLIP_BY_STATE: Readonly<Record<GtexCharacterAnimState
   talk: "Breathing_Idle",
   meeting_listen: "Breathing_Idle",
   celebrate: "Kicking_Up_A_Soccer_Ball",
-  concerned: "Gtex_Slump",
+  // HOLD (`Gtex_Slump`) remapped to approved Mixamo defeat/slump reaction clip.
+  concerned: resolveApprovedMixamoClipName("Gtex_Slump"),
   injured_rest: "Hurt_Ground_Idle_From_A_Soccer_Fall",
 };
 
@@ -251,9 +253,14 @@ function loadAssetTemplate(spec: GtexCharacterAssetSpec): Promise<CachedTemplate
       pending = Promise.all([cache.loadGltf(resolvedModel), cache.loadGltf(resolvedClips)])
         .then(([kit, anim]) => {
           markSharedAssetTree(kit.scene as THREE.Object3D);
+          const rawClips = (anim?.animations || []) as THREE.AnimationClip[];
+          const approvedClips =
+            spec.source === "mixamo_footballer"
+              ? rawClips.filter((clip) => !isHoldLicenseClip(clip.name))
+              : rawClips;
           return {
             scene: kit.scene as THREE.Object3D,
-            clips: (anim?.animations || []) as THREE.AnimationClip[],
+            clips: approvedClips,
           };
         })
         .catch((err) => {

@@ -2,10 +2,12 @@ import {
   ARA_STAFF_MODELS,
   MIXAMO_CLIP_URL,
   MIXAMO_KIT_URL,
+  MIXAMO_LIVING_CLIP_BY_STATE,
   deriveIdentityAppearance,
   resolveCharacterAssetSpec,
   resolveCharacterBehaviorState,
 } from "./GtexCharacterSystem";
+import { HOLD_LICENSE_CLIPS } from "../broadcast/mixamoClipGovernance";
 
 describe("GtexCharacterSystem", () => {
   test("preserves Mixamo assets for footballers and Ara assets for staff", () => {
@@ -114,5 +116,12 @@ describe("GtexCharacterSystem", () => {
         isCelebrating: true,
       }),
     ).toBe("celebrate");
+  });
+
+  test("does not bind any HOLD-licensed Gtex_* clip in living-world Mixamo mappings", () => {
+    expect(MIXAMO_LIVING_CLIP_BY_STATE.concerned).toBe("Mixamo_Defeat_Reaction");
+    for (const clipName of Object.values(MIXAMO_LIVING_CLIP_BY_STATE)) {
+      expect(HOLD_LICENSE_CLIPS.has(clipName)).toBe(false);
+    }
   });
 });
