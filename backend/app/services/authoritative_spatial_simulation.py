@@ -908,6 +908,35 @@ def _engage_around_the_ball(
     return MatchViewerPlayerState.PRESSING
 
 
+def _effective_stamina_pct(
+    player: Any,
+    *,
+    runtime: Any | None,
+    line: str,
+    clock_minute: float,
+    speed_ratio: float = 0.0,
+) -> float:
+    base = float(getattr(player, "base_stamina_pct", None) or 100.0)
+    minute = max(0.0, float(clock_minute))
+    if minute <= 0.0:
+        return round(_clamp(base, 12.0, 100.0), 1)
+    role_mult = {
+        "goalkeeper": 0.24,
+        "defense": 0.86,
+        "midfield": 1.12,
+        "attack": 0.98,
+    }.get(line, 0.95)
+    press_val = _instruction(runtime, "press_intensity") if runtime is not None else 50.0
+    tempo_val = _instruction(runtime, "tempo") if runtime is not None else 50.0
+    intensity_mult = 0.84 + (max(0.0, min(100.0, press_val)) / 260.0) + (max(0.0, min(100.0, tempo_val)) / 360.0)
+    stamina_curve = float(getattr(player, "stamina_curve", None) or getattr(player, "fitness", None) or 70.0)
+    endurance_mult = _clamp(1.22 - (stamina_curve / 220.0), 0.76, 1.18)
+    # Continuous match exertion + modest halftime recovery (+7% after 45') + sprint exertion burst
+    drain = (minute * 0.44 * role_mult * intensity_mult * endurance_mult) + (max(0.0, speed_ratio) * 2.2)
+    halftime_recovery = 7.0 if minute > 45.0 else 0.0
+    return round(_clamp(base - drain + halftime_recovery, 12.0, 100.0), 1)
+
+
 def _drop_when_tired(
     position: dict[str, float],
     *,
@@ -915,13 +944,14 @@ def _drop_when_tired(
     attacks_right: bool,
     clock_minute: float,
     player: Any,
+    runtime: Any | None = None,
 ) -> None:
     if line == "goalkeeper":
         return
     late = _clamp((clock_minute - 65.0) / 25.0, 0.0, 1.0)
     if late <= 0.0:
         return
-    stamina = float(getattr(player, "base_stamina_pct", None) or 100.0)
+    stamina = _effective_stamina_pct(player, runtime=runtime, line=line, clock_minute=clock_minute)
     tired = late * (1.15 if stamina < 72.0 else 0.55)
     drop = tired * (4.8 if line == "attack" else 2.6 if line == "midfield" else 1.6)
     position["x"] -= drop if attacks_right else -drop
@@ -1201,7 +1231,13 @@ def build_player_payloads(
                     ),
                     "speed_ratio": speed_ratio,
                     "blend_factor": _smoothstep(speed_ratio),
-                    "stamina_pct": float(player.base_stamina_pct if player.base_stamina_pct is not None else 100.0),
+                    "stamina_pct": _effective_stamina_pct(
+                        player,
+                        runtime=runtime,
+                        line=line,
+                        clock_minute=clock_minute,
+                        speed_ratio=speed_ratio,
+                    ),
                     "has_possession": bool(
                         player.player_id == carrier_id
                         or (
