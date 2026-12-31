@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
+from functools import lru_cache
 from hashlib import sha256
 from random import Random
 from typing import Any
@@ -131,6 +132,15 @@ def _stamina_composure_multiplier(stamina_pct: float) -> float:
     return _clamp(0.58 + (stamina_pct / 55.0) * 0.42, 0.58, 1.0)
 
 
+_ROLE_ORDER: dict[PlayerRole, int] = {
+    PlayerRole.DEFENDER: 0,
+    PlayerRole.MIDFIELDER: 1,
+    PlayerRole.FORWARD: 2,
+    PlayerRole.GOALKEEPER: 3,
+}
+
+
+@lru_cache(maxsize=64)
 def _parse_formation_lines(formation: str, outfield_count: int) -> tuple[int, ...]:
     if outfield_count <= 0:
         return ()
@@ -168,6 +178,7 @@ class ContinuousSimulationConfig:
     record_frames: bool = True
     allow_auto_substitutions: bool = True
     requires_winner: bool = False
+    max_retained_frames: int = 0
 
 
 @dataclass(slots=True)
@@ -836,6 +847,7 @@ class ContinuousMatchEngine:
                 record_frames=config.record_frames,
                 allow_auto_substitutions=config.allow_auto_substitutions,
                 requires_winner=bool(config.requires_winner or request.competition.requires_winner),
+                max_retained_frames=int(config.max_retained_frames),
             )
 
         def _extract_meta(team: MatchTeamInput, default_primary: str, default_gk: str) -> dict[str, Any]:
@@ -925,13 +937,60 @@ class ContinuousMatchEngine:
         ticks = int(round(sim_seconds / self.config.physics_dt))
         self.step_ticks(ticks)
 
+    def resume_from_halftime(self) -> bool:
+        """Resume play from an explicit halftime pause into the second half."""
+        if self.phase != "halftime":
+            return False
+        self.phase = "second_half"
+        return True
+
+    def step_until_minute(
+        self,
+        until_minute: int,
+        *,
+        stop_at_halftime: bool = True,
+    ) -> list[ContinuousMatchEvent]:
+        """Advance fixed physics_dt ticks until `until_minute`, halftime pause, or completion."""
+        before = len(self.events)
+        target = max(0, min(120, int(until_minute)))
+        safety_ticks = int(round((145.0 * 60.0) / (self.config.match_time_scale * self.config.physics_dt))) + 200
+        for _ in range(safety_ticks):
+            if self.phase == "completed":
+                break
+            if self.phase == "halftime":
+                if stop_at_halftime:
+                    break
+                self.resume_from_halftime()
+            # Determine if we reached the caller's requested minute boundary cleanly
+            if self.phase == "first_half":
+                if target < 45 and self.clock_minute >= float(target):
+                    break
+            elif self.phase == "second_half":
+                if target < 90 and self.clock_minute >= float(target):
+                    break
+            elif self.phase in {"extra_first", "extra_second"}:
+                if target < 120 and self.clock_minute >= float(target):
+                    break
+            self._step_single_tick(stop_at_halftime=stop_at_halftime)
+            if self.phase == "completed" or (self.phase == "halftime" and stop_at_halftime):
+                break
+            if self.phase == "first_half" and target < 45 and self.clock_minute >= float(target):
+                break
+            if self.phase == "second_half" and target < 90 and self.clock_minute >= float(target):
+                break
+            if self.phase in {"extra_first", "extra_second"} and target < 120 and self.clock_minute >= float(target):
+                break
+        return list(self.events[before:])
+
     def run_full_match(self) -> None:
         """Simulate deterministically until full time (or extra time + shootout if required)."""
         safety_ticks = int(round((145.0 * 60.0) / (self.config.match_time_scale * self.config.physics_dt))) + 200
         for _ in range(safety_ticks):
             if self.phase == "completed":
                 break
-            self._step_single_tick()
+            if self.phase == "halftime":
+                self.resume_from_halftime()
+            self._step_single_tick(stop_at_halftime=False)
 
     def apply_tactical_adjustment(
         self,
@@ -1067,6 +1126,7 @@ class ContinuousMatchEngine:
                 "record_frames": self.config.record_frames,
                 "allow_auto_substitutions": self.config.allow_auto_substitutions,
                 "requires_winner": self.config.requires_winner,
+                "max_retained_frames": self.config.max_retained_frames,
             },
             "rng_state": _serialize_rng_state(self.rng.getstate()),
             "home_meta": dict(self.home_meta),
@@ -1108,6 +1168,7 @@ class ContinuousMatchEngine:
             record_frames=bool(cfg_raw["record_frames"]),
             allow_auto_substitutions=bool(cfg_raw["allow_auto_substitutions"]),
             requires_winner=bool(cfg_raw["requires_winner"]),
+            max_retained_frames=int(cfg_raw.get("max_retained_frames", 0)),
         )
         engine = cls.__new__(cls)
         engine.match_id = str(payload["match_id"])
@@ -1154,14 +1215,16 @@ class ContinuousMatchEngine:
     # Core single physics tick (independent of broadcast cadence)
     # ------------------------------------------------------------------
 
-    def _step_single_tick(self) -> None:
+    def _step_single_tick(self, *, stop_at_halftime: bool = False) -> None:
+        if self.phase in {"completed", "halftime"}:
+            return
         dt = self.config.physics_dt
         self.tick_index += 1
         self.sim_time_seconds += dt
         self.match_seconds += dt * self.config.match_time_scale
 
         # Check period transitions (Halftime, Fulltime, Extra Time, Shootout)
-        if self._handle_period_transitions():
+        if self._handle_period_transitions(stop_at_halftime=stop_at_halftime):
             if self.config.record_frames:
                 self._capture_frame()
             return
@@ -1239,12 +1302,12 @@ class ContinuousMatchEngine:
         base = 1 if half == 1 else 2
         return int(_clamp(base + (goals_and_stops // 2), 1, 6))
 
-    def _handle_period_transitions(self) -> bool:
+    def _handle_period_transitions(self, *, stop_at_halftime: bool = False) -> bool:
         minute = self.clock_minute
         if self.phase == "first_half":
             if not self.halftime_completed and minute >= 45.0 + self.added_time_first_half:
                 self.halftime_completed = True
-                self.phase = "second_half"
+                self.phase = "halftime" if stop_at_halftime else "second_half"
                 self.match_seconds = 45.0 * 60.0
                 self.home_attacks_right = False
                 self.added_time_second_half = self._compute_added_time(2)
@@ -1444,15 +1507,21 @@ class ContinuousMatchEngine:
         return self.home_attacks_right if side == "home" else (not self.home_attacks_right)
 
     def _invalidate_roster_cache(self) -> None:
-        self._active_cache: dict[str, list[SimPlayer]] = {
-            "home": [p for p in self.players if p.side == "home" and p.is_active and not p.is_sent_off],
-            "away": [p for p in self.players if p.side == "away" and p.is_active and not p.is_sent_off],
-        }
-        self._all_active_cache: list[SimPlayer] = self._active_cache["home"] + self._active_cache["away"]
+        home_active = [p for p in self.players if p.side == "home" and p.is_active and not p.is_sent_off]
+        away_active = [p for p in self.players if p.side == "away" and p.is_active and not p.is_sent_off]
+        self._active_cache: dict[str, list[SimPlayer]] = {"home": home_active, "away": away_active}
+        self._all_active_cache: list[SimPlayer] = home_active + away_active
         self._gk_cache: dict[str, SimPlayer | None] = {
             side: next((p for p in plist if p.role is PlayerRole.GOALKEEPER), None)
             for side, plist in self._active_cache.items()
         }
+        self._sorted_outfield_cache: dict[str, list[SimPlayer]] = {}
+        for side, plist in self._active_cache.items():
+            gk = self._gk_cache[side]
+            gk_id = gk.player_id if gk is not None else None
+            outfield = [p for p in plist if p.player_id != gk_id]
+            outfield.sort(key=lambda p: (_ROLE_ORDER[p.role], p.shirt_number, p.player_id))
+            self._sorted_outfield_cache[side] = outfield
 
     def _active_players(self, side: str) -> list[SimPlayer]:
         cache = getattr(self, "_active_cache", None)
@@ -1475,24 +1544,26 @@ class ContinuousMatchEngine:
             cache = self._gk_cache
         return cache[side]
 
-    def _compute_formation_anchors(self, side: str, *, kickoff: bool = False) -> dict[str, tuple[float, float]]:
+    def _sorted_outfield_players(self, side: str) -> list[SimPlayer]:
+        cache = getattr(self, "_sorted_outfield_cache", None)
+        if cache is None:
+            self._invalidate_roster_cache()
+            cache = self._sorted_outfield_cache
+        return cache[side]
+
+    def _update_formation_anchors_in_place(self, side: str, *, kickoff: bool = False) -> None:
         active = self._active_players(side)
         if not active:
-            return {}
-        attacks_right = self._attacks_right(side)
+            return
+        attacks_right = self.home_attacks_right if side == "home" else (not self.home_attacks_right)
         attack_dir = 1.0 if attacks_right else -1.0
         tactics = self.tactics[side]
         gk = self._goalkeeper(side)
-        outfield = [p for p in active if gk is None or p.player_id != gk.player_id]
-
-        # Sort outfield defensively -> midfield -> attack so formation slots map cleanly
-        role_order = {PlayerRole.DEFENDER: 0, PlayerRole.MIDFIELDER: 1, PlayerRole.FORWARD: 2, PlayerRole.GOALKEEPER: 3}
-        outfield.sort(key=lambda p: (role_order[p.role], p.shirt_number, p.player_id))
+        outfield = self._sorted_outfield_players(side)
 
         lines = _parse_formation_lines(tactics.formation, len(outfield))
         num_lines = len(lines)
 
-        # Base X depths in own-half-to-opponent-half meters relative to attacking direction
         if num_lines == 3:
             raw_depths = (-29.0, -5.0, 21.0)
         elif num_lines == 4:
@@ -1503,19 +1574,29 @@ class ContinuousMatchEngine:
             step = 50.0 / max(1, num_lines - 1)
             raw_depths = tuple(-29.0 + idx * step for idx in range(num_lines))
 
-        # Visible defensive line + mentality + ball-position team shift
-        mentality_shift = {"defensive": -5.5, "balanced": 0.0, "attacking": 5.5}.get(tactics.mentality, 0.0)
+        mentality = tactics.mentality
+        mentality_shift = -5.5 if mentality == "defensive" else (5.5 if mentality == "attacking" else 0.0)
         line_shift = ((tactics.defensive_line - 50.0) * 0.34) + mentality_shift
         in_possession = self.possession_side == side
-        ball_x_oriented = self.ball.x * attack_dir
-        ball_shift = 0.0 if kickoff else _clamp(ball_x_oriented * 0.42 + (5.0 if in_possession else -4.5), -18.0, 21.0)
-        width_scale = _clamp(0.72 + (tactics.width / 100.0) * 0.56, 0.65, 1.32)
+        if kickoff:
+            ball_shift = 0.0
+            ball_z_pull = 0.0
+        else:
+            raw_bs = (self.ball.x * attack_dir) * 0.42 + (5.5 if in_possession else -4.5)
+            ball_shift = -18.0 if raw_bs < -18.0 else (21.0 if raw_bs > 21.0 else raw_bs)
+            raw_bz = self.ball.z * 0.24
+            ball_z_pull = -7.5 if raw_bz < -7.5 else (7.5 if raw_bz > 7.5 else raw_bz)
+        raw_ws = 0.72 + (tactics.width / 100.0) * 0.56
+        width_scale = 0.65 if raw_ws < 0.65 else (1.32 if raw_ws > 1.32 else raw_ws)
+        span = 56.0 if 46.0 * width_scale > 56.0 else 46.0 * width_scale
 
-        anchors: dict[str, tuple[float, float]] = {}
         if gk is not None:
-            gk_base_x = -49.5 * attack_dir
-            anchors[gk.player_id] = (gk_base_x, 0.0)
+            gk.anchor_x = -49.5 * attack_dir
+            gk.anchor_z = 0.0
 
+        x_lim = HALF_LENGTH_M - 4.0
+        z_lim = HALF_WIDTH_M - 3.0
+        outfield_len = len(outfield)
         cursor = 0
         for line_idx, count in enumerate(lines):
             depth_base = raw_depths[line_idx]
@@ -1523,22 +1604,31 @@ class ContinuousMatchEngine:
                 shift = line_shift + (ball_shift * 0.72)
                 line_name = "defense"
             elif line_idx == num_lines - 1 and num_lines > 1:
-                shift = (line_shift * 0.35) + (ball_shift * 0.90)
+                # In possession, forwards release into counterattack space rather than sitting in own box
+                atk_line_shift = max(0.0, line_shift * 0.35) if in_possession else (line_shift * 0.35)
+                atk_ball_shift = max(-4.0, ball_shift * 0.90) if in_possession else (ball_shift * 0.90)
+                shift = atk_line_shift + atk_ball_shift
                 line_name = "attack"
             else:
-                shift = (line_shift * 0.65) + (ball_shift * 0.84)
+                mid_line_shift = max(-5.0, line_shift * 0.50) if in_possession else (line_shift * 0.65)
+                mid_ball_shift = max(-8.0, ball_shift * 0.84) if in_possession else (ball_shift * 0.84)
+                shift = mid_line_shift + mid_ball_shift
                 line_name = "midfield"
 
-            x_oriented = _clamp(depth_base + shift, -42.0, 44.0)
+            x_oriented = depth_base + shift
+            if x_oriented < -42.0:
+                x_oriented = -42.0
+            elif x_oriented > 44.0:
+                x_oriented = 44.0
             if kickoff:
-                x_oriented = min(-2.0, x_oriented)
+                if x_oriented > -2.0:
+                    x_oriented = -2.0
                 if line_idx == num_lines - 1:
                     x_oriented = -3.0
 
-            span = min(56.0, 46.0 * width_scale)
-            ball_z_pull = 0.0 if kickoff else _clamp(self.ball.z * 0.24, -7.5, 7.5)
+            inv_count = 1.0 / (count - 1) if count > 1 else 0.0
             for slot in range(count):
-                if cursor >= len(outfield):
+                if cursor >= outfield_len:
                     break
                 player = outfield[cursor]
                 cursor += 1
@@ -1546,28 +1636,36 @@ class ContinuousMatchEngine:
                 if count == 1:
                     z_pos = ball_z_pull * 0.6
                 else:
-                    frac = (slot / (count - 1)) - 0.5  # -0.5 .. +0.5
-                    z_pos = _clamp((frac * span) + ball_z_pull, -HALF_WIDTH_M + 3.0, HALF_WIDTH_M - 3.0)
-                # Subtle natural bowing (fullbacks slightly higher, central striker slightly ahead)
+                    z_pos = (((slot * inv_count) - 0.5) * span) + ball_z_pull
+                    if z_pos < -z_lim:
+                        z_pos = -z_lim
+                    elif z_pos > z_lim:
+                        z_pos = z_lim
                 bow = 0.0
                 if not kickoff:
-                    if line_idx == 0 and count >= 4 and slot in (0, count - 1):
+                    if line_idx == 0 and count >= 4 and (slot == 0 or slot == count - 1):
                         bow = 2.8 if in_possession else 0.8
                     elif line_idx == num_lines - 1 and count == 3 and slot == 1:
                         bow = 3.2
-                final_x = _clamp((x_oriented + bow) * attack_dir, -HALF_LENGTH_M + 4.0, HALF_LENGTH_M - 4.0)
-                anchors[player.player_id] = (final_x, z_pos)
+                final_x = (x_oriented + bow) * attack_dir
+                if final_x < -x_lim:
+                    final_x = -x_lim
+                elif final_x > x_lim:
+                    final_x = x_lim
                 player.anchor_x = final_x
                 player.anchor_z = z_pos
-        return anchors
+
+    def _compute_formation_anchors(self, side: str, *, kickoff: bool = False) -> dict[str, tuple[float, float]]:
+        self._update_formation_anchors_in_place(side, kickoff=kickoff)
+        return {p.player_id: (p.anchor_x, p.anchor_z) for p in self._active_players(side)}
 
     def _place_kickoff_setup(self, *, kickoff_side: str) -> None:
         self.possession_side = kickoff_side
         for side in ("home", "away"):
-            anchors = self._compute_formation_anchors(side, kickoff=True)
+            self._update_formation_anchors_in_place(side, kickoff=True)
             attacks_right = self._attacks_right(side)
             for player in self._active_players(side):
-                ax, az = anchors.get(player.player_id, (-10.0 if attacks_right else 10.0, 0.0))
+                ax, az = player.anchor_x, player.anchor_z
                 # Keep non-kickoff team outside center circle
                 if side != kickoff_side and math.hypot(ax, az) < CENTER_CIRCLE_RADIUS_M + 0.8:
                     ax = -(CENTER_CIRCLE_RADIUS_M + 1.5) if attacks_right else (CENTER_CIRCLE_RADIUS_M + 1.5)
@@ -1624,187 +1722,294 @@ class ContinuousMatchEngine:
             player.z = _clamp(player.z + player.vz * dt, -HALF_WIDTH_M + 1.0, HALF_WIDTH_M - 1.0)
 
     def _update_team_anchors_and_motion(self, dt: float) -> None:
-        home_anchors = self._compute_formation_anchors("home", kickoff=False)
-        away_anchors = self._compute_formation_anchors("away", kickoff=False)
-        anchors_all = {**home_anchors, **away_anchors}
+        self._update_formation_anchors_in_place("home", kickoff=False)
+        self._update_formation_anchors_in_place("away", kickoff=False)
 
-        # Identify pressing defenders (nearest primary + secondary cover) and carrier
-        carrier = self.players_by_id.get(self.ball.owner_id) if self.ball.owner_id else None
+        ball = self.ball
+        ball_x = ball.x
+        ball_z = ball.z
+        ball_owner_id = ball.owner_id
+        ball_pass_target_id = ball.pass_target_id
+        carrier = self.players_by_id.get(ball_owner_id) if ball_owner_id else None
         defending_side = "away" if self.possession_side == "home" else "home"
-        defenders_sorted = sorted(
-            [p for p in self._active_players(defending_side) if p.role is not PlayerRole.GOALKEEPER],
-            key=lambda p: (math.hypot(p.x - self.ball.x, p.z - self.ball.z), p.player_id),
-        )
-        primary_presser_id = defenders_sorted[0].player_id if defenders_sorted else None
-        secondary_presser_id = defenders_sorted[1].player_id if len(defenders_sorted) > 1 else None
+        defending_outfield = self._sorted_outfield_players(defending_side)
 
-        # Compute opponent second-last defender X (offside line) for each side
+        # Find nearest 3 pressing defenders without sorting full list or calling hypot
+        primary_presser: SimPlayer | None = None
+        secondary_presser: SimPlayer | None = None
+        tertiary_presser: SimPlayer | None = None
+        best1_sq = 1e18
+        best1_id = ""
+        best2_sq = 1e18
+        best2_id = ""
+        best3_sq = 1e18
+        best3_id = ""
+        for p in defending_outfield:
+            dx = p.x - ball_x
+            dz = p.z - ball_z
+            dsq = dx * dx + dz * dz
+            if dsq < best1_sq or (dsq == best1_sq and p.player_id < best1_id):
+                best3_sq, best3_id, tertiary_presser = best2_sq, best2_id, secondary_presser
+                best2_sq, best2_id, secondary_presser = best1_sq, best1_id, primary_presser
+                best1_sq, best1_id, primary_presser = dsq, p.player_id, p
+            elif dsq < best2_sq or (dsq == best2_sq and p.player_id < best2_id):
+                best3_sq, best3_id, tertiary_presser = best2_sq, best2_id, secondary_presser
+                best2_sq, best2_id, secondary_presser = dsq, p.player_id, p
+            elif dsq < best3_sq or (dsq == best3_sq and p.player_id < best3_id):
+                best3_sq, best3_id, tertiary_presser = dsq, p.player_id, p
+        primary_presser_id = primary_presser.player_id if primary_presser is not None else None
+        secondary_presser_id = secondary_presser.player_id if secondary_presser is not None else None
+        tertiary_presser_id = tertiary_presser.player_id if tertiary_presser is not None else None
+
+        # Compute opponent second-last defender X (offside line) via O(11) linear scan
         offside_line_for: dict[str, float] = {}
-        for atk_side in ("home", "away"):
-            opp_side = "away" if atk_side == "home" else "home"
+        for atk_side, opp_side in (("home", "away"), ("away", "home")):
             opp_active = self._active_players(opp_side)
-            attacks_right = self._attacks_right(atk_side)
-            xs = sorted((p.x for p in opp_active), reverse=attacks_right)
-            if len(xs) >= 2:
-                offside_line_for[atk_side] = xs[1]
+            attacks_right = self.home_attacks_right if atk_side == "home" else (not self.home_attacks_right)
+            if len(opp_active) >= 2:
+                if attacks_right:
+                    top1 = -1e9
+                    top2 = -1e9
+                    for p in opp_active:
+                        px = p.x
+                        if px >= top1:
+                            top2 = top1
+                            top1 = px
+                        elif px > top2:
+                            top2 = px
+                    offside_line_for[atk_side] = top2
+                else:
+                    min1 = 1e9
+                    min2 = 1e9
+                    for p in opp_active:
+                        px = p.x
+                        if px <= min1:
+                            min2 = min1
+                            min1 = px
+                        elif px < min2:
+                            min2 = px
+                    offside_line_for[atk_side] = min2
             else:
                 offside_line_for[atk_side] = 35.0 if attacks_right else -35.0
 
-        # Identify support & overlap runners for the team in possession
-        attackers_active = [
-            p
-            for p in self._active_players(self.possession_side)
-            if p.role is not PlayerRole.GOALKEEPER and (carrier is None or p.player_id != carrier.player_id)
-        ]
-        support_ids: set[str] = set()
-        if attackers_active:
-            nearest_teammates = sorted(
-                attackers_active,
-                key=lambda p: (math.hypot(p.x - self.ball.x, p.z - self.ball.z), p.player_id),
-            )
-            support_ids = {p.player_id for p in nearest_teammates[:2]}
+        # Find nearest 2 attacking support teammates without sorting
+        carrier_id = carrier.player_id if carrier is not None else None
+        s1_id: str | None = None
+        s2_id: str | None = None
+        s1_sq = 1e18
+        s2_sq = 1e18
+        for p in self._sorted_outfield_players(self.possession_side):
+            if p.player_id == carrier_id:
+                continue
+            dx = p.x - ball_x
+            dz = p.z - ball_z
+            dsq = dx * dx + dz * dz
+            if dsq < s1_sq or (dsq == s1_sq and (s1_id is None or p.player_id < s1_id)):
+                s2_sq = s1_sq
+                s2_id = s1_id
+                s1_sq = dsq
+                s1_id = p.player_id
+            elif dsq < s2_sq or (dsq == s2_sq and (s2_id is None or p.player_id < s2_id)):
+                s2_sq = dsq
+                s2_id = p.player_id
+
+        # Cache exponential smoothing coefficients for current dt
+        if getattr(self, "_kinematics_dt_cached", None) != dt:
+            self._kinematics_dt_cached = dt
+            self._accel_alpha = 1.0 - math.exp(-dt * 6.2)
+            self._decel_alpha = 1.0 - math.exp(-dt * 9.5)
+        accel_alpha = self._accel_alpha
+        decel_alpha = self._decel_alpha
 
         for side in ("home", "away"):
-            attacks_right = self._attacks_right(side)
+            attacks_right = self.home_attacks_right if side == "home" else (not self.home_attacks_right)
             attack_dir = 1.0 if attacks_right else -1.0
             tactics = self.tactics[side]
             in_possession = side == self.possession_side
             offside_x = offside_line_for[side]
+            tactical_load = 0.80 + (tactics.pressing / 200.0) + (tactics.tempo / 260.0)
 
             for player in self._active_players(side):
                 if player.action_lock_timer > 0.0:
-                    # Locked inside a dive/tackle/shot follow-through: coast with friction
                     player.vx *= 0.86
                     player.vz *= 0.86
-                    player.x = _clamp(player.x + player.vx * dt, -HALF_LENGTH_M + 0.5, HALF_LENGTH_M - 0.5)
-                    player.z = _clamp(player.z + player.vz * dt, -HALF_WIDTH_M + 0.5, HALF_WIDTH_M - 0.5)
+                    nx = player.x + player.vx * dt
+                    nz = player.z + player.vz * dt
+                    player.x = (
+                        -(HALF_LENGTH_M - 0.5)
+                        if nx < -(HALF_LENGTH_M - 0.5)
+                        else ((HALF_LENGTH_M - 0.5) if nx > (HALF_LENGTH_M - 0.5) else nx)
+                    )
+                    player.z = (
+                        -(HALF_WIDTH_M - 0.5)
+                        if nz < -(HALF_WIDTH_M - 0.5)
+                        else ((HALF_WIDTH_M - 0.5) if nz > (HALF_WIDTH_M - 0.5) else nz)
+                    )
                     continue
 
-                ax, az = anchors_all.get(player.player_id, (player.anchor_x, player.anchor_z))
-                target_x, target_z = ax, az
+                pid = player.player_id
+                ax = player.anchor_x
+                az = player.anchor_z
+                target_x = ax
+                target_z = az
                 desired_speed_scale = 0.68
                 backpedal = False
+                is_carrier = carrier_id is not None and pid == carrier_id
 
                 if player.role is PlayerRole.GOALKEEPER:
-                    # Goalkeeper bisector cone tracking (2.2m .. 6.5m off goal line)
                     goal_x = -HALF_LENGTH_M if attacks_right else HALF_LENGTH_M
-                    dist_ball_goal = math.hypot(self.ball.x - goal_x, self.ball.z)
-                    if self.ball.owner_id == player.player_id:
+                    dist_ball_goal = math.hypot(ball_x - goal_x, ball_z)
+                    if ball_owner_id == pid:
                         target_x = goal_x + (5.5 * attack_dir)
-                        target_z = _clamp(self.ball.z * 0.25, -4.0, 4.0)
+                        target_z = _clamp(ball_z * 0.25, -4.0, 4.0)
                         player.tactical_intent = "gk_distribution"
                         desired_speed_scale = 0.45
-                    elif not in_possession and dist_ball_goal < 18.0 and self.ball.owner_id is None:
-                        # Sweep loose ball in box
+                    elif not in_possession and dist_ball_goal < 18.0 and ball_owner_id is None:
                         target_x = _clamp(
-                            self.ball.x,
+                            ball_x,
                             min(goal_x, goal_x + 12.0 * attack_dir),
                             max(goal_x, goal_x + 12.0 * attack_dir),
                         )
-                        target_z = _clamp(self.ball.z, -12.0, 12.0)
+                        target_z = _clamp(ball_z, -12.0, 12.0)
                         player.tactical_intent = "gk_sweep"
                         desired_speed_scale = 0.92
                     else:
                         advance = _clamp(2.2 + (dist_ball_goal / 55.0) * 4.3, 2.2, 6.5)
                         target_x = goal_x + (advance * attack_dir)
-                        angle_z = _clamp((self.ball.z / max(10.0, dist_ball_goal)) * 4.8, -3.4, 3.4)
-                        target_z = angle_z
+                        target_z = _clamp((ball_z / max(10.0, dist_ball_goal)) * 4.8, -3.4, 3.4)
                         player.tactical_intent = "gk_cone"
                         desired_speed_scale = 0.78
-                elif carrier is not None and player.player_id == carrier.player_id:
-                    # Ball carrier drives into space / toward goal
+                elif is_carrier:
                     goal_x = HALF_LENGTH_M if attacks_right else -HALF_LENGTH_M
-                    dist_goal = math.hypot(goal_x - player.x, -player.z)
-                    nearest_def_dist = min(
-                        (math.hypot(d.x - player.x, d.z - player.z) for d in defenders_sorted),
-                        default=25.0,
-                    )
-                    if nearest_def_dist > 5.5 and dist_goal < 42.0:
+                    dist_goal_sq = (goal_x - player.x) ** 2 + (player.z * player.z)
+                    nearest_def_sq = 625.0
+                    defenders_ahead = 0
+                    for d in defending_outfield:
+                        ddx = d.x - player.x
+                        ddz = d.z - player.z
+                        dsq = ddx * ddx + ddz * ddz
+                        if dsq < nearest_def_sq:
+                            nearest_def_sq = dsq
+                        if (ddx * attack_dir) > 0.5 and abs(ddz) < 12.0:
+                            defenders_ahead += 1
+                    if (defenders_ahead == 0 and (player.x * attack_dir) > -6.0 and nearest_def_sq > 9.0) or (
+                        nearest_def_sq > 36.0 and dist_goal_sq < 1444.0
+                    ):
                         target_x = goal_x - (4.0 * attack_dir)
-                        target_z = player.z * 0.72
+                        target_z = player.z * 0.65
                         player.tactical_intent = "breakaway_drive"
-                        desired_speed_scale = 0.96
+                        desired_speed_scale = 0.98
                     else:
-                        # Carry forward with slight weave away from nearest presser
                         weave_z = 0.0
-                        if defenders_sorted:
-                            weave_z = 4.5 if defenders_sorted[0].z <= player.z else -4.5
-                        target_x = _clamp(player.x + (11.0 * attack_dir), -HALF_LENGTH_M + 3.0, HALF_LENGTH_M - 3.0)
+                        if primary_presser is not None:
+                            weave_z = 4.5 if primary_presser.z <= player.z else -4.5
+                        target_x = _clamp(player.x + (12.0 * attack_dir), -HALF_LENGTH_M + 3.0, HALF_LENGTH_M - 3.0)
                         target_z = _clamp(player.z + weave_z, -HALF_WIDTH_M + 3.5, HALF_WIDTH_M - 3.5)
                         player.tactical_intent = "dribble_progress"
-                        desired_speed_scale = 0.84
-                elif self.ball.owner_id is None and self.ball.pass_target_id == player.player_id:
-                    # Intended pass receiver sprints onto the ball flight
-                    target_x = _clamp(self.ball.x + self.ball.vx * 0.25, -HALF_LENGTH_M + 2.0, HALF_LENGTH_M - 2.0)
-                    target_z = _clamp(self.ball.z + self.ball.vz * 0.25, -HALF_WIDTH_M + 2.0, HALF_WIDTH_M - 2.0)
+                        desired_speed_scale = 0.85
+                elif ball_owner_id is None and ball_pass_target_id == pid:
+                    target_x = _clamp(ball_x + ball.vx * 0.25, -HALF_LENGTH_M + 2.0, HALF_LENGTH_M - 2.0)
+                    target_z = _clamp(ball_z + ball.vz * 0.25, -HALF_WIDTH_M + 2.0, HALF_WIDTH_M - 2.0)
                     player.tactical_intent = "receive_run"
                     desired_speed_scale = 0.98
-                elif self.ball.owner_id is None and (
-                    player.player_id == primary_presser_id
+                elif ball_owner_id is None and (
+                    pid == primary_presser_id
                     or (
                         in_possession
-                        and player.player_id in support_ids
-                        and math.hypot(player.x - self.ball.x, player.z - self.ball.z) < 16.0
+                        and (pid == s1_id or pid == s2_id)
+                        and ((player.x - ball_x) ** 2 + (player.z - ball_z) ** 2) < 256.0
                     )
                 ):
-                    # Contest loose ball
-                    target_x = _clamp(self.ball.x + self.ball.vx * 0.18, -HALF_LENGTH_M + 2.0, HALF_LENGTH_M - 2.0)
-                    target_z = _clamp(self.ball.z + self.ball.vz * 0.18, -HALF_WIDTH_M + 2.0, HALF_WIDTH_M - 2.0)
+                    target_x = _clamp(ball_x + ball.vx * 0.18, -HALF_LENGTH_M + 2.0, HALF_LENGTH_M - 2.0)
+                    target_z = _clamp(ball_z + ball.vz * 0.18, -HALF_WIDTH_M + 2.0, HALF_WIDTH_M - 2.0)
                     player.tactical_intent = "contest_loose_ball"
                     desired_speed_scale = 0.98
                 elif in_possession:
-                    # Formation-aware off-ball attacking runs: overlap, decoy/channel run, support triangle
+                    # Law 11 offside line awareness: attackers hold their runs just onside unless mistiming a tight sprint
+                    onside_oriented = max(0.0, (offside_x * attack_dir) - 1.35, ball_x * attack_dir)
                     if player.line == "attack":
-                        # Stay onside on defender's shoulder (with occasional marginal offside temptation!)
-                        shoulder_x = offside_x - (1.4 * attack_dir)
-                        if (self.ball.x - player.x) * attack_dir < 18.0 and player.off_ball_movement >= 65:
+                        shoulder_x = offside_x - (1.45 * attack_dir)
+                        # Counterattacking / defensive teams launch early vertical runs in behind high lines
+                        if tactics.mentality == "defensive" or (
+                            (ball_x - player.x) * attack_dir < 20.0 and player.off_ball_movement >= 60
+                        ):
                             target_x = _clamp(shoulder_x, -HALF_LENGTH_M + 5.0, HALF_LENGTH_M - 5.0)
                             target_z = _clamp(az + (3.2 if az >= 0 else -3.2), -24.0, 24.0)
                             player.tactical_intent = "decoy_run"
-                            desired_speed_scale = 0.88
+                            desired_speed_scale = 0.90 if tactics.mentality == "defensive" else 0.88
                         else:
-                            target_x = _clamp(ax + (5.5 * attack_dir), -HALF_LENGTH_M + 5.0, HALF_LENGTH_M - 5.0)
+                            raw_x_or = min(onside_oriented, (ax * attack_dir) + 6.0)
+                            target_x = _clamp(raw_x_or * attack_dir, -HALF_LENGTH_M + 5.0, HALF_LENGTH_M - 5.0)
                             player.tactical_intent = "channel_run"
-                            desired_speed_scale = 0.80
+                            desired_speed_scale = 0.82
+                    elif (
+                        player.line == "midfield"
+                        and (az >= 11.0 or az <= -11.0)
+                        and (tactics.mentality == "defensive" or (-28.0 < (ball_x * attack_dir) < -2.0))
+                    ):
+                        # Wide midfielders burst forward into attacking flank channels during counter transitions while holding onside
+                        wing_push = 14.5 if tactics.mentality == "defensive" else 7.5
+                        raw_x_or = min(
+                            onside_oriented,
+                            max(
+                                (ax * attack_dir) + wing_push,
+                                (ball_x * attack_dir) + (10.0 if tactics.mentality == "defensive" else 5.5),
+                            ),
+                        )
+                        target_x = _clamp(raw_x_or * attack_dir, -HALF_LENGTH_M + 6.0, HALF_LENGTH_M - 6.0)
+                        target_z = _clamp(az * 1.06, -HALF_WIDTH_M + 3.5, HALF_WIDTH_M - 3.5)
+                        player.tactical_intent = "channel_run"
+                        desired_speed_scale = 0.88 if tactics.mentality == "defensive" else 0.80
                     elif (
                         player.line == "defense"
-                        and abs(az) >= 16.0
-                        and (self.ball.x * attack_dir) > 0.0
+                        and (az >= 16.0 or az <= -16.0)
+                        and (ball_x * attack_dir) > 0.0
                         and tactics.mentality != "defensive"
                     ):
-                        # Fullback overlapping run down the flank
-                        target_x = _clamp(self.ball.x + (9.0 * attack_dir), -HALF_LENGTH_M + 8.0, HALF_LENGTH_M - 8.0)
+                        raw_x_or = min(onside_oriented, (ball_x * attack_dir) + 8.5)
+                        target_x = _clamp(raw_x_or * attack_dir, -HALF_LENGTH_M + 8.0, HALF_LENGTH_M - 8.0)
                         target_z = _clamp(
                             (HALF_WIDTH_M - 4.5) * (1.0 if az >= 0 else -1.0), -HALF_WIDTH_M + 3.0, HALF_WIDTH_M - 3.0
                         )
                         player.tactical_intent = "overlap_run"
                         desired_speed_scale = 0.86
-                    elif player.player_id in support_ids:
-                        # Create clean left/right passing support triangle around ball
-                        sign = 1.0 if (player.z >= self.ball.z) else -1.0
-                        target_x = _clamp(self.ball.x + (6.5 * attack_dir), -HALF_LENGTH_M + 6.0, HALF_LENGTH_M - 6.0)
-                        target_z = _clamp(self.ball.z + (sign * 10.5), -HALF_WIDTH_M + 4.0, HALF_WIDTH_M - 4.0)
+                    elif pid == s1_id or pid == s2_id:
+                        sign = 1.0 if (player.z >= ball_z) else -1.0
+                        forward_lead = 10.5 if tactics.mentality == "defensive" else 7.0
+                        raw_x_or = min(onside_oriented, (ball_x * attack_dir) + forward_lead)
+                        target_x = _clamp(raw_x_or * attack_dir, -HALF_LENGTH_M + 6.0, HALF_LENGTH_M - 6.0)
+                        target_z = _clamp(ball_z + (sign * 10.5), -HALF_WIDTH_M + 4.0, HALF_WIDTH_M - 4.0)
                         player.tactical_intent = "support_triangle"
-                        desired_speed_scale = 0.82
+                        desired_speed_scale = 0.86 if tactics.mentality == "defensive" else 0.82
                     else:
                         player.tactical_intent = "hold_shape"
-                        desired_speed_scale = 0.65
+                        desired_speed_scale = 0.68
                 else:
-                    # Out of possession: pressing triggers & defensive line compactness
                     press_trigger = tactics.pressing / 100.0
-                    if player.player_id == primary_presser_id:
-                        target_x = self.ball.x - (1.1 * attack_dir)
-                        target_z = self.ball.z
+                    if pid == primary_presser_id:
+                        target_x = ball_x - (1.1 * attack_dir)
+                        target_z = ball_z
                         player.tactical_intent = "press_ball"
-                        desired_speed_scale = _clamp(0.76 + press_trigger * 0.24, 0.72, 1.0)
-                    elif player.player_id == secondary_presser_id and press_trigger >= 0.45:
-                        # Cut interior passing lane between ball and goal
+                        raw_sc = 0.76 + press_trigger * 0.24
+                        desired_speed_scale = 0.72 if raw_sc < 0.72 else (1.0 if raw_sc > 1.0 else raw_sc)
+                    elif pid == secondary_presser_id and press_trigger >= 0.45:
                         own_goal_x = -HALF_LENGTH_M if attacks_right else HALF_LENGTH_M
-                        target_x = (self.ball.x * 0.62) + (own_goal_x * 0.38)
-                        target_z = self.ball.z * 0.65
+                        target_x = (ball_x * 0.62) + (own_goal_x * 0.38)
+                        target_z = ball_z * 0.65
                         player.tactical_intent = "press_cover"
-                        desired_speed_scale = _clamp(0.72 + press_trigger * 0.20, 0.68, 0.94)
+                        raw_sc = 0.72 + press_trigger * 0.20
+                        desired_speed_scale = 0.68 if raw_sc < 0.68 else (0.94 if raw_sc > 0.94 else raw_sc)
                         backpedal = True
+                    elif pid == tertiary_presser_id and press_trigger >= 0.72 and (ball_x * attack_dir) > 4.0:
+                        # High-press teams close down the opponent's backline outlet with a 3rd presser
+                        target_x = _clamp(ball_x + (3.0 * attack_dir), -HALF_LENGTH_M + 6.0, HALF_LENGTH_M - 6.0)
+                        target_z = _clamp(
+                            ball_z * 0.55 + (6.0 if player.z >= ball_z else -6.0),
+                            -HALF_WIDTH_M + 4.0,
+                            HALF_WIDTH_M - 4.0,
+                        )
+                        player.tactical_intent = "press_cover"
+                        desired_speed_scale = 0.90
                     else:
                         player.tactical_intent = "mark_channel" if player.line == "defense" else "hold_line"
                         desired_speed_scale = 0.70
@@ -1815,10 +2020,13 @@ class ContinuousMatchEngine:
                     target_x=target_x,
                     target_z=target_z,
                     desired_speed_scale=desired_speed_scale,
-                    has_ball=(carrier is not None and player.player_id == carrier.player_id),
+                    has_ball=is_carrier,
                     backpedal=backpedal,
                     tactics=tactics,
                     dt=dt,
+                    accel_alpha=accel_alpha,
+                    decel_alpha=decel_alpha,
+                    tactical_load=tactical_load,
                 )
 
     def _integrate_player_kinematics(
@@ -1832,63 +2040,94 @@ class ContinuousMatchEngine:
         backpedal: bool,
         tactics: TeamTacticalSettings,
         dt: float,
+        accel_alpha: float | None = None,
+        decel_alpha: float | None = None,
+        tactical_load: float | None = None,
     ) -> None:
         dx = target_x - player.x
         dz = target_z - player.z
-        dist = math.hypot(dx, dz)
+        dist_sq = dx * dx + dz * dz
         max_spd = player.max_speed_mps(has_ball=has_ball)
 
-        if dist < 0.35:
+        if dist_sq < 0.1225:  # 0.35^2
             des_vx = 0.0
             des_vz = 0.0
+            des_spd_sq = 0.0
         else:
-            arrive_scale = _clamp(dist / 2.2, 0.18, 1.0)
+            dist = math.sqrt(dist_sq)
+            arrive_scale = dist / 2.2
+            if arrive_scale < 0.18:
+                arrive_scale = 0.18
+            elif arrive_scale > 1.0:
+                arrive_scale = 1.0
             target_speed = max_spd * desired_speed_scale * arrive_scale
-            des_vx = (dx / dist) * target_speed
-            des_vz = (dz / dist) * target_speed
+            inv_dist = target_speed / dist
+            des_vx = dx * inv_dist
+            des_vz = dz * inv_dist
+            des_spd_sq = target_speed * target_speed
 
         # Exponential acceleration/deceleration blending
-        curr_spd = math.hypot(player.vx, player.vz)
-        des_spd = math.hypot(des_vx, des_vz)
-        rate = 6.2 if des_spd >= curr_spd else 9.5
-        alpha = 1.0 - math.exp(-dt * rate)
-        player.vx += (des_vx - player.vx) * alpha
-        player.vz += (des_vz - player.vz) * alpha
+        vx = player.vx
+        vz = player.vz
+        curr_spd_sq = vx * vx + vz * vz
+        if des_spd_sq >= curr_spd_sq:
+            alpha = accel_alpha if accel_alpha is not None else (1.0 - math.exp(-dt * 6.2))
+        else:
+            alpha = decel_alpha if decel_alpha is not None else (1.0 - math.exp(-dt * 9.5))
+        vx += (des_vx - vx) * alpha
+        vz += (des_vz - vz) * alpha
 
         # Strict hard speed cap <= 10.6 m/s
-        speed = math.hypot(player.vx, player.vz)
-        cap = min(MAX_PLAYER_SPEED_MPS, max_spd)
-        if speed > cap and speed > 1e-6:
+        speed_sq = vx * vx + vz * vz
+        cap = MAX_PLAYER_SPEED_MPS if MAX_PLAYER_SPEED_MPS < max_spd else max_spd
+        if speed_sq > cap * cap and speed_sq > 1e-12:
+            speed = math.sqrt(speed_sq)
             scale = cap / speed
-            player.vx *= scale
-            player.vz *= scale
+            vx *= scale
+            vz *= scale
             speed = cap
+        else:
+            speed = math.sqrt(speed_sq)
+
+        player.vx = vx
+        player.vz = vz
 
         if speed > self.max_observed_speed_mps:
             self.max_observed_speed_mps = speed
 
-        player.x = _clamp(player.x + player.vx * dt, -HALF_LENGTH_M + 0.4, HALF_LENGTH_M - 0.4)
-        player.z = _clamp(player.z + player.vz * dt, -HALF_WIDTH_M + 0.4, HALF_WIDTH_M - 0.4)
+        nx = player.x + vx * dt
+        nz = player.z + vz * dt
+        x_lim = HALF_LENGTH_M - 0.4
+        z_lim = HALF_WIDTH_M - 0.4
+        player.x = -x_lim if nx < -x_lim else (x_lim if nx > x_lim else nx)
+        player.z = -z_lim if nz < -z_lim else (z_lim if nz > z_lim else nz)
         player.distance_m += speed * dt
 
         # Facing direction (backpedaling defenders face ball, movers face travel)
         if backpedal or player.role is PlayerRole.GOALKEEPER or speed < 0.45:
             bx = self.ball.x - player.x
             bz = self.ball.z - player.z
-            if math.hypot(bx, bz) > 0.2:
+            if bx * bx + bz * bz > 0.04:
                 player.facing_rad = math.atan2(bz, bx)
         else:
-            player.facing_rad = math.atan2(player.vz, player.vx)
+            player.facing_rad = math.atan2(vz, vx)
 
         # Continuous individual stamina drain driven by movement, sprint, pressing, tempo, fitness
-        sprint_ratio = _clamp(speed / max(1.0, max_spd), 0.0, 1.0)
+        denom = max_spd if max_spd > 1.0 else 1.0
+        sprint_ratio = speed / denom
+        if sprint_ratio > 1.0:
+            sprint_ratio = 1.0
         role_factor = 0.22 if player.role is PlayerRole.GOALKEEPER else (1.12 if player.line == "midfield" else 0.96)
-        tactical_load = 0.80 + (tactics.pressing / 200.0) + (tactics.tempo / 260.0)
-        endurance_factor = _clamp(1.26 - ((player.fitness + player.stamina_curve) * 0.5 / 170.0), 0.72, 1.22)
-        drain_per_sim_sec = (
-            (0.062 + (sprint_ratio * sprint_ratio * 0.21)) * role_factor * tactical_load * endurance_factor
+        t_load = (
+            tactical_load
+            if tactical_load is not None
+            else (0.80 + (tactics.pressing / 200.0) + (tactics.tempo / 260.0))
         )
-        player.stamina_pct = _clamp(player.stamina_pct - (drain_per_sim_sec * dt), 12.0, 100.0)
+        endurance_raw = 1.26 - ((player.fitness + player.stamina_curve) * 0.5 / 170.0)
+        endurance_factor = 0.72 if endurance_raw < 0.72 else (1.22 if endurance_raw > 1.22 else endurance_raw)
+        drain_per_sim_sec = (0.062 + (sprint_ratio * sprint_ratio * 0.21)) * role_factor * t_load * endurance_factor
+        new_stam = player.stamina_pct - (drain_per_sim_sec * dt)
+        player.stamina_pct = 12.0 if new_stam < 12.0 else (100.0 if new_stam > 100.0 else new_stam)
 
         # Derive authentic animation state from speed & role
         if player.tactical_intent == "press_ball" and speed > 2.0:
@@ -1907,32 +2146,50 @@ class ContinuousMatchEngine:
         active = self._all_active_players()
         n = len(active)
         owner_id = self.ball.owner_id
+        min_sep = MIN_SEPARATION_M
+        min_sep_sq = min_sep * min_sep
+        x_lim = HALF_LENGTH_M - 0.4
+        z_lim = HALF_WIDTH_M - 0.4
         for i in range(n):
             p1 = active[i]
+            p1x = p1.x
+            p1z = p1.z
+            p1_is_owner = p1.player_id == owner_id
             for j in range(i + 1, n):
                 p2 = active[j]
-                dx = p2.x - p1.x
-                dz = p2.z - p1.z
-                dist = math.hypot(dx, dz)
-                if dist >= MIN_SEPARATION_M:
+                dx = p2.x - p1x
+                if dx >= min_sep or dx <= -min_sep:
                     continue
-                if dist < 1e-4:
+                dz = p2.z - p1z
+                if dz >= min_sep or dz <= -min_sep:
+                    continue
+                dist_sq = dx * dx + dz * dz
+                if dist_sq >= min_sep_sq:
+                    continue
+                if dist_sq < 1e-8:
                     nx, nz = 1.0, 0.0
-                    overlap = MIN_SEPARATION_M
+                    overlap = min_sep
                 else:
+                    dist = math.sqrt(dist_sq)
                     nx, nz = dx / dist, dz / dist
-                    overlap = MIN_SEPARATION_M - dist
+                    overlap = min_sep - dist
                 push = overlap * 0.48
-                if p1.player_id == owner_id:
+                if p1_is_owner:
                     w1, w2 = 0.15, 0.85
                 elif p2.player_id == owner_id:
                     w1, w2 = 0.85, 0.15
                 else:
                     w1, w2 = 0.50, 0.50
-                p1.x = _clamp(p1.x - nx * push * w1, -HALF_LENGTH_M + 0.4, HALF_LENGTH_M - 0.4)
-                p1.z = _clamp(p1.z - nz * push * w1, -HALF_WIDTH_M + 0.4, HALF_WIDTH_M - 0.4)
-                p2.x = _clamp(p2.x + nx * push * w2, -HALF_LENGTH_M + 0.4, HALF_LENGTH_M - 0.4)
-                p2.z = _clamp(p2.z + nz * push * w2, -HALF_WIDTH_M + 0.4, HALF_WIDTH_M - 0.4)
+                n1x = p1x - nx * push * w1
+                n1z = p1z - nz * push * w1
+                n2x = p2.x + nx * push * w2
+                n2z = p2.z + nz * push * w2
+                p1x = -x_lim if n1x < -x_lim else (x_lim if n1x > x_lim else n1x)
+                p1z = -z_lim if n1z < -z_lim else (z_lim if n1z > z_lim else n1z)
+                p1.x = p1x
+                p1.z = p1z
+                p2.x = -x_lim if n2x < -x_lim else (x_lim if n2x > x_lim else n2x)
+                p2.z = -z_lim if n2z < -z_lim else (z_lim if n2z > z_lim else n2z)
 
     # ------------------------------------------------------------------
     # 3D Ball physics, Magnus curve, swept collisions, GK & laws of game
@@ -2025,8 +2282,8 @@ class ContinuousMatchEngine:
                 if defender.role is PlayerRole.GOALKEEPER or defender.action_lock_timer > 0.0:
                     continue
                 dist, t = point_to_segment_distance(defender.x, defender.z, prev_x, prev_z, ball.x, ball.z)
-                if 0.05 <= t <= 1.0 and dist <= 0.72:
-                    block_prob = _clamp(0.30 + (defender.defending + defender.positioning) / 390.0, 0.22, 0.68)
+                if 0.04 <= t <= 1.0 and dist <= 1.25:
+                    block_prob = _clamp(0.36 + (defender.defending + defender.positioning) / 360.0, 0.28, 0.76)
                     if self.rng.random() < block_prob:
                         defender.interceptions += 1
                         self.stats[defending_side].interceptions += 1
@@ -2659,43 +2916,57 @@ class ContinuousMatchEngine:
         # Tempo controls how rapidly the carrier releases passes (higher tempo = faster release)
         self.ai_decision_cooldown = _clamp(0.42 - (tactics.tempo / 380.0), 0.14, 0.38)
 
-        # Shooting evaluation inside 27m with reasonable angle
+        # Shooting evaluation inside 27m with reasonable angle (respecting defender congestion)
+        attack_dir = 1.0 if attacks_right else -1.0
         angle_rad = abs(math.atan2(carrier.z, max(1.0, abs(goal_x - carrier.x))))
         if dist_goal <= 27.0 and angle_rad <= 1.12:
+            blockers_in_front = sum(
+                1 for d in opponents if 0.0 < (d.x - carrier.x) * attack_dir < 5.5 and abs(d.z - carrier.z) < 2.6
+            )
             shoot_prob = _clamp(
-                (0.46 if dist_goal <= 14.5 else (0.24 if dist_goal <= 21.0 else 0.09))
-                + ((carrier.finishing - 60) / 300.0)
-                + (0.14 if carrier.tactical_intent == "breakaway_drive" else 0.0),
-                0.05,
-                0.72,
+                (0.38 if dist_goal <= 14.5 else (0.19 if dist_goal <= 21.0 else 0.07))
+                + ((carrier.finishing - 60) / 340.0)
+                + (0.18 if carrier.tactical_intent == "breakaway_drive" else 0.0)
+                - (blockers_in_front * 0.09),
+                0.04,
+                0.68,
             )
             if self.rng.random() < shoot_prob:
                 self._launch_shot(carrier)
                 return
 
-        # Under heavy pressure in own box or wide defensive third -> safety clearance (often into touch!)
+        # Under heavy pressure in own box or wide defensive third -> safety clearance (toward forward outlet or touch!)
         in_own_box = (attacks_right and carrier.x < -HALF_LENGTH_M + 20.0) or (
             (not attacks_right) and carrier.x > HALF_LENGTH_M - 20.0
         )
         pressure_close = (
             nearest_opp is not None and math.hypot(nearest_opp.x - carrier.x, nearest_opp.z - carrier.z) < 3.6
         )
-        if in_own_box and pressure_close and self.rng.random() < 0.42:
-            attack_dir = 1.0 if attacks_right else -1.0
-            into_touch = abs(carrier.z) >= 12.0 or self.rng.random() < 0.48
-            target_z = (
-                ((HALF_WIDTH_M + 6.0) if carrier.z >= 0 else -(HALF_WIDTH_M + 6.0))
-                if into_touch
-                else self.rng.uniform(-24.0, 24.0)
-            )
+        if in_own_box and pressure_close and self.rng.random() < 0.34:
+            into_touch = abs(carrier.z) >= 16.0 or self.rng.random() < 0.30
+            if into_touch:
+                target_x = _clamp(carrier.x + 22.0 * attack_dir, -48.0, 48.0)
+                target_z = (HALF_WIDTH_M + 6.0) if carrier.z >= 0 else -(HALF_WIDTH_M + 6.0)
+                outlet = None
+            else:
+                forwards = [
+                    p for p in self._active_players(side) if p.line == "attack" and p.player_id != carrier.player_id
+                ]
+                outlet = max(forwards, key=lambda p: p.x * attack_dir, default=None)
+                if outlet is not None:
+                    target_x = _clamp(outlet.x + 5.0 * attack_dir, -48.0, 48.0)
+                    target_z = _clamp(outlet.z + self.rng.uniform(-4.0, 4.0), -26.0, 26.0)
+                else:
+                    target_x = _clamp(carrier.x + 38.0 * attack_dir, -48.0, 48.0)
+                    target_z = self.rng.uniform(-22.0, 22.0)
             self._launch_ball(
                 kicker=carrier,
-                target_x=_clamp(carrier.x + (22.0 if into_touch else 34.0) * attack_dir, -48.0, 48.0),
+                target_x=target_x,
                 target_z=target_z,
-                speed_mps=23.5,
-                loft_vy=6.4,
+                speed_mps=25.0,
+                loft_vy=6.8,
                 spin_z=0.0,
-                pass_target=None,
+                pass_target=outlet,
                 check_offside=False,
             )
             self._emit_event(
@@ -2706,11 +2977,18 @@ class ContinuousMatchEngine:
             )
             return
 
-        # Choose passing lane with real defender occlusion geometry
-        pass_prob = _clamp(0.46 + (tactics.tempo / 260.0) + (0.24 if pressure_close else 0.0), 0.35, 0.88)
+        # Breakaway carry discipline: never abort a true 1-on-0 breakaway to pass backwards, while keeping normal passing volume high
+        if carrier.tactical_intent == "breakaway_drive" and not pressure_close:
+            pass_prob = 0.14
+        else:
+            pass_prob = _clamp(0.48 + (tactics.tempo / 250.0) + (0.24 if pressure_close else 0.0), 0.38, 0.90)
+
         if self.rng.random() < pass_prob:
             target = self._choose_pass_target(carrier)
             if target is not None:
+                progression = (target.x - carrier.x) * attack_dir
+                if not pressure_close and carrier.tactical_intent == "breakaway_drive" and progression < 2.0:
+                    return
                 dist_pass = math.hypot(target.x - carrier.x, target.z - carrier.z)
                 self._execute_pass(carrier, target, loft=(dist_pass > 26.0))
 
@@ -2725,12 +3003,25 @@ class ContinuousMatchEngine:
             carrier.technique * 0.45 + carrier.pace * 0.30 + carrier.composure * 0.25
         ) * _stamina_composure_multiplier(carrier.stamina_pct)
 
-        clean_win_prob = _clamp(0.38 + (def_score - atk_score) / 140.0, 0.14, 0.72)
+        attacks_right = self._attacks_right(atk_side)
+        in_opp_box = (
+            (attacks_right and carrier.x >= HALF_LENGTH_M - PENALTY_BOX_DEPTH_M)
+            or ((not attacks_right) and carrier.x <= -HALF_LENGTH_M + PENALTY_BOX_DEPTH_M)
+        ) and abs(carrier.z) <= PENALTY_BOX_HALF_WIDTH_M
+
+        clean_win_prob = _clamp(0.37 + (def_score - atk_score) / 185.0, 0.16, 0.68)
         foul_prob = _clamp(
-            0.09 + (def_tactics.aggression - 50.0) / 360.0 + max(0.0, 68.0 - defender.discipline) / 260.0,
-            0.04,
-            0.24,
+            0.085 + (def_tactics.aggression - 50.0) / 380.0 + max(0.0, 68.0 - defender.discipline) / 280.0,
+            0.035,
+            0.22,
         )
+        # Defenders hold their feet / jockey inside the 18-yard penalty area rather than lunging recklessly
+        if in_opp_box:
+            foul_prob *= 0.34
+        # Already-booked defenders moderate tackle recklessness slightly
+        if defender.yellow_cards >= 1:
+            foul_prob *= 0.72
+
         roll = self.rng.random()
         if roll < clean_win_prob:
             # Clean tackle win — near touchline, tackle can poke the ball out for a throw-in!
@@ -2779,12 +3070,6 @@ class ContinuousMatchEngine:
             self._evaluate_disciplinary_cards(defender=defender, carrier=carrier)
             self._maybe_trigger_injury(carrier=carrier)
 
-            # Inside defending team's 18-yard penalty area -> PENALTY!
-            attacks_right = self._attacks_right(atk_side)
-            in_opp_box = (
-                (attacks_right and carrier.x >= HALF_LENGTH_M - PENALTY_BOX_DEPTH_M)
-                or ((not attacks_right) and carrier.x <= -HALF_LENGTH_M + PENALTY_BOX_DEPTH_M)
-            ) and abs(carrier.z) <= PENALTY_BOX_HALF_WIDTH_M
             if in_opp_box:
                 self._award_penalty(attacking_side=atk_side)
             else:
@@ -2799,11 +3084,13 @@ class ContinuousMatchEngine:
         side = defender.side
         aggression = self.tactics[side].aggression
         straight_red_prob = _clamp(
-            0.012 + max(0.0, aggression - 72.0) / 380.0 + max(0.0, 50.0 - defender.discipline) / 280.0, 0.005, 0.08
+            0.0055 + max(0.0, aggression - 72.0) / 520.0 + max(0.0, 50.0 - defender.discipline) / 360.0, 0.002, 0.045
         )
         yellow_prob = _clamp(
-            0.18 + max(0.0, aggression - 45.0) / 220.0 + max(0.0, 68.0 - defender.discipline) / 180.0, 0.08, 0.48
+            0.145 + max(0.0, aggression - 45.0) / 260.0 + max(0.0, 68.0 - defender.discipline) / 210.0, 0.06, 0.38
         )
+        if defender.yellow_cards >= 1:
+            yellow_prob *= 0.60
 
         roll = self.rng.random()
         if roll < straight_red_prob:
@@ -2846,7 +3133,7 @@ class ContinuousMatchEngine:
     def _maybe_trigger_injury(self, *, carrier: SimPlayer) -> None:
         if carrier.role is PlayerRole.GOALKEEPER or carrier.is_injured:
             return
-        injury_prob = _clamp(0.025 + max(0.0, 50.0 - carrier.stamina_pct) / 600.0, 0.015, 0.09)
+        injury_prob = _clamp(0.013 + max(0.0, 50.0 - carrier.stamina_pct) / 900.0, 0.008, 0.055)
         if self.rng.random() >= injury_prob:
             return
         carrier.is_injured = True
@@ -2875,21 +3162,52 @@ class ContinuousMatchEngine:
         opp_side = "away" if side == "home" else "home"
         attacks_right = self._attacks_right(side)
         attack_dir = 1.0 if attacks_right else -1.0
-        defenders = [p for p in self._active_players(opp_side) if p.role is not PlayerRole.GOALKEEPER]
+        tactics = self.tactics[side]
+        defenders = self._sorted_outfield_players(opp_side)
+        carrier_oriented_x = carrier.x * attack_dir
+        in_own_third = carrier_oriented_x < -12.0
+        is_counter_style = tactics.mentality == "defensive"
+        carrier_pressured = any(((d.x - carrier.x) ** 2 + (d.z - carrier.z) ** 2) < 12.25 for d in defenders)
+
         candidates = [
             p
             for p in self._active_players(side)
             if p.player_id != carrier.player_id
-            and (p.role is not PlayerRole.GOALKEEPER or (carrier.x * attack_dir) < -18.0)
+            and (p.role is not PlayerRole.GOALKEEPER or (in_own_third and carrier_pressured))
         ]
         if not candidates:
             return None
+
+        # Compute opponent second-last defender line (oriented toward carrier's attacking goal) for offside awareness
+        opp_active = self._active_players(opp_side)
+        if len(opp_active) >= 2:
+            top1 = -1e9
+            top2 = -1e9
+            for op in opp_active:
+                ox = op.x * attack_dir
+                if ox >= top1:
+                    top2 = top1
+                    top1 = ox
+                elif ox > top2:
+                    top2 = ox
+            offside_line_or = top2
+        else:
+            offside_line_or = 35.0
+        onside_ref_or = max(0.0, offside_line_or, carrier_oriented_x)
+
+        max_range = 22.0 if prefer_short else (64.0 if (in_own_third or is_counter_style) else 52.0)
+        prog_weight = (
+            0.08
+            if prefer_short
+            else (0.62 if (in_own_third and is_counter_style) else (0.48 if in_own_third else 0.30))
+        )
+        ideal_dist = 12.0 if prefer_short else (26.0 if (in_own_third and is_counter_style) else 19.0)
 
         best_score = -1e9
         best_target: SimPlayer | None = None
         for mate in candidates:
             dist = math.hypot(mate.x - carrier.x, mate.z - carrier.z)
-            if dist < 3.5 or dist > (22.0 if prefer_short else 52.0):
+            if dist < 3.5 or dist > max_range:
                 continue
             # Real geometric passing lane occlusion check!
             min_lane = 12.0
@@ -2899,12 +3217,29 @@ class ContinuousMatchEngine:
                     min_lane = ld
             receiver_space = min((math.hypot(d.x - mate.x, d.z - mate.z) for d in defenders), default=15.0)
             progression = (mate.x - carrier.x) * attack_dir
+            mate_oriented_x = mate.x * attack_dir
+            offside_margin = mate_oriented_x - onside_ref_or
+            if offside_margin > 2.2:
+                offside_penalty = -15.0
+            elif offside_margin > 0.85:
+                offside_penalty = -(2.2 + (carrier.decision_making / 100.0) * 3.8)
+            else:
+                offside_penalty = 0.0
+            gk_penalty = -10.5 if mate.role is PlayerRole.GOALKEEPER else 0.0
+            deep_recycle_penalty = -4.5 if (in_own_third and progression <= 1.0 and not prefer_short) else 0.0
+            counter_outlet_bonus = (
+                4.2 if (in_own_third and progression >= 14.0 and mate.line in {"midfield", "attack"}) else 0.0
+            )
             score = (
                 (min(min_lane, 6.0) * 2.2)
                 + (min(receiver_space, 8.0) * 1.4)
-                + (progression * (0.28 if not prefer_short else 0.08))
-                - (abs(dist - (12.0 if prefer_short else 18.0)) * 0.16)
+                + (progression * prog_weight)
+                - (abs(dist - ideal_dist) * (0.11 if is_counter_style else 0.16))
                 + (3.5 if mate.tactical_intent in {"decoy_run", "overlap_run", "support_triangle"} else 0.0)
+                + gk_penalty
+                + deep_recycle_penalty
+                + counter_outlet_bonus
+                + offside_penalty
                 + self.rng.uniform(-1.6, 1.6)
             )
             if score > best_score:
@@ -3065,8 +3400,10 @@ class ContinuousMatchEngine:
         skill = (
             (shooter.finishing * 0.55 + shooter.composure * 0.25 + shooter.technique * 0.20) / 100.0
         ) * _stamina_composure_multiplier(shooter.stamina_pct)
-        scatter_z = (1.0 - skill) * (2.6 if is_penalty else (4.2 + dist_m * 0.11))
-        scatter_y = (1.0 - skill) * (0.9 if is_penalty else 1.65)
+        base_z = 0.45 if is_penalty else (1.15 + dist_m * 0.04)
+        base_y = 0.25 if is_penalty else 0.45
+        scatter_z = base_z + (1.0 - skill) * (2.2 if is_penalty else (3.8 + dist_m * 0.10))
+        scatter_y = base_y + (1.0 - skill) * (0.75 if is_penalty else 1.45)
         aim_z = target_z + self.rng.gauss(0.0, scatter_z * 0.55)
         aim_y = _clamp(target_height + self.rng.gauss(0.0, scatter_y * 0.50), 0.12, 3.6)
 
@@ -3308,11 +3645,15 @@ class ContinuousMatchEngine:
         self.last_frame_sim_time = self.sim_time_seconds
         frame = self.export_timeline_frame()
         self.frames.append(frame)
+        if self.config.max_retained_frames > 0 and len(self.frames) > self.config.max_retained_frames:
+            del self.frames[: len(self.frames) - self.config.max_retained_frames]
         return frame
 
     def _viewer_phase(self) -> MatchViewerPhase:
         if self.phase == "completed":
             return MatchViewerPhase.COMPLETED
+        if self.phase == "halftime":
+            return MatchViewerPhase.HALFTIME
         if self.phase in {"extra_first", "extra_second"}:
             return MatchViewerPhase.EXTRA_TIME
         if self.restart is not None:
@@ -3532,7 +3873,7 @@ class ContinuousMatchEngine:
             "penalty_shootout": self.penalty_shootout,
         }
 
-    def to_match_view_state(self) -> MatchViewStateView:
+    def to_match_view_state(self, *, include_frames: bool = True) -> MatchViewStateView:
         """Export complete deterministic match state into GTEX's canonical `MatchViewStateView`."""
         viewer_type_map = {
             MatchEventType.KICKOFF.value: MatchViewerEventType.KICKOFF,
@@ -3582,7 +3923,10 @@ class ContinuousMatchEngine:
                 )
             )
 
-        frames = self.frames if self.frames else [self.export_timeline_frame()]
+        if include_frames:
+            frames = self.frames if self.frames else [self.export_timeline_frame()]
+        else:
+            frames = []
         return MatchViewStateView(
             match_id=self.match_id,
             source=CONTINUOUS_ENGINE_VERSION,

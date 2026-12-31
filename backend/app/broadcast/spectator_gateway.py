@@ -759,9 +759,11 @@ def _canonical_match_spectator_metadata(app: Any, match_id: str) -> dict[str, An
                 execution = None
             if execution is not None:
                 committed_count = len(execution.committed_events_json or [])
+                exec_meta = dict(execution.metadata_json or {})
                 result["canonical_execution"] = {
                     "execution_revision": int(execution.execution_revision),
                     "execution_status": execution.execution_status,
+                    "engine_mode": str(exec_meta.get("engine_mode") or "legacy"),
                     "clock_phase": execution.clock_phase,
                     "current_minute": int(execution.current_minute),
                     "home_score": int(match.home_score or 0),

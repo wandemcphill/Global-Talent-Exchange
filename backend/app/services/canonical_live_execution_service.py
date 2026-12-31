@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 import logging
 from math import ceil
+import os
 from typing import Any
 from uuid import uuid4
 
@@ -25,6 +26,21 @@ from app.match_engine.schemas import (
 )
 from app.match_engine.services.match_simulation_service import MatchSimulationService
 from app.match_engine.services.team_factory import SyntheticSquadFactory
+from app.match_engine.simulation.continuous_canonical_bridge import (
+    ENGINE_MODE_CONTINUOUS,
+    ENGINE_MODE_LEGACY,
+    ContinuousCanonicalCheckpoint,
+    advance_continuous_checkpoint,
+    build_continuous_simulation_result,
+    convert_continuous_checkpoint_to_legacy,
+    extract_continuous_tactics_snapshot,
+    initialize_continuous_canonical_checkpoint,
+    is_continuous_checkpoint,
+    queue_or_apply_continuous_tactical_command,
+    reconstruct_continuous_match_view_state,
+    resolve_continuous_engine_feature_state,
+    should_use_continuous_engine,
+)
 from app.match_engine.simulation.event_generator import MatchEventGenerator
 from app.match_engine.simulation.live_execution import (
     MatchExecutionCheckpoint,
@@ -368,6 +384,9 @@ class CanonicalLiveExecutionService:
         lifecycle_service: CompetitionLifecycleService | None = None,
         hub: Any | None = None,
         match_stream_service: Any | None = None,
+        continuous_engine_enabled: bool | None = None,
+        continuous_engine_allowlist: tuple[str, ...] | frozenset[str] | set[str] | None = None,
+        physics_dt: float | None = None,
     ) -> None:
         self.session = session
         self.match_service = match_service or MatchSimulationService()
@@ -377,6 +396,38 @@ class CanonicalLiveExecutionService:
         self.lifecycle_service = lifecycle_service or CompetitionLifecycleService(session)
         self.hub = hub
         self.match_stream_service = match_stream_service
+        self.continuous_engine_enabled = continuous_engine_enabled
+        self.continuous_engine_allowlist = continuous_engine_allowlist
+        if physics_dt is not None:
+            self.physics_dt = max(0.01, min(0.25, float(physics_dt)))
+        else:
+            try:
+                raw_dt = float(os.environ.get("GTE_SIMULATION_PHYSICS_DT_SECONDS", "0.05"))
+            except ValueError:
+                raw_dt = 0.05
+            self.physics_dt = max(0.01, min(0.25, raw_dt))
+
+    def _is_continuous_feature_enabled(self) -> bool:
+        enabled, _ = resolve_continuous_engine_feature_state(
+            enabled_override=self.continuous_engine_enabled,
+            allowlist_override=self.continuous_engine_allowlist,
+        )
+        return enabled
+
+    def _should_use_continuous(
+        self,
+        match: CompetitionMatch,
+        *,
+        explicit_engine_mode: str | None = None,
+    ) -> bool:
+        return should_use_continuous_engine(
+            match_id=str(match.id),
+            competition_id=str(match.competition_id) if match.competition_id else None,
+            match_metadata=dict(match.metadata_json or {}),
+            explicit_engine_mode=explicit_engine_mode,
+            enabled_override=self.continuous_engine_enabled,
+            allowlist_override=self.continuous_engine_allowlist,
+        )
 
     def _lock_match(self, match_id: str) -> CompetitionMatch | None:
         stmt = select(CompetitionMatch).where(CompetitionMatch.id == match_id)
@@ -449,8 +500,13 @@ class CanonicalLiveExecutionService:
         execution: CompetitionMatchExecution,
         *,
         request: MatchSimulationRequest | None = None,
-        checkpoint: MatchExecutionCheckpoint | None = None,
+        checkpoint: MatchExecutionCheckpoint | ContinuousCanonicalCheckpoint | None = None,
     ):
+        if isinstance(checkpoint, ContinuousCanonicalCheckpoint):
+            return checkpoint.build_view_state()
+        if checkpoint is None and is_continuous_checkpoint(execution.checkpoint_json):
+            cont_cp = ContinuousCanonicalCheckpoint.from_dict(execution.checkpoint_json)
+            return cont_cp.build_view_state()
         sim_request = request or MatchSimulationRequest.model_validate(execution.simulation_request_json)
         resolved_checkpoint = checkpoint or MatchExecutionCheckpoint.from_dict(
             execution.checkpoint_json,
@@ -463,6 +519,120 @@ class CanonicalLiveExecutionService:
             partial_replay,
             current_minute=int(resolved_checkpoint.current_minute),
         )
+
+    def _sync_continuous_live_metadata(
+        self,
+        match: CompetitionMatch,
+        execution: CompetitionMatchExecution,
+        checkpoint: ContinuousCanonicalCheckpoint,
+        *,
+        refresh_viewer: bool = True,
+    ) -> None:
+        metadata = dict(match.metadata_json or {})
+        home_snap = extract_continuous_tactics_snapshot(checkpoint, "home", execution.execution_revision)
+        away_snap = extract_continuous_tactics_snapshot(checkpoint, "away", execution.execution_revision)
+        execution.home_tactics_json = home_snap
+        execution.away_tactics_json = away_snap
+        metadata["tactics"] = {
+            "home": home_snap,
+            "away": away_snap,
+        }
+        metadata["live_execution"] = {
+            "execution_id": execution.id,
+            "engine_mode": ENGINE_MODE_CONTINUOUS,
+            "execution_status": execution.execution_status,
+            "execution_revision": int(execution.execution_revision),
+            "current_minute": int(execution.current_minute),
+            "target_end_minute": int(execution.target_end_minute),
+            "clock_phase": execution.clock_phase,
+            "broadcast_category": execution.broadcast_category,
+            "assigned_duration_seconds": int(execution.assigned_duration_seconds),
+            "elapsed_broadcast_seconds": int(execution.elapsed_broadcast_seconds),
+            "paused_reason": execution.paused_reason,
+            "halftime_resume_at": execution.halftime_resume_at.isoformat() if execution.halftime_resume_at else None,
+        }
+        if refresh_viewer and execution.execution_status != "completed" and checkpoint.clock_phase != "completed":
+            try:
+                metadata["match_viewer"] = checkpoint.build_view_state_json()
+            except Exception:
+                logger.warning(
+                    "canonical_execution.continuous_viewer_build_failed match_id=%s", match.id, exc_info=True
+                )
+        match.metadata_json = metadata
+
+    def _convert_execution_to_legacy_in_place(
+        self,
+        match: CompetitionMatch,
+        execution: CompetitionMatchExecution,
+        sim_request: MatchSimulationRequest,
+        *,
+        reason: str = "feature_flag_disabled",
+    ) -> MatchExecutionCheckpoint:
+        """Safely transition an active continuous execution to legacy without losing state."""
+        cont_cp = ContinuousCanonicalCheckpoint.from_dict(execution.checkpoint_json)
+        legacy_cp = convert_continuous_checkpoint_to_legacy(
+            cont_cp,
+            generator=self.event_generator,
+            request=sim_request,
+        )
+        execution.checkpoint_json = legacy_cp.to_dict()
+        execution.current_minute = int(legacy_cp.current_minute)
+        execution.target_end_minute = int(legacy_cp.target_end_minute)
+        execution.clock_phase = legacy_cp.clock_phase
+        execution.last_event_sequence = max(0, legacy_cp.next_event_sequence - 1)
+        execution.committed_events_json = [serialize_match_event(ev) for ev in legacy_cp.committed_events]
+        fallback_record = {
+            "from": ENGINE_MODE_CONTINUOUS,
+            "to": ENGINE_MODE_LEGACY,
+            "reason": reason,
+            "at_minute": int(legacy_cp.current_minute),
+            "at_revision": int(execution.execution_revision),
+            "transitioned_at": _utcnow().isoformat(),
+        }
+        execution.metadata_json = {
+            **dict(execution.metadata_json or {}),
+            "engine_mode": ENGINE_MODE_LEGACY,
+            "fallback_transition": fallback_record,
+        }
+        self._sync_live_metadata(
+            match,
+            execution,
+            legacy_cp,
+            sim_request=sim_request,
+            refresh_viewer=True,
+        )
+        match.metadata_json = {
+            **dict(match.metadata_json or {}),
+            "fallback_transition": fallback_record,
+        }
+        self.session.flush()
+        logger.warning(
+            "canonical_execution.fallback_to_legacy match_id=%s minute=%s revision=%s reason=%s",
+            match.id,
+            int(legacy_cp.current_minute),
+            int(execution.execution_revision),
+            reason,
+        )
+        return legacy_cp
+
+    def fallback_to_legacy_engine(
+        self,
+        match_id: str,
+        *,
+        reason: str = "operator_fallback",
+    ) -> tuple[CompetitionMatch, CompetitionMatchExecution]:
+        """Explicitly disable continuous execution for an active match without corrupting state."""
+        match = self._lock_match(match_id)
+        if match is None:
+            raise CanonicalMatchNotFoundError(f"Canonical match '{match_id}' was not found.")
+        execution = self._lock_execution(match_id)
+        if execution is None:
+            raise CanonicalMatchNotFoundError(f"Canonical execution state for match '{match_id}' was not found.")
+        if not is_continuous_checkpoint(execution.checkpoint_json):
+            return match, execution
+        sim_request = MatchSimulationRequest.model_validate(execution.simulation_request_json)
+        self._convert_execution_to_legacy_in_place(match, execution, sim_request, reason=reason)
+        return match, execution
 
     def _sync_live_metadata(
         self,
@@ -484,6 +654,7 @@ class CanonicalLiveExecutionService:
         }
         metadata["live_execution"] = {
             "execution_id": execution.id,
+            "engine_mode": ENGINE_MODE_LEGACY,
             "execution_status": execution.execution_status,
             "execution_revision": int(execution.execution_revision),
             "current_minute": int(execution.current_minute),
@@ -599,6 +770,7 @@ class CanonicalLiveExecutionService:
         base_metadata = {
             "execution_revision": revision,
             "execution_status": execution.execution_status,
+            "engine_mode": str((execution.metadata_json or {}).get("engine_mode") or ENGINE_MODE_LEGACY),
             "clock_phase": execution.clock_phase,
             "current_minute": current_minute,
             "kind": kind,
@@ -683,6 +855,7 @@ class CanonicalLiveExecutionService:
         lease_owner: str | None = None,
         lease_ttl_seconds: int = DEFAULT_LEASE_TTL_SECONDS,
         refresh_viewer: bool = True,
+        engine_mode: str | None = None,
     ) -> tuple[CompetitionMatch, CompetitionMatchExecution]:
         """Atomically start canonical progressive live execution for a scheduled/queued match."""
 
@@ -711,7 +884,7 @@ class CanonicalLiveExecutionService:
         sim_request = request or self._build_simulation_request(resolved_comp, match)  # type: ignore[arg-type]
         self._copy_kickoff_team_sheet(match, sim_request)
         category_value, max_duration_seconds = _resolve_broadcast_bounds(sim_request)
-        checkpoint = initialize_execution(self.event_generator, sim_request, revision=1)
+        use_continuous = self._should_use_continuous(match, explicit_engine_mode=engine_mode)
         now = _utcnow()
 
         match.status = MatchStatus.IN_PROGRESS.value
@@ -728,11 +901,7 @@ class CanonicalLiveExecutionService:
         )
         execution.execution_status = "in_progress"
         execution.execution_revision = 1
-        execution.current_minute = checkpoint.current_minute
-        execution.target_end_minute = checkpoint.target_end_minute
         execution.step_sequence = 0
-        execution.last_event_sequence = max(0, checkpoint.next_event_sequence - 1)
-        execution.clock_phase = checkpoint.clock_phase
         execution.broadcast_category = category_value
         execution.assigned_duration_seconds = max_duration_seconds
         execution.elapsed_broadcast_seconds = 0
@@ -746,13 +915,81 @@ class CanonicalLiveExecutionService:
         execution.attempt_count = int(execution.attempt_count or 0) + 1
         execution.last_error = None
         execution.simulation_request_json = sim_request.model_dump(mode="json")
+        execution.projected_tail_events_json = []
+
+        if use_continuous:
+            cont_checkpoint = initialize_continuous_canonical_checkpoint(
+                sim_request,
+                revision=1,
+                physics_dt=self.physics_dt,
+            )
+            committed_events = cont_checkpoint.committed_match_events()
+            execution.current_minute = cont_checkpoint.current_minute
+            execution.target_end_minute = cont_checkpoint.target_end_minute
+            execution.last_event_sequence = max(0, cont_checkpoint.next_event_sequence - 1)
+            execution.clock_phase = cont_checkpoint.clock_phase
+            execution.checkpoint_json = cont_checkpoint.to_dict()
+            execution.home_tactics_json = extract_continuous_tactics_snapshot(cont_checkpoint, "home", 1)
+            execution.away_tactics_json = extract_continuous_tactics_snapshot(cont_checkpoint, "away", 1)
+            execution.committed_events_json = [serialize_match_event(ev) for ev in committed_events]
+            execution.metadata_json = {
+                **dict(execution.metadata_json or {}),
+                "engine_mode": ENGINE_MODE_CONTINUOUS,
+                "physics_dt": self.physics_dt,
+                "broadcast_category": category_value,
+                "assigned_duration_seconds": max_duration_seconds,
+            }
+            if existing is None:
+                self.session.add(execution)
+            self.session.flush()
+
+            for ev in committed_events:
+                self._record_raw_match_event(match, ev, revision=execution.execution_revision)
+
+            self._sync_continuous_live_metadata(
+                match,
+                execution,
+                cont_checkpoint,
+                refresh_viewer=refresh_viewer,
+            )
+            self._emit_outbox(
+                event_type="competition.match.execution.started",
+                match=match,
+                execution=execution,
+                payload={
+                    "match_id": match.id,
+                    "competition_id": match.competition_id,
+                    "execution_revision": 1,
+                    "engine_mode": ENGINE_MODE_CONTINUOUS,
+                    "broadcast_category": category_value,
+                    "assigned_duration_seconds": max_duration_seconds,
+                },
+            )
+            self.session.flush()
+            logger.info(
+                "canonical_execution.started match_id=%s competition_id=%s engine_mode=continuous execution_revision=%s minute=%s broadcast_category=%s assigned_duration_seconds=%s",
+                match.id,
+                match.competition_id,
+                int(execution.execution_revision),
+                int(execution.current_minute),
+                category_value,
+                max_duration_seconds,
+            )
+            self._publish_stream_events(match, execution, committed_events, kind="kickoff")
+            return match, execution
+
+        checkpoint = initialize_execution(self.event_generator, sim_request, revision=1)
+        execution.current_minute = checkpoint.current_minute
+        execution.target_end_minute = checkpoint.target_end_minute
+        execution.last_event_sequence = max(0, checkpoint.next_event_sequence - 1)
+        execution.clock_phase = checkpoint.clock_phase
         execution.checkpoint_json = checkpoint.to_dict()
         execution.home_tactics_json = _extract_tactics_snapshot(checkpoint.home_state, 1)
         execution.away_tactics_json = _extract_tactics_snapshot(checkpoint.away_state, 1)
         execution.committed_events_json = [serialize_match_event(ev) for ev in checkpoint.committed_events]
-        execution.projected_tail_events_json = []
         execution.metadata_json = {
             **dict(execution.metadata_json or {}),
+            "engine_mode": ENGINE_MODE_LEGACY,
             "broadcast_category": category_value,
             "assigned_duration_seconds": max_duration_seconds,
         }
@@ -778,13 +1015,14 @@ class CanonicalLiveExecutionService:
                 "match_id": match.id,
                 "competition_id": match.competition_id,
                 "execution_revision": 1,
+                "engine_mode": ENGINE_MODE_LEGACY,
                 "broadcast_category": category_value,
                 "assigned_duration_seconds": max_duration_seconds,
             },
         )
         self.session.flush()
         logger.info(
-            "canonical_execution.started match_id=%s competition_id=%s execution_revision=%s minute=%s broadcast_category=%s assigned_duration_seconds=%s",
+            "canonical_execution.started match_id=%s competition_id=%s engine_mode=legacy execution_revision=%s minute=%s broadcast_category=%s assigned_duration_seconds=%s",
             match.id,
             match.competition_id,
             int(execution.execution_revision),
@@ -848,6 +1086,34 @@ class CanonicalLiveExecutionService:
             return match, execution, []
 
         sim_request = MatchSimulationRequest.model_validate(execution.simulation_request_json)
+
+        if is_continuous_checkpoint(execution.checkpoint_json):
+            if not self._is_continuous_feature_enabled():
+                # Safe, lossless mid-match fallback when continuous engine flag is turned OFF.
+                self._convert_execution_to_legacy_in_place(
+                    match,
+                    execution,
+                    sim_request,
+                    reason="feature_flag_disabled",
+                )
+            else:
+                return self._step_continuous_execution(
+                    match=match,
+                    execution=execution,
+                    sim_request=sim_request,
+                    now=now,
+                    step_minutes=step_minutes,
+                    target_minute=target_minute,
+                    stop_at_halftime=stop_at_halftime,
+                    resume_halftime=resume_halftime,
+                    settle_on_completion=settle_on_completion,
+                    step_interval_seconds=step_interval_seconds,
+                    halftime_pause_seconds=halftime_pause_seconds,
+                    lease_owner=lease_owner,
+                    lease_ttl_seconds=lease_ttl_seconds,
+                    refresh_viewer=refresh_viewer,
+                )
+
         checkpoint = MatchExecutionCheckpoint.from_dict(
             execution.checkpoint_json,
             generator=self.event_generator,
@@ -960,6 +1226,138 @@ class CanonicalLiveExecutionService:
             execution,
             checkpoint,
             sim_request=sim_request,
+            refresh_viewer=refresh_viewer,
+        )
+        self.session.flush()
+        self._publish_stream_events(match, execution, new_events, kind="step")
+        return match, execution, new_events
+
+    def _step_continuous_execution(
+        self,
+        *,
+        match: CompetitionMatch,
+        execution: CompetitionMatchExecution,
+        sim_request: MatchSimulationRequest,
+        now: datetime,
+        step_minutes: int,
+        target_minute: int | None,
+        stop_at_halftime: bool,
+        resume_halftime: bool,
+        settle_on_completion: bool,
+        step_interval_seconds: int,
+        halftime_pause_seconds: int,
+        lease_owner: str | None,
+        lease_ttl_seconds: int,
+        refresh_viewer: bool,
+    ) -> tuple[CompetitionMatch, CompetitionMatchExecution, list[MatchEvent]]:
+        cont_checkpoint = ContinuousCanonicalCheckpoint.from_dict(execution.checkpoint_json)
+
+        if execution.execution_status == "paused" or match.status == MatchStatus.PAUSED.value:
+            if execution.paused_reason == "halftime":
+                due = resume_halftime or (
+                    execution.halftime_resume_at is not None and _as_utc(execution.halftime_resume_at) <= now
+                )
+                if not due:
+                    return match, execution, []
+                assert_transition(match.status, MatchStatus.IN_PROGRESS.value, match_id=match.id)
+                match.status = MatchStatus.IN_PROGRESS.value
+                execution.execution_status = "in_progress"
+                execution.paused_reason = None
+                execution.halftime_resume_at = None
+                cont_checkpoint.engine.resume_from_halftime()
+            else:
+                return match, execution, []
+
+        if lease_owner is not None:
+            execution.lease_owner = lease_owner
+            execution.lease_expires_at = now + timedelta(seconds=max(1, int(lease_ttl_seconds)))
+
+        until = (
+            int(target_minute)
+            if target_minute is not None
+            else min(cont_checkpoint.current_minute + max(1, int(step_minutes)), cont_checkpoint.target_end_minute)
+        )
+        new_events = advance_continuous_checkpoint(
+            cont_checkpoint,
+            until_minute=until,
+            stop_at_halftime=stop_at_halftime,
+        )
+
+        for ev in new_events:
+            self._record_raw_match_event(match, ev, revision=execution.execution_revision)
+
+        committed_events = cont_checkpoint.committed_match_events()
+        execution.current_minute = cont_checkpoint.current_minute
+        execution.target_end_minute = cont_checkpoint.target_end_minute
+        execution.clock_phase = cont_checkpoint.clock_phase
+        execution.step_sequence = int(execution.step_sequence) + 1
+        execution.last_event_sequence = max(0, cont_checkpoint.next_event_sequence - 1)
+        execution.elapsed_broadcast_seconds = _compute_elapsed_broadcast_seconds(
+            execution.assigned_duration_seconds,
+            cont_checkpoint.current_minute,
+            cont_checkpoint.target_end_minute,
+        )
+        execution.checkpoint_json = cont_checkpoint.to_dict()
+        execution.home_tactics_json = extract_continuous_tactics_snapshot(
+            cont_checkpoint, "home", execution.execution_revision
+        )
+        execution.away_tactics_json = extract_continuous_tactics_snapshot(
+            cont_checkpoint, "away", execution.execution_revision
+        )
+        execution.committed_events_json = [serialize_match_event(ev) for ev in committed_events]
+        execution.last_error = None
+
+        match.home_score = int(cont_checkpoint.engine.stats["home"].goals)
+        match.away_score = int(cont_checkpoint.engine.stats["away"].goals)
+
+        if cont_checkpoint.clock_phase == "halftime":
+            assert_transition(match.status, MatchStatus.PAUSED.value, match_id=match.id)
+            match.status = MatchStatus.PAUSED.value
+            execution.execution_status = "paused"
+            execution.paused_reason = "halftime"
+            execution.halftime_resume_at = now + timedelta(seconds=max(0, int(halftime_pause_seconds)))
+            execution.next_step_at = execution.halftime_resume_at
+            execution.lease_owner = None
+            execution.lease_expires_at = None
+            self._sync_continuous_live_metadata(
+                match,
+                execution,
+                cont_checkpoint,
+                refresh_viewer=refresh_viewer,
+            )
+            self.session.flush()
+            self._publish_stream_events(match, execution, new_events, kind="halftime")
+            return match, execution, new_events
+
+        if cont_checkpoint.clock_phase == "completed":
+            execution.next_step_at = None
+            execution.lease_owner = None
+            execution.lease_expires_at = None
+            self._sync_continuous_live_metadata(
+                match,
+                execution,
+                cont_checkpoint,
+                refresh_viewer=(refresh_viewer and not settle_on_completion),
+            )
+            if settle_on_completion:
+                self.settle_completed_execution(
+                    match,
+                    execution,
+                    request=sim_request,
+                    checkpoint=cont_checkpoint,
+                )
+            self.session.flush()
+            self._publish_stream_events(match, execution, new_events, kind="fulltime")
+            return match, execution, new_events
+
+        execution.execution_status = "in_progress"
+        execution.next_step_at = now + timedelta(seconds=max(0, int(step_interval_seconds)))
+        execution.lease_owner = None
+        execution.lease_expires_at = None
+        self._sync_continuous_live_metadata(
+            match,
+            execution,
+            cont_checkpoint,
             refresh_viewer=refresh_viewer,
         )
         self.session.flush()
@@ -1147,6 +1545,35 @@ class CanonicalLiveExecutionService:
             )
 
         sim_request = MatchSimulationRequest.model_validate(execution.simulation_request_json)
+        if is_continuous_checkpoint(execution.checkpoint_json):
+            if not self._is_continuous_feature_enabled():
+                self._convert_execution_to_legacy_in_place(
+                    match,
+                    execution,
+                    sim_request,
+                    reason="feature_flag_disabled",
+                )
+            else:
+                return self._apply_continuous_tactical_command(
+                    match=match,
+                    execution=execution,
+                    sim_request=sim_request,
+                    side_norm=side_norm,
+                    actor_user_id=actor_user_id,
+                    expected_revision=expected_revision,
+                    cleaned_idem=cleaned_idem,
+                    fingerprint=fingerprint,
+                    command_fingerprint_payload=command_fingerprint_payload,
+                    formation_norm=formation_norm,
+                    mentality_norm=mentality_norm,
+                    press_intensity=press_intensity,
+                    defensive_line=defensive_line,
+                    tempo=tempo,
+                    risk_level=risk_level,
+                    normalized_instructions=normalized_instructions,
+                    normalized_subs=normalized_subs,
+                )
+
         checkpoint = MatchExecutionCheckpoint.from_dict(
             execution.checkpoint_json,
             generator=self.event_generator,
@@ -1407,6 +1834,271 @@ class CanonicalLiveExecutionService:
         self._publish_stream_events(match, execution, emitted_events, kind="tactics")
         return response_payload
 
+    def _apply_continuous_tactical_command(
+        self,
+        *,
+        match: CompetitionMatch,
+        execution: CompetitionMatchExecution,
+        sim_request: MatchSimulationRequest,
+        side_norm: str,
+        actor_user_id: str,
+        expected_revision: int | None,
+        cleaned_idem: str | None,
+        fingerprint: str,
+        command_fingerprint_payload: dict[str, Any],
+        formation_norm: str | None,
+        mentality_norm: str | None,
+        press_intensity: int | float | None,
+        defensive_line: int | float | None,
+        tempo: int | float | None,
+        risk_level: int | float | None,
+        normalized_instructions: list[str] | None,
+        normalized_subs: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        cont_checkpoint = ContinuousCanonicalCheckpoint.from_dict(execution.checkpoint_json)
+        engine = cont_checkpoint.engine
+        tactics = engine.tactics[side_norm]
+
+        side_players = [p for p in engine.players if p.side == side_norm]
+        players_by_id = {p.player_id: p for p in side_players}
+        red_carded_ids = {p.player_id for p in side_players if p.is_sent_off}
+        injured_ids = {p.player_id for p in side_players if p.is_injured}
+
+        pending_subs = [
+            sub
+            for cmd in cont_checkpoint.pending_commands
+            if cmd.get("side") == side_norm
+            for sub in (cmd.get("substitutions") or [])
+        ]
+        pending_out_ids = {str(item["outgoing_player_id"]) for item in pending_subs}
+        pending_in_ids = {str(item["incoming_player_id"]) for item in pending_subs}
+        active_set = (
+            {p.player_id for p in side_players if p.is_active and not p.is_sent_off} - pending_out_ids
+        ) | pending_in_ids
+        bench_set = {p.player_id for p in side_players if p.is_bench} - pending_in_ids
+
+        if normalized_subs:
+            if not tactics.allow_substitutions:
+                raise CanonicalExecutionValidationError("Substitutions are disabled for this match.")
+            used_count = int(engine.stats[side_norm].substitutions_used) + len(pending_subs)
+            max_subs = int(tactics.max_substitutions)
+            if used_count + len(normalized_subs) > max_subs:
+                raise CanonicalExecutionValidationError(
+                    f"Cannot complete {len(normalized_subs)} substitution(s): team has used {used_count}/{max_subs} allowable substitutions."
+                )
+
+            active_goalkeepers = {
+                pid for pid in active_set if pid in players_by_id and players_by_id[pid].role is PlayerRole.GOALKEEPER
+            }
+            for sub in normalized_subs:
+                out_id = sub["outgoing_player_id"]
+                in_id = sub["incoming_player_id"]
+                outgoing_player = players_by_id.get(out_id)
+                incoming_player = players_by_id.get(in_id)
+                if outgoing_player is None or out_id not in active_set:
+                    raise CanonicalExecutionValidationError(
+                        f"Player '{out_id}' is not on the active pitch lineup and cannot be substituted off."
+                    )
+                if out_id in red_carded_ids:
+                    raise CanonicalExecutionValidationError(
+                        f"Player '{out_id}' was sent off and cannot be substituted."
+                    )
+                if incoming_player is None or in_id not in bench_set:
+                    raise CanonicalExecutionValidationError(
+                        f"Player '{in_id}' is not an eligible unused substitute on the bench."
+                    )
+                if in_id in injured_ids or in_id in red_carded_ids:
+                    raise CanonicalExecutionValidationError(
+                        f"Bench player '{in_id}' is unavailable to enter the match."
+                    )
+                remaining_gks = active_goalkeepers - {out_id}
+                if incoming_player.role is PlayerRole.GOALKEEPER:
+                    remaining_gks.add(in_id)
+                if out_id in active_goalkeepers and not remaining_gks:
+                    raise CanonicalExecutionValidationError(
+                        "Cannot substitute off the only active goalkeeper for an outfield player."
+                    )
+                active_set.remove(out_id)
+                active_set.add(in_id)
+                bench_set.remove(in_id)
+                active_goalkeepers = remaining_gks
+                sub["out_player_name"] = outgoing_player.player_name
+                sub["in_player_name"] = incoming_player.player_name
+                sub["shirt_number"] = incoming_player.shirt_number
+
+        submitted_minute = int(cont_checkpoint.current_minute)
+        is_halftime_pause = cont_checkpoint.clock_phase == "halftime" or execution.paused_reason == "halftime"
+        if is_halftime_pause or submitted_minute == 0:
+            effective_minute = submitted_minute
+        else:
+            effective_minute = min(int(cont_checkpoint.target_end_minute), submitted_minute + 1)
+
+        has_adjustment = any(
+            item is not None
+            for item in (
+                formation_norm,
+                mentality_norm,
+                press_intensity,
+                defensive_line,
+                tempo,
+                risk_level,
+                normalized_instructions,
+            )
+        )
+        adjustment_payload: dict[str, Any] | None = None
+        if has_adjustment:
+            adjustment_payload = {
+                "formation": formation_norm,
+                "tempo": None if tempo is None else max(0, min(100, int(round(float(tempo))))),
+                "pressing": None if press_intensity is None else max(0, min(100, int(round(float(press_intensity))))),
+                "aggression": None if risk_level is None else max(0, min(100, int(round(float(risk_level))))),
+                "defensive_line": (
+                    None if defensive_line is None else max(0, min(100, int(round(float(defensive_line)))))
+                ),
+                "mentality": (
+                    _resolve_simulation_mentality(mentality_norm).value if mentality_norm is not None else None
+                ),
+                "mentality_label": mentality_norm,
+                "instructions": list(normalized_instructions) if normalized_instructions is not None else None,
+            }
+
+        if adjustment_payload is None and not normalized_subs:
+            side_snapshot = dict(execution.home_tactics_json if side_norm == "home" else execution.away_tactics_json)
+            return {
+                **side_snapshot,
+                "status": "unchanged",
+                "side": side_norm,
+                "execution_revision": int(execution.execution_revision),
+                "previous_revision": int(execution.execution_revision),
+                "tactic_revision": int(execution.execution_revision),
+                "submitted_at_minute": submitted_minute,
+                "effective_minute": submitted_minute,
+                "applied_immediately": False,
+                "idempotent_replay": False,
+                "applied_substitutions": [],
+                "tactical_impact_applied": False,
+                "noop": True,
+                "committed_event_count": len(cont_checkpoint.engine.events),
+                "home": dict(execution.home_tactics_json),
+                "away": dict(execution.away_tactics_json),
+            }
+
+        previous_revision = int(execution.execution_revision)
+        new_revision = previous_revision + 1
+        command_id = str(uuid4())
+        resolved_idem = cleaned_idem or f"auto:{command_id}"
+
+        emitted_events = queue_or_apply_continuous_tactical_command(
+            cont_checkpoint,
+            side=side_norm,
+            command_id=command_id,
+            effective_minute=effective_minute,
+            new_revision=new_revision,
+            adjustment=adjustment_payload,
+            substitutions=normalized_subs,
+        )
+
+        committed_events = cont_checkpoint.committed_match_events()
+        execution.execution_revision = new_revision
+        execution.last_event_sequence = max(0, cont_checkpoint.next_event_sequence - 1)
+        execution.checkpoint_json = cont_checkpoint.to_dict()
+        execution.committed_events_json = [serialize_match_event(ev) for ev in committed_events]
+        execution.last_error = None
+
+        for ev in emitted_events:
+            self._record_raw_match_event(match, ev, revision=new_revision)
+
+        self._sync_continuous_live_metadata(
+            match,
+            execution,
+            cont_checkpoint,
+            refresh_viewer=True,
+        )
+
+        applied_sub_records = [
+            {
+                **sub,
+                "effective_minute": effective_minute,
+                "applied_immediately": bool(emitted_events),
+            }
+            for sub in normalized_subs
+        ]
+        side_snapshot = dict(execution.home_tactics_json if side_norm == "home" else execution.away_tactics_json)
+        response_payload: dict[str, Any] = {
+            **side_snapshot,
+            "status": "applied",
+            "command_id": command_id,
+            "side": side_norm,
+            "execution_revision": new_revision,
+            "previous_revision": previous_revision,
+            "tactic_revision": new_revision,
+            "submitted_at_minute": submitted_minute,
+            "effective_minute": effective_minute,
+            "applied_immediately": effective_minute <= submitted_minute or is_halftime_pause,
+            "idempotency_key": resolved_idem,
+            "idempotent_replay": False,
+            "applied_substitutions": applied_sub_records,
+            "tactical_impact_applied": True,
+            "committed_event_count": len(committed_events),
+            "home": dict(execution.home_tactics_json),
+            "away": dict(execution.away_tactics_json),
+        }
+
+        club_id = match.home_club_id if side_norm == "home" else match.away_club_id
+        command_row = CompetitionMatchTacticalCommand(
+            id=command_id,
+            match_id=match.id,
+            execution_id=execution.id,
+            club_id=club_id,
+            side=side_norm,
+            actor_user_id=str(actor_user_id),
+            idempotency_key=resolved_idem,
+            expected_revision=int(expected_revision if expected_revision is not None else previous_revision),
+            resulting_revision=new_revision,
+            submitted_at_minute=submitted_minute,
+            effective_minute=effective_minute,
+            status="accepted",
+            command_payload_json={
+                **command_fingerprint_payload,
+                "fingerprint": fingerprint,
+                "continuous_adjustment": adjustment_payload,
+                "continuous_substitutions": list(normalized_subs),
+            },
+            response_payload_json=response_payload,
+        )
+        self.session.add(command_row)
+        self._emit_outbox(
+            event_type="competition.match.execution.tactical_revision",
+            match=match,
+            execution=execution,
+            payload={
+                "match_id": match.id,
+                "competition_id": match.competition_id,
+                "engine_mode": ENGINE_MODE_CONTINUOUS,
+                "command_id": command_id,
+                "side": side_norm,
+                "actor_user_id": str(actor_user_id),
+                "previous_revision": previous_revision,
+                "execution_revision": new_revision,
+                "effective_minute": effective_minute,
+                "substitutions_count": len(applied_sub_records),
+            },
+        )
+        self.session.flush()
+        logger.info(
+            "canonical_execution.tactical_command_applied match_id=%s competition_id=%s engine_mode=continuous side=%s actor_user_id=%s execution_revision=%s current_minute=%s effective_minute=%s substitutions=%s",
+            match.id,
+            match.competition_id,
+            side_norm,
+            str(actor_user_id),
+            new_revision,
+            submitted_minute,
+            effective_minute,
+            len(applied_sub_records),
+        )
+        self._publish_stream_events(match, execution, emitted_events, kind="tactics")
+        return response_payload
+
     def execute_to_completion(
         self,
         match_id: str,
@@ -1414,6 +2106,7 @@ class CanonicalLiveExecutionService:
         competition: Competition | None = None,
         request: MatchSimulationRequest | None = None,
         settle: bool = True,
+        engine_mode: str | None = None,
     ) -> tuple[CompetitionMatch, CompetitionMatchExecution, SimulationResult, MatchReplayPayloadView]:
         """Run an entire canonical match cleanly through the checkpoint engine to full-time."""
 
@@ -1425,6 +2118,7 @@ class CanonicalLiveExecutionService:
                 request=request,
                 step_interval_seconds=0,
                 refresh_viewer=False,
+                engine_mode=engine_mode,
             )
         else:
             match = self._lock_match(match_id)
@@ -1440,6 +2134,16 @@ class CanonicalLiveExecutionService:
                 refresh_viewer=False,
             )
         sim_request = MatchSimulationRequest.model_validate(execution.simulation_request_json)
+        if is_continuous_checkpoint(execution.checkpoint_json):
+            cont_checkpoint = ContinuousCanonicalCheckpoint.from_dict(execution.checkpoint_json)
+            result = build_continuous_simulation_result(
+                cont_checkpoint,
+                generator=self.event_generator,
+                request=sim_request,
+                status=MatchStatus.COMPLETED,
+            )
+            replay_payload = self.match_service.build_replay_payload_from_result(sim_request, result)
+            return match, execution, result, replay_payload
         checkpoint = MatchExecutionCheckpoint.from_dict(
             execution.checkpoint_json,
             generator=self.event_generator,
@@ -1734,7 +2438,7 @@ class CanonicalLiveExecutionService:
         self,
         match: CompetitionMatch,
         execution: CompetitionMatchExecution,
-        checkpoint: MatchExecutionCheckpoint,
+        checkpoint: MatchExecutionCheckpoint | ContinuousCanonicalCheckpoint,
         *,
         sim_request: MatchSimulationRequest | None = None,
     ) -> None:
@@ -1748,15 +2452,26 @@ class CanonicalLiveExecutionService:
         execution.lease_owner = None
         execution.lease_expires_at = None
         execution.checkpoint_json = checkpoint.to_dict()
-        execution.committed_events_json = [serialize_match_event(ev) for ev in checkpoint.committed_events]
         execution.projected_tail_events_json = []
-        self._sync_live_metadata(
-            match,
-            execution,
-            checkpoint,
-            sim_request=resolved_request,
-            refresh_viewer=False,
-        )
+        if isinstance(checkpoint, ContinuousCanonicalCheckpoint):
+            execution.committed_events_json = [serialize_match_event(ev) for ev in checkpoint.committed_match_events()]
+            self._sync_continuous_live_metadata(
+                match,
+                execution,
+                checkpoint,
+                refresh_viewer=False,
+            )
+            engine_mode = ENGINE_MODE_CONTINUOUS
+        else:
+            execution.committed_events_json = [serialize_match_event(ev) for ev in checkpoint.committed_events]
+            self._sync_live_metadata(
+                match,
+                execution,
+                checkpoint,
+                sim_request=resolved_request,
+                refresh_viewer=False,
+            )
+            engine_mode = ENGINE_MODE_LEGACY
         self._emit_outbox(
             event_type="competition.match.execution.settled",
             match=match,
@@ -1764,6 +2479,7 @@ class CanonicalLiveExecutionService:
             payload={
                 "match_id": match.id,
                 "competition_id": match.competition_id,
+                "engine_mode": engine_mode,
                 "execution_revision": int(execution.execution_revision),
                 "home_score": int(match.home_score),
                 "away_score": int(match.away_score),
@@ -1779,7 +2495,7 @@ class CanonicalLiveExecutionService:
         execution: CompetitionMatchExecution,
         *,
         request: MatchSimulationRequest | None = None,
-        checkpoint: MatchExecutionCheckpoint | None = None,
+        checkpoint: MatchExecutionCheckpoint | ContinuousCanonicalCheckpoint | None = None,
     ) -> CompetitionMatch:
         """Atomically reconcile events, viewer replay, standings, performances, highlights, archive, and projections at FT."""
 
@@ -1795,14 +2511,46 @@ class CanonicalLiveExecutionService:
             )
 
         sim_request = request or MatchSimulationRequest.model_validate(execution.simulation_request_json)
-        resolved_checkpoint = checkpoint or MatchExecutionCheckpoint.from_dict(
-            execution.checkpoint_json,
-            generator=self.event_generator,
-            request=sim_request,
+        continuous_mode = isinstance(checkpoint, ContinuousCanonicalCheckpoint) or (
+            checkpoint is None and is_continuous_checkpoint(execution.checkpoint_json)
         )
-        result = finalize_checkpoint(self.event_generator, sim_request, resolved_checkpoint)
-        replay_payload = self.match_service.build_replay_payload_from_result(sim_request, result)
-        viewer_payload = self.timeline_service.build_from_replay_payload(replay_payload)
+        if continuous_mode:
+            cont_checkpoint = (
+                checkpoint
+                if isinstance(checkpoint, ContinuousCanonicalCheckpoint)
+                else ContinuousCanonicalCheckpoint.from_dict(execution.checkpoint_json)
+            )
+            if cont_checkpoint.clock_phase != "completed":
+                if cont_checkpoint.clock_phase == "halftime":
+                    cont_checkpoint.engine.resume_from_halftime()
+                advance_continuous_checkpoint(cont_checkpoint, until_minute=120, stop_at_halftime=False)
+            result = build_continuous_simulation_result(
+                cont_checkpoint,
+                generator=self.event_generator,
+                request=sim_request,
+                status=MatchStatus.COMPLETED,
+            )
+            replay_payload = self.match_service.build_replay_payload_from_result(sim_request, result)
+            viewer_payload = cont_checkpoint.build_view_state()
+            home_tactics_snap = extract_continuous_tactics_snapshot(
+                cont_checkpoint, "home", execution.execution_revision
+            )
+            away_tactics_snap = extract_continuous_tactics_snapshot(
+                cont_checkpoint, "away", execution.execution_revision
+            )
+            resolved_checkpoint: MatchExecutionCheckpoint | ContinuousCanonicalCheckpoint = cont_checkpoint
+        else:
+            legacy_checkpoint = checkpoint or MatchExecutionCheckpoint.from_dict(
+                execution.checkpoint_json,
+                generator=self.event_generator,
+                request=sim_request,
+            )
+            result = finalize_checkpoint(self.event_generator, sim_request, legacy_checkpoint)
+            replay_payload = self.match_service.build_replay_payload_from_result(sim_request, result)
+            viewer_payload = self.timeline_service.build_from_replay_payload(replay_payload)
+            home_tactics_snap = _extract_tactics_snapshot(legacy_checkpoint.home_state, execution.execution_revision)
+            away_tactics_snap = _extract_tactics_snapshot(legacy_checkpoint.away_state, execution.execution_revision)
+            resolved_checkpoint = legacy_checkpoint
 
         participants = list(
             self.session.scalars(
@@ -1823,13 +2571,14 @@ class CanonicalLiveExecutionService:
 
                 match.metadata_json = {
                     **dict(match.metadata_json or {}),
+                    "engine_mode": ENGINE_MODE_CONTINUOUS if continuous_mode else ENGINE_MODE_LEGACY,
                     "match_viewer": viewer_payload.model_dump(mode="json"),
                     "replay_payload": replay_payload.model_dump(mode="json"),
                     "simulation_summary": replay_payload.summary.model_dump(mode="json"),
                     "simulation_seed": replay_payload.seed,
                     "tactics": {
-                        "home": _extract_tactics_snapshot(resolved_checkpoint.home_state, execution.execution_revision),
-                        "away": _extract_tactics_snapshot(resolved_checkpoint.away_state, execution.execution_revision),
+                        "home": home_tactics_snap,
+                        "away": away_tactics_snap,
                     },
                 }
 
@@ -1881,6 +2630,89 @@ class CanonicalLiveExecutionService:
                 self.session.expire(participant)
             raise
         return completed
+
+    def reconstruct_continuous_replay(
+        self,
+        match_id: str,
+        *,
+        frame_sample_interval_seconds: float = 1.0,
+    ):
+        """Deterministically reconstruct a continuous match replay from authoritative request + commands."""
+        match = self.session.get(CompetitionMatch, match_id)
+        if match is None:
+            raise CanonicalMatchNotFoundError(f"Canonical match '{match_id}' was not found.")
+        execution = self.get_execution(match_id)
+        if execution is None:
+            raise CanonicalMatchNotFoundError(f"Canonical execution state for match '{match_id}' was not found.")
+        if not is_continuous_checkpoint(execution.checkpoint_json):
+            raise CanonicalExecutionValidationError(
+                f"Match '{match_id}' did not execute on the continuous engine and cannot use continuous replay reconstruction."
+            )
+
+        sim_request = MatchSimulationRequest.model_validate(execution.simulation_request_json)
+        command_rows = list(
+            self.session.scalars(
+                select(CompetitionMatchTacticalCommand)
+                .where(
+                    CompetitionMatchTacticalCommand.match_id == match_id,
+                    CompetitionMatchTacticalCommand.status == "accepted",
+                )
+                .order_by(CompetitionMatchTacticalCommand.resulting_revision.asc())
+            ).all()
+        )
+        accepted_commands: list[dict[str, Any]] = []
+        for row in command_rows:
+            payload = dict(row.command_payload_json or {})
+            adj = payload.get("continuous_adjustment")
+            subs = payload.get("continuous_substitutions")
+            if adj is None and any(
+                payload.get(k) is not None
+                for k in (
+                    "formation",
+                    "mentality",
+                    "press_intensity",
+                    "defensive_line",
+                    "tempo",
+                    "risk_level",
+                    "instructions",
+                )
+            ):
+                mentality_raw = payload.get("mentality")
+                adj = {
+                    "formation": payload.get("formation"),
+                    "tempo": payload.get("tempo"),
+                    "pressing": payload.get("press_intensity"),
+                    "aggression": payload.get("risk_level"),
+                    "defensive_line": payload.get("defensive_line"),
+                    "mentality": (
+                        _resolve_simulation_mentality(str(mentality_raw)).value if mentality_raw is not None else None
+                    ),
+                    "mentality_label": mentality_raw,
+                    "instructions": payload.get("instructions"),
+                }
+            if subs is None:
+                subs = list(payload.get("substitutions") or [])
+            accepted_commands.append(
+                {
+                    "command_id": row.id,
+                    "side": row.side,
+                    "effective_minute": int(row.effective_minute),
+                    "revision": int(row.resulting_revision),
+                    "adjustment": adj,
+                    "substitutions": list(subs or []),
+                }
+            )
+
+        physics_dt = float((execution.metadata_json or {}).get("physics_dt") or self.physics_dt)
+        _, view_state = reconstruct_continuous_match_view_state(
+            sim_request,
+            accepted_commands=accepted_commands,
+            target_minute=int(execution.current_minute),
+            target_completed=(execution.execution_status == "completed" or execution.clock_phase == "completed"),
+            physics_dt=physics_dt,
+            frame_sample_interval_seconds=frame_sample_interval_seconds,
+        )
+        return view_state
 
     def halt_execution(
         self,
@@ -1948,12 +2780,21 @@ class CanonicalLiveExecutionService:
 
         now = _utcnow()
         sim_request = MatchSimulationRequest.model_validate(execution.simulation_request_json)
-        checkpoint = MatchExecutionCheckpoint.from_dict(
-            execution.checkpoint_json,
-            generator=self.event_generator,
-            request=sim_request,
-        )
-        if checkpoint.clock_phase == "halftime":
+        continuous_mode = is_continuous_checkpoint(execution.checkpoint_json)
+        if continuous_mode:
+            cont_checkpoint = ContinuousCanonicalCheckpoint.from_dict(execution.checkpoint_json)
+            clock_phase = cont_checkpoint.clock_phase
+            legacy_checkpoint: MatchExecutionCheckpoint | None = None
+        else:
+            cont_checkpoint = None
+            legacy_checkpoint = MatchExecutionCheckpoint.from_dict(
+                execution.checkpoint_json,
+                generator=self.event_generator,
+                request=sim_request,
+            )
+            clock_phase = legacy_checkpoint.clock_phase
+
+        if clock_phase == "halftime":
             match.status = MatchStatus.PAUSED.value
             execution.execution_status = "paused"
             execution.paused_reason = "halftime"
@@ -1977,13 +2818,21 @@ class CanonicalLiveExecutionService:
                 self.hub.clear_match_halt(match.id)
             except Exception:
                 logger.warning("canonical_execution.hub_clear_halt_failed match_id=%s", match.id, exc_info=True)
-        self._sync_live_metadata(
-            match,
-            execution,
-            checkpoint,
-            sim_request=sim_request,
-            refresh_viewer=True,
-        )
+        if cont_checkpoint is not None:
+            self._sync_continuous_live_metadata(
+                match,
+                execution,
+                cont_checkpoint,
+                refresh_viewer=True,
+            )
+        elif legacy_checkpoint is not None:
+            self._sync_live_metadata(
+                match,
+                execution,
+                legacy_checkpoint,
+                sim_request=sim_request,
+                refresh_viewer=True,
+            )
         self.session.flush()
         logger.info(
             "canonical_execution.resumed match_id=%s competition_id=%s execution_revision=%s minute=%s actor_user_id=%s status=%s",

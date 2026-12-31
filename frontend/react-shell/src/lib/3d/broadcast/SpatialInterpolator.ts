@@ -465,8 +465,9 @@ export class SpatialInterpolator {
           ? pB.velocity.y
           : chordVz;
 
-      const px = isDirectionFlip ? pB3D[0] : hermiteSpline(pA3D[0], vxA, pB3D[0], vxB, alpha, duration);
-      const pz = isDirectionFlip ? pB3D[2] : hermiteSpline(pA3D[2], vzA, pB3D[2], vzB, alpha, duration);
+      const activePlayer3D = alpha >= 0.5 ? pB3D : pA3D;
+      const px = isDirectionFlip ? activePlayer3D[0] : hermiteSpline(pA3D[0], vxA, pB3D[0], vxB, alpha, duration);
+      const pz = isDirectionFlip ? activePlayer3D[2] : hermiteSpline(pA3D[2], vzA, pB3D[2], vzB, alpha, duration);
 
       // Facing orientation: smoothly blend authoritative facing with Hermite tangent when sprinting
       let angleA = 0;
@@ -557,7 +558,12 @@ export class SpatialInterpolator {
         is_receiving_ball: isReceiving,
         is_pass_recipient: isPassRecipient,
         anticipation_pose: anticipationPose,
-        stamina_pct: pB.stamina_pct ?? pA.stamina_pct,
+        stamina_pct:
+          typeof pA.stamina_pct === "number" && typeof pB.stamina_pct === "number"
+            ? pA.stamina_pct + (pB.stamina_pct - pA.stamina_pct) * alpha
+            : alpha >= 0.5
+              ? (pB.stamina_pct ?? pA.stamina_pct)
+              : (pA.stamina_pct ?? pB.stamina_pct),
       });
     }
 

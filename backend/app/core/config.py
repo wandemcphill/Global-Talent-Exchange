@@ -259,6 +259,14 @@ class SettingsSource(BaseModel):
         default=0.05,
         validation_alias="GTE_SIMULATION_PHYSICS_DT_SECONDS",
     )
+    continuous_match_engine_enabled: bool = Field(
+        default=False,
+        validation_alias="GTE_CONTINUOUS_MATCH_ENGINE_ENABLED",
+    )
+    continuous_match_engine_allowlist: str = Field(
+        default="",
+        validation_alias="GTE_CONTINUOUS_MATCH_ENGINE_ALLOWLIST",
+    )
     match_stream_max_len: int = Field(
         default=2000,
         validation_alias="GTE_MATCH_STREAM_MAX_LEN",
@@ -915,6 +923,8 @@ class Settings:
     autonomous_fixture_step_minutes: int
     autonomous_fixture_step_interval_seconds: int
     simulation_physics_dt_seconds: float
+    continuous_match_engine_enabled: bool
+    continuous_match_engine_allowlist: tuple[str, ...]
     match_stream_max_len: int
     match_stream_ttl_seconds: int
     projection_workers_enabled: bool
@@ -2275,6 +2285,10 @@ def load_settings(
         autonomous_fixture_step_minutes=max(1, min(15, int(source.autonomous_fixture_step_minutes))),
         autonomous_fixture_step_interval_seconds=max(1, min(60, int(source.autonomous_fixture_step_interval_seconds))),
         simulation_physics_dt_seconds=max(0.01, min(0.25, float(source.simulation_physics_dt_seconds))),
+        continuous_match_engine_enabled=bool(source.continuous_match_engine_enabled),
+        continuous_match_engine_allowlist=tuple(
+            item.strip() for item in str(source.continuous_match_engine_allowlist or "").split(",") if item.strip()
+        ),
         match_stream_max_len=max(100, min(20000, int(source.match_stream_max_len))),
         match_stream_ttl_seconds=max(300, min(604800, int(source.match_stream_ttl_seconds))),
         projection_workers_enabled=source.projection_workers_enabled,
