@@ -11,7 +11,12 @@ import {
   computeTurnBankingRad,
   everyFootballStateHasMixamoClip,
   gaitForGroundSpeed,
+  HOLD_CLIP_APPROVED_MIXAMO_FALLBACKS,
+  HOLD_LICENSE_CLIPS,
+  isHoldLicenseClip,
   MIXAMO_CLIP_BY_STATE,
+  PENALTY_CLIP,
+  resolveApprovedMixamoClipName,
   resolveDirectionalJogState,
   retargetMixamoClip,
 } from "./MixamoKitFootballer";
@@ -19,7 +24,7 @@ import { ALL_FOOTBALL_ANIMATION_STATES } from "./FootballAnimationStateMachine";
 import { disposeScene, GTEX_SHARED_ASSET_FLAG, markSharedAssetTree } from "../disposeScene";
 
 describe("MixamoKitFootballer clip map", () => {
-  test("maps all 87 football states onto 100% (76/76) of baked clips in gtex_mixamo_clips.glb", () => {
+  test("maps all 87 football states onto 100% (72/72) of approved Mixamo clips in gtex_mixamo_clips.glb while holding 4 Gtex_* clips", () => {
     expect(ALL_FOOTBALL_ANIMATION_STATES).toHaveLength(87);
     expect(everyFootballStateHasMixamoClip()).toBe(true);
     expect(new Set(Object.keys(MIXAMO_CLIP_BY_STATE)).size).toBe(87);
@@ -48,7 +53,7 @@ describe("MixamoKitFootballer clip map", () => {
     expect(MIXAMO_CLIP_BY_STATE.goal_celebration).toBe("Mixamo_Victory_Celebration");
     expect(MIXAMO_CLIP_BY_STATE.team_celebration).toBe("Mixamo_Cartwheel_Celebration");
     expect(MIXAMO_CLIP_BY_STATE.disappointment).toBe("Mixamo_Defeat_Reaction");
-    expect(MIXAMO_CLIP_BY_STATE.exhausted_slump).toBe("Gtex_Slump");
+    expect(MIXAMO_CLIP_BY_STATE.exhausted_slump).toBe("Mixamo_Defeat_Reaction");
     expect(MIXAMO_CLIP_BY_STATE.tumble_roll).toBe("Mixamo_Stand_To_Roll");
     expect(MIXAMO_CLIP_BY_STATE.stance_transition).toBe("Mixamo_Stance_Transition");
     expect(MIXAMO_CLIP_BY_STATE.throw_in).toBe("Soccer_Sideline_Throw_In");
@@ -73,7 +78,7 @@ describe("MixamoKitFootballer clip map", () => {
     expect(MIXAMO_CLIP_BY_STATE.juggle_header).toBe("Juggling_Header_Of_A_Soccer_Ball");
     expect(MIXAMO_CLIP_BY_STATE.juggle_header_2).toBe("Juggling_Header_Of_A_Soccer_Ball_2");
 
-    // Verify 100% bijective coverage: every mapped clip exists in GLB AND zero GLB clips remain unbound
+    // Verify 100% bijective coverage of all 72 approved Mixamo clips AND zero runtime bindings to HOLD clips
     const glbPath = path.resolve(__dirname, "../../../../public/models/footballer/gtex_mixamo_clips.glb");
     const glb = fs.readFileSync(glbPath);
     const jsonLen = glb.readUInt32LE(12);
@@ -81,12 +86,27 @@ describe("MixamoKitFootballer clip map", () => {
     expect(gltf.extensionsUsed).toContain("EXT_meshopt_compression");
     const bundledNames = new Set<string>((gltf.animations || []).map((a: { name: string }) => a.name));
     expect(bundledNames.size).toBe(76);
-    const boundNames = new Set<string>([...Object.values(MIXAMO_CLIP_BY_STATE), "Male_Soccer_Penalty_Kick"]);
-    for (const clipName of boundNames) {
-      expect(bundledNames.has(clipName)).toBe(true);
+    expect(HOLD_LICENSE_CLIPS.size).toBe(4);
+    for (const holdClip of HOLD_LICENSE_CLIPS) {
+      expect(bundledNames.has(holdClip)).toBe(true);
+      const fallback = resolveApprovedMixamoClipName(holdClip);
+      expect(isHoldLicenseClip(fallback)).toBe(false);
+      expect(bundledNames.has(fallback)).toBe(true);
+      expect(HOLD_CLIP_APPROVED_MIXAMO_FALLBACKS[holdClip]).toBe(fallback);
     }
-    const unbound = [...bundledNames].filter((name) => !boundNames.has(name));
-    expect(unbound).toEqual([]);
+
+    const approvedBundledNames = new Set<string>(
+      [...bundledNames].filter((name) => !isHoldLicenseClip(name)),
+    );
+    expect(approvedBundledNames.size).toBe(72);
+
+    const boundNames = new Set<string>([...Object.values(MIXAMO_CLIP_BY_STATE), PENALTY_CLIP]);
+    for (const clipName of boundNames) {
+      expect(isHoldLicenseClip(clipName)).toBe(false);
+      expect(approvedBundledNames.has(clipName)).toBe(true);
+    }
+    const unboundApproved = [...approvedBundledNames].filter((name) => !boundNames.has(name));
+    expect(unboundApproved).toEqual([]);
   });
 
   test("resolves all four diagonal jog clips from travel direction relative to facing", () => {
@@ -115,14 +135,17 @@ describe("MixamoKitFootballer clip map", () => {
     expect(clipTimeScale(12, 1.35, 1)).toBeCloseTo(1.85);
   });
 
-  test("keeps the moving strike, standing tackle, and celebration distinct from the set-piece clips", () => {
-    expect(MIXAMO_CLIP_BY_STATE.dribble).not.toBe(MIXAMO_CLIP_BY_STATE.dribble_run);
-    expect(MIXAMO_CLIP_BY_STATE.shoot).toBe("Gtex_Strike");
+  test("keeps HOLD Gtex_* clips quarantined and keeps moving strike, standing tackle, and celebrations distinct from set-piece clips", () => {
+    expect(MIXAMO_CLIP_BY_STATE.dribble_run).toBe("Forward_Jog_Dribbling_Soccer_Ball");
+    expect(MIXAMO_CLIP_BY_STATE.shoot).toBe("Jogging_And_Kicking_A_Soccerball_Forward");
     expect(MIXAMO_CLIP_BY_STATE.shoot).not.toBe("Male_Soccer_Penalty_Kick");
-    expect(MIXAMO_CLIP_BY_STATE.standing_tackle).toBe("Gtex_Standing_Tackle");
+    expect(MIXAMO_CLIP_BY_STATE.standing_tackle).toBe("Goalkeeper_Left_Body_Block");
     expect(MIXAMO_CLIP_BY_STATE.standing_tackle).not.toBe(MIXAMO_CLIP_BY_STATE.sliding_tackle);
     expect(MIXAMO_CLIP_BY_STATE.goal_celebration).not.toBe("Soccer_360_Spin");
     expect(MIXAMO_CLIP_BY_STATE.disappointment).not.toBe("Goalkeeper_Jump_And_Miss");
+    for (const clipName of Object.values(MIXAMO_CLIP_BY_STATE)) {
+      expect(HOLD_LICENSE_CLIPS.has(clipName)).toBe(false);
+    }
   });
 
   test("retargets Mixamo tracks onto the kit bone names and drops hip root motion", () => {
