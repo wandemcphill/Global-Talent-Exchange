@@ -37,7 +37,10 @@ from app.match_engine.simulation.continuous_canonical_bridge import (
     is_continuous_checkpoint,
 )
 from app.common.enums.competition_type import CompetitionType
-from app.match_engine.simulation.continuous_engine import CONTINUOUS_ENGINE_VERSION
+from app.match_engine.simulation.continuous_engine import (
+    CONTINUOUS_ENGINE_VERSION,
+    ContinuousEngineCheckpointVersionError,
+)
 from app.models.base import Base
 from app.models.club_profile import ClubProfile
 from app.models.competition import Competition
@@ -513,6 +516,9 @@ def test_unknown_engine_checkpoint_version_fails_closed_and_cannot_resume() -> N
         corrupted = deepcopy(execution.checkpoint_json)
         corrupted["engine_version"] = "gtex-continuous-py-0"
         corrupted["continuous_state"]["version"] = "gtex-continuous-py-0"
+        # Both version fields agree, but the engine registry must still reject an unregistered version.
+        with pytest.raises(ContinuousEngineCheckpointVersionError):
+            ContinuousCanonicalCheckpoint.from_dict(corrupted)
         execution.checkpoint_json = corrupted
         execution.lease_owner = "expired-worker"
         execution.lease_expires_at = datetime.now(timezone.utc) - timedelta(seconds=5)
