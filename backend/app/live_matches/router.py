@@ -1725,7 +1725,11 @@ def _v2_stats_payload(
         "home_pass_accuracy": None,
         "away_pass_accuracy": None,
         "home_passes": (
-            sum(1 for event in events if _v2_event_type(event.event_type) in {"pass", "dribble", "cross"} and event.team_id == home_team_id)
+            sum(
+                1
+                for event in events
+                if _v2_event_type(event.event_type) in {"pass", "dribble", "cross"} and event.team_id == home_team_id
+            )
             if shots_available
             else None
         ),
@@ -3393,6 +3397,7 @@ async def _stream_legacy_match_contract(
             "payload": initial_state.snapshot.model_dump(mode="json"),
         }
     )
+    idle_sleep = 0.1
     try:
         while True:
             try:
@@ -3408,9 +3413,11 @@ async def _stream_legacy_match_contract(
             state = hub.get_state(match_id)
             if state is None:
                 break
+            progressed = False
             current_revision = getattr(state, "execution_revision", None)
             if current_revision != last_revision:
                 last_revision = current_revision
+                progressed = True
                 await websocket.send_json(
                     {
                         "channel": state.channel,
@@ -3422,6 +3429,7 @@ async def _stream_legacy_match_contract(
                 )
             events, next_cursor = hub.get_events_since(match_id, cursor)
             if events:
+                progressed = True
                 await websocket.send_json(
                     {
                         "channel": state.channel,
@@ -3434,7 +3442,8 @@ async def _stream_legacy_match_contract(
             cursor = next_cursor
             if not state.is_live and cursor >= state.event_count:
                 break
-            await asyncio.sleep(0.1)
+            idle_sleep = 0.1 if progressed else min(0.5, idle_sleep * 1.5)
+            await asyncio.sleep(idle_sleep)
     except WebSocketDisconnect:
         return
     finally:
@@ -3471,6 +3480,7 @@ async def _stream_legacy_commentary_contract(
         }
     )
     cursor = 0
+    idle_sleep = 0.1
     try:
         while True:
             try:
@@ -3485,6 +3495,7 @@ async def _stream_legacy_commentary_contract(
             if state is None:
                 break
             events, next_cursor = hub.get_events_since(match_id, cursor)
+            progressed = bool(events)
             if events:
                 commentary = _commentary_response(
                     app,
@@ -3506,7 +3517,8 @@ async def _stream_legacy_commentary_contract(
             cursor = next_cursor
             if not state.is_live and cursor >= state.event_count:
                 break
-            await asyncio.sleep(0.1)
+            idle_sleep = 0.1 if progressed else min(0.5, idle_sleep * 1.5)
+            await asyncio.sleep(idle_sleep)
     except WebSocketDisconnect:
         return
     finally:

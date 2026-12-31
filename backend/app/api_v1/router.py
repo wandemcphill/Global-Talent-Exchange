@@ -596,9 +596,10 @@ async def _stream_unity_live_match(websocket: WebSocket, match_id: str) -> None:
     last_signature = _unity_payload_signature(payload)
     await websocket.send_json(payload)
 
+    idle_sleep = 0.1
     try:
         while True:
-            await asyncio.sleep(0.1)
+            await asyncio.sleep(idle_sleep)
             payload = build_unity_live_payload_for_app(app, match_id)
             signature = _unity_payload_signature(payload)
             if signature != last_signature:
@@ -606,11 +607,13 @@ async def _stream_unity_live_match(websocket: WebSocket, match_id: str) -> None:
                 last_signature = signature
                 stale_iterations = 0
                 stale_state_recorded = False
+                idle_sleep = 0.1
             elif bool(payload.get("isLive", False)) and str(payload.get("status") or "").strip().lower() in {
                 "live",
                 "in_progress",
             }:
                 stale_iterations += 1
+                idle_sleep = min(0.5, idle_sleep * 1.5)
                 if stale_iterations >= 50 and not stale_state_recorded:
                     stale_state_recorded = True
                     _record_unity_live_websocket_metric(app, event="stale_state", result="detected")

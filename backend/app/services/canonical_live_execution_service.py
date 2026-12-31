@@ -641,6 +641,30 @@ class CanonicalLiveExecutionService:
                         },
                     }
                     self.match_stream_service.publish_event(match.id, status_payload)
+                if hasattr(self.match_stream_service, "publish_state_update"):
+                    latest_frame = None
+                    viewer_blob = (match.metadata_json or {}).get("match_viewer")
+                    if isinstance(viewer_blob, dict):
+                        viewer_frames = viewer_blob.get("frames")
+                        if isinstance(viewer_frames, list) and viewer_frames:
+                            latest_frame = viewer_frames[-1]
+                    self.match_stream_service.publish_state_update(
+                        match.id,
+                        {
+                            "minute": current_minute,
+                            "home_score": int(match.home_score),
+                            "away_score": int(match.away_score),
+                            "phase": execution.clock_phase,
+                            "status": execution.execution_status,
+                            "execution_revision": revision,
+                            "commit_cursor": int(len(execution.committed_events_json or [])),
+                            "sequence": int(
+                                execution.last_event_sequence or len(execution.committed_events_json or [])
+                            ),
+                            "frame": latest_frame,
+                            "metadata": base_metadata,
+                        },
+                    )
             except Exception:
                 logger.exception("match.stream_publish_failed match_id=%s", match.id)
         if self.hub is not None and hasattr(self.hub, "sync_canonical_execution"):

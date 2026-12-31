@@ -247,6 +247,26 @@ class SettingsSource(BaseModel):
         default=60,
         validation_alias="GTE_AUTONOMOUS_FIXTURE_INTERVAL_SECONDS",
     )
+    autonomous_fixture_step_minutes: int = Field(
+        default=1,
+        validation_alias="GTE_AUTONOMOUS_FIXTURE_STEP_MINUTES",
+    )
+    autonomous_fixture_step_interval_seconds: int = Field(
+        default=7,
+        validation_alias="GTE_AUTONOMOUS_FIXTURE_STEP_INTERVAL_SECONDS",
+    )
+    simulation_physics_dt_seconds: float = Field(
+        default=0.05,
+        validation_alias="GTE_SIMULATION_PHYSICS_DT_SECONDS",
+    )
+    match_stream_max_len: int = Field(
+        default=2000,
+        validation_alias="GTE_MATCH_STREAM_MAX_LEN",
+    )
+    match_stream_ttl_seconds: int = Field(
+        default=86400,
+        validation_alias="GTE_MATCH_STREAM_TTL_SECONDS",
+    )
     projection_workers_enabled: bool = Field(default=True, validation_alias="GTE_PROJECTION_WORKERS_ENABLED")
     observability_metrics_enabled: bool = Field(default=True, validation_alias="GTE_METRICS_ENABLED")
     observability_metrics_port: int = Field(default=0, validation_alias="GTE_METRICS_PORT")
@@ -892,6 +912,11 @@ class Settings:
     world_clock_virtual_months_per_season: int
     autonomous_fixture_execution_enabled: bool
     autonomous_fixture_interval_seconds: int
+    autonomous_fixture_step_minutes: int
+    autonomous_fixture_step_interval_seconds: int
+    simulation_physics_dt_seconds: float
+    match_stream_max_len: int
+    match_stream_ttl_seconds: int
     projection_workers_enabled: bool
     observability_metrics_enabled: bool
     observability_metrics_port: int
@@ -2247,6 +2272,11 @@ def load_settings(
         world_clock_virtual_months_per_season=max(1, int(source.world_clock_virtual_months_per_season)),
         autonomous_fixture_execution_enabled=source.autonomous_fixture_execution_enabled,
         autonomous_fixture_interval_seconds=max(1, int(source.autonomous_fixture_interval_seconds)),
+        autonomous_fixture_step_minutes=max(1, min(15, int(source.autonomous_fixture_step_minutes))),
+        autonomous_fixture_step_interval_seconds=max(1, min(60, int(source.autonomous_fixture_step_interval_seconds))),
+        simulation_physics_dt_seconds=max(0.01, min(0.25, float(source.simulation_physics_dt_seconds))),
+        match_stream_max_len=max(100, min(20000, int(source.match_stream_max_len))),
+        match_stream_ttl_seconds=max(300, min(604800, int(source.match_stream_ttl_seconds))),
         projection_workers_enabled=source.projection_workers_enabled,
         observability_metrics_enabled=source.observability_metrics_enabled,
         observability_metrics_port=source.observability_metrics_port,
