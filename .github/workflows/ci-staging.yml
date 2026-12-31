@@ -263,6 +263,11 @@ jobs:
           backend/tests/match_engine/test_live_match_experience_contract.py
           backend/tests/test_match_timeline_service.py
           -q
+      - name: Run Stage 4.1 engine-version and fallback transition integration tests
+        run: |
+          python -m pytest --tb=short \
+            backend/tests/live_matches/test_stage4_1_execution_safety.py \
+            backend/tests/live_matches/test_stage4_canonical_continuous_integration.py
 
   backend-postgres-lease-lock:
     runs-on: ubuntu-latest
