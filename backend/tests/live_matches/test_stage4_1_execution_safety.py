@@ -525,6 +525,8 @@ def test_unknown_engine_checkpoint_version_fails_closed_and_cannot_resume() -> N
         execution.lease_owner = "expired-worker"
         execution.lease_expires_at = datetime.now(timezone.utc) - timedelta(seconds=5)
         starting_minute = int(execution.current_minute)
+        # step_execution refreshes the row under its lock; persist the simulated restart state first.
+        session.flush()
 
         match, execution, new_events = svc.step_execution(
             "s41-unknown-engine-version", step_minutes=5, lease_owner="next-worker"
