@@ -101,6 +101,8 @@ function stripForbiddenUrlParameters(url: URL): void {
   }
 }
 
+export { buildSpectatorWsUrl } from "./spectatorContract";
+
 export function useMatchSpectatorStream(
   options: UseMatchSpectatorStreamOptions
 ): UseMatchSpectatorStreamResult {

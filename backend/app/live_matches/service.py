@@ -274,6 +274,7 @@ class LiveMatchHub:
     stadium_service: StadiumImmersionService = field(default_factory=StadiumImmersionService)
     event_publisher: EventPublisher | None = None
     attendance_overlay_provider: AttendanceOverlayProvider | None = None
+    match_stream_service: Any | None = None
     _matches: dict[str, _LiveMatchRuntime] = field(default_factory=dict)
     _halted_matches: dict[str, dict[str, object]] = field(default_factory=dict)
     _tactics: dict[str, dict[str, dict[str, Any]]] = field(default_factory=dict)

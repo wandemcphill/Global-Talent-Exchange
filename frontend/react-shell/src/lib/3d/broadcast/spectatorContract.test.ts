@@ -3,6 +3,7 @@ import {
   resolveCanonicalMatchKey,
   StreamFrameDeduplicator,
   SpectatorSafeFrameView,
+  buildSpectatorFrameFromLiveSnapshot,
 } from "./spectatorContract";
 
 describe("spectatorContract", () => {
@@ -112,5 +113,44 @@ describe("spectatorContract", () => {
     expect(dedup.process(frameDuplicate)).toBeNull(); // Duplicate suppressed
     expect(dedup.process(frame2)).not.toBeNull();
     expect(dedup.process(frameJitter)).toBeNull(); // Out of order jitter suppressed
+  });
+
+  test("adapts REST /state pitch_players and ball snapshots into canonical SpectatorSafeFrameView", () => {
+    expect(
+      buildSpectatorFrameFromLiveSnapshot({
+        timeSeconds: 10,
+        clockMinute: 12,
+        homeScore: 0,
+        awayScore: 0,
+        pitchPlayers: [],
+      })
+    ).toBeNull();
+
+    const frame = buildSpectatorFrameFromLiveSnapshot({
+      snapshotVersion: 42,
+      timeSeconds: 310.5,
+      clockMinute: 52,
+      phase: "second_half",
+      homeScore: 2,
+      awayScore: 1,
+      homeTeamId: "club-home",
+      awayTeamId: "club-away",
+      pitchPlayers: [
+        { player_id: "h-9", is_home: true, shirt_number: 9, player_name: "Striker", role: "ST", x: 64, y: 48, has_possession: true },
+        { player_id: "a-1", side: "away", shirt_number: 1, label: "Keeper", role: "GK", position: { x: 96, y: 50 } },
+      ],
+      ball: { x: 64, y: 48, height: 0.4, state: "rolling", owner_player_id: "h-9" },
+    });
+
+    expect(frame).not.toBeNull();
+    expect(frame?.frame_id).toContain("v42");
+    expect(frame?.home_attacks_right).toBe(false);
+    expect(frame?.home_score).toBe(2);
+    expect(frame?.away_score).toBe(1);
+    expect(frame?.possession_side).toBe("home");
+    expect(frame?.players).toHaveLength(2);
+    expect(frame?.players[0].position).toEqual({ x: 64, y: 48 });
+    expect(frame?.players[1].side).toBe("away");
+    expect(frame?.ball.owner_player_id).toBe("h-9");
   });
 });

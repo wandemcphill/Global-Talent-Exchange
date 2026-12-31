@@ -517,7 +517,10 @@ def test_halftime_pause_applies_tactics_and_substitutions_immediately_and_update
             state_res = client.get(f"/api/matches/{match.id}/state")
             assert state_res.status_code == 200
             state_payload = state_res.json()
-            assert state_payload["is_live"] is True
+            assert state_payload["status"] == "HALFTIME"
+            assert state_payload["phase"] == "halftime"
+            assert state_payload["is_live"] is False
+            assert state_payload["status"] != "FT"
             home_pitch_ids = {p["player_id"] for p in state_payload["pitch_players"] if p["is_home"]}
             assert in_player["player_id"] in home_pitch_ids
             assert out_player["player_id"] not in home_pitch_ids

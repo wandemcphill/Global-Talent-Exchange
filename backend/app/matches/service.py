@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any, Iterable
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, inspect, select
 from sqlalchemy.orm import Session
 
 from app.common.enums.match_status import MatchStatus
@@ -87,7 +87,9 @@ class ReplayService:
         if not events:
             raise MatchReplayNotFoundError(match_id)
 
-        match = self.session.get(CompetitionMatch, match_id)
+        connection = self.session.connection()
+        has_competition_matches = inspect(connection).has_table(CompetitionMatch.__tablename__)
+        match = self.session.get(CompetitionMatch, match_id) if has_competition_matches else None
         as_of = (
             match.completed_at or match.updated_at
             if match is not None

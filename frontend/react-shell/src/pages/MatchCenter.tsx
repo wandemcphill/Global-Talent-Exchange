@@ -27,12 +27,16 @@ import {
   VolumeX,
   Zap,
 } from "lucide-react";
-import { api, errMsg, tokens } from "@/lib/api";
+import { API, api, errMsg, tokens } from "@/lib/api";
 import { useActiveClub, useRefreshOwner } from "@/lib/owner";
 import { Btn, Chip, Loading, Panel } from "@/components/gtex/ui";
 import { GtexSceneViewport } from "@/lib/3d/GtexSceneViewport";
 import { PressRoomStage } from "@/components/gtex/PressRoomStage";
 import { useMatchSpectatorStream } from "@/lib/3d/broadcast/useMatchSpectatorStream";
+import {
+  buildSpectatorFrameFromLiveSnapshot,
+  buildSpectatorWsUrl,
+} from "@/lib/3d/broadcast/spectatorContract";
 import { useMatchFullTimeGovernance } from "@/lib/3d/broadcast/useMatchFullTimeGovernance";
 import { loadFiveMinuteShowcaseFixture } from "@/lib/3d/broadcast/showcaseLoader";
 import { HolographicPlayerCard } from "@/components/gtex/ApexWidgets";
@@ -1724,9 +1728,15 @@ export default function MatchCenter() {
   const [reconnectToken, setReconnectToken] = useState(0);
   const [acceptedLive, setAcceptedLive] = useState<any>(null);
 
+  const spectatorWsUrl = useMemo(
+    () => (id ? buildSpectatorWsUrl(API, id) : undefined),
+    [id],
+  );
+
   const spectatorStream = useMatchSpectatorStream({
     matchId: id || "",
     enabled: Boolean(id && id !== "u2a-006-showcase" && !isSimulatedBase),
+    wsUrl: spectatorWsUrl || undefined,
     isAuthenticated: isViewerAuthenticated,
     requestTicket: isViewerAuthenticated ? requestSpectatorTicket : undefined,
     onResyncRequired: () => {
@@ -2400,6 +2410,131 @@ export default function MatchCenter() {
     }),
     [liveStats?.home_expected_goals, liveStats?.away_expected_goals],
   );
+
+  const handleSwitchTo2DCompanion = useCallback(() => {
+    setCameraMode("2d");
+  }, []);
+
+  const highlightPitchFrames = useMemo(
+    () =>
+      playingHighlight
+        ? (highlightClip || []).map((sample) => ({
+            time_seconds: sample.timeSeconds,
+            players: sample.players,
+            ball: sample.ball,
+          }))
+        : recordedFrames,
+    [playingHighlight, highlightClip, recordedFrames],
+  );
+
+  const webglMatchViewState = useMemo(() => {
+    const homeMeta: any = (viewerData as any)?.home_team || (m as any)?.home_team;
+    const awayMeta: any = (viewerData as any)?.away_team || (m as any)?.away_team;
+    const resolvedSourceKind = pitchSource({
+      matchId: id,
+      hasSnapshot: Boolean(acceptedLive?.pitch_players?.length || spectatorStream.lastFrame?.players?.length),
+      hasFrames: recordedFrames.length > 0,
+    });
+    const hName = String(m?.home_name || homeMeta?.team_name || "Home");
+    const aName = String(m?.away_name || awayMeta?.team_name || "Away");
+    return {
+      match_id: String(id || m?.id || ""),
+      canonical_match_id: String(id || m?.id || ""),
+      source: resolvedSourceKind === "demo" ? ("demo" as const) : ("canonical" as const),
+      match_label: `${hName} vs ${aName}`,
+      home_team: {
+        team_id: String(m?.home_club_id || homeMeta?.team_id || "home"),
+        team_name: hName,
+        short_name: hName.slice(0, 3).toUpperCase(),
+        formation: acceptedLive?.home?.formation || authoritativeTactics?.homeFormation || formation,
+        primary_color: acceptedLive?.home?.primary_color_hex || homeMeta?.primary_color || "#00e87a",
+        secondary_color: acceptedLive?.home?.secondary_color_hex || homeMeta?.secondary_color,
+        accent_color: acceptedLive?.home?.accent_color_hex || homeMeta?.accent_color,
+        goalkeeper_color: acceptedLive?.home?.goalkeeper_color || homeMeta?.goalkeeper_color || "#f8fafc",
+      },
+      away_team: {
+        team_id: String(m?.away_club_id || awayMeta?.team_id || "away"),
+        team_name: aName,
+        short_name: aName.slice(0, 3).toUpperCase(),
+        formation: acceptedLive?.away?.formation || authoritativeTactics?.awayFormation || formation,
+        primary_color: acceptedLive?.away?.primary_color_hex || awayMeta?.primary_color || "#ffb800",
+        secondary_color: acceptedLive?.away?.secondary_color_hex || awayMeta?.secondary_color,
+        accent_color: acceptedLive?.away?.accent_color_hex || awayMeta?.accent_color,
+        goalkeeper_color: acceptedLive?.away?.goalkeeper_color || awayMeta?.goalkeeper_color || "#111827",
+      },
+      frames: highlightPitchFrames as any,
+      events: shown,
+      is_owner_or_manager: false,
+      duration_seconds: replayDurationSeconds,
+    };
+  }, [
+    id,
+    m?.id,
+    m?.home_name,
+    m?.away_name,
+    m?.home_club_id,
+    m?.away_club_id,
+    (m as any)?.home_team,
+    (m as any)?.away_team,
+    (viewerData as any)?.home_team,
+    (viewerData as any)?.away_team,
+    acceptedLive?.home?.formation,
+    acceptedLive?.home?.primary_color_hex,
+    acceptedLive?.home?.secondary_color_hex,
+    acceptedLive?.home?.accent_color_hex,
+    acceptedLive?.home?.goalkeeper_color,
+    acceptedLive?.away?.formation,
+    acceptedLive?.away?.primary_color_hex,
+    acceptedLive?.away?.secondary_color_hex,
+    acceptedLive?.away?.accent_color_hex,
+    acceptedLive?.away?.goalkeeper_color,
+    acceptedLive?.pitch_players?.length,
+    spectatorStream.lastFrame?.players?.length,
+    authoritativeTactics?.homeFormation,
+    authoritativeTactics?.awayFormation,
+    formation,
+    highlightPitchFrames,
+    recordedFrames.length,
+    shown,
+    replayDurationSeconds,
+  ]);
+
+  const effectiveLive3DFrame = useMemo(() => {
+    if (playingHighlight) return null;
+    if (spectatorStream.lastFrame) return spectatorStream.lastFrame;
+    if (!acceptedLive?.pitch_players?.length) return null;
+    const rawTime = Number(
+      acceptedLive?.elapsed_broadcast_seconds ??
+        acceptedLive?.shared_clock_second ??
+        playbackSeconds ??
+        0,
+    );
+    return buildSpectatorFrameFromLiveSnapshot({
+      snapshotVersion: Number(acceptedLive?.snapshot_version ?? 0),
+      timeSeconds: Number.isFinite(rawTime) ? rawTime : 0,
+      clockMinute: Number(acceptedLive?.minute ?? minute ?? 0),
+      phase: acceptedLive?.phase ?? phaseName,
+      homeScore: Number(acceptedLive?.home?.score ?? 0),
+      awayScore: Number(acceptedLive?.away?.score ?? 0),
+      homeTeamId: String(m?.home_club_id || (viewerData as any)?.home_team?.team_id || "home"),
+      awayTeamId: String(m?.away_club_id || (viewerData as any)?.away_team?.team_id || "away"),
+      pitchPlayers: acceptedLive.pitch_players,
+      ball: acceptedLive.ball,
+      activeEventId: acceptedLive?.active_event_id ?? null,
+      eventBanner: acceptedLive?.event_banner ?? null,
+    });
+  }, [
+    playingHighlight,
+    spectatorStream.lastFrame,
+    acceptedLive,
+    playbackSeconds,
+    minute,
+    phaseName,
+    m?.home_club_id,
+    m?.away_club_id,
+    (viewerData as any)?.home_team?.team_id,
+    (viewerData as any)?.away_team?.team_id,
+  ]);
 
   if (isLoading) return <Loading label="Loading match" />;
   if (isError || !m) {
@@ -3110,13 +3245,6 @@ export default function MatchCenter() {
                 awayLineup: awayLineupRows,
               });
 
-              const highlightPitchFrames = playingHighlight
-                ? (highlightClip || []).map((sample) => ({
-                    time_seconds: sample.timeSeconds,
-                    players: sample.players,
-                    ball: sample.ball,
-                  }))
-                : recordedFrames;
               const activePitchTime = playingHighlight ? highlightClock : playbackSeconds;
 
               return (
@@ -3213,38 +3341,9 @@ export default function MatchCenter() {
                   {presentation.showPitch ? (
                     cameraMode === "webgl" ? (
                       <MatchPitchLiveScene
-                        matchViewState={{
-                          match_id: String(id || m?.id || ""),
-                          canonical_match_id: String(id || m?.id || ""),
-                          source: sourceKind === "demo" ? "demo" : "canonical",
-                          match_label: `${m.home_name} vs ${m.away_name}`,
-                          home_team: {
-                            team_id: String(m.home_club_id || "home"),
-                            team_name: m.home_name,
-                            short_name: String(m.home_name || "HOM").slice(0, 3).toUpperCase(),
-                            formation: homeFormationLabel,
-                            primary_color: homePrimaryColor,
-                            secondary_color: homeSecondaryColor,
-                            accent_color: homeAccentColor,
-                            goalkeeper_color: acceptedLive?.home?.goalkeeper_color || homeTeamMeta?.goalkeeper_color || "#f8fafc",
-                          },
-                          away_team: {
-                            team_id: String(m.away_club_id || "away"),
-                            team_name: m.away_name,
-                            short_name: String(m.away_name || "AWY").slice(0, 3).toUpperCase(),
-                            formation: awayFormationLabel,
-                            primary_color: awayPrimaryColor,
-                            secondary_color: awaySecondaryColor,
-                            accent_color: awayAccentColor,
-                            goalkeeper_color: acceptedLive?.away?.goalkeeper_color || awayTeamMeta?.goalkeeper_color || "#111827",
-                          },
-                          frames: highlightPitchFrames as any,
-                          events: shown,
-                          is_owner_or_manager: false,
-                          duration_seconds: replayDurationSeconds,
-                        }}
+                        matchViewState={webglMatchViewState}
                         isLive={!canLocalReplay && !playingHighlight}
-                        liveFrame={playingHighlight ? null : spectatorStream.lastFrame}
+                        liveFrame={effectiveLive3DFrame}
                         liveEvents={spectatorStream.recentEvents}
                         liveScore={spectatorStream.latestScore ?? { home_score: score.home, away_score: score.away, minute }}
                         tacticalConfig={authoritativeTactics}
@@ -3256,6 +3355,7 @@ export default function MatchCenter() {
                         initialCameraMode="fm_director"
                         bloomEnabled={false}
                         lockServerPositions
+                        onToggle2DCompanion={handleSwitchTo2DCompanion}
                         className="h-[640px]"
                         testId="match-webgl-scene"
                       />

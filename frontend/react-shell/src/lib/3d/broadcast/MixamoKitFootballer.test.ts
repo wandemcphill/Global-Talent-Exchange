@@ -16,6 +16,7 @@ import {
   retargetMixamoClip,
 } from "./MixamoKitFootballer";
 import { ALL_FOOTBALL_ANIMATION_STATES } from "./FootballAnimationStateMachine";
+import { disposeScene, GTEX_SHARED_ASSET_FLAG, markSharedAssetTree } from "../disposeScene";
 
 describe("MixamoKitFootballer clip map", () => {
   test("maps all 87 football states onto 100% (76/76) of baked clips in gtex_mixamo_clips.glb", () => {
@@ -149,5 +150,36 @@ describe("MixamoKitFootballer clip map", () => {
     expect(computeSprintPitchRad(1.5)).toBe(0);
     expect(computeSprintPitchRad(6.5)).toBeGreaterThan(0.05);
     expect(computeSprintPitchRad(12.0)).toBeLessThanOrEqual(0.09);
+  });
+
+  test("protects shared cached template geometry/textures while disposing cloned per-instance materials", () => {
+    const templateGroup = new THREE.Group();
+    const sharedGeo = new THREE.BoxGeometry(1, 1, 1);
+    const sharedTex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+    const sharedMat = new THREE.MeshStandardMaterial({ map: sharedTex });
+    templateGroup.add(new THREE.Mesh(sharedGeo, sharedMat));
+    markSharedAssetTree(templateGroup);
+
+    const instanceGroup = new THREE.Group();
+    const clonedMat = sharedMat.clone();
+    clonedMat.userData = { ...(clonedMat.userData || {}), [GTEX_SHARED_ASSET_FLAG]: false };
+    const ownGeo = new THREE.PlaneGeometry(0.4, 0.4);
+    const ownMat = new THREE.MeshBasicMaterial();
+    instanceGroup.add(new THREE.Mesh(sharedGeo, clonedMat));
+    instanceGroup.add(new THREE.Mesh(ownGeo, ownMat));
+
+    const sharedGeoSpy = jest.spyOn(sharedGeo, "dispose");
+    const sharedTexSpy = jest.spyOn(sharedTex, "dispose");
+    const clonedMatSpy = jest.spyOn(clonedMat, "dispose");
+    const ownGeoSpy = jest.spyOn(ownGeo, "dispose");
+    const ownMatSpy = jest.spyOn(ownMat, "dispose");
+
+    disposeScene(instanceGroup);
+
+    expect(sharedGeoSpy).not.toHaveBeenCalled();
+    expect(sharedTexSpy).not.toHaveBeenCalled();
+    expect(clonedMatSpy).toHaveBeenCalledTimes(1);
+    expect(ownGeoSpy).toHaveBeenCalledTimes(1);
+    expect(ownMatSpy).toHaveBeenCalledTimes(1);
   });
 });

@@ -310,6 +310,20 @@ describe("GTEX 3D Matchday Phase 4 — Cinematic Replay Studio, Dynamic Turf Wea
       immersion.dispose();
       expect(immersion.getCurrentCommentaryCue()).toBeNull();
     });
+
+    test("uses backend-grounded commentaryText and suppresses synthetic reactions when requested", () => {
+      const immersion = new SpectatorImmersionLayer({ hapticsEnabled: false });
+      immersion.handleMatchEvent("goal", "home", {
+        playerName: "Osimhen",
+        commentaryText: "67' Osimhen curls it into the top corner.",
+        suppressSyntheticReactions: true,
+      });
+      const cue = immersion.getCurrentCommentaryCue();
+      expect(cue?.speaker).toBe("GTEX Match Feed");
+      expect(cue?.text).toBe("67' Osimhen curls it into the top corner.");
+      expect(immersion.getRecentReactions()).toHaveLength(0);
+      immersion.dispose();
+    });
   });
 
   describe("5. BroadcastOverlayHUD Phase 4 Integration", () => {

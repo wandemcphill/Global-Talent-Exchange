@@ -35,6 +35,7 @@ import {
   sanitizeForSpectator,
 } from "./spectatorContract";
 import { GtexSceneRegistry, QUALITY_PROFILES } from "../GtexSceneRegistry";
+import { disposeScene, markSharedAssetTree } from "../disposeScene";
 import type { DeviceQualityTier } from "../GtexSceneTypes";
 import {
   StadiumArenaEnvironment,
@@ -446,9 +447,19 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
   liveScoreRef.current = liveScore ?? null;
   const localTimeRef = useRef<number>(currentTime);
 
+  const lastLoadedMatchIdRef = useRef<string>(safeView.match_id);
+  const lastLoadedFramesRef = useRef<SpectatorSafeFrameView[]>(safeView.frames);
+
   useEffect(() => {
     safeViewRef.current = safeView;
-    interpolator.setFrames(safeView.frames);
+    const matchChanged = safeView.match_id !== lastLoadedMatchIdRef.current;
+    const framesChanged = safeView.frames !== lastLoadedFramesRef.current;
+    const hasNewSourceFrames = safeView.frames.length > 0 && framesChanged;
+    if (matchChanged || hasNewSourceFrames || (!isLiveRef.current && framesChanged)) {
+      lastLoadedMatchIdRef.current = safeView.match_id;
+      lastLoadedFramesRef.current = safeView.frames;
+      interpolator.setFrames(safeView.frames);
+    }
     if (stadiumArenaRef.current) {
       stadiumArenaRef.current.setTeamIdentity(
         safeView.home_team,
@@ -551,14 +562,15 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
     const container = mountRef.current;
     if (!container) return;
 
-    // Test WebGL support
+    // Test WebGL support and immediately release the probe context
     try {
       const testCanvas = document.createElement("canvas");
-      const gl = testCanvas.getContext("webgl") || testCanvas.getContext("experimental-webgl");
+      const gl = (testCanvas.getContext("webgl") || testCanvas.getContext("experimental-webgl")) as WebGLRenderingContext | null;
       if (!gl) {
         setWebglSupported(false);
         return;
       }
+      gl.getExtension?.("WEBGL_lose_context")?.loseContext();
     } catch {
       setWebglSupported(false);
       return;
@@ -935,11 +947,16 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
     const ballSpinAxis = new THREE.Vector3();
     const ballSpinQuat = new THREE.Quaternion();
 
+    let sceneDisposed = false;
+    let pbrBallObject: THREE.Object3D | null = null;
+    let emptyBallGeo: THREE.BufferGeometry | null = null;
+
     if (typeof window !== "undefined" && !/jsdom/i.test(window.navigator?.userAgent || "")) {
       AssetStreamingCache.getInstance()
         .loadGltf("/models/match/football_pbr.glb", renderer)
         .then((gltf) => {
-          if (!gltf?.scene) return;
+          if (sceneDisposed || !gltf?.scene) return;
+          markSharedAssetTree(gltf.scene);
           const pbrBall = gltf.scene.clone(true);
           pbrBall.traverse((obj) => {
             if (/deflated/i.test(obj.name)) obj.visible = false;
@@ -977,10 +994,12 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
               }
             });
           });
+          pbrBallObject = pbrBall;
           ballMesh.add(pbrBall);
           // Drop the white placeholder. An opacity change does not recompile the
           // opaque shader, so the sphere stayed on top of the textured ball.
-          (ballMesh as THREE.Mesh).geometry = new THREE.BufferGeometry();
+          emptyBallGeo = new THREE.BufferGeometry();
+          (ballMesh as THREE.Mesh).geometry = emptyBallGeo;
         })
         .catch(() => {});
     }
@@ -1025,8 +1044,9 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
     let hasSmoothedBallAnchor = false;
     let ballHoldBlend = 0;
 
+    let broadcastControlHandle: Record<string, unknown> | null = null;
     if (typeof window !== "undefined") {
-      (window as any).__GTEX_BROADCAST_CONTROL__ = {
+      broadcastControlHandle = {
         seekTo: (timeSec: number) => {
           localTimeRef.current = timeSec;
           setCurrentTime(timeSec);
@@ -1146,6 +1166,7 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
           return out;
         },
       };
+      (window as any).__GTEX_BROADCAST_CONTROL__ = broadcastControlHandle;
     }
 
     const renderLoop = (now: number) => {
@@ -1180,12 +1201,20 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
           lastEndTime = endTime;
           heldAtEndSec = 0;
         }
+        const lastBufferedFrame = interpolator.getLastFrame();
+        const lastPhase = String(lastBufferedFrame?.phase || "").toLowerCase();
+        const isTerminalOrPausedPhase =
+          lastPhase === "full_time" ||
+          lastPhase === "fulltime" ||
+          lastPhase === "completed" ||
+          lastPhase === "halftime" ||
+          lastPhase === "half_time";
+        const canAutoLoopBuffer = !isLiveRef.current && !isTerminalOrPausedPhase;
         if (endTime > 0 && localTimeRef.current >= endTime - 0.001) {
           localTimeRef.current = endTime;
           heldAtEndSec += deltaSec;
-          // A finished buffer used to pin every player on the last frame.
-          // A live feed that is still adding frames keeps its end moving, so it does not restart.
-          if (heldAtEndSec > 1.4) {
+          // Only loop finite non-live preview clips; never rewind a live feed or completed/halftime match to kickoff.
+          if (canAutoLoopBuffer && heldAtEndSec > 1.4) {
             localTimeRef.current = interpolator.getStartTime();
             heldAtEndSec = 0;
           }
@@ -1329,6 +1358,8 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
           immersionLayer.handleMatchEvent(evType, evSide, {
             playerName: scorer?.label,
             clock: `${Math.floor(hudState?.clock_minute ?? state.clock_minute)}'`,
+            commentaryText: activeEvent.banner_text || activeEvent.commentary || state.event_banner || undefined,
+            suppressSyntheticReactions: true,
           });
 
           // React WebGL Upgrades: Camera trauma impact shake restricted strictly to goals, woodwork, major saves & red cards
@@ -1810,7 +1841,14 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
 
     // Cleanup on unmount
     return () => {
+      sceneDisposed = true;
       cancelAnimationFrame(animationFrameId);
+      if (typeof window !== "undefined") {
+        if ((window as any).__GTEX_BROADCAST_CONTROL__ === broadcastControlHandle) {
+          delete (window as any).__GTEX_BROADCAST_CONTROL__;
+        }
+        delete (window as any).__GTEX_BROADCAST_TELEMETRY__;
+      }
       window.removeEventListener("resize", handleResize);
       if (typeof document !== "undefined") {
         document.removeEventListener("visibilitychange", handleVisibilityChange);
@@ -1837,6 +1875,12 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
       webGpuBridgeRef.current = null;
       playerRigs.forEach((rig) => rig.dispose());
       playerRigs.clear();
+      if (pbrBallObject) {
+        disposeScene(pbrBallObject);
+        pbrBallObject = null;
+      }
+      emptyBallGeo?.dispose();
+      emptyBallGeo = null;
       scene.clear();
       stadiumArena.dispose();
       weatherSystem.dispose();
@@ -2114,7 +2158,6 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
                   const headline =
                     ev?.banner_text ||
                     ev?.commentary ||
-                    commentaryCue?.text ||
                     currentMatchState.event_banner ||
                     (carrier
                       ? `${carrier.label || `#${carrier.shirt_number || ""}`} drives forward for ${posTeam.team_name}`
@@ -2135,21 +2178,7 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
                               : fmPhase === "sub"
                                 ? "SUBSTITUTION"
                                 : "PLAY-BY-PLAY";
-                  const ballXNorm = (currentMatchState.ball.position3D[0] + 52.5) / 105;
-                  const ballYNorm = (currentMatchState.ball.position3D[2] + 34) / 68;
-                  const rawXg = Number(
-                    ev?.xg ??
-                      ev?.expected_goals ??
-                      (fmPhase === "chance"
-                        ? Math.max(
-                            0.07,
-                            Math.min(
-                              0.76,
-                              0.55 - Math.min(0.46, Math.hypot(Math.min(ballXNorm, 1 - ballXNorm), Math.abs(ballYNorm - 0.5)) * 1.45),
-                            ),
-                          )
-                        : NaN),
-                  );
+                  const rawXg = Number(ev?.xg ?? ev?.expected_goals ?? NaN);
                   return (
                     <FMCommentaryStrip
                       floating

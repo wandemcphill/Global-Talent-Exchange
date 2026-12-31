@@ -112,7 +112,12 @@ class _ViewerEventContext:
 
 
 class MatchTimelineService:
-    def build_from_replay_payload(self, replay_payload: MatchReplayPayloadView) -> MatchViewStateView:
+    def build_from_replay_payload(
+        self,
+        replay_payload: MatchReplayPayloadView,
+        *,
+        current_minute: int | None = None,
+    ) -> MatchViewStateView:
         if replay_payload.visual_identity is None:
             raise ValueError("Viewer timeline requires replay visual identity data.")
 
@@ -160,12 +165,23 @@ class MatchTimelineService:
             )
             for item in replay_payload.timeline.events
         ]
+        raw_status = str(getattr(replay_payload.status, "value", replay_payload.status) or "completed").strip().lower()
+        is_completed = raw_status == "completed"
+        max_event_minute = max((int(item.view.minute) for item in events), default=0)
+        frontier_minute = float(current_minute) if current_minute is not None else float(max_event_minute)
+        frontier_phase = (
+            MatchViewerPhase.HALFTIME
+            if not is_completed and raw_status == "paused" and frontier_minute >= 45.0
+            else MatchViewerPhase.OPEN_PLAY
+        )
         events = self._ensure_control_events(
             match_id=replay_payload.match_id,
             events=events,
             duration_seconds=float(replay_payload.timeline.presentation_duration_seconds),
             final_home_score=replay_payload.summary.home_score,
             final_away_score=replay_payload.summary.away_score,
+            include_halftime=is_completed or frontier_minute >= 45.0,
+            include_fulltime=is_completed,
         )
         frames = self._build_frames(
             match_id=replay_payload.match_id,
@@ -173,6 +189,9 @@ class MatchTimelineService:
             away_runtime=away_runtime,
             events=events,
             duration_seconds=float(replay_payload.timeline.presentation_duration_seconds),
+            is_completed=is_completed,
+            frontier_minute=None if is_completed else frontier_minute,
+            frontier_phase=None if is_completed else frontier_phase,
         )
         kickoff_meta = dict(replay_payload.timeline.events[0].metadata or {}) if replay_payload.timeline.events else {}
         resolved_category = resolve_match_broadcast_category(
@@ -195,10 +214,12 @@ class MatchTimelineService:
             category=resolved_category,
             assigned_duration_seconds=final_duration,
             server_start_timestamp=datetime(2026, 1, 1, tzinfo=UTC),
-            current_position_seconds=float(final_duration),
-            broadcast_status="completed",
+            current_position_seconds=(
+                float(final_duration) if is_completed else float(frames[-1].time_seconds if frames else 0.0)
+            ),
+            broadcast_status="completed" if is_completed else ("paused" if raw_status == "paused" else "live"),
             events=[item.view.model_dump(mode="json") for item in events],
-            completion_timestamp=datetime(2026, 1, 1, tzinfo=UTC),
+            completion_timestamp=datetime(2026, 1, 1, tzinfo=UTC) if is_completed else None,
         )
         return MatchViewStateView(
             match_id=replay_payload.match_id,
@@ -1556,6 +1577,9 @@ class MatchTimelineService:
         away_runtime: _TeamRuntime,
         events: list[_ViewerEventContext],
         duration_seconds: float,
+        is_completed: bool = True,
+        frontier_minute: float | None = None,
+        frontier_phase: MatchViewerPhase | None = None,
     ) -> list[MatchTimelineFrameView]:
         frames: list[MatchTimelineFrameView] = []
         if not events:
@@ -2054,31 +2078,48 @@ class MatchTimelineService:
                 last_time = max(last_time, event_time)
 
             if index == len(events) - 1:
-                if frames[-1].time_seconds < duration_seconds:
-                    self._append_circulation_frames(
-                        append_frame=append_frame,
-                        frames=frames,
-                        event=event,
-                        gap_end=duration_seconds,
-                        last_time=last_time,
-                        prior_home_score=frames[-1].home_score,
-                        prior_away_score=frames[-1].away_score,
+                if is_completed:
+                    if frames[-1].time_seconds < duration_seconds:
+                        self._append_circulation_frames(
+                            append_frame=append_frame,
+                            frames=frames,
+                            event=event,
+                            gap_end=duration_seconds,
+                            last_time=last_time,
+                            prior_home_score=frames[-1].home_score,
+                            prior_away_score=frames[-1].away_score,
+                            possession_side=last_possession,
+                            skip=False,
+                            home_name=home_runtime.view.team_name,
+                            away_name=away_runtime.view.team_name,
+                        )
+                    append_frame(
+                        time_seconds=max(duration_seconds, frames[-1].time_seconds + 0.2),
+                        clock_minute=max(90.0, frames[-1].clock_minute),
+                        home_score=event.view.home_score,
+                        away_score=event.view.away_score,
+                        active_event=event,
+                        phase=MatchViewerPhase.COMPLETED,
+                        stage="post",
                         possession_side=last_possession,
-                        skip=False,
-                        home_name=home_runtime.view.team_name,
-                        away_name=away_runtime.view.team_name,
+                        camera_preset=MatchViewerCameraPreset.BROADCAST,
                     )
-                append_frame(
-                    time_seconds=max(duration_seconds, frames[-1].time_seconds + 0.2),
-                    clock_minute=max(90.0, frames[-1].clock_minute),
-                    home_score=event.view.home_score,
-                    away_score=event.view.away_score,
-                    active_event=event,
-                    phase=MatchViewerPhase.COMPLETED,
-                    stage="post",
-                    possession_side=last_possession,
-                    camera_preset=MatchViewerCameraPreset.BROADCAST,
-                )
+                else:
+                    target_minute = max(
+                        float(frontier_minute) if frontier_minute is not None else 0.0,
+                        frames[-1].clock_minute,
+                    )
+                    append_frame(
+                        time_seconds=frames[-1].time_seconds + 0.2,
+                        clock_minute=target_minute,
+                        home_score=event.view.home_score,
+                        away_score=event.view.away_score,
+                        active_event=event,
+                        phase=frontier_phase or MatchViewerPhase.OPEN_PLAY,
+                        stage="post",
+                        possession_side=last_possession,
+                        camera_preset=MatchViewerCameraPreset.BROADCAST,
+                    )
 
         deduped: list[MatchTimelineFrameView] = []
         for frame in sorted(frames, key=lambda item: (item.time_seconds, item.clock_minute, item.frame_id)):

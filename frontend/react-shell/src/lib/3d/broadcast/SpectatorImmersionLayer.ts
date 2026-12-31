@@ -115,22 +115,33 @@ export class SpectatorImmersionLayer {
   public handleMatchEvent(
     eventType: string,
     side: "home" | "away" | "both" = "both",
-    details?: { playerName?: string; clock?: string }
+    details?: {
+      playerName?: string;
+      clock?: string;
+      commentaryText?: string;
+      suppressSyntheticReactions?: boolean;
+    }
   ): void {
     const ev = (eventType || "").toLowerCase();
     this.commentaryIndex++;
+    const groundedText = details?.commentaryText?.trim();
+    const allowSynthetic = details?.suppressSyntheticReactions !== true;
 
     switch (ev) {
       case "goal": {
         this.triggerVibration([150, 80, 250, 100, 400]);
-        this.sendReaction("⚽", "WatchParty");
-        this.sendReaction("🔥", "FanZone");
+        if (allowSynthetic) {
+          this.sendReaction("⚽", "WatchParty");
+          this.sendReaction("🔥", "FanZone");
+        }
         this.currentCommentary = {
           id: `comm_${this.commentaryIndex}`,
-          speaker: "Peter Drury AI",
-          text: details?.playerName
-            ? `GOAL! What an extraordinary moment for ${details.playerName}! Pure perfection!`
-            : "GOAL! Sensational strike! The stadium erupts in utter ecstasy!",
+          speaker: groundedText ? "GTEX Match Feed" : "Peter Drury AI",
+          text:
+            groundedText ||
+            (details?.playerName
+              ? `GOAL! What an extraordinary moment for ${details.playerName}! Pure perfection!`
+              : "GOAL! Sensational strike! The stadium erupts in utter ecstasy!"),
           tone: "celebratory",
           intensity: 1.0,
           remainingSec: 7.0,
@@ -141,11 +152,11 @@ export class SpectatorImmersionLayer {
 
       case "save": {
         this.triggerVibration([80, 40, 120]);
-        this.sendReaction("🧤", "WatchParty");
+        if (allowSynthetic) this.sendReaction("🧤", "WatchParty");
         this.currentCommentary = {
           id: `comm_${this.commentaryIndex}`,
-          speaker: "Martin Tyler AI",
-          text: "What a save! Brilliant agility to keep that out!",
+          speaker: groundedText ? "GTEX Match Feed" : "Martin Tyler AI",
+          text: groundedText || "What a save! Brilliant agility to keep that out!",
           tone: "dramatic",
           intensity: 0.85,
           remainingSec: 5.0,
@@ -157,11 +168,11 @@ export class SpectatorImmersionLayer {
       case "miss":
       case "shot": {
         this.triggerVibration(60);
-        this.sendReaction("😱", "WatchParty");
+        if (allowSynthetic) this.sendReaction("😱", "WatchParty");
         this.currentCommentary = {
           id: `comm_${this.commentaryIndex}`,
-          speaker: "Emma Hayes AI",
-          text: "Just inches wide of the upright! That was dangerously close.",
+          speaker: groundedText ? "GTEX Match Feed" : "Emma Hayes AI",
+          text: groundedText || "Just inches wide of the upright! That was dangerously close.",
           tone: "analytical",
           intensity: 0.7,
           remainingSec: 4.5,
@@ -172,11 +183,11 @@ export class SpectatorImmersionLayer {
 
       case "red_card": {
         this.triggerVibration([120, 60, 200]);
-        this.sendReaction("🟥", "WatchParty");
+        if (allowSynthetic) this.sendReaction("🟥", "WatchParty");
         this.currentCommentary = {
           id: `comm_${this.commentaryIndex}`,
-          speaker: "Peter Drury AI",
-          text: "RED CARD! The referee brandishes the ultimate sanction! Down to ten men!",
+          speaker: groundedText ? "GTEX Match Feed" : "Peter Drury AI",
+          text: groundedText || "RED CARD! The referee brandishes the ultimate sanction! Down to ten men!",
           tone: "dramatic",
           intensity: 0.95,
           remainingSec: 6.5,
@@ -187,11 +198,11 @@ export class SpectatorImmersionLayer {
 
       case "yellow_card": {
         this.triggerVibration([70, 40, 70]);
-        this.sendReaction("🟨", "WatchParty");
+        if (allowSynthetic) this.sendReaction("🟨", "WatchParty");
         this.currentCommentary = {
           id: `comm_${this.commentaryIndex}`,
-          speaker: "Martin Tyler AI",
-          text: "Yellow card issued. A firm warning for that challenge.",
+          speaker: groundedText ? "GTEX Match Feed" : "Martin Tyler AI",
+          text: groundedText || "Yellow card issued. A firm warning for that challenge.",
           tone: "tactical",
           intensity: 0.6,
           remainingSec: 4.0,
@@ -202,11 +213,11 @@ export class SpectatorImmersionLayer {
       case "var":
       case "var_review": {
         this.triggerVibration([90, 50, 90]);
-        this.sendReaction("📺", "WatchParty");
+        if (allowSynthetic) this.sendReaction("📺", "WatchParty");
         this.currentCommentary = {
           id: `comm_${this.commentaryIndex}`,
-          speaker: "Emma Hayes AI",
-          text: "VAR check in progress. Tension mounts as the referee consults the monitor.",
+          speaker: groundedText ? "GTEX Match Feed" : "Emma Hayes AI",
+          text: groundedText || "VAR check in progress. Tension mounts as the referee consults the monitor.",
           tone: "analytical",
           intensity: 0.8,
           remainingSec: 6.0,
@@ -216,11 +227,11 @@ export class SpectatorImmersionLayer {
 
       case "fulltime": {
         this.triggerVibration([200, 100, 200, 100, 400]);
-        this.sendReaction("👏", "WatchParty");
+        if (allowSynthetic) this.sendReaction("👏", "WatchParty");
         this.currentCommentary = {
           id: `comm_${this.commentaryIndex}`,
-          speaker: "Peter Drury AI",
-          text: "FULL TIME! That brings an exhilarating contest to its dramatic close!",
+          speaker: groundedText ? "GTEX Match Feed" : "Peter Drury AI",
+          text: groundedText || "FULL TIME! That brings an exhilarating contest to its dramatic close!",
           tone: "celebratory",
           intensity: 0.9,
           remainingSec: 8.0,

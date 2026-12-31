@@ -300,6 +300,10 @@ export class SpatialInterpolator {
     return this.frames[this.frames.length - 1]?.time_seconds || 0;
   }
 
+  public getLastFrame(): SpectatorSafeFrameView | null {
+    return this.frames.length > 0 ? this.frames[this.frames.length - 1] : null;
+  }
+
   /**
    * Computes the interpolated match state at exact query time t (seconds).
    */
@@ -316,12 +320,16 @@ export class SpatialInterpolator {
     // Boundary clamping: NO extrapolation beyond known authoritative bounds
     if (queryTimeSeconds <= firstFrame.time_seconds) {
       const state = this.frameToInterpolated(firstFrame);
-      if (effectiveTactics) this.applyTacticalShaping(state, effectiveTactics);
+      if (effectiveTactics && !this.lockServerPositions) {
+        this.applyTacticalShaping(state, effectiveTactics);
+      }
       return state;
     }
     if (queryTimeSeconds >= lastFrame.time_seconds) {
       const state = this.frameToInterpolated(lastFrame);
-      if (effectiveTactics) this.applyTacticalShaping(state, effectiveTactics);
+      if (effectiveTactics && !this.lockServerPositions) {
+        this.applyTacticalShaping(state, effectiveTactics);
+      }
       return state;
     }
 
@@ -387,12 +395,15 @@ export class SpatialInterpolator {
       ? (ballNext3D[2] - ballA3D[2]) / Math.max(0.05, frameNext!.time_seconds - frameA.time_seconds)
       : chordBallVz;
 
+    const activeBall3D = alpha >= 0.5 ? ballB3D : ballA3D;
     let ballX = isDirectionFlip
-      ? activeFrame.ball.position.x
+      ? activeBall3D[0]
       : hermiteSpline(ballA3D[0], ballVelA_X, ballB3D[0], ballVelB_X, alpha, duration);
-    let ballY = ballA3D[1] + (ballB3D[1] - ballA3D[1]) * alpha;
+    let ballY = isDirectionFlip
+      ? activeBall3D[1]
+      : ballA3D[1] + (ballB3D[1] - ballA3D[1]) * alpha;
     let ballZ = isDirectionFlip
-      ? activeFrame.ball.position.y
+      ? activeBall3D[2]
       : hermiteSpline(ballA3D[2], ballVelA_Z, ballB3D[2], ballVelB_Z, alpha, duration);
 
     // Clamp ball to physical bounds
@@ -570,8 +581,8 @@ export class SpatialInterpolator {
           const nz = dist > 0.04 ? dz / dist : Math.sin((i * 2 + j) * 1.7);
           const iCarries = pi.player_id === carrierId;
           const jCarries = pj.player_id === carrierId;
-          const pushI = jCarries ? 0.15 : iCarries ? 0.85 : 0.5;
-          const pushJ = iCarries ? 0.15 : jCarries ? 0.85 : 0.5;
+          const pushI = iCarries ? 0.15 : jCarries ? 0.85 : 0.5;
+          const pushJ = jCarries ? 0.15 : iCarries ? 0.85 : 0.5;
           pi.position3D[0] = Math.max(PITCH_BOUNDS.minX, Math.min(PITCH_BOUNDS.maxX, pi.position3D[0] - nx * overlap * pushI));
           pi.position3D[2] = Math.max(PITCH_BOUNDS.minZ, Math.min(PITCH_BOUNDS.maxZ, pi.position3D[2] - nz * overlap * pushI));
           pj.position3D[0] = Math.max(PITCH_BOUNDS.minX, Math.min(PITCH_BOUNDS.maxX, pj.position3D[0] + nx * overlap * pushJ));

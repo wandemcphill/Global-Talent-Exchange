@@ -1,6 +1,7 @@
 import React, { act } from "react";
 import { createRoot, Root } from "react-dom/client";
 import {
+  buildSpectatorWsUrl,
   useMatchSpectatorStream,
   UseMatchSpectatorStreamOptions,
   UseMatchSpectatorStreamResult,
@@ -524,5 +525,18 @@ describe("useMatchSpectatorStream", () => {
     expect(MockWebSocket.instances.length).toBe(1);
     expect(MockWebSocket.instances[0].url).toContain("ticket=valid_ticket_2");
     expect(MockWebSocket.instances[0].url).not.toContain("stale_ticket_1");
+  });
+
+  it("derives canonical backend /ws/spectate URL from API origin without leaking tokens", () => {
+    expect(buildSpectatorWsUrl("https://gtex-api-2gtu.onrender.com/api", "match-77")).toBe(
+      "wss://gtex-api-2gtu.onrender.com/ws/spectate/match-77"
+    );
+    expect(buildSpectatorWsUrl("http://127.0.0.1:8000/api/", "match-88")).toBe(
+      "ws://127.0.0.1:8000/ws/spectate/match-88"
+    );
+    expect(buildSpectatorWsUrl("https://gtex-api-2gtu.onrender.com?token=secret", "match-99")).toBe(
+      "wss://gtex-api-2gtu.onrender.com/ws/spectate/match-99"
+    );
+    expect(buildSpectatorWsUrl("", "match-99")).toBe("");
   });
 });

@@ -18,6 +18,12 @@ import {
   type PlayerAppearanceProfile,
 } from "./HumanoidFootballerRig";
 import type { DeviceQualityTier } from "../GtexSceneTypes";
+import {
+  disposeMaterial,
+  disposeScene,
+  GTEX_SHARED_ASSET_FLAG,
+  markSharedAssetTree,
+} from "../disposeScene";
 import clipContact from "./clipContact.json";
 
 export const MIXAMO_KIT_URL = "/models/footballer/gtex_gt_mixamo_kit.glb";
@@ -132,6 +138,7 @@ function loadSharedKit(): Promise<SharedMixamoKit> {
       ]);
       const clips = new Map<string, THREE.AnimationClip>();
       for (const clip of anim?.animations || []) clips.set(clip.name, clip);
+      markSharedAssetTree(kit.scene);
       return { template: kit.scene, clips };
     })().catch((error) => {
       sharedKit = null;
@@ -451,7 +458,13 @@ export class MixamoKitFootballer {
       });
       this.modelContainer.add(visual);
       this.modelContainer.remove(placeholder);
-      (placeholder as THREE.Mesh).geometry?.dispose();
+      const placeholderMesh = placeholder as THREE.Mesh;
+      placeholderMesh.geometry?.dispose();
+      if (Array.isArray(placeholderMesh.material)) {
+        placeholderMesh.material.forEach((m) => disposeMaterial(m));
+      } else {
+        disposeMaterial(placeholderMesh.material);
+      }
       this.attachKitIdentity(visual);
       this.leftFoot = findBone(visual, "mixamorigLeftToeBase") || findBone(visual, "mixamorigLeftFoot");
       this.rightFoot = findBone(visual, "mixamorigRightToeBase") || findBone(visual, "mixamorigRightFoot");
@@ -802,6 +815,8 @@ export class MixamoKitFootballer {
   public dispose(): void {
     this.disposed = true;
     this.mixer?.stopAllAction();
+    this.actions.clear();
+    disposeScene(this.rootGroup);
   }
 }
 
@@ -840,7 +855,7 @@ function recolorCloth(material: THREE.MeshStandardMaterial, tint: THREE.Color): 
        diffuseColor.rgb = uKitTint * (0.4 + kitLuma * 1.05);`
       );
   };
-  material.customProgramCacheKey = () => `gtex-kit-${tint.getHexString()}`;
+  material.customProgramCacheKey = () => "gtex-kit-tint";
 }
 
 function tintKitMaterials(root: THREE.Object3D, kit: HumanoidKitConfig): void {
@@ -853,6 +868,7 @@ function tintKitMaterials(root: THREE.Object3D, kit: HumanoidKitConfig): void {
     const source = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     const tinted = source.map((material) => {
       const next = material.clone() as THREE.MeshStandardMaterial;
+      next.userData = { ...(next.userData || {}), [GTEX_SHARED_ASSET_FLAG]: false };
       const name = `${material.name} ${mesh.name}`.toLowerCase();
       if (name.includes("tshirt") || name.includes("shirt")) recolorCloth(next, shirt);
       else if (name.includes("short")) recolorCloth(next, shorts);
