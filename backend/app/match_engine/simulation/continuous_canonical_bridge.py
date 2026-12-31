@@ -22,6 +22,7 @@ from app.common.enums.match_status import MatchStatus
 from app.match_engine.schemas import MatchSimulationRequest
 from app.match_engine.simulation.continuous_engine import (
     CONTINUOUS_ENGINE_VERSION,
+    ContinuousEngineCheckpointVersionError,
     ContinuousMatchEngine,
     ContinuousMatchEvent,
     ContinuousSimulationConfig,
@@ -329,8 +330,25 @@ class ContinuousCanonicalCheckpoint:
         }
 
     @classmethod
-    def from_dict(cls, payload: dict[str, Any]) -> ContinuousCanonicalCheckpoint:
-        engine = ContinuousMatchEngine.from_checkpoint(payload["continuous_state"])
+    def from_dict(
+        cls,
+        payload: dict[str, Any],
+        *,
+        expected_engine_version: str | None = None,
+    ) -> ContinuousCanonicalCheckpoint:
+        continuous_state = payload.get("continuous_state") if isinstance(payload, dict) else None
+        nested_version = continuous_state.get("version") if isinstance(continuous_state, dict) else None
+        envelope_version = payload.get("engine_version") if isinstance(payload, dict) else None
+        if not isinstance(envelope_version, str) or envelope_version != nested_version:
+            raise ContinuousEngineCheckpointVersionError(
+                nested_version,
+                expected_version=str(envelope_version) if envelope_version is not None else "checkpoint envelope engine_version",
+            )
+        if expected_engine_version is not None and envelope_version != expected_engine_version:
+            raise ContinuousEngineCheckpointVersionError(
+                envelope_version, expected_version=expected_engine_version
+            )
+        engine = ContinuousMatchEngine.from_checkpoint(continuous_state)
         raw_inst = payload.get("tactical_instructions") or {}
         raw_ment = payload.get("mentality_labels") or {}
         return cls(
