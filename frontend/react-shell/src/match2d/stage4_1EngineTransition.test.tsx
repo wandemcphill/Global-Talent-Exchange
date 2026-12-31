@@ -98,10 +98,10 @@ describe("Stage 4.1 engine transition presentation safety", () => {
       frameId: "f2",
       timeSeconds: 12,
       sequence: 2,
-      frameTags: ["engine_transition", "legacy-event-v1"],
+      frame_tags: ["engine_transition", "legacy-event-v1"],
       players: [{ playerId: "p1", side: "home", x: 0.8, y: 0.5, shirtNumber: 9, name: "Nine" }],
       ball: { x: 0.8, y: 0.5, height: 0.1 },
-    } as LiveSample & { frameTags: string[] };
+    } as LiveSample & { frame_tags: string[] };
 
     expect(buffer.push(s1, 1000)).toBe(true);
     expect(buffer.push(s2, 2000)).toBe(true);

@@ -33,3 +33,11 @@ Inspected on this Linux VM (2026-12-31):
 - **Flutter / Dart:** Available (`/opt/flutter/bin/flutter`, `/opt/flutter/bin/dart`).
 - **Browser Automation:** `/opt/pyenv/versions/3.12.16/bin/python` (`playwright` installed) and `/usr/bin/google-chrome` available for headless Chromium/Chrome E2E verification.
 - **External Hardware Required:** Physical Android Chrome and iOS Safari devices, and native Microsoft Edge desktop, are not attached to this VM and must be validated externally.
+
+
+## Stage 4.1.1 — checkpoint-version lock and fallback broadcast
+
+- A continuous checkpoint is loadable only when its envelope version, embedded engine-state version, immutable execution selected_engine_version, and a registered loader all agree. The current registry contains gtex-continuous-py-1; unsupported or missing versions are not interpreted with the running code. Any incompatible simulation-semantics change must bump CONTINUOUS_ENGINE_VERSION and either keep a matching old-version loader registered or fail closed.
+- A version mismatch is fail-closed: the fixture is paused, execution is halted, worker leases and next-step scheduling are cleared, and the exact checkpoint is preserved. Recovery metadata records expected/observed versions. Resume and conversion fallback remain blocked until a compatible engine worker or explicit versioned checkpoint migration is available.
+- Explicit continuous-to-legacy fallback persists a uniquely identified hard-cut frame and publishes a match_engine_transition event with that public frame in stream metadata. The spectator gateway forwards it as payload.frame; the Match Center shared spectator lastFrame feeds both the 2D live buffer and 3D SpatialInterpolator. The event carries public transition disclosure only, not internal tactical instructions.
+- Tests cover unknown-version worker recovery/resume rejection, service stream-event adaptation, actual spectator WebSocket delivery, browser hook ingestion of nested frames, and 2D snake_case frame_tags hard-cut normalization.

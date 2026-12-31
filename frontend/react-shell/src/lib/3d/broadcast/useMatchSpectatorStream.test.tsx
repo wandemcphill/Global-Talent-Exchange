@@ -239,6 +239,56 @@ describe("useMatchSpectatorStream", () => {
     expect(onFrameReceived).toHaveBeenCalledTimes(1);
   });
 
+  it("routes a backend engine-transition match_event frame to the shared live-frame consumer", async () => {
+    const onFrameReceived = jest.fn();
+
+    await act(async () => {
+      root.render(
+        <StreamConsumer
+          options={{
+            matchId: "match-transition-104",
+            isAuthenticated: false,
+            wsUrl: "ws://localhost:8000/ws/spectate/match-transition-104",
+            onFrameReceived,
+          }}
+        />
+      );
+    });
+
+    const mockSocket = MockWebSocket.instances[0];
+    act(() => mockSocket.triggerOpen());
+    const transitionFrame = {
+      frame_id: "match-transition-104:engine-transition:4",
+      time_seconds: 27.001,
+      clock_minute: 0,
+      phase: "open_play",
+      home_score: 0,
+      away_score: 0,
+      home_attacks_right: true,
+      players: [],
+      ball: { position: { x: 50, y: 50 } },
+      frame_tags: ["engine_transition", "legacy-event-v1"],
+    };
+
+    act(() => {
+      mockSocket.triggerMessage({
+        type: "match_event",
+        match_id: "match-transition-104",
+        payload: {
+          event_id: "match-transition-104:rev:4:engine_transition:0",
+          event_type: "match_engine_transition",
+          frame: transitionFrame,
+          fallback_transition: { from: "continuous", to: "legacy", is_lossless: false },
+        },
+      });
+    });
+
+    expect(onFrameReceived).toHaveBeenCalledTimes(1);
+    expect(onFrameReceived).toHaveBeenCalledWith(transitionFrame);
+    expect(latestResult?.lastFrame?.frame_id).toBe(transitionFrame.frame_id);
+    expect(latestResult?.lastFrame?.frame_tags).toEqual(["engine_transition", "legacy-event-v1"]);
+  });
+
   it("sends non-mutating client reaction and chat messages", async () => {
     await act(async () => {
       root.render(

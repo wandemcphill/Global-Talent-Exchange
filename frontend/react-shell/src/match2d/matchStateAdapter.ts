@@ -119,6 +119,8 @@ export type PitchFrame = {
   offsideSnapshot?: OffsideSnapshot | null;
   varReview?: VarReviewSummary | null;
   cardDetail?: CardDetailSummary | null;
+  frameTags?: string[] | null;
+  frame_tags?: string[] | null;
   players: PitchPlayer[];
   ball: PitchBall | null;
   eventType?: string | null;
@@ -225,6 +227,11 @@ function normalizeSample(sample: LiveSample): LiveSample {
     : null;
   return {
     ...sample,
+    frameTags: Array.isArray(sample.frameTags)
+      ? sample.frameTags.map((tag) => String(tag))
+      : Array.isArray(sample.frame_tags)
+        ? sample.frame_tags.map((tag) => String(tag))
+        : undefined,
     players: Array.from(deduped.values()),
     ball,
     ballTrajectory: ballTrajectory && ballTrajectory.length > 0 ? ballTrajectory : null,
