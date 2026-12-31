@@ -303,6 +303,12 @@ def adapt_match_stream_message(match_id: str, payload: dict[str, Any]) -> dict[s
         "commit_cursor": commit_cursor,
         "flags": ["penalty"] if metadata.get("is_penalty") else [],
     }
+    transition_frame = metadata.get("frame")
+    if isinstance(transition_frame, dict):
+        event_payload["frame"] = transition_frame
+    public_transition = metadata.get("fallback_transition")
+    if isinstance(public_transition, dict):
+        event_payload["fallback_transition"] = public_transition
     event_payload = {key: value for key, value in event_payload.items() if value is not None}
 
     score_update = {

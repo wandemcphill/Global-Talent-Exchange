@@ -13,11 +13,15 @@ Proves:
 
 from __future__ import annotations
 
+from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 
+import pytest
 from sqlalchemy import select
 
+from app.broadcast.match_room_manager import adapt_match_stream_message
 from app.broadcast.spectator_gateway import _canonical_match_spectator_metadata
+from app.realtime.match_stream_service import MatchStreamService
 from app.common.enums.competition_format import CompetitionFormat
 from app.common.enums.match_status import MatchStatus
 from app.core.database import create_database_engine, create_session_factory, load_model_modules
@@ -42,7 +46,10 @@ from app.models.competition_match_event import CompetitionMatchEvent
 from app.models.competition_participant import CompetitionParticipant
 from app.models.competition_round import CompetitionRound
 from app.models.competition_rule_set import CompetitionRuleSet
-from app.services.canonical_live_execution_service import CanonicalLiveExecutionService
+from app.services.canonical_live_execution_service import (
+    CanonicalExecutionConflictError,
+    CanonicalLiveExecutionService,
+)
 from tests.live_matches.test_stage4_canonical_continuous_integration import _build_team
 
 
@@ -53,8 +60,20 @@ def _create_sf():
     return create_session_factory(engine)
 
 
-def _seed(
-    session,
+class _RecordingMatchStreamService:
+    """Capture normalized match stream envelopes without opening a Redis connection."""
+
+    def __init__(self) -> None:
+        self.builder = MatchStreamService(redis_url=None)
+        self.messages: list[dict] = []
+
+    def publish_event(self, match_id: str, event: dict) -> dict:
+        envelope = self.builder.build_stream_message(match_id, event)
+        self.messages.append(envelope)
+        return envelope
+
+
+def _seed(    session,
     *,
     match_id: str,
     seed: int = 20264101,
@@ -352,7 +371,12 @@ def test_explicit_fallback_preserves_state_and_reports_non_lossless_limitations(
             seed=20264131,
             metadata={"internal_test_continuous_engine": True},
         )
-        svc = CanonicalLiveExecutionService(session, continuous_engine_enabled=True)
+        stream_service = _RecordingMatchStreamService()
+        svc = CanonicalLiveExecutionService(
+            session,
+            continuous_engine_enabled=True,
+            match_stream_service=stream_service,
+        )
         match, ex = svc.start_live_execution("s41-explicit-fb", request=req)
         match, ex, _ = svc.step_execution("s41-explicit-fb", step_minutes=30, stop_at_halftime=True)
 
@@ -393,6 +417,20 @@ def test_explicit_fallback_preserves_state_and_reports_non_lossless_limitations(
 
         match, ex = svc.fallback_to_legacy_engine("s41-explicit-fb", reason="manual_safety_fallback")
         session.commit()
+
+        transition_events = [
+            message for message in stream_service.messages
+            if message.get("source_event_type") == "match_engine_transition"
+        ]
+        assert len(transition_events) == 1
+        adapted_transition = adapt_match_stream_message(match.id, transition_events[0])
+        assert adapted_transition is not None
+        transition_frame = adapted_transition["payload"]["frame"]
+        assert transition_frame["frame_id"] == ex.metadata_json["fallback_transition"]["transition_frame_id"]
+        assert "engine_transition" in transition_frame["frame_tags"]
+        assert "legacy-event-v1" in transition_frame["frame_tags"]
+        assert adapted_transition["payload"]["fallback_transition"]["is_lossless"] is False
+        assert "tactical_instructions_preserved" not in adapted_transition["payload"]["fallback_transition"]
 
         assert not is_continuous_checkpoint(ex.checkpoint_json)
         assert ex.metadata_json["engine_mode"] == ENGINE_MODE_LEGACY
@@ -458,3 +496,49 @@ def test_public_routes_and_schemas_cannot_opt_in_continuous_engine() -> None:
         assert not is_continuous_checkpoint(ex.checkpoint_json)
         assert ex.metadata_json["selected_engine_mode"] == ENGINE_MODE_LEGACY
         assert ex.metadata_json["selected_engine_version"] == LEGACY_ENGINE_VERSION
+
+
+def test_unknown_engine_checkpoint_version_fails_closed_and_cannot_resume() -> None:
+    sf = _create_sf()
+    with sf() as session:
+        _, req = _seed(
+            session,
+            match_id="s41-unknown-engine-version",
+            seed=20264141,
+            metadata={"internal_test_continuous_engine": True},
+        )
+        svc = CanonicalLiveExecutionService(session, continuous_engine_enabled=True)
+        match, execution = svc.start_live_execution("s41-unknown-engine-version", request=req)
+
+        corrupted = deepcopy(execution.checkpoint_json)
+        corrupted["engine_version"] = "gtex-continuous-py-0"
+        corrupted["continuous_state"]["version"] = "gtex-continuous-py-0"
+        execution.checkpoint_json = corrupted
+        execution.lease_owner = "expired-worker"
+        execution.lease_expires_at = datetime.now(timezone.utc) - timedelta(seconds=5)
+        starting_minute = int(execution.current_minute)
+
+        match, execution, new_events = svc.step_execution(
+            "s41-unknown-engine-version", step_minutes=5, lease_owner="next-worker"
+        )
+        session.flush()
+        assert new_events == []
+        assert execution.execution_status == "halted"
+        assert execution.paused_reason == "engine_version_incompatible"
+        assert match.status == MatchStatus.PAUSED.value
+        assert int(execution.current_minute) == starting_minute
+        assert execution.lease_owner is None
+        assert execution.lease_expires_at is None
+        assert execution.next_step_at is None
+        assert execution.checkpoint_json == corrupted
+        assert execution.metadata_json["selected_engine_version"] == CONTINUOUS_ENGINE_VERSION
+        recovery = execution.metadata_json["engine_recovery"]
+        assert recovery["status"] == "failed_closed"
+        assert recovery["checkpoint_preserved"] is True
+        assert recovery["automatic_resume_blocked"] is True
+
+        with pytest.raises(CanonicalExecutionConflictError, match="checkpoint version is incompatible"):
+            svc.resume_halted_execution("s41-unknown-engine-version", actor_user_id="operator-test")
+        assert execution.execution_status == "halted"
+        assert execution.checkpoint_json == corrupted
+        assert execution.metadata_json["engine_recovery"]["status"] == "failed_closed"
