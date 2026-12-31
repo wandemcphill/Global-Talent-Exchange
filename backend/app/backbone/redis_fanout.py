@@ -41,6 +41,7 @@ class HybridEventPublisher:
     _seen_lock: RLock = field(init=False, default_factory=RLock)
     _disabled_warning_emitted: bool = field(init=False, default=False)
     _publish_warning_emitted: bool = field(init=False, default=False)
+    _reconnect_attempts: int = field(init=False, default=0)
 
     def __post_init__(self) -> None:
         if not self.redis_url:
@@ -62,6 +63,7 @@ class HybridEventPublisher:
         envelope["fanout_instance_id"] = self.instance_id
         try:
             self._redis.publish(self.redis_channel, json.dumps(envelope))
+            self._publish_warning_emitted = False
         except RedisError:
             if not self._publish_warning_emitted:
                 logger.warning("backbone.redis_fanout.publish_failed channel=%s", self.redis_channel)
@@ -78,6 +80,10 @@ class HybridEventPublisher:
     @property
     def subscriber_count(self) -> int:
         return self.delegate.subscriber_count
+
+    @property
+    def reconnect_attempts(self) -> int:
+        return self._reconnect_attempts
 
     def start(self) -> None:
         if self._redis is None:
@@ -106,55 +112,62 @@ class HybridEventPublisher:
 
     def _run_listener(self) -> None:
         assert self._redis is not None
-        pubsub = self._redis.pubsub(ignore_subscribe_messages=True)
-        try:
+        backoff_seconds = 0.25
+        max_backoff_seconds = 5.0
+        while not self._stop_event.is_set():
+            pubsub = self._redis.pubsub(ignore_subscribe_messages=True)
             try:
                 pubsub.subscribe(self.redis_channel)
-            except RedisError:
-                logger.warning("backbone.redis_fanout.subscribe_failed channel=%s", self.redis_channel)
-                return
-            while not self._stop_event.is_set():
-                try:
+                backoff_seconds = 0.25
+                while not self._stop_event.is_set():
                     message = pubsub.get_message(timeout=1.0)
-                except RedisError:
-                    logger.warning("backbone.redis_fanout.listen_failed channel=%s", self.redis_channel)
-                    return
-                if not message or message.get("type") != "message":
-                    continue
-                raw = message.get("data")
-                if not isinstance(raw, str) or not raw.strip():
-                    continue
-                try:
-                    envelope = json.loads(raw)
-                except json.JSONDecodeError:
-                    continue
-                if envelope.get("fanout_instance_id") == self.instance_id:
-                    continue
-                event_id = str(envelope.get("event_id") or "")
-                if not event_id or self._has_seen(event_id):
-                    continue
-                try:
-                    event = DomainEvent(
-                        name=str(envelope.get("event_type") or envelope.get("name") or "event.unknown"),
-                        payload=dict(envelope.get("payload") or {}),
-                        event_id=event_id,
-                        occurred_at=_parse_datetime(envelope.get("timestamp")),
-                        aggregate_id=_optional_string(envelope.get("aggregate_id")),
-                        aggregate_type=_optional_string(envelope.get("aggregate_type")),
-                        version=int(envelope.get("version") or 1),
-                        producer=_optional_string(envelope.get("producer")),
-                        partition_key=_optional_string(envelope.get("partition_key")),
-                        headers=dict(envelope.get("headers") or {}),
-                    )
-                except Exception:
-                    continue
-                self._record_seen(event.event_id)
-                self.delegate.publish(event)
-        finally:
-            try:
-                pubsub.close()
+                    if not message or message.get("type") != "message":
+                        continue
+                    raw = message.get("data")
+                    if not isinstance(raw, str) or not raw.strip():
+                        continue
+                    try:
+                        envelope = json.loads(raw)
+                    except json.JSONDecodeError:
+                        continue
+                    if envelope.get("fanout_instance_id") == self.instance_id:
+                        continue
+                    event_id = str(envelope.get("event_id") or "")
+                    if not event_id or self._has_seen(event_id):
+                        continue
+                    try:
+                        event = DomainEvent(
+                            name=str(envelope.get("event_type") or envelope.get("name") or "event.unknown"),
+                            payload=dict(envelope.get("payload") or {}),
+                            event_id=event_id,
+                            occurred_at=_parse_datetime(envelope.get("timestamp")),
+                            aggregate_id=_optional_string(envelope.get("aggregate_id")),
+                            aggregate_type=_optional_string(envelope.get("aggregate_type")),
+                            version=int(envelope.get("version") or 1),
+                            producer=_optional_string(envelope.get("producer")),
+                            partition_key=_optional_string(envelope.get("partition_key")),
+                            headers=dict(envelope.get("headers") or {}),
+                        )
+                    except Exception:
+                        continue
+                    self._record_seen(event.event_id)
+                    self.delegate.publish(event)
             except RedisError:
-                logger.warning("backbone.redis_fanout.close_failed channel=%s", self.redis_channel)
+                self._reconnect_attempts += 1
+                logger.warning(
+                    "backbone.redis_fanout.reconnecting channel=%s attempt=%s backoff=%.2fs",
+                    self.redis_channel,
+                    self._reconnect_attempts,
+                    backoff_seconds,
+                )
+            finally:
+                try:
+                    pubsub.close()
+                except RedisError:
+                    logger.warning("backbone.redis_fanout.close_failed channel=%s", self.redis_channel)
+            if not self._stop_event.is_set():
+                self._stop_event.wait(backoff_seconds)
+                backoff_seconds = min(max_backoff_seconds, backoff_seconds * 2.0)
 
     def _record_seen(self, event_id: str) -> None:
         with self._seen_lock:

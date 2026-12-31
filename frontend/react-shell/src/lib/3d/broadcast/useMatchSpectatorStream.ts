@@ -161,12 +161,25 @@ export function useMatchSpectatorStream(
   const onGiftRef = useRef(onGiftReceived);
   onGiftRef.current = onGiftReceived;
 
+  const lastStreamIdRef = useRef<string | null>(null);
+  const lastSequenceRef = useRef<number | null>(null);
+
   // Resolve Canonical Match Key
   const canonicalId = resolveCanonicalMatchKey(matchId);
 
   // Build the target WebSocket URL with case-insensitive bearer token stripping
   const buildTargetWsUrl = useCallback(
-    (activeTicket: string | null): string => {
+    (activeTicket: string | null, includeReconnectCursors: boolean = false): string => {
+      const appendCursors = (url: URL): void => {
+        if (!includeReconnectCursors) return;
+        if (lastStreamIdRef.current) {
+          url.searchParams.set("last_stream_id", lastStreamIdRef.current);
+        }
+        if (lastSequenceRef.current !== null && lastSequenceRef.current >= 0) {
+          url.searchParams.set("since_sequence", String(lastSequenceRef.current));
+        }
+      };
+
       if (wsUrl) {
         try {
           const parsed = new URL(wsUrl);
@@ -178,6 +191,7 @@ export function useMatchSpectatorStream(
           if (activeTicket) {
             parsed.searchParams.set("ticket", activeTicket);
           }
+          appendCursors(parsed);
           return parsed.toString();
         } catch {
           const cleaned = wsUrl
@@ -200,6 +214,7 @@ export function useMatchSpectatorStream(
       if (activeTicket) {
         url.searchParams.set("ticket", activeTicket);
       }
+      appendCursors(url);
       return url.toString();
     },
     [wsUrl, canonicalId, matchId, displayName]
@@ -318,7 +333,10 @@ export function useMatchSpectatorStream(
         return;
       }
 
-      const targetUrl = buildTargetWsUrl(activeTicket);
+      const shouldAttachCursors = Boolean(
+        isReconnectingRef.current || fromManualReconnect
+      );
+      const targetUrl = buildTargetWsUrl(activeTicket, shouldAttachCursors);
       if (!targetUrl) return;
 
       try {
@@ -335,7 +353,12 @@ export function useMatchSpectatorStream(
 
           if (wasReconnect) {
             deduplicatorRef.current.reset();
-            setRecentEvents([]);
+            const hasDurableCursor =
+              Boolean(lastStreamIdRef.current) ||
+              (lastSequenceRef.current !== null && lastSequenceRef.current >= 0);
+            if (!hasDurableCursor) {
+              setRecentEvents([]);
+            }
             if (onResyncRef.current) onResyncRef.current();
           }
 
@@ -352,10 +375,31 @@ export function useMatchSpectatorStream(
             const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
             if (!data || typeof data !== "object") return;
 
-            if (data.type === "pong" || data.type === "heartbeat") {
-              if (pingTimestampRef.current > 0) {
-                const rtt = Math.max(0, Date.now() - pingTimestampRef.current);
-                setLatencyMs(rtt);
+            const incomingStreamId =
+              (typeof data.stream_id === "string" && data.stream_id.trim()) ||
+              (typeof data.payload?.last_stream_id === "string" && data.payload.last_stream_id.trim()) ||
+              null;
+            if (incomingStreamId) {
+              lastStreamIdRef.current = incomingStreamId;
+            }
+            const rawSeq =
+              data.sequence ??
+              data.payload?.last_sequence ??
+              data.payload?.sequence ??
+              data.payload?.commit_cursor;
+            if (typeof rawSeq === "number" && Number.isFinite(rawSeq) && rawSeq >= 0) {
+              lastSequenceRef.current =
+                lastSequenceRef.current === null
+                  ? rawSeq
+                  : Math.max(lastSequenceRef.current, rawSeq);
+            }
+
+            if (data.type === "pong" || data.type === "heartbeat" || data.type === "sync_complete") {
+              if (data.type === "pong" || data.type === "heartbeat") {
+                if (pingTimestampRef.current > 0) {
+                  const rtt = Math.max(0, Date.now() - pingTimestampRef.current);
+                  setLatencyMs(rtt);
+                }
               }
               return;
             }
@@ -485,6 +529,12 @@ export function useMatchSpectatorStream(
   );
 
   connectRef.current = connect;
+
+  // Reset reconnect cursors when switching matches
+  useEffect(() => {
+    lastStreamIdRef.current = null;
+    lastSequenceRef.current = null;
+  }, [canonicalId, matchId]);
 
   // Connect on mount or when dependencies change
   useEffect(() => {

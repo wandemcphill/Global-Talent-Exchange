@@ -539,4 +539,73 @@ describe("useMatchSpectatorStream", () => {
     );
     expect(buildSpectatorWsUrl("", "match-99")).toBe("");
   });
+
+  it("sends durable last_stream_id and since_sequence cursors on reconnect and retains existing events", async () => {
+    jest.useFakeTimers();
+    try {
+      await act(async () => {
+        root.render(
+          <StreamConsumer
+            options={{
+              matchId: "match-cursor-1",
+              isAuthenticated: false,
+              wsUrl: "ws://localhost:8000/ws/spectate/match-cursor-1",
+            }}
+          />
+        );
+      });
+
+      const firstSocket = MockWebSocket.instances[0];
+      expect(firstSocket.url).not.toContain("last_stream_id=");
+      act(() => {
+        firstSocket.triggerOpen();
+        firstSocket.triggerMessage({
+          type: "match_event",
+          match_id: "match-cursor-1",
+          stream_id: "1700000000000-2",
+          sequence: 2,
+          event_id: "ev-2",
+          payload: { event_id: "ev-2", event_type: "goal", minute: 14, sequence: 2 },
+        });
+      });
+
+      expect(latestResult?.recentEvents.map((e) => e.event_id)).toEqual(["ev-2"]);
+
+      act(() => {
+        firstSocket.close();
+      });
+
+      await act(async () => {
+        jest.advanceTimersByTime(1100);
+      });
+
+      expect(MockWebSocket.instances.length).toBe(2);
+      const secondSocket = MockWebSocket.instances[1];
+      expect(secondSocket.url).toContain("last_stream_id=1700000000000-2");
+      expect(secondSocket.url).toContain("since_sequence=2");
+
+      act(() => {
+        secondSocket.triggerOpen();
+        secondSocket.triggerMessage({
+          type: "match_event",
+          match_id: "match-cursor-1",
+          stream_id: "1700000000000-3",
+          sequence: 3,
+          event_id: "ev-3",
+          payload: { event_id: "ev-3", event_type: "save", minute: 19, sequence: 3 },
+        });
+        secondSocket.triggerMessage({
+          type: "sync_complete",
+          match_id: "match-cursor-1",
+          stream_id: "1700000000000-3",
+          sequence: 3,
+          payload: { replayed_count: 1, last_stream_id: "1700000000000-3", last_sequence: 3 },
+        });
+      });
+
+      expect(latestResult?.recentEvents.map((e) => e.event_id)).toEqual(["ev-3", "ev-2"]);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });

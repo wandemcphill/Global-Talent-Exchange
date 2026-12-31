@@ -758,11 +758,15 @@ def _canonical_match_spectator_metadata(app: Any, match_id: str) -> dict[str, An
             except SQLAlchemyError:
                 execution = None
             if execution is not None:
+                committed_count = len(execution.committed_events_json or [])
                 result["canonical_execution"] = {
                     "execution_revision": int(execution.execution_revision),
                     "execution_status": execution.execution_status,
                     "clock_phase": execution.clock_phase,
                     "current_minute": int(execution.current_minute),
+                    "home_score": int(match.home_score or 0),
+                    "away_score": int(match.away_score or 0),
+                    "commit_cursor": committed_count,
                     "assigned_duration_seconds": int(execution.assigned_duration_seconds),
                     "pause_replay_enabled": False,
                 }
@@ -770,6 +774,123 @@ def _canonical_match_spectator_metadata(app: Any, match_id: str) -> dict[str, An
     except Exception:
         logger.exception("broadcast.institutional_atmosphere_snapshot_failed match_id=%s", match_id)
         return {}
+
+
+def _parse_optional_non_negative_int(raw: Any) -> int | None:
+    if raw is None or raw == "":
+        return None
+    try:
+        parsed = int(raw)
+    except (TypeError, ValueError):
+        return None
+    return max(0, parsed)
+
+
+async def _load_missed_spectator_events(
+    app: Any,
+    runtime: BroadcastRuntime,
+    match_id: str,
+    *,
+    last_stream_id: str | None = None,
+    last_sequence: int | None = None,
+    limit: int = 250,
+) -> list[dict[str, Any]]:
+    """Recover missed canonical match events from Redis Streams, local stream buffer, or persisted DB events."""
+    from app.broadcast.match_room_manager import adapt_match_stream_message
+
+    replayed = await runtime.match_room_manager.read_missed_events(
+        match_id,
+        last_stream_id=last_stream_id,
+        last_sequence=last_sequence,
+        limit=limit,
+    )
+    if replayed:
+        return replayed
+
+    stream_service = getattr(getattr(app, "state", None), "match_stream_service", None)
+    if stream_service is None:
+        hub = getattr(getattr(app, "state", None), "live_match_hub", None)
+        stream_service = getattr(hub, "match_stream_service", None) if hub is not None else None
+    if stream_service is not None and hasattr(stream_service, "read_events_since"):
+        local_raw = stream_service.read_events_since(
+            match_id,
+            last_stream_id=last_stream_id,
+            last_sequence=last_sequence,
+            limit=limit,
+        )
+        adapted_local: list[dict[str, Any]] = []
+        for item in local_raw:
+            adapted = adapt_match_stream_message(match_id, item)
+            if adapted is not None:
+                adapted_local.append(sanitize_public_spectator_payload(adapted))
+        if adapted_local:
+            return adapted_local
+
+    if last_sequence is None:
+        return []
+
+    session_factory = getattr(getattr(app, "state", None), "session_factory", None)
+    if session_factory is None:
+        return []
+
+    def _load_db_events() -> list[dict[str, Any]]:
+        try:
+            from sqlalchemy import select
+            from app.models.competition_match_event import CompetitionMatchEvent
+
+            with session_factory() as session:
+                rows = list(
+                    session.scalars(
+                        select(CompetitionMatchEvent)
+                        .where(
+                            CompetitionMatchEvent.match_id == str(match_id),
+                            CompetitionMatchEvent.sequence > int(last_sequence),
+                        )
+                        .order_by(CompetitionMatchEvent.sequence.asc())
+                        .limit(max(1, min(int(limit), 500)))
+                    ).all()
+                )
+                recovered: list[dict[str, Any]] = []
+                for row in rows:
+                    meta = dict(row.metadata_json or {})
+                    raw_msg = {
+                        "message_type": "match_event",
+                        "match_id": str(match_id),
+                        "event_id": str(row.source_event_id or row.id),
+                        "sequence": int(row.sequence or 0),
+                        "event_type": str(row.event_type or "neutral"),
+                        "minute": int(row.minute or 0),
+                        "clock": f"{int(row.minute or 0)}'",
+                        "team_id": row.club_id,
+                        "player_id": row.player_id,
+                        "secondary_player_id": row.secondary_player_id,
+                        "home_score": int(meta.get("home_score") or 0),
+                        "away_score": int(meta.get("away_score") or 0),
+                        "commentary": str(meta.get("commentary") or row.description or ""),
+                        "metadata": meta,
+                    }
+                    adapted = adapt_match_stream_message(match_id, raw_msg)
+                    if adapted is not None:
+                        recovered.append(sanitize_public_spectator_payload(adapted))
+                return recovered
+        except Exception:
+            logger.exception("broadcast.match.db_replay_fallback_failed match_id=%s", match_id)
+            return []
+
+    return await run_in_threadpool(_load_db_events)
+
+
+async def _latest_stream_cursor(app: Any, runtime: BroadcastRuntime, match_id: str) -> str | None:
+    stream_id = await runtime.match_room_manager.latest_stream_id(match_id)
+    if stream_id:
+        return stream_id
+    stream_service = getattr(getattr(app, "state", None), "match_stream_service", None)
+    if stream_service is None:
+        hub = getattr(getattr(app, "state", None), "live_match_hub", None)
+        stream_service = getattr(hub, "match_stream_service", None) if hub is not None else None
+    if stream_service is not None and hasattr(stream_service, "latest_stream_id"):
+        return stream_service.latest_stream_id(match_id)
+    return None
 
 
 @router.websocket("/ws/spectate/{match_id}")
@@ -787,6 +908,14 @@ async def spectate_match(websocket: WebSocket, match_id: str) -> None:
 
     await websocket.accept()
 
+    app = websocket.scope["app"]
+    last_stream_id = str(websocket.query_params.get("last_stream_id") or "").strip() or None
+    since_sequence = _parse_optional_non_negative_int(
+        websocket.query_params.get("since_sequence")
+        if websocket.query_params.get("since_sequence") is not None
+        else websocket.query_params.get("cursor")
+    )
+
     client = runtime.match_room_manager.build_client(
         websocket=websocket,
         user_id=resolved_viewer.user_id,
@@ -794,10 +923,26 @@ async def spectate_match(websocket: WebSocket, match_id: str) -> None:
     )
     await runtime.match_room_manager.join_room(match_id, client)
     presence = await runtime.presence_service.register_viewer(match_id, client.connection_id, client.user_id)
+    canonical_metadata = _canonical_match_spectator_metadata(app, match_id)
+    latest_stream_id = await _latest_stream_cursor(app, runtime, match_id)
+    canonical_exec = (
+        canonical_metadata.get("canonical_execution")
+        if isinstance(canonical_metadata.get("canonical_execution"), dict)
+        else {}
+    )
     snapshot = await runtime.match_snapshot(
         match_id,
-        metadata=_canonical_match_spectator_metadata(websocket.scope["app"], match_id),
+        metadata=canonical_metadata,
     )
+    snapshot_payload: dict[str, Any] = {
+        "channel": runtime.match_room_manager.channel_for_match(match_id),
+        "authenticated": bool(client.user_id),
+    }
+    if latest_stream_id:
+        snapshot_payload["last_stream_id"] = latest_stream_id
+    if canonical_exec:
+        snapshot_payload["execution_revision"] = canonical_exec.get("execution_revision")
+        snapshot_payload["commit_cursor"] = canonical_exec.get("commit_cursor")
     await websocket.send_json(
         sanitize_public_spectator_payload(
             SpectatorEvent(
@@ -806,13 +951,42 @@ async def spectate_match(websocket: WebSocket, match_id: str) -> None:
                 user_id=None,
                 display_name=client.display_name,
                 snapshot=snapshot,
-                payload={
-                    "channel": runtime.match_room_manager.channel_for_match(match_id),
-                    "authenticated": bool(client.user_id),
-                },
+                payload=snapshot_payload,
             ).model_dump(mode="json")
         )
     )
+    if last_stream_id is not None or since_sequence is not None:
+        missed = await _load_missed_spectator_events(
+            app,
+            runtime,
+            match_id,
+            last_stream_id=last_stream_id,
+            last_sequence=since_sequence,
+        )
+        max_seq = since_sequence or 0
+        latest_replayed_stream_id = latest_stream_id or last_stream_id
+        for missed_msg in missed:
+            if missed_msg.get("stream_id"):
+                latest_replayed_stream_id = str(missed_msg["stream_id"])
+            if isinstance(missed_msg.get("sequence"), int):
+                max_seq = max(max_seq, int(missed_msg["sequence"]))
+            await websocket.send_json(missed_msg)
+        await websocket.send_json(
+            sanitize_public_spectator_payload(
+                {
+                    "type": "sync_complete",
+                    "match_id": match_id,
+                    "stream_id": latest_replayed_stream_id,
+                    "sequence": max_seq,
+                    "payload": {
+                        "replayed_count": len(missed),
+                        "last_stream_id": latest_replayed_stream_id,
+                        "last_sequence": max_seq,
+                        "execution_revision": canonical_exec.get("execution_revision"),
+                    },
+                }
+            )
+        )
     await runtime.match_room_manager.publish(
         match_id,
         SpectatorEvent(type="viewer_count", match_id=match_id, snapshot=_snapshot_from_presence(match_id, presence)),
@@ -1003,7 +1177,7 @@ async def _handle_spectator_client_message(
     if not isinstance(message, dict):
         return
     message_type = str(message.get("type") or "").strip().lower()
-    if message_type not in {"ping", "heartbeat", "reaction", "chat_message"}:
+    if message_type not in {"ping", "heartbeat", "reaction", "chat_message", "sync"}:
         return
 
     if not _check_client_rate_limit(runtime, client):
@@ -1019,6 +1193,43 @@ async def _handle_spectator_client_message(
                     "detail": "Message rate limit exceeded.",
                 },
             ).model_dump(mode="json"),
+        )
+        return
+
+    if message_type == "sync":
+        req_stream_id = str(message.get("last_stream_id") or "").strip() or None
+        req_sequence = _parse_optional_non_negative_int(
+            message.get("last_sequence") if message.get("last_sequence") is not None else message.get("since_sequence")
+        )
+        app = client.websocket.scope.get("app")
+        missed = await _load_missed_spectator_events(
+            app,
+            runtime,
+            match_id,
+            last_stream_id=req_stream_id,
+            last_sequence=req_sequence,
+        )
+        max_seq = req_sequence or 0
+        latest_id = req_stream_id or await _latest_stream_cursor(app, runtime, match_id)
+        for missed_msg in missed:
+            if missed_msg.get("stream_id"):
+                latest_id = str(missed_msg["stream_id"])
+            if isinstance(missed_msg.get("sequence"), int):
+                max_seq = max(max_seq, int(missed_msg["sequence"]))
+            _enqueue_private_event(client, missed_msg)
+        _enqueue_private_event(
+            client,
+            {
+                "type": "sync_complete",
+                "match_id": match_id,
+                "stream_id": latest_id,
+                "sequence": max_seq,
+                "payload": {
+                    "replayed_count": len(missed),
+                    "last_stream_id": latest_id,
+                    "last_sequence": max_seq,
+                },
+            },
         )
         return
 

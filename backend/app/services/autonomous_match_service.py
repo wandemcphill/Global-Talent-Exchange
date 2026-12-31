@@ -36,6 +36,7 @@ def _supports_row_locks(session: Session) -> bool:
 @dataclass(slots=True)
 class AutonomousMatchExecutionService:
     session: Session
+    match_stream_service: Any | None = None
     world_clock: WorldClockService = field(init=False)
     auto_runner: CompetitionAutoRunner = field(init=False)
 
@@ -225,10 +226,10 @@ class AutonomousMatchExecutionService:
         self,
         *,
         reference_at: datetime | None = None,
-        step_minutes: int = 15,
+        step_minutes: int = 1,
         limit: int = 50,
         lease_owner: str = "autonomous-live-worker",
-        step_interval_seconds: int = 10,
+        step_interval_seconds: int = 7,
     ) -> dict[str, Any]:
         """Start due fixtures as progressive canonical executions and advance active matches."""
         from app.services.canonical_live_execution_service import CanonicalLiveExecutionService
@@ -240,6 +241,7 @@ class AutonomousMatchExecutionService:
             timeline_service=self.auto_runner.timeline_service,
             team_factory=self.auto_runner.team_factory,
             lifecycle_service=self.auto_runner.lifecycle_service,
+            match_stream_service=self.match_stream_service,
         )
 
         step_summary = live_service.claim_and_advance_due_executions(

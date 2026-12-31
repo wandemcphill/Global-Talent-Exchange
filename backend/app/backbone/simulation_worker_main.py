@@ -109,18 +109,29 @@ def main() -> None:
             from app.services.autonomous_match_service import AutonomousMatchExecutionService
 
             stop_event = ThreadEvent()
-            interval = max(1, getattr(settings, "autonomous_fixture_interval_seconds", 30) or 30)
+            poll_interval = max(1, getattr(settings, "autonomous_fixture_interval_seconds", 30) or 30)
+            step_minutes = max(1, min(15, int(getattr(settings, "autonomous_fixture_step_minutes", 1) or 1)))
+            step_interval = max(1, min(60, int(getattr(settings, "autonomous_fixture_step_interval_seconds", 7) or 7)))
+            interval = max(1, min(poll_interval, step_interval))
             note_worker_mode("autonomous_fixture_scanner")
             logger.info(
-                "simulation_worker.running mode=autonomous_fixture_scanner interval_seconds=%s",
+                "simulation_worker.running mode=autonomous_fixture_scanner interval_seconds=%s step_minutes=%s step_interval_seconds=%s",
                 interval,
+                step_minutes,
+                step_interval,
             )
             while not stop_event.is_set():
                 try:
                     pool_snapshot: dict[str, object] | None = None
                     with context.database.session_factory() as session:
-                        scanner = AutonomousMatchExecutionService(session)
-                        results = scanner.start_and_step_live_fixtures()
+                        scanner = AutonomousMatchExecutionService(
+                            session,
+                            match_stream_service=match_stream_service,
+                        )
+                        results = scanner.start_and_step_live_fixtures(
+                            step_minutes=step_minutes,
+                            step_interval_seconds=step_interval,
+                        )
                         if results.get("failed", 0) > 0 or results.get("errors"):
                             logger.error("simulation_worker.fixture_execution_failures results=%s", results)
                         elif (

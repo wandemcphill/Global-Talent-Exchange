@@ -92,6 +92,7 @@ _ALLOWED_PUBLIC_EVENT_ROOT_KEYS: frozenset[str] = frozenset(
         "match_id",
         "tournament_id",
         "event_id",
+        "stream_id",
         "occurred_at",
         "sequence",
         "user_id",
@@ -182,25 +183,70 @@ def _safe_int(value: Any, default: int = 0) -> int:
 def adapt_match_stream_message(match_id: str, payload: dict[str, Any]) -> dict[str, Any] | None:
     """Translate production Redis match publishers into the spectator WebSocket contract.
 
-    MatchStreamService publishes a raw match_event envelope, while LiveMatchTicker
-    publishes a wrapped live_match_state message. Both share this Redis channel.
+    MatchStreamService publishes match_event & live_match_state envelopes, LiveMatchHub
+    publishes canonical_state envelopes, and LiveMatchTicker publishes live_match_state.
     """
     source_match_id = str(payload.get("match_id") or "").strip()
     if source_match_id and source_match_id != match_id:
         return None
 
-    message_type = str(payload.get("type") or payload.get("message_type") or "").strip().lower()
-    if message_type == "live_match_state":
-        return {
+    stream_id = str(payload.get("stream_id") or "").strip() or None
+    message_type = str(payload.get("type") or payload.get("message_type") or payload.get("kind") or "").strip().lower()
+    if message_type == "canonical_state":
+        nested = payload.get("payload")
+        nested = nested if isinstance(nested, dict) else {}
+        snapshot = nested.get("snapshot") if isinstance(nested.get("snapshot"), dict) else {}
+        score = snapshot.get("score") if isinstance(snapshot.get("score"), dict) else {}
+        state_payload: dict[str, Any] = {
+            "execution_revision": (
+                _safe_int(payload.get("execution_revision")) if payload.get("execution_revision") is not None else None
+            ),
+            "commit_cursor": (
+                _safe_int(payload.get("commit_cursor")) if payload.get("commit_cursor") is not None else None
+            ),
+            "phase": str(snapshot.get("status") or "live"),
+        }
+        state_payload = {k: v for k, v in state_payload.items() if v is not None}
+        adapted_canonical: dict[str, Any] = {
             "type": "score_update",
             "match_id": match_id,
+            "score_update": {
+                "home_score": _safe_int(score.get("home")),
+                "away_score": _safe_int(score.get("away")),
+                "minute": _safe_int(snapshot.get("current_minute")),
+                "status": str(snapshot.get("status") or "live"),
+            },
+            "payload": state_payload,
+        }
+        if stream_id:
+            adapted_canonical["stream_id"] = stream_id
+        return adapted_canonical
+
+    if message_type == "live_match_state":
+        extra_payload: dict[str, Any] = {}
+        if payload.get("execution_revision") is not None:
+            extra_payload["execution_revision"] = _safe_int(payload.get("execution_revision"))
+        if payload.get("commit_cursor") is not None:
+            extra_payload["commit_cursor"] = _safe_int(payload.get("commit_cursor"))
+        if isinstance(payload.get("frame"), dict):
+            extra_payload["frame"] = payload["frame"]
+        adapted_state: dict[str, Any] = {
+            "type": "score_update",
+            "match_id": match_id,
+            "sequence": _safe_int(payload.get("sequence")) if payload.get("sequence") is not None else None,
+            "occurred_at": payload.get("published_at"),
             "score_update": {
                 "home_score": _safe_int(payload.get("home_score")),
                 "away_score": _safe_int(payload.get("away_score")),
                 "minute": _safe_int(payload.get("minute")),
-                "status": str(payload.get("phase") or "live"),
+                "status": str(payload.get("phase") or payload.get("status") or "live"),
             },
         }
+        if extra_payload:
+            adapted_state["payload"] = extra_payload
+        if stream_id:
+            adapted_state["stream_id"] = stream_id
+        return {k: v for k, v in adapted_state.items() if v is not None}
 
     if message_type != "match_event":
         return None
@@ -263,9 +309,9 @@ def adapt_match_stream_message(match_id: str, payload: dict[str, Any]) -> dict[s
         "home_score": home_score,
         "away_score": away_score,
         "minute": minute,
-        "status": str(metadata.get("status") or "live"),
+        "status": str(metadata.get("status") or metadata.get("clock_phase") or "live"),
     }
-    return {
+    adapted_event: dict[str, Any] = {
         "type": "match_event",
         "match_id": match_id,
         "event_id": event_id,
@@ -274,6 +320,9 @@ def adapt_match_stream_message(match_id: str, payload: dict[str, Any]) -> dict[s
         "score_update": score_update,
         "payload": event_payload,
     }
+    if stream_id:
+        adapted_event["stream_id"] = stream_id
+    return adapted_event
 
 
 @dataclass(eq=False, slots=True)
@@ -407,56 +456,133 @@ class MatchRoomManager:
     def channel_for_match(self, match_id: str) -> str:
         return f"{self.redis_prefix}:{match_id}:events"
 
+    def stream_key_for_match(self, match_id: str) -> str:
+        return f"{self.redis_prefix}:{match_id}:stream"
+
+    async def latest_stream_id(self, match_id: str) -> str | None:
+        redis = await self._get_redis()
+        if redis is None or not hasattr(redis, "xrevrange"):
+            return None
+        try:
+            entries = await redis.xrevrange(self.stream_key_for_match(match_id), max="+", min="-", count=1)
+            if entries:
+                entry_id = entries[0][0]
+                return entry_id.decode("utf-8") if isinstance(entry_id, bytes) else str(entry_id)
+        except RedisError:
+            logger.exception("broadcast.match.stream_latest_failed match_id=%s", match_id)
+        return None
+
+    async def read_missed_events(
+        self,
+        match_id: str,
+        *,
+        last_stream_id: str | None = None,
+        last_sequence: int | None = None,
+        limit: int = 250,
+    ) -> list[dict[str, Any]]:
+        """Recover missed public spectator events from the match's durable Redis Stream."""
+        redis = await self._get_redis()
+        if redis is None or not hasattr(redis, "xrange"):
+            return []
+        stream_key = self.stream_key_for_match(match_id)
+        cleaned_stream_id = str(last_stream_id or "").strip() or None
+        min_id = f"({cleaned_stream_id}" if cleaned_stream_id else "-"
+        max_items = max(1, min(int(limit or 250), 1000))
+        try:
+            raw_entries = await redis.xrange(stream_key, min=min_id, max="+", count=max_items)
+        except RedisError:
+            logger.exception("broadcast.match.stream_replay_failed match_id=%s", match_id)
+            return []
+
+        replayed: list[dict[str, Any]] = []
+        for entry_id, fields in raw_entries or ():
+            resolved_id = entry_id.decode("utf-8") if isinstance(entry_id, bytes) else str(entry_id)
+            if not isinstance(fields, dict):
+                continue
+            raw_payload = fields.get("payload")
+            if isinstance(raw_payload, bytes):
+                raw_payload = raw_payload.decode("utf-8")
+            if not isinstance(raw_payload, str) or not raw_payload.strip():
+                continue
+            try:
+                parsed = json.loads(raw_payload)
+            except json.JSONDecodeError:
+                continue
+            if not isinstance(parsed, dict):
+                continue
+            parsed["stream_id"] = resolved_id
+            adapted = adapt_match_stream_message(match_id, parsed)
+            if adapted is None:
+                continue
+            if last_sequence is not None and not cleaned_stream_id:
+                seq = _safe_int(adapted.get("sequence"), default=-1)
+                if seq >= 0 and seq <= int(last_sequence):
+                    continue
+            replayed.append(sanitize_public_spectator_payload(adapted))
+        return replayed
+
     async def _run_room_subscription(self, match_id: str) -> None:
         if not self.redis_url:
             return
-        redis = redis_asyncio.Redis.from_url(self.redis_url, decode_responses=True)
-        pubsub = redis.pubsub(ignore_subscribe_messages=True)
         channel = self.channel_for_match(match_id)
-        try:
-            await pubsub.subscribe(channel)
-            while True:
-                message = await pubsub.get_message(timeout=1.0)
-                if not message or message.get("type") != "message":
-                    await asyncio.sleep(0.1)
-                    continue
-                raw_payload = message.get("data")
-                if not isinstance(raw_payload, str) or not raw_payload.strip():
-                    continue
-                try:
-                    envelope = json.loads(raw_payload)
-                except json.JSONDecodeError:
-                    continue
-                if not isinstance(envelope, dict):
-                    continue
-                if str(envelope.get("instance_id") or "") == self.instance_id:
-                    continue
-                payload = envelope.get("message")
-                if not isinstance(payload, dict):
-                    payload = envelope
-                adapted = adapt_match_stream_message(match_id, payload)
-                if adapted is not None:
-                    payload = adapted
-                elif not isinstance(envelope.get("message"), dict):
-                    continue
-                await self.broadcast(match_id, payload, delay_seconds=self._resolved_delay(payload))
-        except asyncio.CancelledError:
-            raise
-        except Exception:
-            logger.exception("broadcast.match.subscription_failed match_id=%s", match_id)
-        finally:
-            with suppress(Exception):
-                await pubsub.unsubscribe(channel)
-            with suppress(Exception):
-                await pubsub.aclose()
-            with suppress(Exception):
-                await redis.aclose()
+        backoff_seconds = 0.25
+        max_backoff_seconds = 5.0
+        while True:
+            redis = redis_asyncio.Redis.from_url(self.redis_url, decode_responses=True)
+            pubsub = redis.pubsub(ignore_subscribe_messages=True)
+            try:
+                await pubsub.subscribe(channel)
+                backoff_seconds = 0.25
+                while True:
+                    message = await pubsub.get_message(timeout=1.0)
+                    if not message or message.get("type") != "message":
+                        await asyncio.sleep(0.1)
+                        continue
+                    raw_payload = message.get("data")
+                    if not isinstance(raw_payload, str) or not raw_payload.strip():
+                        continue
+                    try:
+                        envelope = json.loads(raw_payload)
+                    except json.JSONDecodeError:
+                        continue
+                    if not isinstance(envelope, dict):
+                        continue
+                    if str(envelope.get("instance_id") or "") == self.instance_id:
+                        continue
+                    payload = envelope.get("message")
+                    if not isinstance(payload, dict):
+                        payload = envelope
+                    adapted = adapt_match_stream_message(match_id, payload)
+                    if adapted is not None:
+                        payload = adapted
+                    elif not isinstance(envelope.get("message"), dict):
+                        continue
+                    await self.broadcast(match_id, payload, delay_seconds=self._resolved_delay(payload))
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                logger.warning(
+                    "broadcast.match.subscription_reconnecting match_id=%s backoff=%.2fs",
+                    match_id,
+                    backoff_seconds,
+                    exc_info=True,
+                )
+            finally:
+                with suppress(Exception):
+                    await pubsub.unsubscribe(channel)
+                with suppress(Exception):
+                    await pubsub.aclose()
+                with suppress(Exception):
+                    await redis.aclose()
+            await asyncio.sleep(backoff_seconds)
+            backoff_seconds = min(max_backoff_seconds, backoff_seconds * 2.0)
 
     async def _get_redis(self) -> redis_asyncio.Redis | None:
+        if self._redis is not None:
+            return self._redis
         if not self.redis_url:
             return None
-        if self._redis is None:
-            self._redis = redis_asyncio.Redis.from_url(self.redis_url, decode_responses=True)
+        self._redis = redis_asyncio.Redis.from_url(self.redis_url, decode_responses=True)
         return self._redis
 
     def _schedule_delivery(self, client: RoomClient, payload: dict[str, Any], *, delay_seconds: float) -> None:
