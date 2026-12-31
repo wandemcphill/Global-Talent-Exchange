@@ -525,3 +525,152 @@ export class StreamFrameDeduplicator {
     this.lastTimeSeconds = -1;
   }
 }
+
+export interface LiveSnapshotFallbackInput {
+  snapshotVersion?: number | null;
+  timeSeconds: number;
+  clockMinute: number;
+  phase?: string | null;
+  homeScore: number;
+  awayScore: number;
+  homeTeamId?: string;
+  awayTeamId?: string;
+  pitchPlayers?: ReadonlyArray<Record<string, any>> | null;
+  ball?: Record<string, any> | null;
+  activeEventId?: string | null;
+  eventBanner?: string | null;
+}
+
+/**
+ * Adapts a REST-polled `/api/matches/{id}/state` snapshot (`pitch_players` + `ball`)
+ * into a canonical `SpectatorSafeFrameView` so 3D playback maintains parity with 2D
+ * whenever the spectator WebSocket is disconnected or between frames.
+ */
+export function buildSpectatorFrameFromLiveSnapshot(
+  input: LiveSnapshotFallbackInput
+): SpectatorSafeFrameView | null {
+  const rawPlayers = input.pitchPlayers;
+  if (!Array.isArray(rawPlayers) || rawPlayers.length === 0) {
+    return null;
+  }
+
+  const homeTeamId = String(input.homeTeamId || "home");
+  const awayTeamId = String(input.awayTeamId || "away");
+  const clockMinute = Number.isFinite(input.clockMinute) ? input.clockMinute : 0;
+  const timeSeconds = Number.isFinite(input.timeSeconds) ? Math.max(0, input.timeSeconds) : 0;
+  const homeAttacksRight = clockMinute < 45;
+
+  const players: SpectatorSafePlayerTelemetry[] = rawPlayers.map((p, index) => {
+    const rawSide = String(p?.side || "").toLowerCase();
+    const isHome =
+      rawSide === "home"
+        ? true
+        : rawSide === "away"
+        ? false
+        : typeof p?.is_home === "boolean"
+        ? p.is_home
+        : String(p?.team_id || "") === homeTeamId;
+    const side: "home" | "away" = isHome ? "home" : "away";
+    const px = Number(p?.position?.x ?? p?.x ?? 50);
+    const py = Number(p?.position?.y ?? p?.y ?? 50);
+    const fx = Number(p?.facing?.x ?? (isHome === homeAttacksRight ? 1 : -1));
+    const fy = Number(p?.facing?.y ?? 0);
+    const playerId = String(p?.player_id || p?.id || `${side}-${p?.shirt_number ?? index + 1}`);
+
+    return {
+      player_id: playerId,
+      team_id: String(p?.team_id || (isHome ? homeTeamId : awayTeamId)),
+      side,
+      shirt_number: typeof p?.shirt_number === "number" ? p.shirt_number : index + 1,
+      label: String(p?.label || p?.player_name || p?.name || `#${p?.shirt_number ?? index + 1}`),
+      role: String(p?.role || p?.position_code || "CM"),
+      position: {
+        x: Number.isFinite(px) ? Math.max(0, Math.min(100, px)) : 50,
+        y: Number.isFinite(py) ? Math.max(0, Math.min(100, py)) : 50,
+      },
+      facing: {
+        x: Number.isFinite(fx) ? fx : 1,
+        y: Number.isFinite(fy) ? fy : 0,
+      },
+      speed_ratio: Number.isFinite(Number(p?.speed_ratio)) ? Number(p.speed_ratio) : 0.25,
+      animation_state: String(p?.animation_state || "jog"),
+      has_possession: Boolean(p?.has_possession),
+      active: p?.active !== false,
+      stamina_pct: typeof p?.stamina_pct === "number" ? p.stamina_pct : undefined,
+    };
+  });
+
+  const rawBall = input.ball || {};
+  const bx = Number(rawBall?.position?.x ?? rawBall?.x ?? 50);
+  const by = Number(rawBall?.position?.y ?? rawBall?.y ?? 50);
+  const bh = Number(rawBall?.height ?? rawBall?.z ?? 0);
+  const ownerId = rawBall?.owner_player_id ? String(rawBall.owner_player_id) : null;
+  const possPlayer = ownerId
+    ? players.find((p) => p.player_id === ownerId)
+    : players.find((p) => p.has_possession);
+
+  const versionTag =
+    typeof input.snapshotVersion === "number" && input.snapshotVersion > 0
+      ? `v${input.snapshotVersion}`
+      : `t${Math.round(timeSeconds * 10)}`;
+
+  return {
+    frame_id: `rest_snapshot_${versionTag}_${Math.round(timeSeconds * 10)}`,
+    time_seconds: timeSeconds,
+    clock_minute: clockMinute,
+    phase: String(input.phase || "open_play"),
+    home_score: Number.isFinite(input.homeScore) ? input.homeScore : 0,
+    away_score: Number.isFinite(input.awayScore) ? input.awayScore : 0,
+    home_attacks_right: homeAttacksRight,
+    possession_side: possPlayer?.side ?? "home",
+    active_event_id: input.activeEventId ?? null,
+    event_banner: input.eventBanner ?? null,
+    camera_preset: "broadcast",
+    players,
+    ball: {
+      position: {
+        x: Number.isFinite(bx) ? Math.max(0, Math.min(100, bx)) : 50,
+        y: Number.isFinite(by) ? Math.max(0, Math.min(100, by)) : 50,
+      },
+      height: Number.isFinite(bh) ? Math.max(0, bh) : 0,
+      state: String(rawBall?.state || "rolling"),
+      owner_player_id: ownerId,
+    },
+  };
+}
+
+const FORBIDDEN_SPECTATOR_URL_TOKEN_KEYS = new Set([
+  "token",
+  "access_token",
+  "accesstoken",
+  "bearer",
+  "auth_token",
+  "authtoken",
+  "authorization",
+  "jwt",
+]);
+
+/**
+ * Derives the canonical spectator WebSocket URL (`/ws/spectate/{match_id}`) from
+ * the configured backend API base URL (e.g. `https://gtex-api-2gtu.onrender.com/api`).
+ * Never attaches bearer tokens to the URL; single-use tickets are appended on connect.
+ */
+export function buildSpectatorWsUrl(apiBaseUrl: string, matchId: string): string {
+  const canonicalId = resolveCanonicalMatchKey(matchId) || matchId;
+  const trimmed = (apiBaseUrl || "").trim().replace(/\/+$/, "").replace(/\/api$/, "");
+  if (!trimmed || !canonicalId) return "";
+  try {
+    const parsed = new URL(trimmed);
+    const protocol = parsed.protocol === "https:" || parsed.protocol === "wss:" ? "wss:" : "ws:";
+    const target = new URL(`${protocol}//${parsed.host}/ws/spectate/${encodeURIComponent(canonicalId)}`);
+    for (const key of Array.from(target.searchParams.keys())) {
+      if (FORBIDDEN_SPECTATOR_URL_TOKEN_KEYS.has(key.trim().toLowerCase())) {
+        target.searchParams.delete(key);
+      }
+    }
+    return target.toString();
+  } catch {
+    return "";
+  }
+}
+

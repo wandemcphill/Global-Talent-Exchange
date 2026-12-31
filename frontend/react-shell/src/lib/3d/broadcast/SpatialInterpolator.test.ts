@@ -308,4 +308,80 @@ describe("SpatialInterpolator", () => {
     expect(Math.hypot(afterTurn[0] - atTurn[0], afterTurn[2] - atTurn[2])).toBeLessThan(1.5);
   });
 
+  test("snaps ball cleanly in metric 3D coordinates on halftime direction flip without 0..100 raw teleport", () => {
+    const firstHalfEnd: SpectatorSafeFrameView = {
+      ...frame1,
+      frame_id: "ht-1",
+      time_seconds: 100.0,
+      home_attacks_right: true,
+      ball: { position: { x: 50, y: 50 }, height: 0.0, state: "rolling" },
+    };
+    const secondHalfStart: SpectatorSafeFrameView = {
+      ...frame1,
+      frame_id: "ht-2",
+      time_seconds: 101.0,
+      home_attacks_right: false,
+      ball: { position: { x: 50, y: 50 }, height: 0.0, state: "rolling" },
+    };
+
+    const interpolator = new SpatialInterpolator([firstHalfEnd, secondHalfStart]);
+    const mid = interpolator.interpolate(100.5)!;
+    expect(mid.ball.position3D[0]).toBeCloseTo(0, 3);
+    expect(mid.ball.position3D[1]).toBeCloseTo(0, 3);
+    expect(mid.ball.position3D[2]).toBeCloseTo(0, 3);
+    expect(interpolator.getLastFrame()?.frame_id).toBe("ht-2");
+  });
+
+  test("keeps the ball carrier anchored while the overlapping non-carrier steps around during separation", () => {
+    const overlapA: SpectatorSafeFrameView = {
+      ...frame0,
+      frame_id: "sep-a",
+      time_seconds: 10.0,
+      players: [
+        { ...frame0.players[0], player_id: "carrier-9", position: { x: 50, y: 50 }, has_possession: true },
+        { ...frame0.players[0], player_id: "defender-4", team_id: "away", side: "away", shirt_number: 4, role: "CB", position: { x: 50.3, y: 50 }, has_possession: false },
+      ],
+      ball: { position: { x: 50, y: 50 }, height: 0, state: "rolling", owner_player_id: "carrier-9" },
+    };
+    const overlapB: SpectatorSafeFrameView = {
+      ...overlapA,
+      frame_id: "sep-b",
+      time_seconds: 11.0,
+    };
+
+    const interpolator = new SpatialInterpolator([overlapA, overlapB]);
+    const state = interpolator.interpolate(10.5)!;
+    const carrier = state.players.find((p) => p.player_id === "carrier-9")!;
+    const defender = state.players.find((p) => p.player_id === "defender-4")!;
+    const carrierDisp = Math.hypot(carrier.position3D[0] - 0, carrier.position3D[2] - 0);
+    const defenderDisp = Math.hypot(defender.position3D[0] - 0.315, defender.position3D[2] - 0);
+    expect(Math.hypot(defender.position3D[0] - carrier.position3D[0], defender.position3D[2] - carrier.position3D[2])).toBeGreaterThanOrEqual(1.14);
+    expect(carrierDisp).toBeLessThan(defenderDisp);
+  });
+
+  test("honors lockServerPositions on first and last boundary frames even with aggressive tactical config", () => {
+    const interpolator = new SpatialInterpolator([frame0, frame1]);
+    interpolator.setLockServerPositions(true);
+    interpolator.setTacticalConfig({
+      homeFormation: "4-3-3",
+      awayFormation: "4-4-2",
+      homeMentality: "all_out_attack",
+      awayMentality: "park_the_bus",
+      homeDefensiveLine: 95,
+      awayDefensiveLine: 10,
+      homeWidth: 95,
+      awayWidth: 20,
+      homePressing: 95,
+      awayPressing: 10,
+      homeTempo: 90,
+      awayTempo: 20,
+    });
+
+    const atStart = interpolator.interpolate(5.0)!;
+    const atEnd = interpolator.interpolate(25.0)!;
+    expect(atStart.players[0].position3D[0]).toBeCloseTo(-10.5, 3);
+    expect(atStart.players[0].position3D[2]).toBeCloseTo(0.0, 3);
+    expect(atEnd.players[0].position3D[0]).toBeCloseTo(10.5, 3);
+    expect(atEnd.players[0].position3D[2]).toBeCloseTo(0.0, 3);
+  });
 });

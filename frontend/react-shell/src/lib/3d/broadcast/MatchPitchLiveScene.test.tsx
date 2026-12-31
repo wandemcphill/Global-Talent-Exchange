@@ -228,4 +228,72 @@ describe("MatchPitchLiveScene", () => {
     expect(container.querySelector("[data-testid='toggle-2d-companion-button']")).not.toBeNull();
     expect(container.textContent).not.toContain("2D TACTICAL COMPANION MODE");
   });
+
+  test("preserves live streamed frames across matchViewState re-renders and cleans up window handles on unmount", async () => {
+    const emptyLiveView = {
+      ...mockViewState,
+      frames: [],
+    };
+    const liveFrame1 = {
+      ...mockViewState.frames[0],
+      frame_id: "ws-live-1",
+      time_seconds: 12.0,
+    };
+    const liveFrame2 = {
+      ...mockViewState.frames[0],
+      frame_id: "ws-live-2",
+      time_seconds: 13.0,
+    };
+
+    await act(async () => {
+      root.render(
+        <MatchPitchLiveScene
+          matchViewState={emptyLiveView}
+          isLive
+          liveFrame={liveFrame1}
+          qualityTier="low"
+          testId="test-pitch-scene"
+        />
+      );
+    });
+
+    await act(async () => {
+      root.render(
+        <MatchPitchLiveScene
+          matchViewState={{ ...emptyLiveView, frames: [] }}
+          isLive
+          liveFrame={liveFrame2}
+          qualityTier="low"
+          testId="test-pitch-scene"
+        />
+      );
+    });
+
+    // Re-render with another fresh inline matchViewState object (empty frames)
+    await act(async () => {
+      root.render(
+        <MatchPitchLiveScene
+          matchViewState={{ ...emptyLiveView, frames: [] }}
+          isLive
+          liveFrame={liveFrame2}
+          qualityTier="low"
+          testId="test-pitch-scene"
+        />
+      );
+    });
+
+    const control = (window as any).__GTEX_BROADCAST_CONTROL__;
+    expect(control).toBeDefined();
+    // Both live frames must still be buffered (>= 2 frames), so replay does NOT fall back to unavailable
+    await act(async () => {
+      control.triggerReplay();
+    });
+    expect(container.textContent).not.toContain("SPATIAL REPLAY HISTORY UNAVAILABLE");
+
+    await act(async () => {
+      root.unmount();
+    });
+    expect((window as any).__GTEX_BROADCAST_CONTROL__).toBeUndefined();
+    expect((window as any).__GTEX_BROADCAST_TELEMETRY__).toBeUndefined();
+  });
 });

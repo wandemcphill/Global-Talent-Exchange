@@ -193,9 +193,7 @@ def kickoff_team_sheet_entry(
         },
         "manager": {
             "manager_id": filed.get("selected_by_manager_id") or manager.get("manager_id"),
-            "manager_name": filed.get("selected_by_manager_name")
-            or manager.get("name")
-            or manager.get("display_name"),
+            "manager_name": filed.get("selected_by_manager_name") or manager.get("name") or manager.get("display_name"),
         },
     }
 
@@ -461,7 +459,10 @@ class CanonicalLiveExecutionService:
         )
         partial_result = build_partial_simulation_result(self.event_generator, sim_request, resolved_checkpoint)
         partial_replay = self.match_service.build_replay_payload_from_result(sim_request, partial_result)
-        return self.timeline_service.build_from_replay_payload(partial_replay)
+        return self.timeline_service.build_from_replay_payload(
+            partial_replay,
+            current_minute=int(resolved_checkpoint.current_minute),
+        )
 
     def _sync_live_metadata(
         self,

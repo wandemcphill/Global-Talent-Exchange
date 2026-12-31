@@ -20,6 +20,7 @@
 import * as THREE from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { AssetStreamingCache } from "../broadcast/AssetStreamingCache";
+import { GTEX_SHARED_ASSET_FLAG, markSharedAssetTree } from "../disposeScene";
 import { publicAssetPath } from "@/lib/publicPath";
 
 /** Canonical Mixamo footballer runtime asset paths (shared with `MixamoKitFootballer.ts`). */
@@ -248,10 +249,13 @@ function loadAssetTemplate(spec: GtexCharacterAssetSpec): Promise<CachedTemplate
     if (spec.clipsUrl) {
       const resolvedClips = publicAssetPath(spec.clipsUrl);
       pending = Promise.all([cache.loadGltf(resolvedModel), cache.loadGltf(resolvedClips)])
-        .then(([kit, anim]) => ({
-          scene: kit.scene as THREE.Object3D,
-          clips: (anim?.animations || []) as THREE.AnimationClip[],
-        }))
+        .then(([kit, anim]) => {
+          markSharedAssetTree(kit.scene as THREE.Object3D);
+          return {
+            scene: kit.scene as THREE.Object3D,
+            clips: (anim?.animations || []) as THREE.AnimationClip[],
+          };
+        })
         .catch((err) => {
           templateCache.delete(key);
           throw err;
@@ -259,10 +263,13 @@ function loadAssetTemplate(spec: GtexCharacterAssetSpec): Promise<CachedTemplate
     } else {
       pending = cache
         .loadGltf(resolvedModel)
-        .then((gltf) => ({
-          scene: gltf.scene as THREE.Object3D,
-          clips: (gltf.animations || []) as THREE.AnimationClip[],
-        }))
+        .then((gltf) => {
+          markSharedAssetTree(gltf.scene as THREE.Object3D);
+          return {
+            scene: gltf.scene as THREE.Object3D,
+            clips: (gltf.animations || []) as THREE.AnimationClip[],
+          };
+        })
         .catch((err) => {
           templateCache.delete(key);
           throw err;
@@ -307,6 +314,7 @@ function preserveAndPolishMaterials(
       const list = Array.isArray(orig) ? orig : [orig];
       const cloned = list.map((m) => {
         const mat = m.clone() as THREE.MeshStandardMaterial;
+        mat.userData = { ...(mat.userData || {}), [GTEX_SHARED_ASSET_FLAG]: false };
         const n = (mat.name || "").toUpperCase();
         if (primary && n === "TSHIRT") {
           mat.color.copy(primary);

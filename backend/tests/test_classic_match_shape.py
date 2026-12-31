@@ -53,14 +53,10 @@ def test_five_three_two_anchors_keep_five_defenders() -> None:
         time_seconds=20,
     )
     defenders = [
-        player
-        for player in players
-        if player["side"] is MatchViewerSide.HOME and player["role"] is PlayerRole.DEFENDER
+        player for player in players if player["side"] is MatchViewerSide.HOME and player["role"] is PlayerRole.DEFENDER
     ]
     forwards = [
-        player
-        for player in players
-        if player["side"] is MatchViewerSide.HOME and player["role"] is PlayerRole.FORWARD
+        player for player in players if player["side"] is MatchViewerSide.HOME and player["role"] is PlayerRole.FORWARD
     ]
     assert len(defenders) == 5
     assert len(forwards) == 2
@@ -151,7 +147,9 @@ def test_an_accepted_owner_eleven_is_relined_when_the_shape_changes() -> None:
         "lw",
     ]
     factory = SyntheticSquadFactory.__new__(SyntheticSquadFactory)
-    assert factory._resolve_player_role(SimpleNamespace(position="LM", normalized_position=None)) is PlayerRole.MIDFIELDER
+    assert (
+        factory._resolve_player_role(SimpleNamespace(position="LM", normalized_position=None)) is PlayerRole.MIDFIELDER
+    )
     assert factory._resolve_player_role(SimpleNamespace(position="ST", normalized_position=None)) is PlayerRole.FORWARD
 
 
@@ -187,10 +185,7 @@ def test_a_saved_4_3_3_sheet_is_relined_into_the_hired_shape() -> None:
     lined = SyntheticSquadFactory.__new__(SyntheticSquadFactory)._reslot_for_formation(sheet, "5-3-2")
     roles = [role for _player, role in lined]
     assert roles == (
-        [PlayerRole.GOALKEEPER]
-        + [PlayerRole.DEFENDER] * 5
-        + [PlayerRole.MIDFIELDER] * 3
-        + [PlayerRole.FORWARD] * 2
+        [PlayerRole.GOALKEEPER] + [PlayerRole.DEFENDER] * 5 + [PlayerRole.MIDFIELDER] * 3 + [PlayerRole.FORWARD] * 2
     )
     assert [item.id for item, _role in lined[:6]] == ["gk", "d1", "d2", "d3", "d4", "m1"]
     assert [item.id for item, _role in lined[-2:]] == ["f2", "f3"]
@@ -308,9 +303,7 @@ def test_goalkeeper_stands_in_goal_when_the_sheet_lists_them_last() -> None:
     )
     keeper = next(player for player in players if player["player_id"] == keeper_id)
     outfield = [
-        player
-        for player in players
-        if player["side"] is MatchViewerSide.HOME and player["player_id"] != keeper_id
+        player for player in players if player["side"] is MatchViewerSide.HOME and player["player_id"] != keeper_id
     ]
     assert keeper["role"] is PlayerRole.GOALKEEPER
     assert keeper["anchor_position"]["x"] < min(player["anchor_position"]["x"] for player in outfield)
@@ -370,9 +363,7 @@ def test_chance_frame_slows_before_the_outcome_and_keeps_the_hired_shape() -> No
         home_team=build_team("home", "North City", 84, formation="5-3-2"),
         away_team=build_team("away", "South Town", 78, formation="4-4-2"),
     )
-    view = MatchTimelineService().build_from_replay_payload(
-        MatchSimulationService().build_replay_payload(request)
-    )
+    view = MatchTimelineService().build_from_replay_payload(MatchSimulationService().build_replay_payload(request))
     assert view.home_team.formation == "5-3-2"
     assert view.away_team.formation == "4-4-2"
     chance = next(
@@ -386,23 +377,19 @@ def test_chance_frame_slows_before_the_outcome_and_keeps_the_hired_shape() -> No
             MatchViewerEventType.ATTACK,
         }
     )
-    held = [
-        frame
-        for frame in view.frames
-        if frame.active_event_id == chance.event_id and frame.playback_rate < 1
-    ]
+    held = [frame for frame in view.frames if frame.active_event_id == chance.event_id and frame.playback_rate < 1]
     assert held
     assert any(frame.playback_rate <= 0.5 for frame in held)
-    named = [
+    circulation = [
         frame
         for frame in view.frames
-        if frame.active_event_id is None and frame.overlay_text and " finds " in frame.overlay_text
+        if frame.active_event_id is None and frame.ball is not None and frame.ball.owner_player_id is not None
     ]
-    assert named
-    sample = named[0]
-    receiver_name = sample.overlay_text.split(" finds ", 1)[1].split(".")[0].strip()
+    assert circulation
+    assert all(" finds " not in (frame.overlay_text or "") for frame in circulation)
+    sample = circulation[0]
     owner = next(player for player in sample.players if player.player_id == sample.ball.owner_player_id)
-    assert receiver_name == (owner.player_name or owner.label)
+    assert owner.player_id == sample.ball.owner_player_id
 
 
 def _team_runtime(side: MatchViewerSide, formation: str) -> _TeamRuntime:

@@ -57,13 +57,14 @@ export const PITCH_BOUNDS = {
  * @param pt Normalized point where x in [0, 100] (0 = left goal, 100 = right goal)
  *           and y in [0, 100] (0 = top touchline, 100 = bottom touchline).
  * @param heightMeters Authoritative ball/player elevation in meters above pitch (default 0).
- * @param homeAttacksRight Authoritative attack orientation (default true).
+ * @param homeAttacksRight Retained for call-site compatibility; backend normalized coordinates
+ *                         are already world-oriented (0 = left goal, 100 = right goal) in both halves.
  * @returns 3D vector [X, Y, Z] in meters with (0,0,0) at pitch center.
  */
 export function pitchTo3D(
   pt: NormalizedPoint,
   heightMeters: number = 0,
-  homeAttacksRight: boolean = true
+  _homeAttacksRight: boolean = true
 ): [number, number, number] {
   // Use strict number check so 0 is not treated as falsy
   const numX = typeof pt.x === "number" && !isNaN(pt.x) ? pt.x : 50;

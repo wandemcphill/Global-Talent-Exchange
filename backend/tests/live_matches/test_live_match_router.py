@@ -928,3 +928,9 @@ def test_live_match_appointed_first_team_manager_e2e_authority_and_safe_resimula
             assert res.status_code == 409, res.text
     finally:
         pass
+
+
+def test_live_match_hub_supports_match_stream_service_slot() -> None:
+    sentinel = object()
+    hub = LiveMatchHub(match_stream_service=sentinel)
+    assert hub.match_stream_service is sentinel
