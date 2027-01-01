@@ -645,6 +645,9 @@ class CanonicalLiveExecutionService:
             request=sim_request,
         )
         execution.checkpoint_json = legacy_cp.to_dict()
+        # A successful explicit transition owns the row lock and releases any stale worker lease.
+        execution.lease_owner = None
+        execution.lease_expires_at = None
         execution.current_minute = int(legacy_cp.current_minute)
         execution.target_end_minute = int(legacy_cp.target_end_minute)
         execution.clock_phase = legacy_cp.clock_phase
@@ -761,6 +764,23 @@ class CanonicalLiveExecutionService:
             raise CanonicalMatchNotFoundError(f"Canonical execution state for match '{match_id}' was not found.")
         if not is_continuous_checkpoint(execution.checkpoint_json):
             return match, execution
+        if is_terminal(match.status) or execution.execution_status in {"completed", "cancelled", "abandoned"}:
+            raise CanonicalExecutionConflictError(
+                "Engine fallback is only available before the match reaches a terminal state."
+            )
+        if match.status not in {MatchStatus.IN_PROGRESS.value, MatchStatus.PAUSED.value}:
+            raise CanonicalExecutionConflictError(
+                f"Engine fallback is not available while match status is '{match.status}'."
+            )
+        now = _utcnow()
+        if (
+            execution.lease_owner
+            and execution.lease_expires_at is not None
+            and _as_utc(execution.lease_expires_at) > now
+        ):
+            raise CanonicalExecutionConflictError(
+                f"Engine fallback is blocked while worker lease '{execution.lease_owner}' is active."
+            )
         sim_request = MatchSimulationRequest.model_validate(execution.simulation_request_json)
         try:
             self._convert_execution_to_legacy_in_place(match, execution, sim_request, reason=reason)
