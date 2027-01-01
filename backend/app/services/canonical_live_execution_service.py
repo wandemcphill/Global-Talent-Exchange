@@ -734,6 +734,12 @@ class CanonicalLiveExecutionService:
                 viewer_frames[-1] = last_frame
                 viewer_blob["frames"] = viewer_frames
             match_meta["match_viewer"] = viewer_blob
+        # The transition frame ID is assigned while tagging the viewer frame above.
+        # Add that safe pointer after it exists; the same public summary is shared by
+        # match metadata and the viewer-state stats payload.
+        transition_frame_id = fallback_record.get("transition_frame_id")
+        if isinstance(transition_frame_id, str) and transition_frame_id:
+            public_fallback_transition["transition_frame_id"] = transition_frame_id
         match.metadata_json = match_meta
         self.session.flush()
         logger.warning(
