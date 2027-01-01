@@ -588,10 +588,17 @@ def test_explicit_fallback_rejects_active_worker_lease_and_terminal_match() -> N
         execution.lease_expires_at = datetime.now(timezone.utc) + timedelta(minutes=5)
         session.flush()
 
-        with pytest.raises(CanonicalExecutionConflictError, match="worker lease .* is active"):
+        with pytest.raises(CanonicalExecutionConflictError, match="worker lease .* is active or unverified"):
             svc.fallback_to_legacy_engine("s41-fallback-guard", reason="operator_test")
         assert execution.checkpoint_json == original_checkpoint
         assert execution.metadata_json["engine_mode"] == ENGINE_MODE_CONTINUOUS
+
+        # An owner without an expiry is also ambiguous and must not be assumed stale.
+        execution.lease_expires_at = None
+        session.flush()
+        with pytest.raises(CanonicalExecutionConflictError, match="worker lease .* is active or unverified"):
+            svc.fallback_to_legacy_engine("s41-fallback-guard", reason="unverified_lease_test")
+        assert execution.checkpoint_json == original_checkpoint
 
         # Once no worker owns the lease, the match may proceed normally to full-time.
         execution.lease_owner = None
