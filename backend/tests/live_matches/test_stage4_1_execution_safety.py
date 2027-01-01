@@ -474,14 +474,18 @@ def test_explicit_fallback_preserves_state_and_reports_non_lossless_limitations(
         assert "pending_commands_recorded" not in public_transition
         assert "tactical_instructions_preserved" not in public_transition
 
-        # The persisted viewer contract is also public; it must contain only the same safe subset.
+        # Public match metadata and the persisted viewer contract must not expose
+        # the private command queue or tactical instruction report either.
+        public_match_transition = match.metadata_json["fallback_transition"]
         public_viewer_transition = (match.metadata_json["match_viewer"].get("stats") or {}).get(
             "fallback_transition"
         )
-        assert public_viewer_transition["is_lossless"] is False
-        assert public_viewer_transition["fidelity"] == FALLBACK_FIDELITY_PARTIAL
-        assert "pending_commands_recorded" not in public_viewer_transition
-        assert "tactical_instructions_preserved" not in public_viewer_transition
+        for public_payload in (public_match_transition, public_viewer_transition):
+            assert public_payload["is_lossless"] is False
+            assert public_payload["fidelity"] == FALLBACK_FIDELITY_PARTIAL
+            assert public_payload["transition_frame_id"] == report["transition_frame_id"]
+            assert "pending_commands_recorded" not in public_payload
+            assert "tactical_instructions_preserved" not in public_payload
 
 
 def test_public_routes_and_schemas_cannot_opt_in_continuous_engine() -> None:
