@@ -467,7 +467,21 @@ def test_explicit_fallback_preserves_state_and_reports_non_lossless_limitations(
         assert spec_meta["canonical_execution"]["selected_engine_version"] == CONTINUOUS_ENGINE_VERSION
         assert spec_meta["canonical_execution"]["engine_mode"] == ENGINE_MODE_LEGACY
         assert spec_meta["canonical_execution"]["engine_version"] == LEGACY_ENGINE_VERSION
-        assert spec_meta["canonical_execution"]["fallback_transition"]["is_lossless"] is False
+        public_transition = spec_meta["canonical_execution"]["fallback_transition"]
+        assert public_transition["is_lossless"] is False
+        assert public_transition["fidelity"] == FALLBACK_FIDELITY_PARTIAL
+        assert public_transition["transition_frame_id"] == report["transition_frame_id"]
+        assert "pending_commands_recorded" not in public_transition
+        assert "tactical_instructions_preserved" not in public_transition
+
+        # The persisted viewer contract is also public; it must contain only the same safe subset.
+        public_viewer_transition = (match.metadata_json["match_viewer"].get("stats") or {}).get(
+            "fallback_transition"
+        )
+        assert public_viewer_transition["is_lossless"] is False
+        assert public_viewer_transition["fidelity"] == FALLBACK_FIDELITY_PARTIAL
+        assert "pending_commands_recorded" not in public_viewer_transition
+        assert "tactical_instructions_preserved" not in public_viewer_transition
 
 
 def test_public_routes_and_schemas_cannot_opt_in_continuous_engine() -> None:
