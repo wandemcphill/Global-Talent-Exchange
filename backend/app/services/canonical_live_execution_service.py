@@ -681,7 +681,23 @@ class CanonicalLiveExecutionService:
         viewer_blob = match_meta.get("match_viewer")
         if isinstance(viewer_blob, dict):
             viewer_stats = dict(viewer_blob.get("stats") or {})
-            viewer_stats["fallback_transition"] = fallback_record
+            # MatchViewStateView.stats is returned by public viewer APIs. Keep only
+            # presentation-safe transition metadata here; the full recovery report
+            # (including tactical instructions and pending commands) stays on execution metadata.
+            public_transition_fields = (
+                "from",
+                "to",
+                "fidelity",
+                "is_lossless",
+                "presentation_transition",
+                "transitioned_at",
+                "at_minute",
+                "at_revision",
+                "transition_frame_id",
+            )
+            viewer_stats["fallback_transition"] = {
+                key: fallback_record[key] for key in public_transition_fields if key in fallback_record
+            }
             viewer_blob["stats"] = viewer_stats
             viewer_frames = viewer_blob.get("frames")
             if isinstance(viewer_frames, list) and viewer_frames:
