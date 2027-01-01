@@ -93,20 +93,21 @@ def _seed_player_assets(app_session_factory, owner_id, seller_id):
         real.current_club_profile_id = seller_club.id
         parent = _seed_imported_real_player(session, player_id=f"{PREFIX}-parent")
         parent.current_club_profile_id = owner_club.id
+        today = date.today()
         window = TransferWindow(
             id=f"{PREFIX}-window",
             territory_code="NG",
             label="GTEX Full Journey Window",
             status="open",
-            opens_on=date(2026, 1, 1),
-            closes_on=date(2026, 12, 31),
+            opens_on=today - timedelta(days=1),
+            closes_on=today + timedelta(days=365),
         )
         session.add(window)
         season = RegenSeason(
             id=f"{PREFIX}-season",
             season_number=1,
-            start_date=date(2026, 1, 1),
-            end_date=date(2026, 12, 31),
+            start_date=today - timedelta(days=1),
+            end_date=today + timedelta(days=365),
             is_active=True,
         )
         session.add(season)

@@ -29,10 +29,11 @@ from app.match_engine.services.team_factory import SyntheticSquadFactory
 from app.match_engine.simulation.continuous_canonical_bridge import (
     ENGINE_MODE_CONTINUOUS,
     ENGINE_MODE_LEGACY,
+    LEGACY_ENGINE_VERSION,
     ContinuousCanonicalCheckpoint,
     advance_continuous_checkpoint,
     build_continuous_simulation_result,
-    convert_continuous_checkpoint_to_legacy,
+    convert_continuous_checkpoint_to_legacy_with_report,
     extract_continuous_tactics_snapshot,
     initialize_continuous_canonical_checkpoint,
     is_continuous_checkpoint,
@@ -40,6 +41,11 @@ from app.match_engine.simulation.continuous_canonical_bridge import (
     reconstruct_continuous_match_view_state,
     resolve_continuous_engine_feature_state,
     should_use_continuous_engine,
+)
+from app.match_engine.simulation.continuous_engine import (
+    CONTINUOUS_ENGINE_VERSION,
+    SUPPORTED_CONTINUOUS_ENGINE_VERSIONS,
+    ContinuousEngineCheckpointVersionError,
 )
 from app.match_engine.simulation.event_generator import MatchEventGenerator
 from app.match_engine.simulation.live_execution import (
@@ -414,6 +420,58 @@ class CanonicalLiveExecutionService:
         )
         return enabled
 
+    def _restore_continuous_checkpoint(
+        self,
+        execution: CompetitionMatchExecution,
+    ) -> ContinuousCanonicalCheckpoint:
+        """Restore only the engine version immutably selected for this execution."""
+        metadata = dict(execution.metadata_json or {})
+        selected_version = metadata.get("selected_engine_version")
+        if not isinstance(selected_version, str) or not selected_version.strip():
+            state = (execution.checkpoint_json or {}).get("continuous_state")
+            version = state.get("version") if isinstance(state, dict) else None
+            raise ContinuousEngineCheckpointVersionError(
+                version, expected_version="execution metadata selected_engine_version"
+            )
+        return ContinuousCanonicalCheckpoint.from_dict(
+            execution.checkpoint_json, expected_engine_version=selected_version
+        )
+
+    def _halt_incompatible_continuous_execution(
+        self,
+        match: CompetitionMatch,
+        execution: CompetitionMatchExecution,
+        error: ContinuousEngineCheckpointVersionError,
+    ) -> None:
+        """Fail closed without rewriting an unreadable checkpoint or releasing it to workers."""
+        now = _utcnow()
+        if not is_terminal(match.status):
+            if match.status != MatchStatus.PAUSED.value:
+                assert_transition(match.status, MatchStatus.PAUSED.value, match_id=match.id)
+            match.status = MatchStatus.PAUSED.value
+        execution.execution_status = "halted"
+        execution.paused_reason = "engine_version_incompatible"
+        execution.next_step_at = None
+        execution.lease_owner = None
+        execution.lease_expires_at = None
+        recovery = {
+            "status": "failed_closed",
+            "reason": "continuous_engine_version_incompatible",
+            "checkpoint_version": error.checkpoint_version,
+            "expected_engine_version": error.expected_version,
+            "supported_engine_versions": list(SUPPORTED_CONTINUOUS_ENGINE_VERSIONS),
+            "checkpoint_preserved": True,
+            "automatic_resume_blocked": True,
+            "detected_at": now.isoformat(),
+            "recovery_action": "restore a compatible engine worker or perform an explicit versioned checkpoint migration",
+        }
+        execution_meta = dict(execution.metadata_json or {})
+        execution_meta["engine_recovery"] = recovery
+        execution.metadata_json = execution_meta
+        match_meta = dict(match.metadata_json or {})
+        match_meta["engine_recovery"] = recovery
+        match.metadata_json = match_meta
+
     def _should_use_continuous(
         self,
         match: CompetitionMatch,
@@ -505,7 +563,7 @@ class CanonicalLiveExecutionService:
         if isinstance(checkpoint, ContinuousCanonicalCheckpoint):
             return checkpoint.build_view_state()
         if checkpoint is None and is_continuous_checkpoint(execution.checkpoint_json):
-            cont_cp = ContinuousCanonicalCheckpoint.from_dict(execution.checkpoint_json)
+            cont_cp = self._restore_continuous_checkpoint(execution)
             return cont_cp.build_view_state()
         sim_request = request or MatchSimulationRequest.model_validate(execution.simulation_request_json)
         resolved_checkpoint = checkpoint or MatchExecutionCheckpoint.from_dict(
@@ -537,9 +595,14 @@ class CanonicalLiveExecutionService:
             "home": home_snap,
             "away": away_snap,
         }
+        exec_meta = dict(execution.metadata_json or {})
         metadata["live_execution"] = {
             "execution_id": execution.id,
             "engine_mode": ENGINE_MODE_CONTINUOUS,
+            "engine_version": str(exec_meta.get("engine_version") or CONTINUOUS_ENGINE_VERSION),
+            "selected_engine_mode": str(exec_meta.get("selected_engine_mode") or ENGINE_MODE_CONTINUOUS),
+            "selected_engine_version": str(exec_meta.get("selected_engine_version") or CONTINUOUS_ENGINE_VERSION),
+            "engine_selection_locked": bool(exec_meta.get("engine_selection_locked", True)),
             "execution_status": execution.execution_status,
             "execution_revision": int(execution.execution_revision),
             "current_minute": int(execution.current_minute),
@@ -566,22 +629,33 @@ class CanonicalLiveExecutionService:
         execution: CompetitionMatchExecution,
         sim_request: MatchSimulationRequest,
         *,
-        reason: str = "feature_flag_disabled",
+        reason: str = "operator_fallback",
     ) -> MatchExecutionCheckpoint:
-        """Safely transition an active continuous execution to legacy without losing state."""
-        cont_cp = ContinuousCanonicalCheckpoint.from_dict(execution.checkpoint_json)
-        legacy_cp = convert_continuous_checkpoint_to_legacy(
+        """Explicitly transition an active continuous execution to legacy (non-lossless degraded fallback).
+
+        Preserves score, clock/phase, committed events & sequences, lineups, substitutions,
+        cards, injuries, tactical settings/instructions, and box stats. Does NOT preserve
+        continuous 22-player kinematics, 3D ball velocity/spin, per-player stamina curves,
+        RNG stream continuity, or prior continuous frames.
+        """
+        cont_cp = self._restore_continuous_checkpoint(execution)
+        legacy_cp, conversion_report = convert_continuous_checkpoint_to_legacy_with_report(
             cont_cp,
             generator=self.event_generator,
             request=sim_request,
         )
         execution.checkpoint_json = legacy_cp.to_dict()
+        # A successful explicit transition owns the row lock and releases any stale worker lease.
+        execution.lease_owner = None
+        execution.lease_expires_at = None
         execution.current_minute = int(legacy_cp.current_minute)
         execution.target_end_minute = int(legacy_cp.target_end_minute)
         execution.clock_phase = legacy_cp.clock_phase
         execution.last_event_sequence = max(0, legacy_cp.next_event_sequence - 1)
         execution.committed_events_json = [serialize_match_event(ev) for ev in legacy_cp.committed_events]
+        existing_meta = dict(execution.metadata_json or {})
         fallback_record = {
+            **conversion_report,
             "from": ENGINE_MODE_CONTINUOUS,
             "to": ENGINE_MODE_LEGACY,
             "reason": reason,
@@ -590,8 +664,12 @@ class CanonicalLiveExecutionService:
             "transitioned_at": _utcnow().isoformat(),
         }
         execution.metadata_json = {
-            **dict(execution.metadata_json or {}),
+            **existing_meta,
             "engine_mode": ENGINE_MODE_LEGACY,
+            "engine_version": LEGACY_ENGINE_VERSION,
+            "selected_engine_mode": str(existing_meta.get("selected_engine_mode") or ENGINE_MODE_CONTINUOUS),
+            "selected_engine_version": str(existing_meta.get("selected_engine_version") or CONTINUOUS_ENGINE_VERSION),
+            "engine_selection_locked": bool(existing_meta.get("engine_selection_locked", True)),
             "fallback_transition": fallback_record,
         }
         self._sync_live_metadata(
@@ -601,17 +679,76 @@ class CanonicalLiveExecutionService:
             sim_request=sim_request,
             refresh_viewer=True,
         )
-        match.metadata_json = {
-            **dict(match.metadata_json or {}),
-            "fallback_transition": fallback_record,
+        match_meta = dict(match.metadata_json or {})
+        # The full recovery report is operational metadata on the execution row only.
+        # Both match.metadata_json and MatchViewStateView.stats may be returned by public APIs.
+        public_transition_fields = (
+            "from",
+            "to",
+            "fidelity",
+            "is_lossless",
+            "presentation_transition",
+            "transitioned_at",
+            "at_minute",
+            "at_revision",
+            "transition_frame_id",
+        )
+        public_fallback_transition = {
+            key: fallback_record[key] for key in public_transition_fields if key in fallback_record
         }
+        match_meta["fallback_transition"] = public_fallback_transition
+        viewer_blob = match_meta.get("match_viewer")
+        if isinstance(viewer_blob, dict):
+            viewer_stats = dict(viewer_blob.get("stats") or {})
+            viewer_stats["fallback_transition"] = public_fallback_transition
+            viewer_blob["stats"] = viewer_stats
+            viewer_frames = viewer_blob.get("frames")
+            if isinstance(viewer_frames, list) and viewer_frames:
+                last_frame = dict(viewer_frames[-1])
+                tags = list(last_frame.get("frame_tags") or [])
+                if "engine_transition" not in tags:
+                    tags.append("engine_transition")
+                if LEGACY_ENGINE_VERSION not in tags:
+                    tags.append(LEGACY_ENGINE_VERSION)
+                last_frame["frame_tags"] = tags
+                # Keep the hard-cut frame chronologically after retained continuous frames.
+                continuous_frame_times: list[float] = []
+                for continuous_frame in cont_cp.recent_frames_json:
+                    if not isinstance(continuous_frame, dict):
+                        continue
+                    try:
+                        continuous_frame_times.append(float(continuous_frame.get("time_seconds") or 0.0))
+                    except (TypeError, ValueError):
+                        continue
+                legacy_frame_time = max(0.0, float(last_frame.get("time_seconds") or 0.0))
+                last_frame["time_seconds"] = (
+                    max(
+                        legacy_frame_time,
+                        max(continuous_frame_times, default=0.0),
+                    )
+                    + 0.001
+                )
+                last_frame["frame_id"] = f"{match.id}:engine-transition:{int(execution.execution_revision)}"
+                fallback_record["transition_frame_id"] = last_frame["frame_id"]
+                fallback_record["transition_frame_time_seconds"] = last_frame["time_seconds"]
+                viewer_frames[-1] = last_frame
+                viewer_blob["frames"] = viewer_frames
+            match_meta["match_viewer"] = viewer_blob
+        # The transition frame ID is assigned while tagging the viewer frame above.
+        # Add that safe pointer after it exists; the same public summary is shared by
+        # match metadata and the viewer-state stats payload.
+        transition_frame_id = fallback_record.get("transition_frame_id")
+        if isinstance(transition_frame_id, str) and transition_frame_id:
+            public_fallback_transition["transition_frame_id"] = transition_frame_id
+        match.metadata_json = match_meta
         self.session.flush()
         logger.warning(
-            "canonical_execution.fallback_to_legacy match_id=%s minute=%s revision=%s reason=%s",
+            "canonical_execution.fallback_to_legacy match_id=%s minute=%s revision=%s reason=%s fidelity=%s",
             match.id,
             int(legacy_cp.current_minute),
             int(execution.execution_revision),
             reason,
+            fallback_record["fidelity"],
         )
         return legacy_cp
 
@@ -621,7 +758,10 @@ class CanonicalLiveExecutionService:
         *,
         reason: str = "operator_fallback",
     ) -> tuple[CompetitionMatch, CompetitionMatchExecution]:
-        """Explicitly disable continuous execution for an active match without corrupting state."""
+        """Explicit operator-controlled degraded fallback for an active continuous match.
+
+        Never triggered automatically by toggling the global feature flag.
+        """
         match = self._lock_match(match_id)
         if match is None:
             raise CanonicalMatchNotFoundError(f"Canonical match '{match_id}' was not found.")
@@ -630,8 +770,31 @@ class CanonicalLiveExecutionService:
             raise CanonicalMatchNotFoundError(f"Canonical execution state for match '{match_id}' was not found.")
         if not is_continuous_checkpoint(execution.checkpoint_json):
             return match, execution
+        if is_terminal(match.status) or execution.execution_status in {"completed", "cancelled", "abandoned"}:
+            raise CanonicalExecutionConflictError(
+                "Engine fallback is only available before the match reaches a terminal state."
+            )
+        if match.status not in {MatchStatus.IN_PROGRESS.value, MatchStatus.PAUSED.value}:
+            raise CanonicalExecutionConflictError(
+                f"Engine fallback is not available while match status is '{match.status}'."
+            )
+        now = _utcnow()
+        if execution.lease_owner and (execution.lease_expires_at is None or _as_utc(execution.lease_expires_at) > now):
+            raise CanonicalExecutionConflictError(
+                f"Engine fallback is blocked while worker lease '{execution.lease_owner}' is active or unverified."
+            )
         sim_request = MatchSimulationRequest.model_validate(execution.simulation_request_json)
-        self._convert_execution_to_legacy_in_place(match, execution, sim_request, reason=reason)
+        try:
+            self._convert_execution_to_legacy_in_place(match, execution, sim_request, reason=reason)
+        except ContinuousEngineCheckpointVersionError as exc:
+            self._halt_incompatible_continuous_execution(match, execution, exc)
+            self.session.flush()
+            self._publish_stream_events(match, execution, [], kind="halted")
+            raise CanonicalExecutionConflictError(
+                "The continuous checkpoint version is incompatible. The match remains halted and its checkpoint was preserved."
+            ) from exc
+        self.session.flush()
+        self._publish_stream_events(match, execution, [], kind="engine_transition")
         return match, execution
 
     def _sync_live_metadata(
@@ -652,9 +815,14 @@ class CanonicalLiveExecutionService:
             "home": home_snap,
             "away": away_snap,
         }
+        exec_meta = dict(execution.metadata_json or {})
         metadata["live_execution"] = {
             "execution_id": execution.id,
             "engine_mode": ENGINE_MODE_LEGACY,
+            "engine_version": str(exec_meta.get("engine_version") or LEGACY_ENGINE_VERSION),
+            "selected_engine_mode": str(exec_meta.get("selected_engine_mode") or ENGINE_MODE_LEGACY),
+            "selected_engine_version": str(exec_meta.get("selected_engine_version") or LEGACY_ENGINE_VERSION),
+            "engine_selection_locked": bool(exec_meta.get("engine_selection_locked", True)),
             "execution_status": execution.execution_status,
             "execution_revision": int(execution.execution_revision),
             "current_minute": int(execution.current_minute),
@@ -775,6 +943,27 @@ class CanonicalLiveExecutionService:
             "current_minute": current_minute,
             "kind": kind,
         }
+        if kind == "engine_transition":
+            viewer_blob = (match.metadata_json or {}).get("match_viewer")
+            viewer_frames = viewer_blob.get("frames") if isinstance(viewer_blob, dict) else None
+            transition = (execution.metadata_json or {}).get("fallback_transition")
+            if isinstance(viewer_frames, list) and viewer_frames:
+                base_metadata["frame"] = viewer_frames[-1]
+            if isinstance(transition, dict):
+                public_fields = (
+                    "from",
+                    "to",
+                    "fidelity",
+                    "is_lossless",
+                    "presentation_transition",
+                    "transitioned_at",
+                    "at_minute",
+                    "at_revision",
+                    "transition_frame_id",
+                )
+                base_metadata["fallback_transition"] = {
+                    key: transition[key] for key in public_fields if key in transition
+                }
         if self.match_stream_service is not None:
             try:
                 events_to_publish = list(new_events)
@@ -798,6 +987,7 @@ class CanonicalLiveExecutionService:
                     "halftime_resumed",
                     "completed",
                     "halted",
+                    "engine_transition",
                 }:
                     status_payload = {
                         "event_id": f"{match.id}:rev:{revision}:{kind}:{current_minute}",
@@ -935,6 +1125,11 @@ class CanonicalLiveExecutionService:
             execution.metadata_json = {
                 **dict(execution.metadata_json or {}),
                 "engine_mode": ENGINE_MODE_CONTINUOUS,
+                "engine_version": CONTINUOUS_ENGINE_VERSION,
+                "selected_engine_mode": ENGINE_MODE_CONTINUOUS,
+                "selected_engine_version": CONTINUOUS_ENGINE_VERSION,
+                "engine_selection_locked": True,
+                "engine_selected_at": now.isoformat(),
                 "physics_dt": self.physics_dt,
                 "broadcast_category": category_value,
                 "assigned_duration_seconds": max_duration_seconds,
@@ -990,6 +1185,11 @@ class CanonicalLiveExecutionService:
         execution.metadata_json = {
             **dict(execution.metadata_json or {}),
             "engine_mode": ENGINE_MODE_LEGACY,
+            "engine_version": LEGACY_ENGINE_VERSION,
+            "selected_engine_mode": ENGINE_MODE_LEGACY,
+            "selected_engine_version": LEGACY_ENGINE_VERSION,
+            "engine_selection_locked": True,
+            "engine_selected_at": now.isoformat(),
             "broadcast_category": category_value,
             "assigned_duration_seconds": max_duration_seconds,
         }
@@ -1082,21 +1282,15 @@ class CanonicalLiveExecutionService:
                 f"Match '{match_id}' execution lease is currently held by '{execution.lease_owner}'."
             )
 
-        if execution.execution_status == "halted" or execution.paused_reason == "admin_halt":
+        if execution.execution_status == "halted" or execution.paused_reason in {"admin_halt", "emergency_pause"}:
             return match, execution, []
 
         sim_request = MatchSimulationRequest.model_validate(execution.simulation_request_json)
 
         if is_continuous_checkpoint(execution.checkpoint_json):
-            if not self._is_continuous_feature_enabled():
-                # Safe, lossless mid-match fallback when continuous engine flag is turned OFF.
-                self._convert_execution_to_legacy_in_place(
-                    match,
-                    execution,
-                    sim_request,
-                    reason="feature_flag_disabled",
-                )
-            else:
+            # Engine selection is immutable for active matches: turning the global feature flag OFF
+            # blocks *new* continuous matches in start_live_execution without switching active ones.
+            try:
                 return self._step_continuous_execution(
                     match=match,
                     execution=execution,
@@ -1113,6 +1307,17 @@ class CanonicalLiveExecutionService:
                     lease_ttl_seconds=lease_ttl_seconds,
                     refresh_viewer=refresh_viewer,
                 )
+            except ContinuousEngineCheckpointVersionError as exc:
+                self._halt_incompatible_continuous_execution(match, execution, exc)
+                self.session.flush()
+                self._publish_stream_events(match, execution, [], kind="halted")
+                logger.error(
+                    "canonical_execution.engine_version_mismatch_halted match_id=%s checkpoint_version=%s expected_version=%s",
+                    match.id,
+                    exc.checkpoint_version,
+                    exc.expected_version,
+                )
+                return match, execution, []
 
         checkpoint = MatchExecutionCheckpoint.from_dict(
             execution.checkpoint_json,
@@ -1250,7 +1455,7 @@ class CanonicalLiveExecutionService:
         lease_ttl_seconds: int,
         refresh_viewer: bool,
     ) -> tuple[CompetitionMatch, CompetitionMatchExecution, list[MatchEvent]]:
-        cont_checkpoint = ContinuousCanonicalCheckpoint.from_dict(execution.checkpoint_json)
+        cont_checkpoint = self._restore_continuous_checkpoint(execution)
 
         if execution.execution_status == "paused" or match.status == MatchStatus.PAUSED.value:
             if execution.paused_reason == "halftime":
@@ -1546,33 +1751,27 @@ class CanonicalLiveExecutionService:
 
         sim_request = MatchSimulationRequest.model_validate(execution.simulation_request_json)
         if is_continuous_checkpoint(execution.checkpoint_json):
-            if not self._is_continuous_feature_enabled():
-                self._convert_execution_to_legacy_in_place(
-                    match,
-                    execution,
-                    sim_request,
-                    reason="feature_flag_disabled",
-                )
-            else:
-                return self._apply_continuous_tactical_command(
-                    match=match,
-                    execution=execution,
-                    sim_request=sim_request,
-                    side_norm=side_norm,
-                    actor_user_id=actor_user_id,
-                    expected_revision=expected_revision,
-                    cleaned_idem=cleaned_idem,
-                    fingerprint=fingerprint,
-                    command_fingerprint_payload=command_fingerprint_payload,
-                    formation_norm=formation_norm,
-                    mentality_norm=mentality_norm,
-                    press_intensity=press_intensity,
-                    defensive_line=defensive_line,
-                    tempo=tempo,
-                    risk_level=risk_level,
-                    normalized_instructions=normalized_instructions,
-                    normalized_subs=normalized_subs,
-                )
+            # Engine selection is immutable for active matches: tactical commands always apply
+            # on the match's persisted continuous engine unless an operator invokes explicit fallback.
+            return self._apply_continuous_tactical_command(
+                match=match,
+                execution=execution,
+                sim_request=sim_request,
+                side_norm=side_norm,
+                actor_user_id=actor_user_id,
+                expected_revision=expected_revision,
+                cleaned_idem=cleaned_idem,
+                fingerprint=fingerprint,
+                command_fingerprint_payload=command_fingerprint_payload,
+                formation_norm=formation_norm,
+                mentality_norm=mentality_norm,
+                press_intensity=press_intensity,
+                defensive_line=defensive_line,
+                tempo=tempo,
+                risk_level=risk_level,
+                normalized_instructions=normalized_instructions,
+                normalized_subs=normalized_subs,
+            )
 
         checkpoint = MatchExecutionCheckpoint.from_dict(
             execution.checkpoint_json,
@@ -1855,7 +2054,7 @@ class CanonicalLiveExecutionService:
         normalized_instructions: list[str] | None,
         normalized_subs: list[dict[str, Any]],
     ) -> dict[str, Any]:
-        cont_checkpoint = ContinuousCanonicalCheckpoint.from_dict(execution.checkpoint_json)
+        cont_checkpoint = self._restore_continuous_checkpoint(execution)
         engine = cont_checkpoint.engine
         tactics = engine.tactics[side_norm]
 
@@ -2135,7 +2334,7 @@ class CanonicalLiveExecutionService:
             )
         sim_request = MatchSimulationRequest.model_validate(execution.simulation_request_json)
         if is_continuous_checkpoint(execution.checkpoint_json):
-            cont_checkpoint = ContinuousCanonicalCheckpoint.from_dict(execution.checkpoint_json)
+            cont_checkpoint = self._restore_continuous_checkpoint(execution)
             result = build_continuous_simulation_result(
                 cont_checkpoint,
                 generator=self.event_generator,
@@ -2518,7 +2717,7 @@ class CanonicalLiveExecutionService:
             cont_checkpoint = (
                 checkpoint
                 if isinstance(checkpoint, ContinuousCanonicalCheckpoint)
-                else ContinuousCanonicalCheckpoint.from_dict(execution.checkpoint_json)
+                else self._restore_continuous_checkpoint(execution)
             )
             if cont_checkpoint.clock_phase != "completed":
                 if cont_checkpoint.clock_phase == "halftime":
@@ -2762,6 +2961,73 @@ class CanonicalLiveExecutionService:
         )
         return match, execution
 
+    def emergency_pause_execution(
+        self,
+        match_id: str,
+        *,
+        reason: str = "emergency_pause",
+        actor_user_id: str | None = None,
+    ) -> tuple[CompetitionMatch, CompetitionMatchExecution]:
+        """Controlled emergency pause preserving exact persisted engine, version, and checkpoint state.
+
+        Clears worker leases and prevents competing workers from advancing the match until
+        an operator invokes `resume_halted_execution` (or explicitly invokes fallback).
+        """
+        match = self._lock_match(match_id)
+        if match is None:
+            raise CanonicalMatchNotFoundError(f"Canonical match '{match_id}' was not found.")
+        execution = self._lock_execution(match_id)
+        if execution is None:
+            raise CanonicalMatchNotFoundError(f"Canonical execution state for match '{match_id}' was not found.")
+        if is_terminal(match.status) or execution.execution_status in {"completed", "cancelled", "abandoned"}:
+            raise CanonicalMatchNotLiveError(f"Match '{match_id}' is already terminal ('{match.status}').")
+
+        if match.status != MatchStatus.PAUSED.value:
+            assert_transition(match.status, MatchStatus.PAUSED.value, match_id=match.id)
+            match.status = MatchStatus.PAUSED.value
+        now = _utcnow()
+        execution.execution_status = "halted"
+        execution.paused_reason = "emergency_pause"
+        execution.lease_owner = None
+        execution.lease_expires_at = None
+        execution.next_step_at = None
+        exec_meta = dict(execution.metadata_json or {})
+        pause_info = {
+            "enabled": True,
+            "kind": "emergency_pause",
+            "reason": (reason or "").strip() or "emergency_pause",
+            "actor_user_id": actor_user_id,
+            "paused_at": now.isoformat(),
+            "preserved_engine_mode": str(exec_meta.get("engine_mode") or ENGINE_MODE_LEGACY),
+            "preserved_engine_version": str(exec_meta.get("engine_version") or LEGACY_ENGINE_VERSION),
+            "preserved_minute": int(execution.current_minute),
+            "preserved_event_count": len(execution.committed_events_json or []),
+        }
+        exec_meta["admin_halt"] = pause_info
+        exec_meta["emergency_pause"] = pause_info
+        execution.metadata_json = exec_meta
+        match.metadata_json = {
+            **dict(match.metadata_json or {}),
+            "admin_halt": pause_info,
+            "emergency_pause": pause_info,
+        }
+        if self.hub is not None:
+            try:
+                self.hub.halt_match(match.id, reason=pause_info["reason"], actor_user_id=actor_user_id)
+            except Exception:
+                logger.warning("canonical_execution.hub_emergency_pause_failed match_id=%s", match.id, exc_info=True)
+        self.session.flush()
+        logger.warning(
+            "canonical_execution.emergency_paused match_id=%s engine_mode=%s engine_version=%s minute=%s actor_user_id=%s reason=%s",
+            match.id,
+            pause_info["preserved_engine_mode"],
+            pause_info["preserved_engine_version"],
+            int(execution.current_minute),
+            actor_user_id,
+            pause_info["reason"],
+        )
+        return match, execution
+
     def resume_halted_execution(
         self,
         match_id: str,
@@ -2782,7 +3048,14 @@ class CanonicalLiveExecutionService:
         sim_request = MatchSimulationRequest.model_validate(execution.simulation_request_json)
         continuous_mode = is_continuous_checkpoint(execution.checkpoint_json)
         if continuous_mode:
-            cont_checkpoint = ContinuousCanonicalCheckpoint.from_dict(execution.checkpoint_json)
+            try:
+                cont_checkpoint = self._restore_continuous_checkpoint(execution)
+            except ContinuousEngineCheckpointVersionError as exc:
+                self._halt_incompatible_continuous_execution(match, execution, exc)
+                self.session.flush()
+                raise CanonicalExecutionConflictError(
+                    "The continuous checkpoint version is incompatible. The match remains halted and its checkpoint was preserved."
+                ) from exc
             clock_phase = cont_checkpoint.clock_phase
             legacy_checkpoint: MatchExecutionCheckpoint | None = None
         else:

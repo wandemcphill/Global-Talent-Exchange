@@ -605,15 +605,32 @@ def test_safe_mid_match_fallback_to_legacy_without_state_loss() -> None:
         pre_fallback_events = len(execution.committed_events_json or [])
         assert pre_fallback_minute == 35
 
-        # Flip server-side feature flag OFF mid-match -> next step MUST transition safely to legacy!
+        # Stage 4.1: flipping the global feature flag OFF MUST NOT auto-switch an active match!
         svc_off = CanonicalLiveExecutionService(session, continuous_engine_enabled=False)
-        match, execution, _ = svc_off.step_execution("match-fallback-1", step_minutes=10, stop_at_halftime=True)
+        match, execution, _ = svc_off.step_execution("match-fallback-1", step_minutes=5, stop_at_halftime=True)
+        session.commit()
+        assert is_continuous_checkpoint(execution.checkpoint_json)
+        assert execution.metadata_json["engine_mode"] == ENGINE_MODE_CONTINUOUS
+        assert execution.current_minute == 40
+
+        pre_fallback_score = (int(match.home_score), int(match.away_score))
+        pre_fallback_minute = int(execution.current_minute)
+        pre_fallback_events = len(execution.committed_events_json or [])
+
+        # Explicit operator-controlled fallback transitions to legacy with non-lossless disclosure
+        match, execution = svc_off.fallback_to_legacy_engine("match-fallback-1", reason="operator_fallback")
         session.commit()
 
         assert not is_continuous_checkpoint(execution.checkpoint_json)
         assert execution.metadata_json["engine_mode"] == ENGINE_MODE_LEGACY
-        assert execution.metadata_json["fallback_transition"]["reason"] == "feature_flag_disabled"
-        assert execution.metadata_json["fallback_transition"]["at_minute"] == 35
+        assert execution.metadata_json["selected_engine_mode"] == ENGINE_MODE_CONTINUOUS
+        fb = execution.metadata_json["fallback_transition"]
+        assert fb["reason"] == "operator_fallback"
+        assert fb["at_minute"] == pre_fallback_minute
+        assert fb["is_lossless"] is False
+        assert fb["fidelity"] == "partial_degraded_fallback"
+        assert fb["presentation_transition"] == "hard_cut_reset_interpolation"
+        assert "engine_transition" in match.metadata_json["match_viewer"]["frames"][-1]["frame_tags"]
         assert int(match.home_score) >= pre_fallback_score[0]
         assert int(match.away_score) >= pre_fallback_score[1]
         assert len(execution.committed_events_json or []) >= pre_fallback_events

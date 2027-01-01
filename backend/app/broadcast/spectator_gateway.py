@@ -723,6 +723,31 @@ def _public_matchday_atmosphere(value: Any) -> dict[str, Any]:
     return result
 
 
+def _public_fallback_transition(value: Any) -> dict[str, Any] | None:
+    """Whitelist presentation-safe fallback metadata for public spectator snapshots.
+
+    Pending commands and tactical instructions remain private execution metadata.
+    """
+    if not isinstance(value, dict):
+        return None
+
+    result: dict[str, Any] = {}
+    for key in ("from", "to", "fidelity", "presentation_transition", "transitioned_at", "transition_frame_id"):
+        raw = value.get(key)
+        if isinstance(raw, str) and raw.strip():
+            result[key] = raw.strip()[:180]
+
+    if isinstance(value.get("is_lossless"), bool):
+        result["is_lossless"] = value["is_lossless"]
+
+    for key in ("at_minute", "at_revision"):
+        raw = value.get(key)
+        if isinstance(raw, int) and not isinstance(raw, bool) and raw >= 0:
+            result[key] = raw
+
+    return result or None
+
+
 def _canonical_match_spectator_metadata(app: Any, match_id: str) -> dict[str, Any]:
     """Read the persisted match atmosphere and canonical broadcast clock snapshot; never recompute per viewer."""
     session_factory = getattr(getattr(app, "state", None), "session_factory", None)
@@ -764,6 +789,15 @@ def _canonical_match_spectator_metadata(app: Any, match_id: str) -> dict[str, An
                     "execution_revision": int(execution.execution_revision),
                     "execution_status": execution.execution_status,
                     "engine_mode": str(exec_meta.get("engine_mode") or "legacy"),
+                    "engine_version": str(exec_meta.get("engine_version") or "legacy-event-v1"),
+                    "selected_engine_mode": str(
+                        exec_meta.get("selected_engine_mode") or exec_meta.get("engine_mode") or "legacy"
+                    ),
+                    "selected_engine_version": str(
+                        exec_meta.get("selected_engine_version") or exec_meta.get("engine_version") or "legacy-event-v1"
+                    ),
+                    "engine_selection_locked": bool(exec_meta.get("engine_selection_locked", True)),
+                    "fallback_transition": _public_fallback_transition(exec_meta.get("fallback_transition")),
                     "clock_phase": execution.clock_phase,
                     "current_minute": int(execution.current_minute),
                     "home_score": int(match.home_score or 0),

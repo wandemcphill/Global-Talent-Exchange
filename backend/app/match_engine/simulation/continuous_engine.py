@@ -61,6 +61,35 @@ from app.schemas.match_viewer import (
 # FIFA pitch geometry & physical constants (meters / seconds)
 # ---------------------------------------------------------------------------
 CONTINUOUS_ENGINE_VERSION = "gtex-continuous-py-1"
+SUPPORTED_CONTINUOUS_ENGINE_VERSIONS = (CONTINUOUS_ENGINE_VERSION,)
+
+
+class ContinuousEngineCheckpointVersionError(ValueError):
+    """Raised when persisted continuous-engine state cannot be loaded safely."""
+
+    def __init__(self, checkpoint_version: Any, *, expected_version: str | None = None) -> None:
+        self.checkpoint_version = str(checkpoint_version) if checkpoint_version is not None else None
+        self.expected_version = expected_version
+        supported = ", ".join(SUPPORTED_CONTINUOUS_ENGINE_VERSIONS)
+        actual = self.checkpoint_version if self.checkpoint_version is not None else "<missing>"
+        expectation = f"; expected {expected_version}" if expected_version else ""
+        super().__init__(
+            f"Unsupported continuous engine checkpoint version {actual}{expectation}; "
+            f"supported versions: {supported}. The checkpoint was not modified."
+        )
+
+
+def validate_continuous_engine_checkpoint_version(
+    payload: dict[str, Any], *, expected_version: str | None = None
+) -> str:
+    """Require an exact registered checkpoint version before deserializing engine state."""
+    version = payload.get("version") if isinstance(payload, dict) else None
+    if not isinstance(version, str) or version not in SUPPORTED_CONTINUOUS_ENGINE_VERSIONS:
+        raise ContinuousEngineCheckpointVersionError(version, expected_version=expected_version)
+    if expected_version is not None and version != expected_version:
+        raise ContinuousEngineCheckpointVersionError(version, expected_version=expected_version)
+    return version
+
 
 PITCH_LENGTH_M = 105.0
 PITCH_WIDTH_M = 68.0
@@ -1160,6 +1189,8 @@ class ContinuousMatchEngine:
 
     @classmethod
     def from_checkpoint(cls, payload: dict[str, Any]) -> ContinuousMatchEngine:
+        # Never deserialize a checkpoint under a different simulation implementation.
+        validate_continuous_engine_checkpoint_version(payload)
         cfg_raw = payload["config"]
         cfg = ContinuousSimulationConfig(
             physics_dt=float(cfg_raw["physics_dt"]),

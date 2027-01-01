@@ -237,6 +237,11 @@ jobs:
       - run: python -m pip install --upgrade pip
       - run: python -m pip install -r backend/requirements.lock
       - run: python -m pip install pytest
+      - name: Run Stage 4.1 engine-version and fallback transition integration tests
+        run: |
+          python -m pytest --tb=short \
+            backend/tests/live_matches/test_stage4_1_execution_safety.py \
+            backend/tests/live_matches/test_stage4_canonical_continuous_integration.py
       - name: Execute canonical broadcast clock and database pool regressions
         if: success() || failure()
         run: |

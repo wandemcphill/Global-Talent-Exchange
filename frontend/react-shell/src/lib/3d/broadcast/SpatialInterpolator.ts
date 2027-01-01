@@ -288,6 +288,20 @@ export class SpatialInterpolator {
     }
   }
 
+  /**
+   * Clears all buffered frames so an intentional engine/presentation transition
+   * starts cleanly with zero cross-engine interpolation artifacts.
+   */
+  public reset(): void {
+    this.frames = [];
+  }
+
+  private hasEngineTransitionTag(frame: SpectatorSafeFrameView | null | undefined): boolean {
+    if (!frame) return false;
+    const tags = (frame as { frame_tags?: unknown }).frame_tags;
+    return Array.isArray(tags) && tags.some((t) => String(t).toLowerCase() === "engine_transition");
+  }
+
   public getFrameCount(): number {
     return this.frames.length;
   }
@@ -363,6 +377,14 @@ export class SpatialInterpolator {
     // Bounded alpha in [0.0, 1.0]
     const rawAlpha = (queryTimeSeconds - frameA.time_seconds) / duration;
     const alpha = Math.max(0.0, Math.min(1.0, rawAlpha));
+
+    // Handle intentional engine/presentation transitions: hard-cut immediately so
+    // players and ball never slide across incompatible engine coordinate histories.
+    const isEngineTransition =
+      this.hasEngineTransitionTag(frameB) && !this.hasEngineTransitionTag(frameA);
+    if (isEngineTransition) {
+      return this.frameToInterpolated(alpha >= 0.5 ? frameB : frameA);
+    }
 
     // Handle halftime attacking direction flip: clean snap instead of flight across pitch
     const isDirectionFlip = frameA.home_attacks_right !== frameB.home_attacks_right;

@@ -236,6 +236,54 @@ def test_match_stream_service_raw_redis_event_reaches_spectator_websocket() -> N
         assert event["score_update"]["home_score"] == 1
 
 
+def test_engine_transition_stream_event_delivers_tagged_frame_to_spectator_websocket() -> None:
+    app = _build_app()
+    client = TestClient(app)
+    match_id = "match-engine-transition-1"
+    frame = {
+        "frame_id": "match-engine-transition-1:engine-transition:9",
+        "time_seconds": 61.001,
+        "clock_minute": 1,
+        "phase": "open_play",
+        "home_score": 1,
+        "away_score": 0,
+        "home_attacks_right": True,
+        "players": [],
+        "ball": {"position": {"x": 50, "y": 50}},
+        "frame_tags": ["engine_transition", "legacy-event-v1"],
+    }
+    stream = MatchStreamService(redis_url=None)
+    envelope = stream.build_stream_message(
+        match_id,
+        {
+            "event_id": f"{match_id}:rev:9:engine_transition:1",
+            "sequence": 9,
+            "event_type": "match_engine_transition",
+            "minute": 1,
+            "home_score": 1,
+            "away_score": 0,
+            "metadata": {
+                "execution_revision": 9,
+                "kind": "engine_transition",
+                "frame": frame,
+                "fallback_transition": {"from": "continuous", "to": "legacy", "is_lossless": False},
+            },
+        },
+    )
+    adapted = adapt_match_stream_message(match_id, envelope)
+    assert adapted is not None
+    assert adapted["payload"]["frame"]["frame_tags"] == frame["frame_tags"]
+
+    with client.websocket_connect(f"/ws/spectate/{match_id}?display_name=TransitionFan") as websocket:
+        _receive_until_type(websocket, "snapshot")
+        _receive_until_type(websocket, "viewer_count")
+        asyncio.run(app.state.broadcast_runtime.match_room_manager.publish(match_id, adapted, delay_seconds=0))
+        delivered = _receive_until_type(websocket, "match_event")
+        assert delivered["payload"]["frame"]["frame_id"] == frame["frame_id"]
+        assert delivered["payload"]["frame"]["frame_tags"] == ["engine_transition", "legacy-event-v1"]
+        assert delivered["payload"]["fallback_transition"]["is_lossless"] is False
+
+
 def test_tournament_gateway_streams_featured_match_updates() -> None:
     app = _build_app()
     client = TestClient(app)

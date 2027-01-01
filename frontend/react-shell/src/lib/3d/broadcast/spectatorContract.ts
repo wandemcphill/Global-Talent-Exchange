@@ -499,11 +499,18 @@ export class StreamFrameDeduplicator {
       return null; // Duplicate frame suppressed
     }
 
-    // Suppress backwards / out-of-order time jitter unless match was deliberately rewound/reset
-    if (frame.time_seconds < this.lastTimeSeconds && (this.lastTimeSeconds - frame.time_seconds < 10)) {
+    // An engine transition is a deliberate hard-cut boundary, not stale telemetry.
+    const tags = (frame as SpectatorSafeFrameView & { frame_tags?: unknown }).frame_tags;
+    const isEngineTransition =
+      Array.isArray(tags) && tags.some((tag) => String(tag).toLowerCase() === "engine_transition");
+    // Suppress small backwards jitter for ordinary frames only.
+    if (
+      !isEngineTransition &&
+      frame.time_seconds < this.lastTimeSeconds &&
+      this.lastTimeSeconds - frame.time_seconds < 10
+    ) {
       return null;
     }
-
     this.seenFrameIds.add(frame.frame_id);
     this.lastTimeSeconds = frame.time_seconds;
 

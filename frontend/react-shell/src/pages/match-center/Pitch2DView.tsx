@@ -88,6 +88,8 @@ type RawFrame = {
   offside_snapshot?: OffsideSnapshot | null;
   var_review?: VarReviewSummary | null;
   card_detail?: CardDetailSummary | null;
+  frame_tags?: string[];
+  frameTags?: string[];
 };
 type MatchEventRow = {
   type?: string;
@@ -129,6 +131,8 @@ export type Pitch2DViewProps = {
     offside_snapshot?: OffsideSnapshot | null;
     var_review?: VarReviewSummary | null;
     card_detail?: CardDetailSummary | null;
+  frame_tags?: string[];
+  frameTags?: string[];
   } | null;
   events?: MatchEventRow[] | null;
   activeEventType?: string | null;
@@ -315,6 +319,9 @@ function frameMeta(raw: Record<string, unknown> | null | undefined) {
     offsideSnapshot: r.offside_snapshot ?? r.offsideSnapshot ?? null,
     varReview: r.var_review ?? r.varReview ?? null,
     cardDetail: r.card_detail ?? r.cardDetail ?? null,
+    frameTags: Array.isArray(r.frame_tags ?? r.frameTags)
+      ? (r.frame_tags ?? r.frameTags).map((tag: unknown) => String(tag))
+      : undefined,
   };
 }
 
