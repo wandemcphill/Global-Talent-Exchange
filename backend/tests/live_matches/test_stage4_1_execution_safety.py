@@ -477,9 +477,7 @@ def test_explicit_fallback_preserves_state_and_reports_non_lossless_limitations(
         # Public match metadata and the persisted viewer contract must not expose
         # the private command queue or tactical instruction report either.
         public_match_transition = match.metadata_json["fallback_transition"]
-        public_viewer_transition = (match.metadata_json["match_viewer"].get("stats") or {}).get(
-            "fallback_transition"
-        )
+        public_viewer_transition = (match.metadata_json["match_viewer"].get("stats") or {}).get("fallback_transition")
         for public_payload in (public_match_transition, public_viewer_transition):
             assert public_payload["is_lossless"] is False
             assert public_payload["fidelity"] == FALLBACK_FIDELITY_PARTIAL
