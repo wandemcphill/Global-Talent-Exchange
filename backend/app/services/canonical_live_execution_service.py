@@ -677,27 +677,27 @@ class CanonicalLiveExecutionService:
             refresh_viewer=True,
         )
         match_meta = dict(match.metadata_json or {})
-        match_meta["fallback_transition"] = fallback_record
+        # The full recovery report is operational metadata on the execution row only.
+        # Both match.metadata_json and MatchViewStateView.stats may be returned by public APIs.
+        public_transition_fields = (
+            "from",
+            "to",
+            "fidelity",
+            "is_lossless",
+            "presentation_transition",
+            "transitioned_at",
+            "at_minute",
+            "at_revision",
+            "transition_frame_id",
+        )
+        public_fallback_transition = {
+            key: fallback_record[key] for key in public_transition_fields if key in fallback_record
+        }
+        match_meta["fallback_transition"] = public_fallback_transition
         viewer_blob = match_meta.get("match_viewer")
         if isinstance(viewer_blob, dict):
             viewer_stats = dict(viewer_blob.get("stats") or {})
-            # MatchViewStateView.stats is returned by public viewer APIs. Keep only
-            # presentation-safe transition metadata here; the full recovery report
-            # (including tactical instructions and pending commands) stays on execution metadata.
-            public_transition_fields = (
-                "from",
-                "to",
-                "fidelity",
-                "is_lossless",
-                "presentation_transition",
-                "transitioned_at",
-                "at_minute",
-                "at_revision",
-                "transition_frame_id",
-            )
-            viewer_stats["fallback_transition"] = {
-                key: fallback_record[key] for key in public_transition_fields if key in fallback_record
-            }
+            viewer_stats["fallback_transition"] = public_fallback_transition
             viewer_blob["stats"] = viewer_stats
             viewer_frames = viewer_blob.get("frames")
             if isinstance(viewer_frames, list) and viewer_frames:
