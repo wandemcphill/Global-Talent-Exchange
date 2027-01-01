@@ -779,13 +779,7 @@ class CanonicalLiveExecutionService:
                 f"Engine fallback is not available while match status is '{match.status}'."
             )
         now = _utcnow()
-        if (
-            execution.lease_owner
-            and (
-                execution.lease_expires_at is None
-                or _as_utc(execution.lease_expires_at) > now
-            )
-        ):
+        if execution.lease_owner and (execution.lease_expires_at is None or _as_utc(execution.lease_expires_at) > now):
             raise CanonicalExecutionConflictError(
                 f"Engine fallback is blocked while worker lease '{execution.lease_owner}' is active or unverified."
             )
