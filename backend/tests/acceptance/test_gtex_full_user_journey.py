@@ -105,7 +105,7 @@ def _seed_player_assets(app_session_factory, owner_id, seller_id):
         session.add(window)
         season = RegenSeason(
             id=f"{PREFIX}-season",
-            season_number=today.year,
+            season_number=1,
             start_date=today - timedelta(days=1),
             end_date=today + timedelta(days=365),
             is_active=True,
