@@ -429,15 +429,21 @@ class WalletService:
     ) -> LedgerAccount:
         account = session.scalar(select(LedgerAccount).where(LedgerAccount.code == code))
         if account is None:
-            account = LedgerAccount(
-                code=code,
-                label=label,
-                unit=unit,
-                kind=LedgerAccountKind.SYSTEM,
-                allow_negative=allow_negative,
-            )
-            session.add(account)
-            session.flush()
+            try:
+                with session.begin_nested():
+                    account = LedgerAccount(
+                        code=code,
+                        label=label,
+                        unit=unit,
+                        kind=LedgerAccountKind.SYSTEM,
+                        allow_negative=allow_negative,
+                    )
+                    session.add(account)
+                    session.flush()
+            except IntegrityError:
+                account = session.scalar(select(LedgerAccount).where(LedgerAccount.code == code))
+                if account is None:
+                    raise
         elif allow_negative and not account.allow_negative:
             account.allow_negative = True
             session.flush()
