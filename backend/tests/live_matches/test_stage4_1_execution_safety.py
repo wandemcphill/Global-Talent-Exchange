@@ -570,3 +570,49 @@ def test_unknown_engine_checkpoint_version_fails_closed_and_cannot_resume() -> N
         assert execution.execution_status == "halted"
         assert execution.checkpoint_json == corrupted
         assert execution.metadata_json["engine_recovery"]["status"] == "failed_closed"
+
+
+def test_explicit_fallback_rejects_active_worker_lease_and_terminal_match() -> None:
+    sf = _create_sf()
+    with sf() as session:
+        _, req = _seed(
+            session,
+            match_id="s41-fallback-guard",
+            seed=20264151,
+            metadata={"internal_test_continuous_engine": True},
+        )
+        svc = CanonicalLiveExecutionService(session, continuous_engine_enabled=True)
+        match, execution = svc.start_live_execution("s41-fallback-guard", request=req)
+        assert is_continuous_checkpoint(execution.checkpoint_json)
+
+        original_checkpoint = deepcopy(execution.checkpoint_json)
+        execution.lease_owner = "active-worker"
+        execution.lease_expires_at = datetime.now(timezone.utc) + timedelta(minutes=5)
+        session.flush()
+
+        with pytest.raises(CanonicalExecutionConflictError, match="worker lease .* is active"):
+            svc.fallback_to_legacy_engine("s41-fallback-guard", reason="operator_test")
+        assert execution.checkpoint_json == original_checkpoint
+        assert execution.metadata_json["engine_mode"] == ENGINE_MODE_CONTINUOUS
+
+        # Once no worker owns the lease, the match may proceed normally to full-time.
+        execution.lease_owner = None
+        execution.lease_expires_at = None
+        session.flush()
+        match, execution, _ = svc.step_execution(
+            "s41-fallback-guard",
+            target_minute=120,
+            stop_at_halftime=False,
+            resume_halftime=True,
+            settle_on_completion=True,
+        )
+        session.flush()
+        assert match.status == MatchStatus.COMPLETED.value
+        completed_checkpoint = deepcopy(execution.checkpoint_json)
+        completed_metadata = deepcopy(execution.metadata_json)
+
+        with pytest.raises(CanonicalExecutionConflictError, match="terminal state"):
+            svc.fallback_to_legacy_engine("s41-fallback-guard", reason="late_operator_test")
+        assert execution.checkpoint_json == completed_checkpoint
+        assert execution.metadata_json == completed_metadata
+        assert execution.execution_status == "completed"
