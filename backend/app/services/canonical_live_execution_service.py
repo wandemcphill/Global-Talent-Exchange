@@ -781,11 +781,13 @@ class CanonicalLiveExecutionService:
         now = _utcnow()
         if (
             execution.lease_owner
-            and execution.lease_expires_at is not None
-            and _as_utc(execution.lease_expires_at) > now
+            and (
+                execution.lease_expires_at is None
+                or _as_utc(execution.lease_expires_at) > now
+            )
         ):
             raise CanonicalExecutionConflictError(
-                f"Engine fallback is blocked while worker lease '{execution.lease_owner}' is active."
+                f"Engine fallback is blocked while worker lease '{execution.lease_owner}' is active or unverified."
             )
         sim_request = MatchSimulationRequest.model_validate(execution.simulation_request_json)
         try:
