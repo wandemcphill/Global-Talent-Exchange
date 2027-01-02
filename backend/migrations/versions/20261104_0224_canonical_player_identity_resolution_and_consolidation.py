@@ -9320,6 +9320,7 @@ def upgrade() -> None:
         INSERT INTO player_aliases (id, player_id, alias, source, is_primary, metadata_json, created_at, updated_at)
         SELECT id, player_id, alias, source, is_primary, metadata_json, NOW(), NOW()
         FROM tmp_aliases
+        WHERE EXISTS (SELECT 1 FROM ingestion_players p WHERE p.id = tmp_aliases.player_id)
         ON CONFLICT (player_id, alias) DO NOTHING;
     """))
 

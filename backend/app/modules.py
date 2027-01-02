@@ -950,6 +950,7 @@ DOMAIN_MODULES = (
     _module(
         "broadcast",
         router_path="app.broadcast.spectator_gateway:router",
+        with_api_alias=True,
         on_startup=("app.broadcast.spectator_gateway:install_broadcast_runtime",),
         on_shutdown=("app.broadcast.spectator_gateway:shutdown_broadcast_runtime",),
     ),

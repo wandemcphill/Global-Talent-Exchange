@@ -281,6 +281,7 @@ export class LiveRenderBuffer {
   private estimatedSpanSeconds = 1.0;
   private readonly jitterDelayFactor = 0.92;
   private lastValidReceivedAtMs: number | null = null;
+  public engineTransitionHardCuts = 0;
 
   push(sample: LiveSample, nowMs?: number): boolean {
     if (!isValidLiveSample(sample)) return false;
@@ -292,7 +293,11 @@ export class LiveRenderBuffer {
       (Array.isArray(meta.frameTags) &&
         meta.frameTags.some((tag) => String(tag).toLowerCase() === "engine_transition"));
     if (isEngineTransition) {
-      return this.replace(normalized, nowMs);
+      const ok = this.replace(normalized, nowMs);
+      if (ok) {
+        this.engineTransitionHardCuts += 1;
+      }
+      return ok;
     }
 
     const hasSnapshotVersion =

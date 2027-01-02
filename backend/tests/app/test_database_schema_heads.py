@@ -332,9 +332,12 @@ def test_alembic_env_acquires_postgres_advisory_lock_during_online_migrations(mo
 
         def execute(self, statement, params=None) -> None:
             sql_text = str(statement)
-            if "pg_advisory_xact_lock" in sql_text:
+            if "pg_advisory_lock" in sql_text:
                 assert params and isinstance(params.get("lock_id"), int)
                 events.append("lock")
+            elif "pg_advisory_unlock" in sql_text:
+                assert params and isinstance(params.get("lock_id"), int)
+                events.append("unlock")
 
         def commit(self) -> None:
             events.append("commit")
@@ -360,9 +363,13 @@ def test_alembic_env_acquires_postgres_advisory_lock_during_online_migrations(mo
         events.append("begin_transaction")
         yield
 
+    def _configure(_self, *_args, **kwargs):
+        assert kwargs.get("transaction_per_migration") is True
+        events.append("configure")
+
     monkeypatch.setattr(sqlalchemy, "create_engine", lambda *_args, **_kwargs: _FakeEngine())
     monkeypatch.setattr(sqlalchemy, "inspect", lambda _connection: _FakeInspector())
-    monkeypatch.setattr(EnvironmentContext, "configure", lambda *_args, **_kwargs: events.append("configure"))
+    monkeypatch.setattr(EnvironmentContext, "configure", _configure)
     monkeypatch.setattr(EnvironmentContext, "begin_transaction", _begin_transaction)
     monkeypatch.setattr(EnvironmentContext, "run_migrations", lambda _self: events.append("run_migrations"))
 
@@ -375,6 +382,7 @@ def test_alembic_env_acquires_postgres_advisory_lock_during_online_migrations(mo
         "commit",
         "configure",
         "begin_transaction",
-        "lock",
         "run_migrations",
+        "unlock",
+        "commit",
     ]

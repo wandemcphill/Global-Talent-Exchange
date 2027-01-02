@@ -67,10 +67,12 @@ def _upsert_portrait_metadata(conn, player_id: str, provider: str, url: str) -> 
             INSERT INTO ingestion_player_image_metadata (
                 id, player_id, source_provider, provider_external_id, image_role, source_url,
                 moderation_status, rights_cleared, is_primary, created_at, updated_at
-            ) VALUES (
-                gen_random_uuid()::varchar, :pid, :provider, :pid, 'portrait', :url,
-                'approved', true, true, NOW(), NOW()
             )
+            SELECT
+                gen_random_uuid()::varchar, id, :provider, id, 'portrait', :url,
+                'approved', true, true, NOW(), NOW()
+            FROM ingestion_players
+            WHERE id = :pid
             """),
         {"pid": player_id, "provider": provider, "url": url},
     )
@@ -431,7 +433,7 @@ def _create_sadiq_saleh(conn, tables: set[str]) -> None:
                     gsi_methodology_version, gsi_override_reason,
                     dna_profile, morale, created_at, updated_at, last_synced_at
                 ) VALUES (
-                    :pid, 'curated_roster', 'sadiq_saleh_2ea36f39', :country_id,
+                    :pid, 'curated_roster', 'sadiq_saleh_2ea36f39', (SELECT id FROM ingestion_countries WHERE id = :country_id),
                     'Sadiq Saleh', 'Sadiq', 'Saleh', 'S. Saleh', 'Sadiq Saleh',
                     'ST', 'ST', CAST(:sec AS json),
                     'FK Metta', 'Virslīga (Latvia)',

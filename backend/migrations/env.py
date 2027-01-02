@@ -144,11 +144,21 @@ ALEMBIC_MIGRATION_ADVISORY_LOCK_KEY = 6_982_441_730_119_482
 
 
 def _acquire_postgres_migration_lock(connection) -> None:
-    """Serialize concurrent Alembic runs across processes using a transaction advisory lock."""
+    """Serialize concurrent Alembic runs across processes using a session advisory lock."""
     if connection.dialect.name != "postgresql":
         return
     connection.execute(
-        text("SELECT pg_advisory_xact_lock(:lock_id)"),
+        text("SELECT pg_advisory_lock(:lock_id)"),
+        {"lock_id": ALEMBIC_MIGRATION_ADVISORY_LOCK_KEY},
+    )
+
+
+def _release_postgres_migration_lock(connection) -> None:
+    """Release the PostgreSQL session advisory lock after online migrations complete."""
+    if connection.dialect.name != "postgresql":
+        return
+    connection.execute(
+        text("SELECT pg_advisory_unlock(:lock_id)"),
         {"lock_id": ALEMBIC_MIGRATION_ADVISORY_LOCK_KEY},
     )
 
@@ -209,20 +219,28 @@ def run_migrations_online() -> None:
     )
 
     with connectable.connect() as connection:
+        is_postgres = connection.dialect.name == "postgresql"
         _acquire_postgres_migration_lock(connection)
-        _ensure_alembic_version_capacity(connection)
-        # Inspector queries above can autobegin a transaction on SQLAlchemy 2.x.
-        # Commit that preflight work so Alembic controls the migration transaction.
-        connection.commit()
-        context.configure(
-            connection=connection,
-            target_metadata=target_metadata,
-            compare_type=True,
-        )
+        try:
+            _ensure_alembic_version_capacity(connection)
+            # Inspector queries above can autobegin a transaction on SQLAlchemy 2.x.
+            # Commit that preflight work so Alembic controls each migration transaction.
+            connection.commit()
+            context.configure(
+                connection=connection,
+                target_metadata=target_metadata,
+                compare_type=True,
+                transaction_per_migration=is_postgres,
+            )
 
-        with context.begin_transaction():
-            _acquire_postgres_migration_lock(connection)
-            context.run_migrations()
+            with context.begin_transaction():
+                context.run_migrations()
+        finally:
+            try:
+                _release_postgres_migration_lock(connection)
+                connection.commit()
+            except Exception:
+                pass
 
 
 try:

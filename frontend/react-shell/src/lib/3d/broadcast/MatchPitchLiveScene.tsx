@@ -501,6 +501,16 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
 
   useEffect(() => {
     if (liveFrame) {
+      const tags = (liveFrame as { frame_tags?: unknown }).frame_tags;
+      const isTransition =
+        Array.isArray(tags) && tags.some((t) => String(t).toLowerCase() === "engine_transition");
+      if (isTransition) {
+        interpolator.reset();
+        if (typeof liveFrame.time_seconds === "number") {
+          localTimeRef.current = liveFrame.time_seconds;
+          setCurrentTime(liveFrame.time_seconds);
+        }
+      }
       interpolator.appendFrame(liveFrame);
     }
   }, [liveFrame, interpolator]);
@@ -1772,6 +1782,8 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
                 : null,
               currentTime: Number(localTime.toFixed(2)),
               durationSeconds: interpolator.getEndTime(),
+              bufferedFrameCount: interpolator.getFrameCount(),
+              engineTransitionHardCuts: interpolator.getEngineTransitionHardCuts(),
               activeRigCount: playerRigs.size,
               cameraPreset: state?.camera_preset || "broadcast",
               clockLabel: `${state?.clock_minute ?? 0}'`,
