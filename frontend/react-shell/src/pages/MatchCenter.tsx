@@ -2202,6 +2202,21 @@ export default function MatchCenter() {
     : "";
   const [pictureOn, setPictureOn] = useState(false);
   const [highlightClip, setHighlightClip] = useState<HighlightSample[] | null>(null);
+  const lastHandledTransitionFrameIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const transitionFrameId = spectatorStream.lastEngineTransitionFrame?.frame_id;
+    if (!transitionFrameId || transitionFrameId === lastHandledTransitionFrameIdRef.current) {
+      return;
+    }
+    lastHandledTransitionFrameIdRef.current = transitionFrameId;
+    setHighlightClip(null);
+    if (highlightLevel !== "full") {
+      setPictureOn(false);
+    }
+    void refetchViewerData();
+    void refetchLiveState();
+  }, [spectatorStream.lastEngineTransitionFrame?.frame_id, highlightLevel, refetchViewerData, refetchLiveState]);
   const [highlightClock, setHighlightClock] = useState(0);
   const pitchMemoryRef = useRef<HighlightSample[]>([]);
   const serverClipRef = useRef<HighlightSample[]>([]);
@@ -3344,6 +3359,7 @@ export default function MatchCenter() {
                         matchViewState={webglMatchViewState}
                         isLive={!canLocalReplay && !playingHighlight}
                         liveFrame={effectiveLive3DFrame}
+                        engineTransitionFrame={spectatorStream.lastEngineTransitionFrame}
                         liveEvents={spectatorStream.recentEvents}
                         liveScore={spectatorStream.latestScore ?? { home_score: score.home, away_score: score.away, minute }}
                         tacticalConfig={authoritativeTactics}
@@ -3368,6 +3384,7 @@ export default function MatchCenter() {
                         snapshotPlayers={playingHighlight ? undefined : acceptedLive?.pitch_players}
                         snapshotBall={playingHighlight ? undefined : acceptedLive?.ball}
                         socketFrame={playingHighlight ? null : spectatorStream.lastFrame}
+                        engineTransitionFrame={spectatorStream.lastEngineTransitionFrame}
                         events={shown}
                         activeEventType={
                           (spectatorStream.lastFrame as any)?.active_event?.event_type ||

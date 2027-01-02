@@ -282,6 +282,7 @@ export class LiveRenderBuffer {
   private readonly jitterDelayFactor = 0.92;
   private lastValidReceivedAtMs: number | null = null;
   public engineTransitionHardCuts = 0;
+  private seenTransitionFrameIds = new Set<string>();
 
   push(sample: LiveSample, nowMs?: number): boolean {
     if (!isValidLiveSample(sample)) return false;
@@ -293,8 +294,16 @@ export class LiveRenderBuffer {
       (Array.isArray(meta.frameTags) &&
         meta.frameTags.some((tag) => String(tag).toLowerCase() === "engine_transition"));
     if (isEngineTransition) {
+      const transitionKey =
+        typeof normalized.frameId === "string" && normalized.frameId.trim().length > 0
+          ? normalized.frameId.trim()
+          : `t:${normalized.timeSeconds.toFixed(3)}`;
+      if (this.seenTransitionFrameIds.has(transitionKey)) {
+        return false;
+      }
       const ok = this.replace(normalized, nowMs);
       if (ok) {
+        this.seenTransitionFrameIds.add(transitionKey);
         this.engineTransitionHardCuts += 1;
       }
       return ok;

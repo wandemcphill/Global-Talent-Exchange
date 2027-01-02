@@ -117,6 +117,7 @@ export type Pitch2DViewProps = {
   snapshotVersion?: number;
   snapshotPlayers?: RawPlayer[] | null;
   snapshotBall?: RawPoint | null;
+  engineTransitionFrame?: Record<string, any> | null;
   socketFrame?: {
     frame_id?: string;
     sequence?: number;
@@ -473,6 +474,7 @@ export function Pitch2DView({
   snapshotPlayers,
   snapshotBall,
   socketFrame,
+  engineTransitionFrame = null,
   events,
   activeEventType = null,
   homeScore = null,
@@ -620,6 +622,59 @@ export function Pitch2DView({
       };
     }
   }, [socketFrame, socketRows, timeSeconds, activeEventType]);
+
+  // Ingest sticky engine_transition hard-cut frames even if Pitch2DView mounted after fallback.
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      (window as unknown as { __GTEX_LIVE2D_BUFFER_TELEMETRY__?: Record<string, unknown> }).__GTEX_LIVE2D_BUFFER_TELEMETRY__ = {
+        engineTransitionHardCuts: bufferRef.current.engineTransitionHardCuts,
+        previousFrameId: bufferRef.current.previous?.frameId || null,
+        nextFrameId: bufferRef.current.next?.frameId || null,
+        playerCount: bufferRef.current.next?.players?.length || 0,
+      };
+    }
+    if (!engineTransitionFrame) return;
+    const rows = Array.isArray(engineTransitionFrame.players)
+      ? engineTransitionFrame.players
+      : Array.isArray(engineTransitionFrame.pitch_players)
+        ? engineTransitionFrame.pitch_players
+        : null;
+    if (!rows?.length) return;
+    const existingTags = Array.isArray(engineTransitionFrame.frame_tags)
+      ? engineTransitionFrame.frame_tags.map((t: unknown) => String(t))
+      : [];
+    const frameTags = existingTags.some((t: string) => t.toLowerCase() === "engine_transition")
+      ? existingTags
+      : [...existingTags, "engine_transition"];
+    const sample = buildLiveSample(
+      rows,
+      engineTransitionFrame.ball,
+      Number(engineTransitionFrame.time_seconds ?? timeSeconds),
+      {
+        frameId: engineTransitionFrame.frame_id ? String(engineTransitionFrame.frame_id) : undefined,
+        sequence: Number.isFinite(Number(engineTransitionFrame.sequence))
+          ? Number(engineTransitionFrame.sequence)
+          : undefined,
+        source: "stream",
+        eventType: "match_engine_transition",
+        path: engineTransitionFrame.ball?.trajectory,
+        meta: { ...engineTransitionFrame, frame_tags: frameTags },
+        nameById: playerNameById,
+      },
+    );
+    const nowMs = typeof performance !== "undefined" ? performance.now() : Date.now();
+    if (bufferRef.current.push(sample, nowMs)) {
+      setLiveRevision((rev) => rev + 1);
+    }
+    if (typeof window !== "undefined") {
+      (window as unknown as { __GTEX_LIVE2D_BUFFER_TELEMETRY__?: Record<string, unknown> }).__GTEX_LIVE2D_BUFFER_TELEMETRY__ = {
+        engineTransitionHardCuts: bufferRef.current.engineTransitionHardCuts,
+        previousFrameId: bufferRef.current.previous?.frameId || null,
+        nextFrameId: bufferRef.current.next?.frameId || null,
+        playerCount: bufferRef.current.next?.players?.length || 0,
+      };
+    }
+  }, [engineTransitionFrame, timeSeconds, playerNameById]);
 
   // Ingest HTTP snapshot frames in a dedicated effect using their own snapshotVersion domain.
   useEffect(() => {

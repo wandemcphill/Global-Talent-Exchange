@@ -135,6 +135,8 @@ export interface MatchPitchLiveSceneProps {
   isPaused?: boolean;
   /** Optional live frame streamed over WebSocket */
   liveFrame?: SpectatorSafeFrameView | null;
+  /** Sticky engine_transition hard-cut frame from the spectator stream */
+  engineTransitionFrame?: SpectatorSafeFrameView | null;
   /** Optional live events streamed over WebSocket */
   liveEvents?: SpectatorSafeEventView[];
   /** Latest authoritative score/clock update from the M1 spectator stream */
@@ -203,6 +205,7 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
   playbackSpeed = 1.0,
   isPaused = false,
   liveFrame = null,
+  engineTransitionFrame = null,
   liveEvents = [],
   liveScore,
   tacticalConfig = null,
@@ -499,21 +502,42 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
     animationStateMachine.setEvents(mergedEvents);
   }, [safeView.events, liveEvents, animationStateMachine]);
 
+  const appliedTransitionIdsRef = useRef<Set<string>>(new Set());
+
   useEffect(() => {
-    if (liveFrame) {
-      const tags = (liveFrame as { frame_tags?: unknown }).frame_tags;
+    const applyFrame = (frame: SpectatorSafeFrameView | null | undefined, forceTransition: boolean) => {
+      if (!frame) return;
+      const tags = (frame as { frame_tags?: unknown }).frame_tags;
       const isTransition =
-        Array.isArray(tags) && tags.some((t) => String(t).toLowerCase() === "engine_transition");
+        forceTransition ||
+        (Array.isArray(tags) && tags.some((t) => String(t).toLowerCase() === "engine_transition"));
       if (isTransition) {
-        interpolator.reset();
-        if (typeof liveFrame.time_seconds === "number") {
-          localTimeRef.current = liveFrame.time_seconds;
-          setCurrentTime(liveFrame.time_seconds);
+        const key = frame.frame_id || `t_${frame.time_seconds}`;
+        if (!appliedTransitionIdsRef.current.has(key)) {
+          appliedTransitionIdsRef.current.add(key);
+          interpolator.reset();
+          if (typeof frame.time_seconds === "number") {
+            localTimeRef.current = frame.time_seconds;
+            setCurrentTime(frame.time_seconds);
+          }
+          const taggedFrame: SpectatorSafeFrameView =
+            Array.isArray(tags) && tags.some((t) => String(t).toLowerCase() === "engine_transition")
+              ? frame
+              : ({ ...frame, frame_tags: [...(Array.isArray(tags) ? tags : []), "engine_transition"] } as SpectatorSafeFrameView);
+          interpolator.appendFrame(taggedFrame);
         }
+        return;
       }
-      interpolator.appendFrame(liveFrame);
+      interpolator.appendFrame(frame);
+    };
+
+    if (engineTransitionFrame) {
+      applyFrame(engineTransitionFrame, true);
     }
-  }, [liveFrame, interpolator]);
+    if (liveFrame) {
+      applyFrame(liveFrame, false);
+    }
+  }, [liveFrame, engineTransitionFrame, interpolator]);
 
   useEffect(() => {
     isLiveRef.current = isLive;
@@ -1786,10 +1810,10 @@ export const MatchPitchLiveScene: React.FC<MatchPitchLiveSceneProps> = ({
               engineTransitionHardCuts: interpolator.getEngineTransitionHardCuts(),
               activeRigCount: playerRigs.size,
               cameraPreset: state?.camera_preset || "broadcast",
-              clockLabel: `${state?.clock_minute ?? 0}'`,
+              clockLabel: `${hudState?.clock_minute ?? scoreUpdate?.minute ?? state?.clock_minute ?? 0}'`,
               score: {
-                home: state?.home_score ?? 0,
-                away: state?.away_score ?? 0,
+                home: hudState?.home_score ?? scoreUpdate?.home_score ?? state?.home_score ?? 0,
+                away: hudState?.away_score ?? scoreUpdate?.away_score ?? state?.away_score ?? 0,
               },
               activeAnimationStates: activeStatesSnapshot,
               observedStatesHistory: Array.from(observedStatesHistory),

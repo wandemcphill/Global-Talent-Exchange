@@ -8551,14 +8551,12 @@ def upgrade() -> None:
                     source_url, storage_key, width, height, mime_type,
                     file_size_bytes, checksum_sha256, moderation_status, rights_cleared,
                     is_primary, last_processed_at, created_at, updated_at
-                )
-                SELECT
-                    gen_random_uuid()::varchar, 'community_facepack', :prov_ext_id, id, 'portrait',
+                ) VALUES (
+                    gen_random_uuid()::varchar, 'community_facepack', :prov_ext_id, :pid, 'portrait',
                     :url, :storage_key, :width, :height, 'image/png',
                     :file_size, :checksum, 'approved', true,
                     true, NOW(), NOW(), NOW()
-                FROM ingestion_players
-                WHERE id = :pid
+                )
                 ON CONFLICT (player_id, image_role) DO UPDATE SET
                     source_provider = 'community_facepack',
                     provider_external_id = EXCLUDED.provider_external_id,

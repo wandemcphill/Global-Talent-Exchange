@@ -516,13 +516,11 @@ def upgrade() -> None:
                     id, player_id, source_provider, provider_external_id,
                     image_role, source_url, moderation_status, rights_cleared,
                     is_primary, created_at, updated_at
-                )
-                SELECT
-                    gen_random_uuid(), id, 'cloudinary', '{pid}',
+                ) VALUES (
+                    gen_random_uuid(), '{pid}', 'cloudinary', '{pid}',
                     'portrait', '{portrait}', 'approved', true,
                     true, NOW(), NOW()
-                FROM ingestion_players
-                WHERE id = '{pid}';
+                );
             """)
 
 

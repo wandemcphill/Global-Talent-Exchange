@@ -1650,6 +1650,7 @@ def _v2_stats_payload(
     frame: MatchTimelineFrameView,
     events: list[Any],
     frames: list[Any] | None = None,
+    view_stats: dict[str, Any] | None = None,
 ) -> dict[str, object]:
     home_team_id = next(
         (player.team_id for player in frame.players if (_enum_value(player.side) or "").lower() == "home"), None
@@ -1699,18 +1700,85 @@ def _v2_stats_payload(
 
     away_team_id = next((event.team_id for event in events if event.team_id and event.team_id != home_team_id), None)
     xg_available = home_xg is not None and away_xg is not None
-    home_possession, away_possession = _possession_from_frames(list(frames or []))
+
+    # Prefer authoritative engine team stats (continuous/legacy summary_stats) when present.
+    home_vs = (
+        view_stats.get("home") if isinstance(view_stats, dict) and isinstance(view_stats.get("home"), dict) else None
+    )
+    away_vs = (
+        view_stats.get("away") if isinstance(view_stats, dict) and isinstance(view_stats.get("away"), dict) else None
+    )
+
+    home_possession: int | None = None
+    away_possession: int | None = None
+    possession_source = "unavailable"
+    if home_vs is not None and away_vs is not None:
+        h_ticks = home_vs.get("possession_ticks")
+        a_ticks = away_vs.get("possession_ticks")
+        total_ticks = (int(h_ticks) if isinstance(h_ticks, (int, float)) and not isinstance(h_ticks, bool) else 0) + (
+            int(a_ticks) if isinstance(a_ticks, (int, float)) and not isinstance(a_ticks, bool) else 0
+        )
+        h_pct = home_vs.get("possession_pct")
+        a_pct = away_vs.get("possession_pct")
+        if total_ticks > 0 and isinstance(h_pct, (int, float)) and not isinstance(h_pct, bool):
+            home_possession = max(0, min(100, int(round(float(h_pct)))))
+            away_possession = 100 - home_possession
+            possession_source = "engine_stats"
+        elif (
+            isinstance(h_pct, (int, float))
+            and not isinstance(h_pct, bool)
+            and isinstance(a_pct, (int, float))
+            and not isinstance(a_pct, bool)
+            and (float(h_pct) > 0.0 or float(a_pct) > 0.0)
+        ):
+            home_possession = max(0, min(100, int(round(float(h_pct)))))
+            away_possession = 100 - home_possession
+            possession_source = "engine_stats"
+    if home_possession is None:
+        frame_home, frame_away = _possession_from_frames(list(frames or []))
+        if frame_home is not None and frame_away is not None:
+            home_possession, away_possession = frame_home, frame_away
+            possession_source = "frame_possession"
     possession_available = home_possession is not None and away_possession is not None
+
+    def _pass_accuracy_from_side(side_stats: dict[str, Any] | None) -> tuple[int | None, int | None]:
+        if side_stats is None:
+            return None, None
+        attempted = side_stats.get("passes_attempted")
+        completed = side_stats.get("passes_completed")
+        if (
+            isinstance(attempted, (int, float))
+            and not isinstance(attempted, bool)
+            and int(attempted) > 0
+            and isinstance(completed, (int, float))
+            and not isinstance(completed, bool)
+        ):
+            comp_int = max(0, min(int(attempted), int(completed)))
+            acc = max(0, min(100, int(round(100.0 * comp_int / int(attempted)))))
+            return acc, comp_int
+        return None, None
+
+    home_pass_accuracy, home_engine_passes = _pass_accuracy_from_side(home_vs)
+    away_pass_accuracy, away_engine_passes = _pass_accuracy_from_side(away_vs)
+    passing_available = home_pass_accuracy is not None or away_pass_accuracy is not None
+
     return {
-        "available": bool(events),
-        "source": "event_timeline" if events else "unavailable",
+        "available": bool(events) or possession_available or passing_available,
+        "source": (
+            "engine_stats"
+            if (possession_source == "engine_stats" or passing_available)
+            else ("event_timeline" if events else "unavailable")
+        ),
         "projections": {
             "shots": {"available": shots_available, "source": "event_timeline" if shots_available else "unavailable"},
             "possession": {
                 "available": possession_available,
-                "source": "frame_possession" if possession_available else "unavailable",
+                "source": possession_source,
             },
-            "passing": {"available": False, "source": "unavailable"},
+            "passing": {
+                "available": passing_available,
+                "source": "engine_stats" if passing_available else "unavailable",
+            },
             "expected_goals": {
                 "available": xg_available,
                 "source": "recorded_shot_xg" if xg_available else "unavailable",
@@ -1722,27 +1790,36 @@ def _v2_stats_payload(
         "away_shots": away_shots,
         "home_shots_on_target": home_on_target,
         "away_shots_on_target": away_on_target,
-        "home_pass_accuracy": None,
-        "away_pass_accuracy": None,
+        "home_pass_accuracy": home_pass_accuracy,
+        "away_pass_accuracy": away_pass_accuracy,
         "home_passes": (
-            sum(
-                1
-                for event in events
-                if _v2_event_type(event.event_type) in {"pass", "dribble", "cross"} and event.team_id == home_team_id
+            home_engine_passes
+            if home_engine_passes is not None
+            else (
+                sum(
+                    1
+                    for event in events
+                    if _v2_event_type(event.event_type) in {"pass", "dribble", "cross"}
+                    and event.team_id == home_team_id
+                )
+                if shots_available
+                else None
             )
-            if shots_available
-            else None
         ),
         "away_passes": (
-            sum(
-                1
-                for event in events
-                if _v2_event_type(event.event_type) in {"pass", "dribble", "cross"}
-                and event.team_id
-                and event.team_id != home_team_id
+            away_engine_passes
+            if away_engine_passes is not None
+            else (
+                sum(
+                    1
+                    for event in events
+                    if _v2_event_type(event.event_type) in {"pass", "dribble", "cross"}
+                    and event.team_id
+                    and event.team_id != home_team_id
+                )
+                if shots_available
+                else None
             )
-            if shots_available
-            else None
         ),
         "home_expected_goals": home_xg,
         "away_expected_goals": away_xg,
@@ -2120,7 +2197,12 @@ def _v2_match_state_payload(match_id: str, app) -> dict[str, object]:
     away_players = [player for player in frame.players if (_enum_value(player.side) or "").lower() == "away"]
     played_frames = [item for item in view_state.frames if float(item.time_seconds) <= float(frame.time_seconds) + 0.01]
     played_events = [event for event in view_state.events if float(event.minute) <= float(frame.clock_minute) + 0.2]
-    stats_payload = _v2_stats_payload(frame, played_events, frames=played_frames)
+    stats_payload = _v2_stats_payload(
+        frame,
+        played_events,
+        frames=played_frames,
+        view_stats=view_state.stats if isinstance(view_state.stats, dict) else None,
+    )
     frame_index = next(
         (index for index, item in enumerate(view_state.frames) if item.frame_id == frame.frame_id),
         max(len(view_state.frames) - 1, 0),

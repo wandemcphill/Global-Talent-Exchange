@@ -43,7 +43,7 @@ export interface MatchCentreHubProps {
 
 const STAT_ROWS: Array<{
   label: string;
-  get: (s: LiveMatchCentreStats) => [number, number];
+  get: (s: LiveMatchCentreStats) => [number | null, number | null];
   suffix?: string;
   decimals?: number;
 }> = [
@@ -397,28 +397,33 @@ export const MatchCentreHub: React.FC<MatchCentreHubProps> = ({
             <div className="space-y-2">
               {STAT_ROWS.map((row) => {
                 const [hv, av] = row.get(stats);
-                const total = Math.max(0.001, hv + av);
-                const homePct = Math.round((hv / total) * 100);
-                const fmt = (n: number) =>
-                  row.decimals ? n.toFixed(row.decimals) : `${Math.round(n)}${row.suffix || ""}`;
+                const bothAvailable = hv !== null && av !== null;
+                const total = bothAvailable ? Math.max(0.001, hv + av) : 1;
+                const homePct = bothAvailable ? Math.round((hv / total) * 100) : 50;
+                const fmt = (n: number | null) =>
+                  n === null ? "—" : row.decimals ? n.toFixed(row.decimals) : `${Math.round(n)}${row.suffix || ""}`;
                 return (
                   <div key={row.label} className="space-y-1">
                     <div className="flex items-center justify-between font-mono text-[11px]">
-                      <span className="font-bold text-white">{fmt(hv)}</span>
+                      <span className={`font-bold ${hv === null ? "text-slate-500" : "text-white"}`}>{fmt(hv)}</span>
                       <span className="text-[10px] font-sans uppercase tracking-wider text-slate-400">
                         {row.label}
                       </span>
-                      <span className="font-bold text-white">{fmt(av)}</span>
+                      <span className={`font-bold ${av === null ? "text-slate-500" : "text-white"}`}>{fmt(av)}</span>
                     </div>
                     <div className="flex h-1.5 overflow-hidden rounded-full bg-slate-800">
-                      <div
-                        style={{ width: `${homePct}%`, backgroundColor: homePrimaryColor }}
-                        className="h-full transition-all duration-300"
-                      />
-                      <div
-                        style={{ width: `${100 - homePct}%`, backgroundColor: awayPrimaryColor }}
-                        className="h-full transition-all duration-300"
-                      />
+                      {bothAvailable ? (
+                        <>
+                          <div
+                            style={{ width: `${homePct}%`, backgroundColor: homePrimaryColor }}
+                            className="h-full transition-all duration-300"
+                          />
+                          <div
+                            style={{ width: `${100 - homePct}%`, backgroundColor: awayPrimaryColor }}
+                            className="h-full transition-all duration-300"
+                          />
+                        </>
+                      ) : null}
                     </div>
                   </div>
                 );

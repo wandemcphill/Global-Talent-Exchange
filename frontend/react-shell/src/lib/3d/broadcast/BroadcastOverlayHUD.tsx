@@ -307,16 +307,19 @@ export const BroadcastOverlayHUD: React.FC<BroadcastOverlayHUDProps> = React.mem
   return (
     <div
       data-testid="broadcast-overlay-hud"
-      className={`pointer-events-none absolute inset-0 z-20 flex flex-col justify-between p-4 ${className}`}
+      className={`pointer-events-none absolute inset-0 z-20 flex flex-col justify-between overflow-hidden p-2.5 sm:p-4 ${className}`}
     >
       {/* =====================================================================
           1. TOP ROW: Scorebug, Competition Identity & Broadcast Controls
           ===================================================================== */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-col gap-1.5">
+      <div
+        data-testid="broadcast-hud-top-row"
+        className="flex min-w-0 max-w-full flex-wrap items-start justify-between gap-2"
+      >
+        <div className="flex min-w-0 max-w-full flex-col gap-1.5">
           {/* Competition & Fixture Authority Strap */}
-          <div className="pointer-events-auto flex items-center gap-2">
-            <span className="rounded-md border border-emerald-500/30 bg-slate-950/90 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-emerald-400 shadow backdrop-blur-md">
+          <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
+            <span className="max-w-full truncate rounded-md border border-emerald-500/30 bg-slate-950/90 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-emerald-400 shadow backdrop-blur-md">
               {competitionName || "GTEX PREMIER BROADCAST"}
             </span>
             <span
@@ -334,7 +337,7 @@ export const BroadcastOverlayHUD: React.FC<BroadcastOverlayHUDProps> = React.mem
           {/* TV Scorebug */}
           <div
             data-testid="broadcast-scorebug"
-            className="pointer-events-auto flex items-stretch overflow-hidden rounded-xl border border-white/15 bg-slate-950/90 shadow-2xl backdrop-blur-md"
+            className="pointer-events-auto flex max-w-full items-stretch overflow-hidden rounded-xl border border-white/15 bg-slate-950/90 shadow-2xl backdrop-blur-md"
           >
             {/* Home Team Cell */}
             <div className="flex items-center gap-2 px-3 py-2 border-r border-white/10">
@@ -410,7 +413,10 @@ export const BroadcastOverlayHUD: React.FC<BroadcastOverlayHUDProps> = React.mem
         </div>
 
         {/* Audio, Quality Tier, Replay & Match Theatre Controls */}
-        <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-2">
+        <div
+          data-testid="broadcast-hud-controls"
+          className="pointer-events-auto flex min-w-0 max-w-full flex-wrap items-center justify-start gap-1.5 sm:justify-end"
+        >
           {isReplayActive && (
             <div
               data-testid="broadcast-replay-badge"
@@ -436,7 +442,7 @@ export const BroadcastOverlayHUD: React.FC<BroadcastOverlayHUDProps> = React.mem
             </div>
           )}
           {!minimalHud && (
-            <div className="hidden sm:block rounded-lg border border-white/10 bg-slate-950/80 px-3 py-1.5 text-xs font-semibold text-slate-300 backdrop-blur-md">
+            <div className="hidden sm:block max-w-full truncate rounded-lg border border-white/10 bg-slate-950/80 px-2.5 py-1.5 text-xs font-semibold text-slate-300 backdrop-blur-md">
               <span className="text-emerald-400 font-bold">GTEX ARENA</span> · {matchLabel}
               {activeSponsorName && (
                 <span
