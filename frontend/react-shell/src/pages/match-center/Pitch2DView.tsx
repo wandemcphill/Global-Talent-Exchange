@@ -611,6 +611,14 @@ export function Pitch2DView({
       lastStreamKeyRef.current = dedupeKey;
       setLiveRevision((rev) => rev + 1);
     }
+    if (typeof window !== "undefined") {
+      (window as unknown as { __GTEX_LIVE2D_BUFFER_TELEMETRY__?: Record<string, unknown> }).__GTEX_LIVE2D_BUFFER_TELEMETRY__ = {
+        engineTransitionHardCuts: bufferRef.current.engineTransitionHardCuts,
+        previousFrameId: bufferRef.current.previous?.frameId || null,
+        nextFrameId: bufferRef.current.next?.frameId || null,
+        playerCount: bufferRef.current.next?.players?.length || 0,
+      };
+    }
   }, [socketFrame, socketRows, timeSeconds, activeEventType]);
 
   // Ingest HTTP snapshot frames in a dedicated effect using their own snapshotVersion domain.

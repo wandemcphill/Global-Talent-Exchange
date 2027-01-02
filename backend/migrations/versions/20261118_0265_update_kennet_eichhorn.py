@@ -265,10 +265,12 @@ def apply_kennet_eichhorn(conn: sa.Connection) -> None:
                 INSERT INTO ingestion_player_image_metadata (
                     id, player_id, source_provider, provider_external_id, image_role, source_url,
                     moderation_status, rights_cleared, is_primary, created_at, updated_at
-                ) VALUES (
-                    gen_random_uuid()::varchar, :pid, 'cloudinary', :ext, 'portrait', :url,
-                    'approved', true, true, NOW(), NOW()
                 )
+                SELECT
+                    gen_random_uuid()::varchar, id, 'cloudinary', :ext, 'portrait', :url,
+                    'approved', true, true, NOW(), NOW()
+                FROM ingestion_players
+                WHERE id = :pid
                 """),
             {"pid": PLAYER_ID, "ext": f"{PLAYER_ID}-portrait", "url": PORTRAIT},
         )

@@ -6,10 +6,10 @@ import json
 import logging
 from math import ceil
 import os
-from typing import Any
+from typing import Any, Callable
 from uuid import uuid4
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, event as sa_event, func, or_, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -393,6 +393,7 @@ class CanonicalLiveExecutionService:
         continuous_engine_enabled: bool | None = None,
         continuous_engine_allowlist: tuple[str, ...] | frozenset[str] | set[str] | None = None,
         physics_dt: float | None = None,
+        defer_stream_publish_until_commit: bool = False,
     ) -> None:
         self.session = session
         self.match_service = match_service or MatchSimulationService()
@@ -404,6 +405,9 @@ class CanonicalLiveExecutionService:
         self.match_stream_service = match_stream_service
         self.continuous_engine_enabled = continuous_engine_enabled
         self.continuous_engine_allowlist = continuous_engine_allowlist
+        self.defer_stream_publish_until_commit = bool(defer_stream_publish_until_commit)
+        if self.defer_stream_publish_until_commit:
+            self._ensure_session_commit_hooks()
         if physics_dt is not None:
             self.physics_dt = max(0.01, min(0.25, float(physics_dt)))
         else:
@@ -412,6 +416,27 @@ class CanonicalLiveExecutionService:
             except ValueError:
                 raw_dt = 0.05
             self.physics_dt = max(0.01, min(0.25, raw_dt))
+
+    def _ensure_session_commit_hooks(self) -> None:
+        if self.session.info.get("_gtex_stream_commit_hooks_installed"):
+            return
+        self.session.info["_gtex_stream_commit_hooks_installed"] = True
+        self.session.info.setdefault("_gtex_deferred_stream_publishes", [])
+
+        def _on_after_commit(sess: Session) -> None:
+            pending = list(sess.info.get("_gtex_deferred_stream_publishes") or [])
+            sess.info["_gtex_deferred_stream_publishes"] = []
+            for callback in pending:
+                try:
+                    callback()
+                except Exception:
+                    logger.exception("match.deferred_stream_publish_failed")
+
+        def _on_after_rollback(sess: Session) -> None:
+            sess.info["_gtex_deferred_stream_publishes"] = []
+
+        sa_event.listen(self.session, "after_commit", _on_after_commit)
+        sa_event.listen(self.session, "after_rollback", _on_after_rollback)
 
     def _is_continuous_feature_enabled(self) -> bool:
         enabled, _ = resolve_continuous_engine_feature_state(
@@ -964,33 +989,36 @@ class CanonicalLiveExecutionService:
                 base_metadata["fallback_transition"] = {
                     key: transition[key] for key in public_fields if key in transition
                 }
+        match_id = str(match.id)
+        event_payloads: list[dict[str, Any]] = []
+        state_update_payload: dict[str, Any] | None = None
         if self.match_stream_service is not None:
-            try:
-                events_to_publish = list(new_events)
-                if events_to_publish:
-                    for offset, ev in enumerate(events_to_publish, start=1):
-                        item_payload = dict(serialize_match_event(ev))
-                        item_metadata = dict(item_payload.get("metadata") or {})
-                        item_sequence = int(item_payload.get("sequence") or offset)
-                        item_payload["sequence"] = item_sequence
-                        item_payload["metadata"] = {
-                            **item_metadata,
-                            **base_metadata,
-                            "commit_cursor": item_sequence,
-                        }
-                        self.match_stream_service.publish_event(match.id, item_payload)
-                elif kind in {
-                    "start",
-                    "kickoff",
-                    "tactics_updated",
-                    "halftime",
-                    "halftime_resumed",
-                    "completed",
-                    "halted",
-                    "engine_transition",
-                }:
-                    status_payload = {
-                        "event_id": f"{match.id}:rev:{revision}:{kind}:{current_minute}",
+            events_to_publish = list(new_events)
+            if events_to_publish:
+                for offset, ev in enumerate(events_to_publish, start=1):
+                    item_payload = dict(serialize_match_event(ev))
+                    item_metadata = dict(item_payload.get("metadata") or {})
+                    item_sequence = int(item_payload.get("sequence") or offset)
+                    item_payload["sequence"] = item_sequence
+                    item_payload["metadata"] = {
+                        **item_metadata,
+                        **base_metadata,
+                        "commit_cursor": item_sequence,
+                    }
+                    event_payloads.append(item_payload)
+            elif kind in {
+                "start",
+                "kickoff",
+                "tactics_updated",
+                "halftime",
+                "halftime_resumed",
+                "completed",
+                "halted",
+                "engine_transition",
+            }:
+                event_payloads.append(
+                    {
+                        "event_id": f"{match_id}:rev:{revision}:{kind}:{current_minute}",
                         "sequence": revision,
                         "event_type": f"match_{kind}",
                         "minute": current_minute,
@@ -1002,38 +1030,47 @@ class CanonicalLiveExecutionService:
                             "commit_cursor": int(len(execution.committed_events_json or [])),
                         },
                     }
-                    self.match_stream_service.publish_event(match.id, status_payload)
-                if hasattr(self.match_stream_service, "publish_state_update"):
-                    latest_frame = None
-                    viewer_blob = (match.metadata_json or {}).get("match_viewer")
-                    if isinstance(viewer_blob, dict):
-                        viewer_frames = viewer_blob.get("frames")
-                        if isinstance(viewer_frames, list) and viewer_frames:
-                            latest_frame = viewer_frames[-1]
-                    self.match_stream_service.publish_state_update(
-                        match.id,
-                        {
-                            "minute": current_minute,
-                            "home_score": int(match.home_score),
-                            "away_score": int(match.away_score),
-                            "phase": execution.clock_phase,
-                            "status": execution.execution_status,
-                            "execution_revision": revision,
-                            "commit_cursor": int(len(execution.committed_events_json or [])),
-                            "sequence": int(
-                                execution.last_event_sequence or len(execution.committed_events_json or [])
-                            ),
-                            "frame": latest_frame,
-                            "metadata": base_metadata,
-                        },
-                    )
-            except Exception:
-                logger.exception("match.stream_publish_failed match_id=%s", match.id)
-        if self.hub is not None and hasattr(self.hub, "sync_canonical_execution"):
-            try:
-                self.hub.sync_canonical_execution(match=match, execution=execution, new_events=new_events)
-            except Exception:
-                logger.exception("match.hub_sync_failed match_id=%s", match.id)
+                )
+            if hasattr(self.match_stream_service, "publish_state_update"):
+                latest_frame = None
+                viewer_blob = (match.metadata_json or {}).get("match_viewer")
+                if isinstance(viewer_blob, dict):
+                    viewer_frames = viewer_blob.get("frames")
+                    if isinstance(viewer_frames, list) and viewer_frames:
+                        latest_frame = viewer_frames[-1]
+                state_update_payload = {
+                    "minute": current_minute,
+                    "home_score": int(match.home_score),
+                    "away_score": int(match.away_score),
+                    "phase": execution.clock_phase,
+                    "status": execution.execution_status,
+                    "execution_revision": revision,
+                    "commit_cursor": int(len(execution.committed_events_json or [])),
+                    "sequence": int(execution.last_event_sequence or len(execution.committed_events_json or [])),
+                    "frame": latest_frame,
+                    "metadata": base_metadata,
+                }
+
+        def _dispatch() -> None:
+            if self.match_stream_service is not None:
+                try:
+                    for payload in event_payloads:
+                        self.match_stream_service.publish_event(match_id, payload)
+                    if state_update_payload is not None:
+                        self.match_stream_service.publish_state_update(match_id, state_update_payload)
+                except Exception:
+                    logger.exception("match.stream_publish_failed match_id=%s", match_id)
+            if self.hub is not None and hasattr(self.hub, "sync_canonical_execution"):
+                try:
+                    self.hub.sync_canonical_execution(match=match, execution=execution, new_events=new_events)
+                except Exception:
+                    logger.exception("match.hub_sync_failed match_id=%s", match_id)
+
+        if self.defer_stream_publish_until_commit:
+            self._ensure_session_commit_hooks()
+            self.session.info.setdefault("_gtex_deferred_stream_publishes", []).append(_dispatch)
+        else:
+            _dispatch()
 
     def start_live_execution(
         self,
@@ -3222,6 +3259,7 @@ class CanonicalLiveExecutionService:
         lease_owner: str = "canonical-live-worker",
         step_interval_seconds: int = DEFAULT_STEP_INTERVAL_SECONDS,
         halftime_pause_seconds: int = DEFAULT_HALFTIME_PAUSE_SECONDS,
+        step_boundary_hook: Callable[[str, dict[str, Any]], None] | None = None,
     ) -> dict[str, Any]:
         """Advance due active executions and recover stalled expired leases without losing state."""
 
@@ -3286,6 +3324,21 @@ class CanonicalLiveExecutionService:
                     if updated_exec.execution_status == "completed" and match.status == MatchStatus.COMPLETED.value:
                         settled += 1
                         settled_match_ids.append(match.id)
+                    if step_boundary_hook is not None:
+                        step_boundary_hook(
+                            "after_step_before_commit",
+                            {
+                                "match_id": match_id,
+                                "lease_owner": lease_owner,
+                                "checkpoint_version": (
+                                    (updated_exec.checkpoint_json or {}).get("engine_version")
+                                    or (updated_exec.checkpoint_json or {}).get("version")
+                                ),
+                                "current_minute": int(updated_exec.current_minute),
+                                "step_sequence": int(updated_exec.step_sequence),
+                                "execution_revision": int(updated_exec.execution_revision),
+                            },
+                        )
             except Exception as exc:
                 failed += 1
                 errors.append(f"{match_id}: {exc}")

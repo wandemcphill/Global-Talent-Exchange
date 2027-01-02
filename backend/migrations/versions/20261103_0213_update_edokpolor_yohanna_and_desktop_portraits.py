@@ -245,10 +245,12 @@ def upgrade() -> None:
                     INSERT INTO ingestion_player_image_metadata (
                         id, player_id, source_provider, provider_external_id, image_role, source_url,
                         moderation_status, rights_cleared, is_primary, created_at, updated_at
-                    ) VALUES (
-                        gen_random_uuid()::varchar, :pid, 'cloudinary', :pid, 'portrait', :portrait,
-                        'approved', true, true, NOW(), NOW()
                     )
+                    SELECT
+                        gen_random_uuid()::varchar, id, 'cloudinary', id, 'portrait', :portrait,
+                        'approved', true, true, NOW(), NOW()
+                    FROM ingestion_players
+                    WHERE id = :pid
                     """).bindparams(pid=pid, portrait=portrait))
 
 

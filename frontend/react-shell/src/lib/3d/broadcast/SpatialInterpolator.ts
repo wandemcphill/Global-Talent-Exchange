@@ -231,6 +231,8 @@ export class SpatialInterpolator {
   private frames: SpectatorSafeFrameView[] = [];
   private tacticalConfig: TacticalVisualConfig | null = null;
   private lockServerPositions = false;
+  private engineTransitionHardCuts = 0;
+  private seenTransitionFrameKeys = new Set<string>();
 
   constructor(initialFrames: SpectatorSafeFrameView[] = []) {
     this.setFrames(initialFrames);
@@ -248,6 +250,19 @@ export class SpatialInterpolator {
     return this.tacticalConfig;
   }
 
+  private recordTransitionIfNew(frame: SpectatorSafeFrameView): void {
+    if (!this.hasEngineTransitionTag(frame)) return;
+    const key = frame.frame_id || `t_${frame.time_seconds}`;
+    if (!this.seenTransitionFrameKeys.has(key)) {
+      this.seenTransitionFrameKeys.add(key);
+      this.engineTransitionHardCuts += 1;
+    }
+  }
+
+  public getEngineTransitionHardCuts(): number {
+    return this.engineTransitionHardCuts;
+  }
+
   /**
    * Sets or updates the authoritative frame buffer, keeping it sorted by time_seconds.
    */
@@ -261,6 +276,7 @@ export class SpatialInterpolator {
     for (const f of newFrames) {
       if (f && typeof f.time_seconds === "number") {
         unique.set(f.frame_id || `t_${f.time_seconds}`, f);
+        this.recordTransitionIfNew(f);
       }
     }
     this.frames = Array.from(unique.values()).sort((a, b) => a.time_seconds - b.time_seconds);
@@ -273,6 +289,7 @@ export class SpatialInterpolator {
     if (!frame || typeof frame.time_seconds !== "number") return;
     const last = this.frames[this.frames.length - 1];
     if (last && frame.frame_id === last.frame_id) return; // Ignore exact duplicate
+    this.recordTransitionIfNew(frame);
 
     if (!last || frame.time_seconds >= last.time_seconds) {
       this.frames.push(frame);
