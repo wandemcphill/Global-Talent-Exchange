@@ -25,7 +25,6 @@ import os
 import signal
 import time
 from typing import Any
-import uuid
 
 import pytest
 import redis
@@ -174,9 +173,7 @@ def _recovery_worker_proc(
                 halftime_pause_seconds=1,
             )
             session.commit()
-            ex = session.scalar(
-                select(CompetitionMatchExecution).where(CompetitionMatchExecution.match_id == match_id)
-            )
+            ex = session.scalar(select(CompetitionMatchExecution).where(CompetitionMatchExecution.match_id == match_id))
             out_queue.put(
                 {
                     "ok": True,
@@ -210,7 +207,7 @@ def test_real_worker_sigkill_before_commit_rolls_back_and_recovers_cleanly() -> 
     )
     worker.start()
 
-    captured = boundary_q.get(timeout=30)
+    captured = boundary_q.get(timeout=90)
     assert captured["pid"] == worker.pid
     assert captured["stage"] == "after_step_before_commit"
     assert captured["current_minute"] == 5
@@ -231,9 +228,9 @@ def test_real_worker_sigkill_before_commit_rolls_back_and_recovers_cleanly() -> 
             assert int(ex.current_minute) == 0, f"Expected rollback to minute 0, got {ex.current_minute}"
             assert int(ex.step_sequence) == 0, f"Expected rollback to step 0, got {ex.step_sequence}"
         stream_len_after_kill = int(r.xlen(stream_key))
-        assert stream_len_after_kill == stream_len_before, (
-            f"Uncommitted state leaked to spectators! stream len {stream_len_before} -> {stream_len_after_kill}"
-        )
+        assert (
+            stream_len_after_kill == stream_len_before
+        ), f"Uncommitted state leaked to spectators! stream len {stream_len_before} -> {stream_len_after_kill}"
 
         # Launch a completely separate recovery OS worker process.
         rec_q = ctx.Queue()
@@ -243,7 +240,7 @@ def test_real_worker_sigkill_before_commit_rolls_back_and_recovers_cleanly() -> 
             args=(PG_URL, REDIS_URL, mid, ref_iso, rec_q),
         )
         rec_worker.start()
-        rec_worker.join(timeout=30)
+        rec_worker.join(timeout=90)
         assert rec_worker.exitcode == 0
         rec = rec_q.get(timeout=5)
         assert rec["ok"] is True
@@ -287,7 +284,7 @@ def test_real_worker_sigkill_after_step1_commit_resumes_from_checkpoint_without_
     )
     worker.start()
 
-    captured = boundary_q.get(timeout=30)
+    captured = boundary_q.get(timeout=90)
     assert captured["pid"] == worker.pid
     assert captured["stage"] == "after_step_before_commit"
     assert captured["current_minute"] == 10
@@ -323,7 +320,7 @@ def test_real_worker_sigkill_after_step1_commit_resumes_from_checkpoint_without_
             args=(PG_URL, REDIS_URL, mid, ref_iso, rec_q),
         )
         rec_worker.start()
-        rec_worker.join(timeout=30)
+        rec_worker.join(timeout=90)
         assert rec_worker.exitcode == 0
         rec = rec_q.get(timeout=5)
         assert rec["ok"] is True

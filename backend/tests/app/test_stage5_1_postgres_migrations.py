@@ -297,11 +297,15 @@ def test_existing_populated_postgres_upgrade_preserves_catalog_users_and_clubs()
 
                 # Verify user & club survived intact.
                 assert (
-                    conn.execute(text("SELECT club_name FROM club_profiles WHERE id = :cid"), {"cid": club_id}).scalar_one()
+                    conn.execute(
+                        text("SELECT club_name FROM club_profiles WHERE id = :cid"), {"cid": club_id}
+                    ).scalar_one()
                     == "Stage51 Existing FC"
                 )
                 assert (
-                    conn.execute(text("SELECT owner_user_id FROM club_profiles WHERE id = :cid"), {"cid": club_id}).scalar_one()
+                    conn.execute(
+                        text("SELECT owner_user_id FROM club_profiles WHERE id = :cid"), {"cid": club_id}
+                    ).scalar_one()
                     == user_id
                 )
                 # Verify Cubarsi survived and received portrait metadata from 0208/0209!

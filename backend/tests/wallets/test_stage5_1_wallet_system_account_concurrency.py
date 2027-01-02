@@ -8,7 +8,7 @@ import time
 import uuid
 
 import pytest
-from sqlalchemy import create_engine, func, select, text
+from sqlalchemy import func, select, text
 
 from app.core.database import create_database_engine, create_session_factory
 from app.models.user import User
@@ -93,35 +93,16 @@ def test_real_postgres_multiprocess_system_account_race_and_ledger_invariants() 
     sf = create_session_factory(engine)
     user_ids: list[str] = []
     try:
-        # Ensure cold state for platform:coin:operations before racing (delete any prior test entries/account).
+        # Respect the append-only ledger trigger: require a cold DB for platform:coin:operations
+        # rather than deleting historical ledger entries.
         with engine.begin() as conn:
-            ops_ids = [
-                r[0]
-                for r in conn.execute(
-                    text("SELECT id FROM wallets WHERE code = 'platform:coin:operations'")
-                ).fetchall()
-            ]
-            if ops_ids:
-                tx_ids = [
-                    r[0]
-                    for r in conn.execute(
-                        text("SELECT DISTINCT transaction_id FROM ledger_entries WHERE account_id = ANY(:ids)"),
-                        {"ids": ops_ids},
-                    ).fetchall()
-                ]
-                if tx_ids:
-                    conn.execute(
-                        text("DELETE FROM ledger_entries WHERE transaction_id = ANY(:tids)"),
-                        {"tids": tx_ids},
-                    )
-                    conn.execute(
-                        text("DELETE FROM transactions WHERE id = ANY(:tids)"),
-                        {"tids": tx_ids},
-                    )
-                conn.execute(
-                    text("DELETE FROM wallets WHERE id = ANY(:ids)"),
-                    {"ids": ops_ids},
-                )
+            existing_ops = conn.execute(
+                text("SELECT COUNT(*) FROM wallets WHERE code = 'platform:coin:operations'")
+            ).scalar_one()
+            assert existing_ops == 0, (
+                "GTE_TEST_POSTGRES_URL must point to an isolated cold database without "
+                "platform:coin:operations so the 6-process creation race executes against cold state."
+            )
 
         # Seed one distinct user per worker process.
         now = datetime.now(timezone.utc)
@@ -133,7 +114,7 @@ def test_real_postgres_multiprocess_system_account_race_and_ledger_invariants() 
                         id=uid,
                         email=f"{uid}@gtex.test",
                         username=uid,
-                        password_hash="hashed",
+                        password_hash="hashed",  # pragma: allowlist secret
                         role="user",
                         is_active=True,
                         created_at=now,
@@ -146,7 +127,9 @@ def test_real_postgres_multiprocess_system_account_race_and_ledger_invariants() 
         # Confirm platform:coin:operations does NOT exist yet (cold DB).
         with sf() as session:
             assert (
-                session.scalar(select(func.count(LedgerAccount.id)).where(LedgerAccount.code == "platform:coin:operations"))
+                session.scalar(
+                    select(func.count(LedgerAccount.id)).where(LedgerAccount.code == "platform:coin:operations")
+                )
                 == 0
             )
 
@@ -194,9 +177,7 @@ def test_real_postgres_multiprocess_system_account_race_and_ledger_invariants() 
             assert len(set(all_entry_ids)) == num_workers * 2, "Duplicate ledger entry IDs detected"
 
             # Verify strict double-entry zero-sum invariant across all created postings.
-            net_sum = session.scalar(
-                select(func.sum(LedgerEntry.amount)).where(LedgerEntry.id.in_(all_entry_ids))
-            )
+            net_sum = session.scalar(select(func.sum(LedgerEntry.amount)).where(LedgerEntry.id.in_(all_entry_ids)))
             assert Decimal(net_sum) == Decimal("0.0000")
 
             ops_balance = session.scalar(
