@@ -366,9 +366,7 @@ def _resolve(conn) -> list[tuple[str, int]]:
                 """),
             {"name": name, "old": old},
         ).fetchall()
-        if len(rows) == 0:
-            continue
-        if len(rows) > 1:
+        if len(rows) != 1:
             problems.append(f"{name} @ {old} matched {len(rows)}")
             continue
         resolved.append((rows[0][0], new))
@@ -382,8 +380,6 @@ def upgrade() -> None:
     if conn.dialect.name != "postgresql":
         return
     resolved = _resolve(conn)
-    if not resolved:
-        return
     values = ", ".join(f"('{player_id}'::text, {gsi}::int)" for player_id, gsi in resolved)
     conn.execute(sa.text(f"""
             UPDATE ingestion_players AS ip

@@ -505,14 +505,16 @@ def test_gtex_full_user_journey(client, app_session_factory, auth_user_factory, 
         (c for c in contracts if c["status"] in {"active", "expiring", "agreed"}),
         contracts[0],
     )
+    renewed_ends_on = (date.fromisoformat(active_contract["ends_on"]) + timedelta(days=365)).isoformat()
     renewed = _ok(
         client.post(
             f"/api/players/{regen_id}/contracts/{active_contract['id']}/renew",
             headers=club_buyer["headers"],
-            json={"new_ends_on": "2029-12-31"},
+            json={"new_ends_on": renewed_ends_on},
         )
     )
-    assert renewed["ends_on"] == "2029-12-31"
+    assert renewed["ends_on"] == renewed_ends_on
+    assert renewed["ends_on"] > active_contract["ends_on"]
     today_str = date.today().isoformat()
     end_str = (date.today() + timedelta(days=1095)).isoformat()
     created_bid = _ok(

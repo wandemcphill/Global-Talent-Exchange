@@ -4507,13 +4507,11 @@ def upgrade() -> None:
                         id, player_id, source_provider, provider_external_id,
                         image_role, source_url, moderation_status, rights_cleared,
                         is_primary, created_at, updated_at
-                    )
-                    SELECT
-                        gen_random_uuid(), id, '{safe_src}', '{pid}',
+                    ) VALUES (
+                        gen_random_uuid(), '{pid}', '{safe_src}', '{pid}',
                         'portrait', '{safe_url}', 'approved', true,
                         true, NOW(), NOW()
-                    FROM ingestion_players
-                    WHERE id = '{pid}';
+                    );
                 """)
 
             # 3. Update player_summary_read_models

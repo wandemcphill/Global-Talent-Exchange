@@ -2845,7 +2845,6 @@ def upgrade() -> None:
                 NOW()
             FROM tmp_duplicates d
             JOIN ingestion_players ip ON ip.id = d.did
-            JOIN ingestion_players c ON c.id = d.cid
             ON CONFLICT (player_id, alias) DO NOTHING;
         """))
 

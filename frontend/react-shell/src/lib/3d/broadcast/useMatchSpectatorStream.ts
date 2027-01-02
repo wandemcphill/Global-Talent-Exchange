@@ -71,6 +71,8 @@ export interface UseMatchSpectatorStreamResult {
   viewerCount: number;
   matchMetadata: Record<string, unknown>;
   lastFrame: SpectatorSafeFrameView | null;
+  lastEngineTransitionFrame: SpectatorSafeFrameView | null;
+  engineTransitionCount: number;
   recentEvents: SpectatorSafeEventView[];
   latestScore: SpectatorScoreUpdate | null;
   latencyMs: number;
@@ -126,6 +128,8 @@ export function useMatchSpectatorStream(
   const [viewerCount, setViewerCount] = useState<number>(0);
   const [matchMetadata, setMatchMetadata] = useState<Record<string, unknown>>({});
   const [lastFrame, setLastFrame] = useState<SpectatorSafeFrameView | null>(null);
+  const [lastEngineTransitionFrame, setLastEngineTransitionFrame] = useState<SpectatorSafeFrameView | null>(null);
+  const [engineTransitionCount, setEngineTransitionCount] = useState<number>(0);
   const [recentEvents, setRecentEvents] = useState<SpectatorSafeEventView[]>([]);
   const [latestScore, setLatestScore] = useState<SpectatorScoreUpdate | null>(null);
   const [latencyMs, setLatencyMs] = useState<number>(0);
@@ -133,6 +137,7 @@ export function useMatchSpectatorStream(
 
   const socketRef = useRef<WebSocket | null>(null);
   const deduplicatorRef = useRef<StreamFrameDeduplicator>(new StreamFrameDeduplicator());
+  const seenTransitionFrameIdsRef = useRef<Set<string>>(new Set());
   const reconnectTimerRef = useRef<any>(null);
   const pingTimerRef = useRef<any>(null);
   const pingTimestampRef = useRef<number>(0);
@@ -464,6 +469,15 @@ export function useMatchSpectatorStream(
               const processed = deduplicatorRef.current.process(candidateFrame as SpectatorSafeFrameView);
               if (processed) {
                 setLastFrame(processed);
+                const tags = (processed as SpectatorSafeFrameView & { frame_tags?: unknown }).frame_tags;
+                const isEngineTransition =
+                  Array.isArray(tags) &&
+                  tags.some((tag) => String(tag).toLowerCase() === "engine_transition");
+                if (isEngineTransition && !seenTransitionFrameIdsRef.current.has(processed.frame_id)) {
+                  seenTransitionFrameIdsRef.current.add(processed.frame_id);
+                  setLastEngineTransitionFrame(processed);
+                  setEngineTransitionCount((prev) => prev + 1);
+                }
                 if (onFrameRef.current) {
                   onFrameRef.current(processed);
                 }
@@ -596,6 +610,8 @@ export function useMatchSpectatorStream(
     viewerCount,
     matchMetadata,
     lastFrame,
+    lastEngineTransitionFrame,
+    engineTransitionCount,
     recentEvents,
     latestScore,
     latencyMs,

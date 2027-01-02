@@ -25524,18 +25524,6 @@ def upgrade() -> None:
         last_name = p["last_name"].replace("'", "''")
         short_name = p["short_name"].replace("'", "''")
         club = p["real_world_club_name"].replace("'", "''")
-        prov_ext_id = str(p["provider_external_id"]).replace("'", "''")
-        country_id = str(p["country_id"]).replace("'", "''")
-        pos = str(p["position"]).replace("'", "''")
-        norm_pos = str(p["normalized_position"]).replace("'", "''")
-        dob = str(p["date_of_birth"]).replace("'", "''")
-        height_cm = int(p["height_cm"])
-        weight_kg = int(p["weight_kg"])
-        pref_foot = str(p["preferred_foot"]).replace("'", "''")
-        gsi = int(p["governed_gsi"])
-        pot_gsi = int(p["governed_potential_gsi"])
-        pot = int(p["potential"])
-        share_price = float(p["share_price_coin"])
 
         if dialect == "postgresql":
             op.execute(f"""
@@ -25551,30 +25539,28 @@ def upgrade() -> None:
                     is_tradable, is_real_player, real_player_tier, profile_completeness_score,
                     created_at, updated_at, last_synced_at
                 ) VALUES (
-                    '{pid}', 'afcon_international_registry', '{prov_ext_id}', (SELECT id FROM ingestion_countries WHERE id = '{country_id}'),
+                    '{pid}', 'afcon_international_registry', 'afcon-tadiwa-chakuchichi', '4ce0900d-e04b-4a97-9448-f4b748c08c27',
                     '{full_name}', '{disp_name}', '{first_name}', '{last_name}', '{short_name}',
-                    '{pos}', '{norm_pos}', '{club}',
-                    CAST('{dob}' AS DATE), CAST('{dob}' AS DATE),
-                    {height_cm}, {weight_kg}, '{pref_foot}',
-                    {gsi}, {pot_gsi}, {pot},
+                    'CM', 'MID', '{club}',
+                    CAST('2009-06-01' AS DATE), CAST('2009-06-01' AS DATE),
+                    178, 73, 'Right',
+                    73, 81, 81,
                     '2026.afcon_senior_international', 'AFCON Senior International Roster (Age <= 33)',
                     CAST('{dna_json}' AS JSON), CAST('[]' AS JSON), 50.0,
                     true, true, 'international', 1.0,
                     NOW(), NOW(), NOW()
                 )
-                ON CONFLICT DO NOTHING;
+                ON CONFLICT (id) DO NOTHING;
             """)
 
             op.execute(f"""
                 INSERT INTO player_share_markets (
                     id, player_id, total_shares, circulating_shares, share_price_coin,
                     status, revenue_distributed_coin, metadata_json, created_at, updated_at
-                )
-                SELECT
-                    gen_random_uuid()::text, id, 200, 200, {share_price},
+                ) VALUES (
+                    gen_random_uuid()::text, '{pid}', 200, 200, 54.5,
                     'active', 0.0, CAST('{meta_json}' AS JSON), NOW(), NOW()
-                FROM ingestion_players
-                WHERE id = '{pid}'
+                )
                 ON CONFLICT DO NOTHING;
             """)
 
@@ -25583,13 +25569,11 @@ def upgrade() -> None:
                     player_id, player_name, current_club_name, last_snapshot_at,
                     current_value_credits, previous_value_credits, movement_pct,
                     market_interest_score, summary_json, created_at, updated_at
-                )
-                SELECT
-                    id, '{disp_name}', '{club}', NOW(),
-                    {share_price}, {share_price}, 0.0,
+                ) VALUES (
+                    '{pid}', '{disp_name}', '{club}', NOW(),
+                    54.5, 54.5, 0.0,
                     50, CAST('{summary_json}' AS JSON), NOW(), NOW()
-                FROM ingestion_players
-                WHERE id = '{pid}'
+                )
                 ON CONFLICT (player_id) DO UPDATE SET
                     summary_json = EXCLUDED.summary_json,
                     updated_at = NOW();

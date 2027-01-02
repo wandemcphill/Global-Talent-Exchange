@@ -1270,8 +1270,6 @@ def upgrade() -> None:
     conn = op.get_bind()
     if conn.dialect.name != "postgresql":
         return
-    if int(conn.execute(sa.text("SELECT COUNT(*) FROM ingestion_countries")).scalar() or 0) == 0:
-        return
 
     countries = _load_countries(conn)
     for player_id, country_key, _previous in _COUNTRY_FIXES:

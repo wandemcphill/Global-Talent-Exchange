@@ -324,4 +324,101 @@ describe("Scenarios H, I, J — FM Highlight Presentation, Live Match Centre, Cl
     expect(host.textContent).toContain("FULL-TIME MATCH REPORT");
     expect(host.querySelector("[data-testid='fm-replay-match']")).not.toBeNull();
   });
+
+  test("Scenario K (Stage 5.1.1): Tactical stats prioritize authoritative engine values and distinguish unavailable null from genuine zero", () => {
+    // 1. Authoritative stats must win over single-frame 100%/0% bias; null pass_accuracy must NOT become 0%.
+    const unavailablePass = deriveLiveMatchCentreStats({
+      shownEvents: [],
+      framesUpToNow: [{ possessionSide: "home" }],
+      authoritativeStats: {
+        home_possession: 56,
+        away_possession: 44,
+        home_pass_accuracy: null,
+        away_pass_accuracy: null,
+      },
+      homeTeamId: "home",
+      awayTeamId: "away",
+    });
+    expect(unavailablePass.homePossession).toBe(56);
+    expect(unavailablePass.awayPossession).toBe(44);
+    expect(unavailablePass.homePassAccuracy).toBeNull();
+    expect(unavailablePass.awayPassAccuracy).toBeNull();
+
+    const narrativeNoPass = buildMatchAnalysisNarrative({
+      homeName: "Home FC",
+      awayName: "Away FC",
+      homeScore: 1,
+      awayScore: 1,
+      minute: 25,
+      stage: "match_centre",
+      stats: unavailablePass,
+      homeLineup: [],
+      awayLineup: [],
+    });
+    expect(narrativeNoPass.join(" ")).not.toContain("0% pass accuracy");
+    expect(narrativeNoPass.join(" ")).not.toContain("null%");
+
+    // 2. Genuine 0% pass accuracy (passes_attempted > 0, completed = 0) stays 0, and real stats pass through.
+    const realStats = deriveLiveMatchCentreStats({
+      shownEvents: [],
+      framesUpToNow: [{ possessionSide: "home" }],
+      authoritativeStats: {
+        home: { possession_pct: 61.2, passes_attempted: 80, passes_completed: 68 },
+        away: { possession_pct: 38.8, passes_attempted: 5, passes_completed: 0 },
+      },
+      homeTeamId: "home",
+      awayTeamId: "away",
+    });
+    expect(realStats.homePossession).toBe(61);
+    expect(realStats.awayPossession).toBe(39);
+    expect(realStats.homePassAccuracy).toBe(85);
+    expect(realStats.awayPassAccuracy).toBe(0);
+
+    // 3. Single frame without authoritative stats must NOT fabricate 100% possession or fake pass accuracy.
+    const singleFrameOnly = deriveLiveMatchCentreStats({
+      shownEvents: [],
+      framesUpToNow: [{ possessionSide: "away" }],
+      authoritativeStats: null,
+      homeTeamId: "home",
+      awayTeamId: "away",
+    });
+    expect(singleFrameOnly.homePossession).toBeNull();
+    expect(singleFrameOnly.awayPossession).toBeNull();
+    expect(singleFrameOnly.homePassAccuracy).toBeNull();
+    expect(singleFrameOnly.awayPassAccuracy).toBeNull();
+
+    // 4. MatchCentreHub renders unavailable stats as em-dash rather than 0%.
+    act(() => {
+      root.render(
+        <MatchCentreHub
+          stage="match_centre"
+          minute={25}
+          homeName="Home FC"
+          awayName="Away FC"
+          homeScore={1}
+          awayScore={1}
+          homeFormation="4-3-3"
+          awayFormation="4-3-3"
+          homePrimaryColor="#00e87a"
+          awayPrimaryColor="#ffb800"
+          highlightLevel="key"
+          onHighlightLevelChange={jest.fn()}
+          viewMode="2d"
+          onViewModeChange={jest.fn()}
+          stats={unavailablePass}
+          homeLineup={[]}
+          awayLineup={[]}
+          analysisNotes={narrativeNoPass}
+          recentEvents={[]}
+          nextHighlight={null}
+          allEventsForChart={[]}
+        />,
+      );
+    });
+    const statsPanelText = host.querySelector("[data-testid='fm-live-stats-panel']")?.textContent || "";
+    expect(statsPanelText).toContain("56%");
+    expect(statsPanelText).toContain("44%");
+    expect(statsPanelText).toContain("—");
+    expect(statsPanelText).not.toContain("0%");
+  });
 });

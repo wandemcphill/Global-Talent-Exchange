@@ -76,16 +76,16 @@ export interface LiveLineupPlayerRow {
 }
 
 export interface LiveMatchCentreStats {
-  homePossession: number;
-  awayPossession: number;
+  homePossession: number | null;
+  awayPossession: number | null;
   homeShots: number;
   awayShots: number;
   homeShotsOnTarget: number;
   awayShotsOnTarget: number;
   homeXg: number;
   awayXg: number;
-  homePassAccuracy: number;
-  awayPassAccuracy: number;
+  homePassAccuracy: number | null;
+  awayPassAccuracy: number | null;
   homeCorners: number;
   awayCorners: number;
   homeFouls: number;
@@ -478,7 +478,14 @@ export function deriveLiveMatchCentreStats(params: {
     }
   }
 
-  // Possession computed strictly from authoritative timeline frames up to current second
+  const finiteNum = (val: unknown): number | null => {
+    if (val === null || val === undefined || typeof val === "boolean") return null;
+    if (typeof val === "string" && val.trim() === "") return null;
+    const parsed = Number(val);
+    return Number.isFinite(parsed) ? parsed : null;
+  };
+
+  // Prefer authoritative backend possession; only fall back to timeline frames when >= 2 samples exist.
   let homeFrames = 0;
   let awayFrames = 0;
   for (const frame of framesUpToNow) {
@@ -487,33 +494,64 @@ export function deriveLiveMatchCentreStats(params: {
     else if (ps === "away") awayFrames += 1;
   }
   const totalFrames = homeFrames + awayFrames;
-  const auth = authoritativeStats || {};
-  const homePoss =
-    totalFrames > 0
-      ? Math.round((homeFrames / totalFrames) * 100)
-      : Number.isFinite(Number(auth.home_possession))
-        ? Math.round(Number(auth.home_possession))
-        : 50;
-  const awayPoss = 100 - homePoss;
+  const auth = (authoritativeStats || {}) as Record<string, any>;
+  const authHomePoss =
+    finiteNum(auth.home_possession) ??
+    (auth.home && typeof auth.home === "object" ? finiteNum(auth.home.possession_pct) : null);
+  const authAwayPoss =
+    finiteNum(auth.away_possession) ??
+    (auth.away && typeof auth.away === "object" ? finiteNum(auth.away.possession_pct) : null);
 
-  const numOr = (val: unknown, fallback: number): number =>
-    Number.isFinite(Number(val)) && Number(val) >= fallback ? Number(val) : fallback;
+  let homePoss: number | null = null;
+  let awayPoss: number | null = null;
+  if (authHomePoss !== null) {
+    homePoss = Math.max(0, Math.min(100, Math.round(authHomePoss)));
+    awayPoss = authAwayPoss !== null ? Math.max(0, Math.min(100, Math.round(authAwayPoss))) : 100 - homePoss;
+    if (homePoss + awayPoss !== 100) {
+      awayPoss = 100 - homePoss;
+    }
+  } else if (totalFrames >= 2) {
+    homePoss = Math.max(0, Math.min(100, Math.round((homeFrames / totalFrames) * 100)));
+    awayPoss = 100 - homePoss;
+  }
 
-  const finalHomeShots = Math.max(homeShots, Number(auth.home_shots ?? 0) || 0);
-  const finalAwayShots = Math.max(awayShots, Number(auth.away_shots ?? 0) || 0);
-  const finalHomeSot = Math.min(finalHomeShots, Math.max(homeSot, Number(auth.home_shots_on_target ?? 0) || 0));
-  const finalAwaySot = Math.min(finalAwayShots, Math.max(awaySot, Number(auth.away_shots_on_target ?? 0) || 0));
+  const numOr = (val: unknown, fallback: number): number => {
+    const parsed = finiteNum(val);
+    return parsed !== null && parsed >= fallback ? parsed : fallback;
+  };
 
-  const homePassAcc = Number.isFinite(Number(auth.home_pass_accuracy))
-    ? Math.round(Number(auth.home_pass_accuracy))
-    : homePassTot > 0
-      ? Math.min(96, Math.max(62, Math.round((homePassOk / homePassTot) * 100)))
-      : Math.min(92, Math.max(70, 74 + Math.round((homePoss - 50) * 0.25)));
-  const awayPassAcc = Number.isFinite(Number(auth.away_pass_accuracy))
-    ? Math.round(Number(auth.away_pass_accuracy))
-    : awayPassTot > 0
-      ? Math.min(96, Math.max(62, Math.round((awayPassOk / awayPassTot) * 100)))
-      : Math.min(92, Math.max(70, 74 + Math.round((awayPoss - 50) * 0.25)));
+  const finalHomeShots = Math.max(homeShots, finiteNum(auth.home_shots) ?? 0);
+  const finalAwayShots = Math.max(awayShots, finiteNum(auth.away_shots) ?? 0);
+  const finalHomeSot = Math.min(finalHomeShots, Math.max(homeSot, finiteNum(auth.home_shots_on_target) ?? 0));
+  const finalAwaySot = Math.min(finalAwayShots, Math.max(awaySot, finiteNum(auth.away_shots_on_target) ?? 0));
+
+  const passAccFromSide = (sideObj: unknown): number | null => {
+    if (!sideObj || typeof sideObj !== "object") return null;
+    const rec = sideObj as Record<string, unknown>;
+    const attempted = finiteNum(rec.passes_attempted);
+    const completed = finiteNum(rec.passes_completed);
+    if (attempted !== null && attempted > 0 && completed !== null) {
+      const clampedComp = Math.max(0, Math.min(attempted, completed));
+      return Math.max(0, Math.min(100, Math.round((clampedComp / attempted) * 100)));
+    }
+    return null;
+  };
+
+  const authHomePassAcc = finiteNum(auth.home_pass_accuracy) ?? passAccFromSide(auth.home);
+  const authAwayPassAcc = finiteNum(auth.away_pass_accuracy) ?? passAccFromSide(auth.away);
+
+  const homePassAcc: number | null =
+    authHomePassAcc !== null
+      ? Math.max(0, Math.min(100, Math.round(authHomePassAcc)))
+      : homePassTot > 0
+        ? Math.max(0, Math.min(100, Math.round((homePassOk / homePassTot) * 100)))
+        : null;
+  const awayPassAcc: number | null =
+    authAwayPassAcc !== null
+      ? Math.max(0, Math.min(100, Math.round(authAwayPassAcc)))
+      : awayPassTot > 0
+        ? Math.max(0, Math.min(100, Math.round((awayPassOk / awayPassTot) * 100)))
+        : null;
 
   return {
     homePossession: homePoss,
@@ -730,17 +768,31 @@ export function buildMatchAnalysisNarrative(params: {
       );
     }
   } else if (stage === "halftime_hub") {
-    notes.push(
-      `Half-Time (${homeScore}–${awayScore}): ${homeName} (${homeFormation}) have held ${stats.homePossession}% possession while ${awayName} (${awayFormation}) look to exploit transitions.`,
-    );
-  } else {
-    if (stats.homePossession >= 57) {
+    if (stats.homePossession !== null) {
       notes.push(
-        `${homeName} (${homeFormation}) are controlling territory with ${stats.homePossession}% possession and ${stats.homePassAccuracy}% pass accuracy, pinning ${awayName} into their defensive block.`,
+        `Half-Time (${homeScore}–${awayScore}): ${homeName} (${homeFormation}) have held ${stats.homePossession}% possession while ${awayName} (${awayFormation}) look to exploit transitions.`,
+      );
+    } else {
+      notes.push(
+        `Half-Time (${homeScore}–${awayScore}): ${homeName} (${homeFormation}) and ${awayName} (${awayFormation}) head into the break level on territorial telemetry.`,
+      );
+    }
+  } else {
+    if (stats.homePossession === null || stats.awayPossession === null) {
+      notes.push(
+        `Match telemetry is building at ${minute}': ${homeName} (${homeFormation}) vs ${awayName} (${awayFormation}) (${homeScore}–${awayScore}).`,
+      );
+    } else if (stats.homePossession >= 57) {
+      const passPhrase =
+        stats.homePassAccuracy !== null ? ` and ${stats.homePassAccuracy}% pass accuracy` : "";
+      notes.push(
+        `${homeName} (${homeFormation}) are controlling territory with ${stats.homePossession}% possession${passPhrase}, pinning ${awayName} into their defensive block.`,
       );
     } else if (stats.awayPossession >= 57) {
+      const passPhrase =
+        stats.awayPassAccuracy !== null ? ` and ${stats.awayPassAccuracy}% pass accuracy` : "";
       notes.push(
-        `${awayName} (${awayFormation}) are dictating the tempo (${stats.awayPossession}% possession), forcing ${homeName} to stay compact and break on counters.`,
+        `${awayName} (${awayFormation}) are dictating the tempo (${stats.awayPossession}% possession${passPhrase}), forcing ${homeName} to stay compact and break on counters.`,
       );
     } else {
       notes.push(

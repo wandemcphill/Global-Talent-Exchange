@@ -105,6 +105,10 @@ describe("Stage 4.1 engine transition presentation safety", () => {
 
     expect(buffer.push(s1, 1000)).toBe(true);
     expect(buffer.push(s2, 2000)).toBe(true);
+    expect(buffer.engineTransitionHardCuts).toBe(1);
+    // Duplicate transition frame with same frameId must not trigger a second transition
+    expect(buffer.push(s2, 2100)).toBe(false);
+    expect(buffer.engineTransitionHardCuts).toBe(1);
     // Both previous and next must be anchored at s2 (zero cross-engine interpolation!)
     expect(buffer.previous?.frameId).toBe("f2");
     expect(buffer.next?.frameId).toBe("f2");
